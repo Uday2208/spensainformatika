@@ -41,6 +41,7 @@
     "env": {
         "APP_NAME": "SPENSA",
         "APP_ENV": "production",
+        "VERCEL": "1",
         "APP_KEY": "***REMOVED***",
         "APP_DEBUG": "true",
         "APP_URL": "https://spensainformatika.vercel.app",
