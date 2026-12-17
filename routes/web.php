@@ -69,6 +69,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/admin/pengaturan', [AdminController::class, 'storePengaturan'])->name('admin.pengaturan.store');
         Route::post('/admin/setting-kkm', [AdminController::class, 'updateSettingKkm'])->name('admin.setting-kkm');
         Route::post('/admin/periode-akademik', [AdminController::class, 'storePeriodeAkademik'])->name('admin.periode.store');
+        Route::post('/admin/pembaruan-database', [AdminController::class, 'jalankanPembaruanDatabase'])->name('admin.pembaruan-database');
         Route::post('/admin/setting-komentar', [AdminController::class, 'updateSettingKomentar'])->name('admin.setting-komentar');
     });
 

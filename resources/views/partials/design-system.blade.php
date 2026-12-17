@@ -198,7 +198,7 @@
         border-radius: 8px !important; box-shadow: none !important;
         border-top: 3px solid var(--sp-navy) !important;
     }
-    .sp-stat > div:first-child { border-radius: 6px !important; }
+    .sp-stat.flex > div:first-child, .sp-stat > div.flex > div:first-child { border-radius: 6px !important; }
     .sp-stat h3, .sp-stat .sp-stat-num {
         font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
         font-size: clamp(1.35rem, 1.15rem + .8vw, 1.6rem); line-height: 1.1;
@@ -213,8 +213,19 @@
         [class~="grid-cols-3"]:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]) {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
-        .sp-stat { padding: .8rem !important; gap: .6rem !important; }
-        .sp-stat > div:first-child { width: 2.1rem !important; height: 2.1rem !important; }
+        .sp-stat { padding: .8rem !important; gap: .6rem !important; min-width: 0; }
+        /* Ikon kartu saja yang dikecilkan. Struktur kartu admin membungkus isi
+           dalam satu div flex, kartu guru ikonnya anak langsung; keduanya
+           ditangani tanpa menyusutkan wadah teks (penyebab label per huruf). */
+        .sp-stat.flex > div:first-child,
+        .sp-stat > div.flex > div:first-child {
+            width: 2.1rem !important; height: 2.1rem !important; flex-shrink: 0;
+        }
+        .sp-stat > div.flex { gap: .6rem !important; min-width: 0; }
+        .sp-stat p, .sp-stat span {
+            letter-spacing: normal !important; overflow-wrap: normal;
+            word-break: normal; hyphens: none;
+        }
     }
     @media (max-width: 639px) {
         main .p-5, main .p-6, main .p-8 { padding: 1rem !important; }
