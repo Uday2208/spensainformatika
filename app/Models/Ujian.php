@@ -79,7 +79,7 @@ class Ujian extends Model
 
     public function generateToken()
     {
-        $this->token = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
+        $this->token = collect(range(1, 6))->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])->implode('');
         $this->save();
         return $this->token;
     }

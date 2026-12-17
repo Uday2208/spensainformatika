@@ -79,8 +79,12 @@ class UjianSiswaController extends Controller
             return back()->withErrors(['Anda tidak terdaftar di kelas ujian ini.']);
         }
 
+        if ($ujian->token_expired_at && now()->gt($ujian->token_expired_at)) {
+            return back()->withErrors(['Token ujian sudah kedaluwarsa. Minta token baru kepada guru.']);
+        }
+
         // Cek token
-        if (strtoupper(trim($request->token)) !== strtoupper($ujian->token)) {
+        if (!hash_equals(strtoupper((string) $ujian->token), strtoupper(trim($request->token)))) {
             return back()->withErrors(['Token ujian salah.']);
         }
 
@@ -129,6 +133,15 @@ class UjianSiswaController extends Controller
             DB::rollBack();
             return back()->withErrors(['Gagal memulai ujian. Silakan coba lagi.']);
         }
+    }
+
+    /** Batas akhir pengerjaan menurut server (started_at + durasi + toleransi jaringan 60 detik). */
+    private function lewatBatasWaktu($hasil, $ujian): bool
+    {
+        if (!$hasil?->started_at || !$ujian) {
+            return false;
+        }
+        return now()->gt($hasil->started_at->copy()->addMinutes(max(1, (int) $ujian->durasi))->addSeconds(60));
     }
 
     /**
@@ -214,6 +227,11 @@ class UjianSiswaController extends Controller
                 return response()->json(['error' => 'Ujian sudah selesai'], 409);
             }
 
+            if ($this->lewatBatasWaktu($hasil, Ujian::find($id))) {
+                DB::rollBack();
+                return response()->json(['error' => 'Waktu ujian sudah habis. Jawaban tidak lagi disimpan.', 'expired' => true], 409);
+            }
+
             // Essay manual dikerjakan di buku: jawabannya tidak disimpan sistem.
             $soalIds = Soal::where('ujian_id', $id)->get()
                 ->reject(fn ($soal) => $soal->isEssayManual())
@@ -228,7 +246,7 @@ class UjianSiswaController extends Controller
                         'siswa_id'   => $siswa->id,
                         'soal_id'    => $soalId,
                         'ujian_id'   => $id,
-                        'jawaban'    => $jawaban,
+                        'jawaban'    => is_scalar($jawaban) ? mb_substr((string) $jawaban, 0, 10000) : '',
                         'created_at' => $now,
                         'updated_at' => $now,
                     ];
@@ -284,8 +302,9 @@ class UjianSiswaController extends Controller
                 return $this->submitResponse($request, true, 'Ujian sudah dikumpulkan sebelumnya.', $id);
             }
 
-            // Simpan seluruh jawaban dari payload (termasuk yang gagal auto-save) secara batch
-            $jawabanPayload = $request->input('jawaban', []);
+            // Lewat batas waktu server: payload baru diabaikan, yang dinilai
+            // hanya jawaban yang sudah tersimpan sebelum waktu habis.
+            $jawabanPayload = $this->lewatBatasWaktu($hasil, $ujian) ? [] : $request->input('jawaban', []);
             if (is_array($jawabanPayload) && !empty($jawabanPayload)) {
                 $soalIds = $ujian->soals->reject(fn ($soal) => $soal->isEssayManual())->pluck('id')->toArray();
                 $now = now();
@@ -297,7 +316,7 @@ class UjianSiswaController extends Controller
                             'siswa_id'   => $siswa->id,
                             'soal_id'    => $soalId,
                             'ujian_id'   => $id,
-                            'jawaban'    => $jawaban,
+                            'jawaban'    => is_scalar($jawaban) ? mb_substr((string) $jawaban, 0, 10000) : '',
                             'created_at' => $now,
                             'updated_at' => $now,
                         ];

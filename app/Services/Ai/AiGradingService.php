@@ -129,7 +129,7 @@ RUBRIC;
             $rawResult = $this->provider->gradeEssay($pertanyaan, $indikator, $rubrik, $jawabanText);
 
             // Validasi Output AI
-            $validated = $this->validateAiOutput($rawResult);
+            $validated = $this->validateAiOutput($rawResult, count($poinWajib), count($poinPendukung));
 
             $score = $validated['score'];
             $maxScore = $validated['max_score'];
@@ -240,10 +240,24 @@ RUBRIC;
         return max(0, min(self::MAX_RUBRIC_SCORE, $skor));
     }
 
-    protected function validateAiOutput(array $output): array
+    protected function validateAiOutput(array $output, int $jumlahWajib = 0, int $jumlahPendukung = 0): array
     {
         $poinWajibAi = isset($output['poin_wajib']) && is_array($output['poin_wajib']) ? $output['poin_wajib'] : [];
         $poinPendukungAi = isset($output['poin_pendukung']) && is_array($output['poin_pendukung']) ? $output['poin_pendukung'] : [];
+        // Jumlah poin dari AI harus sama dengan rubrik guru: poin yang
+        // tidak dikembalikan AI dihitung "tidak", kelebihan dibuang.
+        // Tanpa ini AI yang mengembalikan 1 poin "terpenuhi" dari 5 poin
+        // wajib akan menghasilkan skor penuh.
+        $samakan = function (array $daftar, int $jumlah): array {
+            if ($jumlah <= 0) return $daftar;
+            $daftar = array_slice(array_values($daftar), 0, $jumlah);
+            while (count($daftar) < $jumlah) {
+                $daftar[] = ['poin' => '', 'status' => 'tidak'];
+            }
+            return $daftar;
+        };
+        $poinWajibAi = $samakan($poinWajibAi, $jumlahWajib);
+        $poinPendukungAi = $samakan($poinPendukungAi, $jumlahPendukung);
         $skorDariPoin = self::scoreFromPoin($poinWajibAi, $poinPendukungAi);
         if ($skorDariPoin !== null) {
             $output['score'] = $skorDariPoin;

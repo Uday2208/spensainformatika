@@ -43,7 +43,7 @@
         "APP_ENV": "production",
         "VERCEL": "1",
         "APP_KEY": "***REMOVED***",
-        "APP_DEBUG": "true",
+        "APP_DEBUG": "false",
         "APP_URL": "https://spensainformatika.vercel.app",
         "APP_MAINTENANCE_DRIVER": "file",
         "FILESYSTEM_DISK": "public",
