@@ -103,7 +103,7 @@
                     @if($kelas_id)
                     <form action="{{ url('/app/admin/export-siswa') }}" method="GET" class="inline-block">
                         <input type="hidden" name="kelas_id" value="{{ $kelas_id }}">
-                        <button type="submit" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Export CSV Kelas Ini">
+                        <button type="submit" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Export PDF Kelas Ini">
                              Export
                         </button>
                     </form>

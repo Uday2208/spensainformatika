@@ -487,10 +487,10 @@ class AdminController extends Controller
 
         $kelas = Kelas::findOrFail($kelas_id);
         $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy(\App\Models\Siswa::kolomNisn())->get();
-        $filename = 'daftar_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.xlsx';
+        $filename = 'daftar_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.pdf';
 
-        return response(\App\Support\ExportExcelSiswa::buat($kelas->nama_kelas, $siswas), 200, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        return response(\App\Support\ExportPdfSiswa::buat($kelas->nama_kelas, $siswas), 200, [
+            'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }
