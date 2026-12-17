@@ -39,9 +39,8 @@
         <div>
             <h2 class="font-bold text-slate-800">Presensi Kelas {{ $wali->kelas->nama_kelas ?? '-' }}</h2>
             <p class="text-xs text-slate-500">{{ $tanggalLabel }} · {{ $siswas->count() }} siswa
-                @if(count($statusTersimpan)) · <span class="text-green-700 font-semibold">sudah terisi, bisa diubah</span>@else · belum terisi @endif
+                @if(count($statusTersimpan)) · <span class="text-green-700 font-semibold">sudah terisi, bisa diubah</span>@endif
             </p>
-            @if($keteranganLibur)<p class="text-xs text-amber-700 font-semibold mt-1">{{ $keteranganLibur }} — tetap bisa disimpan bila ada kegiatan.</p>@endif
         </div>
         <form method="GET" action="{{ url('/app/wali-kelas') }}">
             <label class="text-xs font-semibold text-slate-600">Tanggal
@@ -119,17 +118,13 @@ wkHitung();
             @forelse($perHari as $hari)
             <tr class="{{ $hari['hari_ini'] ? 'bg-amber-50 font-semibold' : 'hover:bg-slate-50' }}">
                 <td>{{ $hari['label'] }}</td>
-                @if($hari['ada_presensi'])
                 <td class="text-center">{{ $hari['hitung']['hadir'] }}</td><td class="text-center">{{ $hari['hitung']['sakit'] }}</td>
                 <td class="text-center">{{ $hari['hitung']['izin'] }}</td><td class="text-center">{{ $hari['hitung']['dispen'] }}</td>
                 <td class="text-center">{{ $hari['hitung']['alpha'] }}</td>
                 <td class="text-xs">{{ collect($hari['tidak_hadir'])->map(fn($t) => $t['nama'] . ' (' . ucfirst($t['status']) . ')')->join(', ') ?: '—' }}</td>
-                @else
-                <td colspan="6" class="text-slate-400 text-xs">Belum ada presensi</td>
-                @endif
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center text-slate-500 py-6">Tidak ada hari sekolah pada bulan ini.</td></tr>
+            <tr><td colspan="7" class="text-center text-slate-500 py-6">Belum ada hari aktif belajar pada bulan ini.</td></tr>
             @endforelse
             </tbody></table></div>
     </div>

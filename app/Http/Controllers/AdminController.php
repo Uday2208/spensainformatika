@@ -15,7 +15,6 @@ use App\Models\Komentar;
 use App\Models\PeriodeAkademik;
 use App\Models\Artikel;
 use App\Models\WaliKelas;
-use App\Models\HariLibur;
 use App\Services\FileStorageService;
 use App\Services\NisnService;
 use App\Support\Audit;
@@ -209,10 +208,8 @@ class AdminController extends Controller
         $waliAktif = $waliTabelAda
             ? WaliKelas::with('guru')->where('is_aktif', true)->get()->keyBy('kelas_id')
             : collect();
-        $hariLibur = Schema::hasTable('hari_liburs')
-            ? HariLibur::orderByDesc('tanggal')->limit(60)->get() : collect();
         $kelasArsip = Kelas::onlyTrashed()->orderBy('nama_kelas')->get();
-        return view('admin.data-kelas', compact('kelas', 'gurus', 'waliAktif', 'waliTabelAda', 'hariLibur', 'kelasArsip'));
+        return view('admin.data-kelas', compact('kelas', 'gurus', 'waliAktif', 'waliTabelAda', 'kelasArsip'));
     }
 
     /** Admin menetapkan/menonaktifkan wali kelas (satu kelas satu wali per periode). */
@@ -235,20 +232,6 @@ class AdminController extends Controller
             ['guru_id' => $guru->id, 'is_aktif' => true]
         );
         return back()->with('success', "{$guru->name} diaktifkan sebagai Wali Kelas {$kelas->nama_kelas}. Menu Wali Kelas kini muncul di akun guru tersebut.");
-    }
-
-    public function storeHariLibur(Request $request)
-    {
-        if (!Schema::hasTable('hari_liburs')) return back()->withErrors(['libur' => 'Database belum diperbarui.']);
-        $request->validate(['tanggal' => 'required|date', 'keterangan' => 'nullable|string|max:150']);
-        HariLibur::updateOrCreate(['tanggal' => $request->tanggal], ['keterangan' => $request->keterangan]);
-        return back()->with('success', 'Hari libur ditambahkan; tanggal itu tidak tampil di kehadiran Wali Kelas.');
-    }
-
-    public function destroyHariLibur($id)
-    {
-        if (Schema::hasTable('hari_liburs')) HariLibur::whereKey($id)->delete();
-        return back()->with('success', 'Hari libur dihapus.');
     }
 
     public function storeKelas(Request $request)
