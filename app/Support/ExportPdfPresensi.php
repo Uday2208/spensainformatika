@@ -22,7 +22,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
      * @param array $bulan [['label'=>'Januari 2027','tanggal'=>['2027-01-05', ...]], ...] hari aktif per bulan
      * $subjudul diterima demi kompatibilitas pemanggil, tidak ditampilkan.
      */
-    public static function buatPresensi(string $judul, string $subjudul, array $rows, array $bulan): string
+    public static function buatPresensi(string $judul, string $subjudul, array $rows, array $bulan, string $namaGuru = '', string $jabatan = 'Guru Mata Pelajaran'): string
     {
         // Kelompokkan bulan ke halaman: semua bulan tampil berdampingan
         // dalam satu tabel, pindah halaman hanya bila tanggal terlalu padat.
@@ -42,10 +42,23 @@ class ExportPdfPresensi extends ExportPdfSiswa
         if ($set || !$setBulan) $setBulan[] = $set;
 
         $pages = [];
-        $chunks = array_chunk($rows, 26) ?: [[]];
+        // 22 baris per halaman menyisakan ruang tanda tangan di kanan bawah
+        // halaman terakhir tanpa menimpa tabel.
+        $chunks = array_chunk($rows, 22) ?: [[]];
+        $totalHalaman = count($setBulan) * count($chunks);
+        $nomorHalaman = 0;
         foreach ($setBulan as $si => $set) {
             foreach ($chunks as $ci => $chunk) {
-                $pages[] = self::halamanPresensi($judul, $set, $chunk, $si === 0 && $ci === 0);
+                $nomorHalaman++;
+                $pages[] = self::halamanPresensi(
+                    $judul,
+                    $set,
+                    $chunk,
+                    $si === 0 && $ci === 0,
+                    $nomorHalaman === $totalHalaman,
+                    $namaGuru,
+                    $jabatan
+                );
             }
         }
 
@@ -82,7 +95,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
         return $pdf . "trailer\n<< /Size $count /Root 1 0 R >>\nstartxref\n$xref\n%%EOF";
     }
 
-    private static function halamanPresensi(string $judul, array $setBulan, array $rows, bool $kop): string
+    private static function halamanPresensi(string $judul, array $setBulan, array $rows, bool $kop, bool $terakhir, string $namaGuru, string $jabatan): string
     {
         $kanan = self::LEBAR - self::MARGIN;
         $c = '';
@@ -155,6 +168,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
 
         if (!$rows) {
             $c .= self::teks('Belum ada data presensi.', self::MARGIN, $kanan, $y - 16, 10, false, true, false);
+            if ($terakhir) $c .= self::tandaTangan($namaGuru, $jabatan);
             return $c;
         }
         $pemisahBulan = [];
@@ -187,11 +201,19 @@ class ExportPdfPresensi extends ExportPdfSiswa
             }
             $y -= $h;
         }
-        $lx = self::MARGIN;
-        $c .= "1.1 w " . ($lx + 1) . " " . ($y - 11.5) . " m " . ($lx + 3) . " " . ($y - 14)
-            . " l " . ($lx + 7.5) . " " . ($y - 7.5) . " l S 0.5 w\n";
-        $c .= self::teks('= Hadir, S = Sakit, I = Izin, D = Dispen, A = Alpha, - = tidak ada presensi pada hari itu.',
-            $lx + 11, $kanan, $y - 14, 8, false, false, false);
+        if ($terakhir) $c .= self::tandaTangan($namaGuru, $jabatan);
+        return $c;
+    }
+
+    /** Blok tanda tangan di kanan bawah halaman terakhir. */
+    private static function tandaTangan(string $namaGuru, string $jabatan): string
+    {
+        $kanan = self::LEBAR - self::MARGIN;
+        $kiri = $kanan - 220;
+        $nama = trim($namaGuru) !== '' ? trim($namaGuru) : '-';
+        $c = self::teks($jabatan . ',', $kiri, $kanan, 96, 10, false, true, false);
+        // Ruang kosong di antara jabatan dan nama untuk tanda tangan basah.
+        $c .= self::teks($nama, $kiri, $kanan, 42, 10, true, true, false);
         return $c;
     }
 

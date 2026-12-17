@@ -1067,7 +1067,7 @@ class GuruController extends Controller
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'A' => $siswa->alpha_count]];
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
-        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, '', $rows, array_values($bulan));
+        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, '', $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
@@ -1208,7 +1208,9 @@ class GuruController extends Controller
             'Rekap Presensi Kelas ' . $namaKelas,
             'Periode: ' . $periodeLabel . ' | Guru: ' . auth()->user()->name,
             $rows,
-            array_values($bulan)
+            array_values($bulan),
+            auth()->user()->name ?? '-',
+            'Guru Mata Pelajaran'
         );
         $filename = 'rekap_presensi_' . str_replace(' ', '_', $namaKelas) . '.pdf';
 
