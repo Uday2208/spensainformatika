@@ -53,7 +53,6 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/admin/data-siswa/{id}/reset-password', [AdminController::class, 'resetPasswordSiswa'])->name('admin.siswa.reset-password');
         Route::post('/admin/import-siswa', [AdminController::class, 'importSiswa'])->name('admin.siswa.import');
         Route::get('/admin/export-siswa', [AdminController::class, 'exportSiswa'])->name('admin.siswa.export');
-        Route::get('/admin/laporan', [AdminController::class, 'laporan'])->name('admin.laporan');
 
         // Moderasi Komentar
         Route::get('/admin/kelola-komentar', [AdminController::class, 'kelolaKomentar'])->name('admin.komentar.index');

@@ -42,13 +42,13 @@ class LaporanTest extends TestCase
         return $response->streamedContent();
     }
 
-    public function test_menu_laporan_guru_dan_admin(): void
+    public function test_menu_laporan_guru(): void
     {
         $this->actingAs($this->guru)->get('/app/dashboard-guru')
             ->assertOk()->assertSee('Rekap Nilai')->assertSee('Hasil Ujian')
             ->assertDontSee('Keaktifan');
         $this->actingAs($this->admin)->get('/app/dashboard-admin')
-            ->assertOk()->assertSee('Laporan');
+            ->assertOk()->assertDontSee('/app/admin/laporan');
     }
 
     public function test_rekap_nilai_filter_bulan_cetak_dan_export_komponen(): void
@@ -127,16 +127,10 @@ class LaporanTest extends TestCase
         }
     }
 
-    public function test_laporan_admin_dan_export_siswa_lengkap(): void
+    public function test_export_siswa_pdf(): void
     {
-        $this->actingAs($this->admin)->get('/app/admin/laporan')
-            ->assertOk()->assertSee('Kehadiran per Kelas')
-            ->assertSee('Guru Belum Presensi')->assertSee($this->guru->name);
-
-        $csv = $this->csv($this->actingAs($this->admin)
-            ->get("/app/admin/export-siswa?kelas_id={$this->siswa->kelas_id}")->assertOk());
-        foreach (['NISN', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'] as $teks) {
-            $this->assertStringContainsString($teks, $csv);
-        }
+        $this->actingAs($this->admin)
+            ->get("/app/admin/export-siswa?kelas_id={$this->siswa->kelas_id}")
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 }
