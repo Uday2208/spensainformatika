@@ -13,6 +13,7 @@ class Tugas extends Model
 
     protected $fillable = [
         'guru_id',
+        'periode_id',
         'judul',
         'deskripsi',
         'tipe_target',
@@ -26,6 +27,11 @@ class Tugas extends Model
     protected $casts = [
         'deadline' => 'datetime',
     ];
+
+    public function periode()
+    {
+        return $this->belongsTo(PeriodeAkademik::class, 'periode_id');
+    }
 
     public function guru()
     {

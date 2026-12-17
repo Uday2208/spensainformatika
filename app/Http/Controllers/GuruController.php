@@ -1320,6 +1320,9 @@ class GuruController extends Controller
             'link' => $request->link,
         ];
 
+        if (Schema::hasColumn('tugas', 'periode_id')) {
+            $data['periode_id'] = PeriodeAkademik::aktifId();
+        }
         if ($request->hasFile('file_tugas')) {
             $data['file_tugas'] = \App\Services\FileStorageService::upload($request->file('file_tugas'), 'tugas');
         }
@@ -1391,6 +1394,9 @@ class GuruController extends Controller
             'link' => $request->link,
         ];
 
+        if (Schema::hasColumn('tugas', 'periode_id')) {
+            $data['periode_id'] = PeriodeAkademik::aktifId();
+        }
         if ($request->hasFile('file_tugas')) {
             $data['file_tugas'] = \App\Services\FileStorageService::upload($request->file('file_tugas'), 'tugas');
         }

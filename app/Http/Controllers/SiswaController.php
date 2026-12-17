@@ -49,7 +49,10 @@ class SiswaController extends Controller
         // Cek apakah ada jadwal ujian harian yang sedang aktif untuk kelas siswa
         $ujianAktifCount = 0;
         if ($siswa && $siswa->kelas_id) {
+            $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
             $ujianAktifCount = \App\Models\Ujian::where('status', 'aktif')
+                ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('ujians', 'periode_id'),
+                    fn ($q) => $q->where('periode_id', $periodeAktifId))
                 ->whereHas('kelasList', function($q) use ($siswa) {
                     $q->where('kelas_id', $siswa->kelas_id);
                 })
@@ -102,6 +105,12 @@ class SiswaController extends Controller
                   ->orWhere('deskripsi', 'like', "%{$search}%");
             });
         }
+
+        // Hanya tugas periode aktif (kolom periode_id ditambah migrasi
+        // 2026_12_17_250000; sebelum migrasi jalan, tampilkan seperti lama).
+        $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
+        $query->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('tugas', 'periode_id'),
+            fn ($q) => $q->where('tugas.periode_id', $periodeAktifId));
 
         $tugasList = $query->latest()->paginate(12)->withQueryString();
 
