@@ -18,6 +18,9 @@
             </div>
             <h1 class="text-xl font-black text-slate-800">{{ Auth::user()->name }}</h1>
             <p class="text-xs text-slate-500 font-medium">Buku Presensi Digital Siswa</p>
+            @isset($periodeAktif)
+            <p class="text-[11px] font-bold text-blue-700 mt-1">Periode aktif: {{ $periodeAktif->label() }}</p>
+            @endisset
         </div>
         <div class="bg-blue-50 border border-blue-200 px-4 py-2.5 rounded-xl flex items-center gap-3 w-full md:w-auto">
             <div>

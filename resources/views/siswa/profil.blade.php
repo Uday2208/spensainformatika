@@ -9,6 +9,18 @@
 </div>
 @endif
 
+@if(session('info'))
+<div class="mb-4 flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-2xl shadow-xs">
+    <p class="font-semibold text-sm">{{ session('info') }}</p>
+</div>
+@endif
+
+@if(session('error'))
+<div class="mb-4 flex items-center gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
+    <p class="font-semibold text-sm">{{ session('error') }}</p>
+</div>
+@endif
+
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
     <div class="flex-1">
@@ -95,10 +107,11 @@
             <a href="{{ route('siswa.dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">
                 Kembali ke Dashboard
             </a>
-            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md active:scale-95 transition-all">
+            <button type="submit" id="siswaSimpanBtn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md active:scale-95 transition-all disabled:opacity-60 disabled:cursor-wait">
                 Simpan Perubahan
             </button>
         </div>
+        <p id="siswaProfilKeterangan" class="hidden text-xs font-semibold rounded-xl px-3 py-2 mt-3" role="status" aria-live="polite"></p>
     </form>
 </div>
 
@@ -149,12 +162,32 @@ document.addEventListener('DOMContentLoaded', function() {
     if (profileForm) {
         profileForm.addEventListener('submit', function(e) {
             const usernameInput = document.getElementById('siswaUsernameInput');
+            const keterangan = document.getElementById('siswaProfilKeterangan');
+            const adaPerubahan =
+                (usernameInput && usernameInput.value.trim() !== usernameInput.dataset.usernameAwal) ||
+                document.getElementById('password').value !== '' ||
+                document.getElementById('siswaAvatarInput').files.length > 0;
+            if (!adaPerubahan) {
+                e.preventDefault();
+                keterangan.textContent = 'Tidak ada perubahan data. Isi atau ubah data terlebih dahulu bila ingin menyimpan.';
+                keterangan.className = 'text-xs font-semibold rounded-xl px-3 py-2 mt-3 bg-amber-50 border border-amber-200 text-amber-800';
+                return;
+            }
             if (usernameInput && usernameInput.value.trim() !== usernameInput.dataset.usernameAwal) {
                 const yakin = confirm('Username akan diganti menjadi "' + usernameInput.value.trim() + '". Login berikutnya wajib memakai username baru ini. Catat username baru agar tidak terkunci dari akun dan ujian. Lanjutkan?');
                 if (!yakin) {
                     e.preventDefault();
                     return;
                 }
+            }
+            const simpanBtn = document.getElementById('siswaSimpanBtn');
+            if (simpanBtn) {
+                simpanBtn.disabled = true;
+                simpanBtn.innerText = 'Memproses...';
+            }
+            if (keterangan) {
+                keterangan.textContent = 'Menyimpan data...';
+                keterangan.className = 'text-xs font-semibold rounded-xl px-3 py-2 mt-3 bg-blue-50 border border-blue-200 text-blue-800';
             }
             if (compressedSiswaAvatarBlob) {
                 e.preventDefault();
