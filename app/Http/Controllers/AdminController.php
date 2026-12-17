@@ -553,14 +553,22 @@ class AdminController extends Controller
      */
     public function jalankanPembaruanDatabase()
     {
-        if (Schema::hasTable('periode_akademiks')) {
-            return back()->with('success', 'Database sudah mutakhir, tidak ada pembaruan yang perlu dijalankan.');
-        }
+        // Jalankan HANYA migrasi Desember 2026. Migrasi awal (0001-0006)
+        // tabelnya sudah ada di produksi tetapi tidak tercatat di tabel
+        // migrations, sehingga `migrate` penuh gagal di migrasi pertama
+        // ("table already exists") sebelum mencapai migrasi baru dan
+        // tombol terasa tidak bereaksi. Kedua migrasi ini idempoten.
+        $paths = [
+            'database/migrations/2026_12_17_000000_periode_akademik_master_bab_dan_pemilik_ujian.php',
+            'database/migrations/2026_12_17_100000_indeks_optimasi_laporan.php',
+        ];
         try {
-            Artisan::call('migrate', ['--force' => true]);
+            foreach ($paths as $path) {
+                Artisan::call('migrate', ['--force' => true, '--path' => $path]);
+            }
         } catch (\Throwable $e) {
             Log::error('Pembaruan database dari admin gagal', ['error' => $e->getMessage()]);
-            return back()->withErrors(['pembaruan' => 'Pembaruan database gagal dijalankan. Data tidak diubah. Hubungi pengelola teknis untuk menjalankan migrasi dari server.']);
+            return back()->withErrors(['pembaruan' => 'Pembaruan database gagal: ' . mb_substr($e->getMessage(), 0, 300)]);
         }
         if (!Schema::hasTable('periode_akademiks')) {
             return back()->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode belum terbentuk. Hubungi pengelola teknis.']);
