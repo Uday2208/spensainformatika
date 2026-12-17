@@ -1277,7 +1277,7 @@ class ExportPdfSiswa
     private static function gambar(string $b64, int $w, int $h): string
     {
         $jpg = base64_decode($b64);
-        return '<< /Type /XObject /Subtype /Image /Width 83 /Height 141 /ColorSpace /DeviceRGB '
+        return "<< /Type /XObject /Subtype /Image /Width $w /Height $h /ColorSpace /DeviceRGB "
             . '/BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($jpg) . " >>\nstream\n" . $jpg . "\nendstream";
     }
 
