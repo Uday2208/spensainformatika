@@ -4,33 +4,48 @@ namespace App\Support;
 
 /**
  * Export rekap presensi PDF A4 landscape berkop sekolah.
- * Kolom tanggal = hari aktif (hari yang benar-benar ada presensi),
- * dikelompokkan per bulan; kolom terakhir total H/S/I/A.
+ * Format tabel: No | NISN | Nama | BULAN (nama bulan di atas tanggal
+ * presensi yang kecil) | REKAP H S I A di kanan.
+ * Kolom tanggal = hari aktif (hari yang benar-benar ada presensi).
  */
 class ExportPdfPresensi extends ExportPdfSiswa
 {
     private const LEBAR = 841.89;   // A4 landscape
     private const TINGGI = 595.28;
     private const MARGIN = 36;
-    private const KOLOM_TETAP = 300; // No + NISN + Nama
-    private const KOLOM_TOTAL = 118; // H S I A
+    private const KOLOM_TETAP = 244; // No 26 + NISN 68 + Nama 150
+    private const KOLOM_REKAP = 88;  // H S I A, masing-masing 22
+    private const MAKS_TANGGAL = 48; // tanggal per halaman agar tetap terbaca
 
     /**
      * @param array $rows  [['no','nisn','nama','status'=>['Y-m-d'=>'H'|'S'|'I'|'D'|'A'], 'total'=>['H'=>n,'S'=>n,'I'=>n,'A'=>n]], ...]
      * @param array $bulan [['label'=>'Januari 2027','tanggal'=>['2027-01-05', ...]], ...] hari aktif per bulan
+     * $subjudul diterima demi kompatibilitas pemanggil, tidak ditampilkan.
      */
     public static function buatPresensi(string $judul, string $subjudul, array $rows, array $bulan): string
     {
-        // Satu halaman per bulan (hari aktif bulan itu); total keseluruhan
-        // tampil di halaman terakhir. Tanpa data: satu halaman kosong berkop.
-        $halamanBulan = $bulan ?: [['label' => '', 'tanggal' => []]];
+        // Kelompokkan bulan ke halaman: semua bulan tampil berdampingan
+        // dalam satu tabel, pindah halaman hanya bila tanggal terlalu padat.
+        $setBulan = [];
+        $set = [];
+        $jumlah = 0;
+        foreach ($bulan as $b) {
+            $n = count($b['tanggal'] ?? []);
+            if ($set && $jumlah + $n > self::MAKS_TANGGAL) {
+                $setBulan[] = $set;
+                $set = [];
+                $jumlah = 0;
+            }
+            $set[] = $b;
+            $jumlah += $n;
+        }
+        if ($set || !$setBulan) $setBulan[] = $set;
+
         $pages = [];
-        $perPage = 22;
-        $chunks = array_chunk($rows, $perPage) ?: [[]];
-        foreach ($halamanBulan as $bi => $b) {
-            $terakhir = $bi === count($halamanBulan) - 1;
+        $chunks = array_chunk($rows, 26) ?: [[]];
+        foreach ($setBulan as $si => $set) {
             foreach ($chunks as $ci => $chunk) {
-                $pages[] = self::halamanPresensi($judul, $subjudul, $b, $chunk, $bi === 0 && $ci === 0, $terakhir);
+                $pages[] = self::halamanPresensi($judul, $set, $chunk, $si === 0 && $ci === 0);
             }
         }
 
@@ -67,7 +82,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
         return $pdf . "trailer\n<< /Size $count /Root 1 0 R >>\nstartxref\n$xref\n%%EOF";
     }
 
-    private static function halamanPresensi(string $judul, string $subjudul, array $bulan, array $rows, bool $kop, bool $tampilTotal): string
+    private static function halamanPresensi(string $judul, array $setBulan, array $rows, bool $kop): string
     {
         $kanan = self::LEBAR - self::MARGIN;
         $c = '';
@@ -84,60 +99,83 @@ class ExportPdfPresensi extends ExportPdfSiswa
             $y -= 98;
         }
         $c .= self::teksTengahL(strtoupper($judul), $y, 13, true);
-        $y -= 16;
-        if ($subjudul !== '') {
-            $c .= self::teksTengahL($subjudul, $y, 10, false);
-            $y -= 16;
-        }
-        if (($bulan['label'] ?? '') !== '') {
-            $c .= self::teksTengahL('Bulan ' . $bulan['label'], $y, 11, true);
-            $y -= 8;
-        }
-        $y -= 10;
+        $y -= 14;
 
-        $tanggal = $bulan['tanggal'] ?? [];
-        $lebarTanggal = ($kanan - ($tampilTotal ? self::KOLOM_TOTAL : 0)) - (self::MARGIN + self::KOLOM_TETAP);
-        $wTgl = $tanggal ? max(13, $lebarTanggal / count($tanggal)) : 0;
+        // Semua tanggal hari aktif dari bulan-bulan di halaman ini.
+        $tanggal = [];
+        foreach ($setBulan as $b) {
+            foreach ($b['tanggal'] ?? [] as $t) $tanggal[] = $t;
+        }
+        $xTanggal = self::MARGIN + self::KOLOM_TETAP;
+        $xRekap = $kanan - self::KOLOM_REKAP;
+        $wTgl = $tanggal ? ($xRekap - $xTanggal) / count($tanggal) : 0;
+        $fontTgl = $wTgl >= 16 ? 8 : ($wTgl >= 11 ? 7 : 6);
 
         // Batas kolom: No | NISN | Nama | tanggal... | H S I A
-        $x = [self::MARGIN, self::MARGIN + 30, self::MARGIN + 105, self::MARGIN + self::KOLOM_TETAP];
-        foreach ($tanggal as $i => $_) $x[] = $x[3] + $wTgl * ($i + 1);
-        if ($tampilTotal) {
-            $xt = $kanan - self::KOLOM_TOTAL;
-            foreach ([30, 59, 88] as $d) $x[] = $xt + $d;
-            $x[] = $kanan;
-        }
-        $headers = ['No', 'NISN', 'Nama Siswa'];
-        foreach ($tanggal as $t) $headers[] = (string) (int) substr($t, 8, 2);
-        if ($tampilTotal) $headers = array_merge($headers, ['H', 'S', 'I', 'A']);
+        $x = [self::MARGIN, self::MARGIN + 26, self::MARGIN + 94, $xTanggal];
+        foreach ($tanggal as $i => $_) $x[] = $xTanggal + $wTgl * ($i + 1);
+        foreach ([22, 44, 66] as $d) $x[] = $xRekap + $d;
+        $x[] = $kanan;
 
-        $tinggiHeader = 20;
+        // Header tiga baris: BULAN/REKAP, nama bulan, tanggal kecil.
+        $h1 = 15; $h2 = 15; $h3 = 14;
+        $tinggiHeader = $h1 + $h2 + $h3;
         $c .= "0.09 0.23 0.39 rg " . self::MARGIN . " " . ($y - $tinggiHeader) . " " . ($kanan - self::MARGIN) . " $tinggiHeader re f 0 g\n";
-        foreach ($headers as $i => $h) {
-            $c .= self::teks($h, $x[$i], $x[$i + 1], $y - 14, 9, true, true, true);
+        $c .= self::teks('No', $x[0], $x[1], $y - $h1 - $h2 - 10, 8.5, true, true, true);
+        $c .= self::teks('NISN', $x[1], $x[2], $y - $h1 - $h2 - 10, 8.5, true, true, true);
+        $c .= self::teks('Nama Siswa', $x[2], $x[3], $y - $h1 - $h2 - 10, 8.5, true, true, true);
+        if ($tanggal) $c .= self::teks('BULAN', $xTanggal, $xRekap, $y - 11, 9, true, true, true);
+        $c .= self::teks('REKAP', $xRekap, $kanan, $y - 11, 9, true, true, true);
+        // Baris 2: nama bulan membentang selebar tanggalnya
+        $xi = $xTanggal;
+        foreach ($setBulan as $b) {
+            $n = count($b['tanggal'] ?? []);
+            if (!$n) continue;
+            $label = strtoupper($b['label'] ?? '');
+            $c .= self::teks($label, $xi, $xi + $wTgl * $n, $y - $h1 - 11, $wTgl * $n >= 70 ? 8.5 : 7, true, true, true);
+            $xi += $wTgl * $n;
         }
+        // Baris 3: tanggal kecil + H S I A
+        foreach ($tanggal as $i => $t) {
+            $c .= self::teks((string) (int) substr($t, 8, 2), $x[3 + $i], $x[4 + $i], $y - $h1 - $h2 - 10, $fontTgl, true, true, true);
+        }
+        foreach (['H', 'S', 'I', 'A'] as $i => $k) {
+            $c .= self::teks($k, $xRekap + 22 * $i, $xRekap + 22 * ($i + 1), $y - $h1 - $h2 - 10, 8.5, true, true, true);
+        }
+        $c .= "1 1 1 RG 0.5 w " . self::MARGIN . " " . ($y - $h1) . " m $kanan " . ($y - $h1) . " l S\n";
+        $c .= "$xTanggal " . ($y - $h1 - $h2) . " m $xRekap " . ($y - $h1 - $h2) . " l S\n";
+        $c .= "0 G 0.5 w\n";
         $y -= $tinggiHeader;
 
         if (!$rows) {
             $c .= self::teks('Belum ada data presensi.', self::MARGIN, $kanan, $y - 16, 10, false, true, false);
             return $c;
         }
+        $pemisahBulan = [];
+        $akum = 0;
+        foreach ($setBulan as $b) {
+            $akum += count($b['tanggal'] ?? []);
+            if ($akum > 0 && $akum < count($tanggal)) $pemisahBulan[] = $xTanggal + $wTgl * $akum;
+        }
         foreach ($rows as $r) {
-            $h = 16;
+            $h = 13.5;
             $c .= "0.5 w " . self::MARGIN . " " . ($y - $h) . " " . ($kanan - self::MARGIN) . " $h re S\n";
             foreach ($x as $xx) $c .= "$xx $y m $xx " . ($y - $h) . " l S\n";
+            foreach ($pemisahBulan as $xx) {
+                $c .= "0.85 0.1 0.1 RG 1.6 w $xx $y m $xx " . ($y - $h) . " l S 0 G 0.5 w\n";
+            }
             $vals = [(string) $r['no'], (string) $r['nisn'], (string) $r['nama']];
             foreach ($tanggal as $t) $vals[] = $r['status'][$t] ?? '-';
-            if ($tampilTotal) {
-                foreach (['H', 'S', 'I', 'A'] as $k) $vals[] = (string) ($r['total'][$k] ?? 0);
-            }
+            foreach (['H', 'S', 'I', 'A'] as $k) $vals[] = (string) ($r['total'][$k] ?? 0);
             foreach ($vals as $i => $val) {
-                $c .= self::teks($val, $x[$i], $x[$i + 1], $y - 12, 8.5, $i >= count($vals) - ($tampilTotal ? 4 : 0) && $tampilTotal, $i !== 2, false);
+                $isRekap = $i >= count($vals) - 4;
+                $isTanggal = $i >= 3 && !$isRekap;
+                $c .= self::teks($val, $x[$i], $x[$i + 1], $y - 10, $isTanggal ? $fontTgl + 0.5 : 8, $isRekap, $i !== 2, false);
             }
             $y -= $h;
         }
-        $c .= self::teks('H = Hadir, S = Sakit, I = Izin, D = Dispen, A = Alpha, - = tidak ada presensi pada hari itu. Total H/S/I/A dihitung dari hari yang ada presensinya.',
-            self::MARGIN, $kanan, $y - 16, 8, false, false, false);
+        $c .= self::teks('H = Hadir, S = Sakit, I = Izin, D = Dispen, A = Alpha, - = tidak ada presensi pada hari itu.',
+            self::MARGIN, $kanan, $y - 14, 8, false, false, false);
         return $c;
     }
 
