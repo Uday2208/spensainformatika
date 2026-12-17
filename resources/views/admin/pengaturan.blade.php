@@ -296,7 +296,7 @@
     </div>
 
     {{-- CARD PERIODE AKADEMIK --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div id="tahun-ajaran" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-base">Tahun Ajaran &amp; Semester</h3>
             <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
@@ -305,10 +305,39 @@
         <div class="mx-6 mt-6 bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl">
             <p class="font-bold text-sm">Database belum diperbarui</p>
             <p class="text-xs mt-1 leading-relaxed">Kode terbaru sudah terpasang, tetapi tabel tahun ajaran dan semester belum dibuat di database. Pengaturan lain di halaman ini tetap bisa dipakai. Tekan tombol di bawah satu kali untuk membuat tabelnya; data yang sudah ada tidak dihapus dan tidak diubah isinya.</p>
-            <form action="{{ route('admin.pembaruan-database') }}" method="POST" class="mt-3" onsubmit="return confirm('Jalankan pembaruan database sekarang? Proses ini membuat tabel tahun ajaran dan semester. Data lama tidak dihapus.')">
+            @error('pembaruan')
+            <p class="mt-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold p-3 rounded-xl">{{ $message }}</p>
+            @enderror
+            {{-- Konfirmasi dua klik inline, BUKAN confirm() native: dialog
+                 native yang ditutup/ditolak otomatis membatalkan submit
+                 tanpa umpan balik, tombol terasa tidak bereaksi. --}}
+            <form id="form-pembaruan-database" action="{{ route('admin.pembaruan-database') }}" method="POST" class="mt-3">
                 @csrf
-                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl">Jalankan Pembaruan Database</button>
+                <button type="submit" id="btn-pembaruan-database" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl">Jalankan Pembaruan Database</button>
+                <p id="hint-pembaruan-database" class="hidden text-xs font-semibold text-amber-900 mt-2">Klik sekali lagi untuk menjalankan. Tabel tahun ajaran dan semester dibuat; data lama tidak dihapus.</p>
             </form>
+            <script>
+            (function () {
+                var form = document.getElementById('form-pembaruan-database');
+                var btn = document.getElementById('btn-pembaruan-database');
+                var hint = document.getElementById('hint-pembaruan-database');
+                var armed = false, sent = false;
+                form.addEventListener('submit', function (e) {
+                    if (sent) { e.preventDefault(); return; }
+                    if (!armed) {
+                        e.preventDefault();
+                        armed = true;
+                        btn.textContent = 'Ya, Jalankan Sekarang';
+                        hint.classList.remove('hidden');
+                        return;
+                    }
+                    sent = true;
+                    btn.disabled = true;
+                    btn.textContent = 'Memproses pembaruan...';
+                    hint.textContent = 'Sedang membuat tabel. Jangan tutup halaman ini.';
+                });
+            })();
+            </script>
         </div>
         @else
         <form action="{{ route('admin.periode.store') }}" method="POST" class="p-6 flex flex-col sm:flex-row gap-3 items-end">

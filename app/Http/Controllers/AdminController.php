@@ -562,18 +562,26 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_000000_periode_akademik_master_bab_dan_pemilik_ujian.php',
             'database/migrations/2026_12_17_100000_indeks_optimasi_laporan.php',
         ];
+        // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
+        // dekat tombol, bukan hanya flash di puncak halaman.
+        $kembali = redirect()->to(route('admin.pengaturan') . '#tahun-ajaran');
         try {
             foreach ($paths as $path) {
-                Artisan::call('migrate', ['--force' => true, '--path' => $path]);
+                $exit = Artisan::call('migrate', ['--force' => true, '--path' => $path, '--realpath' => false]);
+                $output = trim(Artisan::output());
+                Log::info('Pembaruan database dari admin', ['path' => $path, 'exit' => $exit, 'output' => mb_substr($output, 0, 500)]);
+                if ($exit !== 0) {
+                    return $kembali->withErrors(['pembaruan' => 'Pembaruan database gagal (' . basename($path) . '): ' . mb_substr($output !== '' ? $output : 'exit code ' . $exit, 0, 300)]);
+                }
             }
         } catch (\Throwable $e) {
             Log::error('Pembaruan database dari admin gagal', ['error' => $e->getMessage()]);
-            return back()->withErrors(['pembaruan' => 'Pembaruan database gagal: ' . mb_substr($e->getMessage(), 0, 300)]);
+            return $kembali->withErrors(['pembaruan' => 'Pembaruan database gagal: ' . mb_substr($e->getMessage(), 0, 300)]);
         }
         if (!Schema::hasTable('periode_akademiks')) {
-            return back()->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode belum terbentuk. Hubungi pengelola teknis.']);
+            return $kembali->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode belum terbentuk. Hubungi pengelola teknis.']);
         }
-        return back()->with('success', 'Pembaruan database berhasil. Tahun ajaran dan semester sekarang bisa diatur di halaman ini.');
+        return $kembali->with('success', 'Pembaruan database berhasil. Tahun ajaran dan semester sekarang bisa diatur di halaman ini.');
     }
 
     /** Buat/aktifkan tahun ajaran + semester. Data lama tidak dipindah. */
