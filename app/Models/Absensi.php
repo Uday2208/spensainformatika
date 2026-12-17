@@ -13,6 +13,7 @@ class Absensi extends Model
         'siswa_id',
         'tanggal',
         'status',
+        'periode_id',
     ];
 
     public function siswa()

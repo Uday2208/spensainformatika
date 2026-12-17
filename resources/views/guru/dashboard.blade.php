@@ -137,13 +137,6 @@
                 </div>
             </a>
 
-            <a href="{{ url('/app/penilaian-harian') }}" class="flex flex-col p-3 border border-slate-200 rounded-xl hover:bg-blue-50 hover:border-blue-300 transition-colors group">
-                <div class="w-7 h-7 bg-blue-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-blue-500 transition-colors">
-                    <svg class="w-4 h-4 text-blue-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <h4 class="font-bold text-xs text-slate-800">Nilai Keaktifan</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">Penilaian harian</p>
-            </a>
 
             <a href="{{ url('/app/ujian') }}" class="flex flex-col p-3 border border-slate-200 rounded-xl hover:bg-indigo-50 hover:border-indigo-300 transition-colors group">
                 <div class="w-7 h-7 bg-indigo-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-indigo-500 transition-colors">

@@ -143,6 +143,10 @@
  </div>
 
 
+ @php $periodeAktifLayout = \App\Models\PeriodeAkademik::aktif(); @endphp
+ @if($periodeAktifLayout)
+ <p class="px-3 mb-3 text-xs text-blue-200">Tahun Ajaran {{ $periodeAktifLayout->tahun_ajaran }}<br>Semester {{ ucfirst($periodeAktifLayout->semester) }}</p>
+ @endif
  <!-- Presensi & Akademik -->
  <div>
  <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Presensi & Akademik</p>
@@ -150,10 +154,6 @@
  <a href="{{ url('/app/absensi') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/absensi') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#e0a83c] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                         Input Presensi
- </a>
- <a href="{{ url('/app/penilaian-harian') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/penilaian-harian') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#e0a83c] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
- <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Input Nilai Keaktifan
  </a>
  <a href="{{ url('/app/nilai') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/nilai') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#e0a83c] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -215,9 +215,6 @@
  <div x-show="openLaporan" x-collapse class="pl-11 pr-3 py-1 space-y-1">
  <a href="{{ url('/app/rekap-absensi') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/rekap-absensi*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
                                 Rekap Presensi
- </a>
- <a href="{{ url('/app/rekap-keaktifan') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/rekap-keaktifan*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
-                                Rekap Nilai Keaktifan
  </a>
  <a href="{{ url('/app/rekap-jurnal') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/rekap-jurnal*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
                                 Rekap Jurnal Mengajar

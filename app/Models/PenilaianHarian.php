@@ -15,7 +15,8 @@ class PenilaianHarian extends Model
         'tanggal',
         'pertemuan',
         'nilai',
-        'catatan'
+        'catatan',
+        'periode_id'
     ];
 
     public function siswa()

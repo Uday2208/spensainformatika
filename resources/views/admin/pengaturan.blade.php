@@ -296,5 +296,33 @@
 
     </div>
 
+    {{-- CARD PERIODE AKADEMIK --}}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100">
+            <h3 class="font-bold text-slate-800 text-base">Tahun Ajaran &amp; Semester</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
+        </div>
+        <form action="{{ route('admin.periode.store') }}" method="POST" class="p-6 flex flex-col sm:flex-row gap-3 items-end">
+            @csrf
+            <div class="flex-1 w-full">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Tahun Ajaran</label>
+                <input type="text" name="tahun_ajaran" value="{{ old('tahun_ajaran', $periode_aktif?->tahun_ajaran) }}" placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
+            </div>
+            <div class="flex-1 w-full">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Semester</label>
+                <select name="semester" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
+                    <option value="ganjil" {{ ($periode_aktif?->semester ?? 'ganjil') === 'ganjil' ? 'selected' : '' }}>Ganjil</option>
+                    <option value="genap" {{ ($periode_aktif?->semester ?? '') === 'genap' ? 'selected' : '' }}>Genap</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Jadikan Periode Aktif</button>
+        </form>
+        @if(!empty($daftar_periode) && $daftar_periode->count())
+        <div class="px-6 pb-6 text-xs text-slate-500">
+            Periode tersimpan: {{ $daftar_periode->map(fn($per) => $per->label() . ($per->is_aktif ? ' (aktif)' : ''))->implode(', ') }}
+        </div>
+        @endif
+    </div>
+
 </div>
 @endsection

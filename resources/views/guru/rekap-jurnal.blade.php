@@ -19,6 +19,12 @@
         <form action="{{ url('/app/rekap-jurnal') }}" method="GET" class="flex flex-col sm:flex-row items-end gap-3 w-full md:max-w-md">
             <div class="flex-1 w-full">
                 <label class="block text-xs font-semibold text-slate-500 mb-1">Filter Berdasarkan Kelas</label>
+                <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer mb-2" onchange="this.form.submit()">
+                    <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
+                    @foreach($daftar_periode ?? [] as $per)
+                        <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
+                    @endforeach
+                </select>
                 <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer" onchange="this.form.submit()">
                     <option value="">-- Semua Kelas --</option>
                     @foreach($kelas as $k)
@@ -32,7 +38,7 @@
         </form>
 
         <div class="flex items-center gap-2 w-full md:w-auto no-print">
-            <a href="{{ route('guru.rekap-jurnal.export', ['kelas_id' => $kelas_id]) }}" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 py-1.5 rounded-lg">
+            <a href="{{ route('guru.rekap-jurnal.export', ['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua']) }}" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 py-1.5 rounded-lg">
                 <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                 Export CSV
             </a>

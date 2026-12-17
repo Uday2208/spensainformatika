@@ -17,6 +17,8 @@ use App\Models\PenilaianHarian;
 use App\Models\JurnalMengajar;
 use App\Models\Ujian;
 use App\Models\HasilUjian;
+use App\Models\PeriodeAkademik;
+use App\Models\Bab;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
@@ -32,6 +34,38 @@ class GuruController extends Controller
         return \Illuminate\Support\Facades\Auth::user()->kelasMengajar()->orderBy('nama_kelas', 'asc')->get();
     }
 
+    protected function kelasIdsGuru(): array
+    {
+        return $this->getKelasGuru()->pluck('id')->map(fn ($i) => (int) $i)->all();
+    }
+
+    protected function assertKelasAmpuan($kelasId): void
+    {
+        if (!in_array((int) $kelasId, $this->kelasIdsGuru(), true)) {
+            abort(403, 'Kelas ini bukan kelas ampuan Anda.');
+        }
+    }
+
+    /** Semua siswa pada daftar harus dari kelas ampuan guru login. */
+    protected function assertSiswaAmpuan(array $siswaIds): void
+    {
+        $siswaIds = array_values(array_unique(array_map('intval', $siswaIds)));
+        if (empty($siswaIds)) return;
+        $valid = Siswa::whereIn('id', $siswaIds)
+            ->whereIn('kelas_id', $this->kelasIdsGuru())->count();
+        if ($valid !== count($siswaIds)) {
+            abort(403, 'Ada siswa di luar kelas ampuan Anda.');
+        }
+    }
+
+    protected function periodeFilter(Request $request): ?int
+    {
+        $v = $request->input('periode_id');
+        if ($v === 'semua') return null;
+        if ($v) return (int) $v;
+        return PeriodeAkademik::aktifId();
+    }
+
     public function dashboard()
     {
         $kelasGuru = $this->getKelasGuru();
@@ -42,6 +76,7 @@ class GuruController extends Controller
         $today = now()->toDateString();
         
         $agregasiHariIni = Absensi::where('tanggal', $today)
+            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->selectRaw('count(*) as total, 
                          sum(case when status = "hadir" then 1 else 0 end) as hadir,
                          sum(case when status = "sakit" then 1 else 0 end) as sakit,
@@ -59,6 +94,7 @@ class GuruController extends Controller
         $startDate = now()->subDays(6)->toDateString();
         
         $agregasi7Hari = Absensi::whereBetween('tanggal', [$startDate, $today])
+            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->selectRaw('tanggal, count(*) as total, sum(case when status = "hadir" then 1 else 0 end) as hadir')
             ->groupBy('tanggal')
             ->get()
@@ -84,7 +120,7 @@ class GuruController extends Controller
             'hadirHariIni', 'sakitHariIni', 'izinHariIni', 'alphaHariIni',
             'sudahDiabsen',
             'chartLabels', 'chartData'
-        ));
+        ) + ['periodeAktif' => PeriodeAkademik::aktif()]);
     }
 
     public function absensi(Request $request)
@@ -121,7 +157,9 @@ class GuruController extends Controller
         $request->validate([
             'tanggal' => 'required|date',
             'absensi' => 'required|array',
+            'absensi.*' => 'required|in:hadir,sakit,izin,alpha,dispen',
         ]);
+        $this->assertSiswaAmpuan(array_keys($request->absensi));
 
         $upsertData = [];
         $now = now();
@@ -131,6 +169,7 @@ class GuruController extends Controller
                 'siswa_id' => $siswa_id,
                 'tanggal' => $request->tanggal,
                 'status' => $status,
+                'periode_id' => PeriodeAkademik::aktifId(),
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
@@ -140,7 +179,7 @@ class GuruController extends Controller
             Absensi::upsert(
                 $upsertData,
                 ['siswa_id', 'tanggal'],
-                ['status', 'updated_at']
+                ['status', 'periode_id', 'updated_at']
             );
         }
 
@@ -157,13 +196,14 @@ class GuruController extends Controller
         $tanggal = $request->tanggal_hapus;
         $kelas_id = $request->kelas_id_hapus;
 
-        $query = Absensi::where('tanggal', $tanggal);
-        
         if ($kelas_id !== 'all') {
-            $query->whereHas('siswa', function($q) use ($kelas_id) {
-                $q->where('kelas_id', $kelas_id);
-            });
+            $this->assertKelasAmpuan($kelas_id);
         }
+        $query = Absensi::where('tanggal', $tanggal)
+            ->whereHas('siswa', function ($q) use ($kelas_id) {
+                // 'all' berarti semua kelas ampuan guru ini, bukan semua kelas sekolah.
+                $q->whereIn('kelas_id', $kelas_id === 'all' ? $this->kelasIdsGuru() : [(int) $kelas_id]);
+            });
 
         $count = $query->count();
         $query->delete();
@@ -246,6 +286,9 @@ class GuruController extends Controller
             'nilai' => 'required|array',
         ]);
 
+        $this->assertKelasAmpuan($request->kelas_id);
+        $this->assertSiswaAmpuan(array_keys($request->nilai));
+
         \Illuminate\Support\Facades\DB::beginTransaction();
 
         try {
@@ -259,6 +302,7 @@ class GuruController extends Controller
                         'kelas_id' => $request->kelas_id,
                         'pertemuan' => $request->pertemuan,
                         'nilai' => $nilai,
+                        'periode_id' => PeriodeAkademik::aktifId(),
                         'catatan' => $request->catatan[$siswa_id] ?? null,
                     ]
                 );
@@ -288,6 +332,7 @@ class GuruController extends Controller
 
         if ($id && $id !== 'new') {
             $ph = PenilaianHarian::findOrFail($id);
+            $this->assertSiswaAmpuan([$ph->siswa_id]);
             $ph->update([
                 'nilai' => $request->nilai,
                 'catatan' => $request->catatan,
@@ -296,6 +341,8 @@ class GuruController extends Controller
             if ($request->filled('pertemuan')) $ph->pertemuan = $request->pertemuan;
             $ph->save();
         } else {
+            $this->assertSiswaAmpuan([$request->siswa_id]);
+            if ($request->kelas_id) $this->assertKelasAmpuan($request->kelas_id);
             $ph = PenilaianHarian::updateOrCreate(
                 [
                     'siswa_id' => $request->siswa_id,
@@ -327,6 +374,7 @@ class GuruController extends Controller
     public function destroyPenilaianHarianSingle($id)
     {
         $ph = PenilaianHarian::findOrFail($id);
+        $this->assertSiswaAmpuan([$ph->siswa_id]);
         $ph->delete();
 
         return back()->with('success', 'Data log keaktifan berhasil dihapus!');
@@ -414,6 +462,7 @@ class GuruController extends Controller
             return back()->withErrors(['Pilih kelas terlebih dahulu untuk mengekspor rekap keaktifan!']);
         }
 
+        $this->assertKelasAmpuan($kelas_id);
         $kelas = Kelas::findOrFail($kelas_id);
         $daftarPertemuan = PenilaianHarian::where('kelas_id', $kelas_id)
             ->select('pertemuan', DB::raw('MIN(tanggal) as tanggal'))
@@ -504,6 +553,8 @@ class GuruController extends Controller
     {
         $kelas = $this->getKelasGuru();
         $kelas_id = request('kelas_id');
+        $periode_id = $this->periodeFilter(request());
+        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
 
         if ($kelas_id && !$kelas->contains('id', $kelas_id)) {
             $kelas_id = null;
@@ -512,6 +563,7 @@ class GuruController extends Controller
         if ($kelas_id) {
             $siswas = Siswa::with('kelas', 'nilais')->where('kelas_id', $kelas_id)->get();
             $riwayat_nilai = Nilai::with(['siswa.user', 'siswa.kelas'])
+                ->when($periode_id, fn ($q) => $q->where('periode_id', $periode_id))
                 ->whereHas('siswa', function ($q) use ($kelas_id) {
                     $q->where('kelas_id', $kelas_id);
                 })
@@ -535,17 +587,11 @@ class GuruController extends Controller
             $s->rata_harian = round((float)($rataHarianAll[$s->id] ?? 80), 1);
         }
 
-        // Fetch unique bab from both Nilai and Ujian for filter datalist
-        $babNilai = Nilai::select('bab')->pluck('bab');
-        $babUjian = Schema::hasTable('ujians') ? Ujian::select('bab')->pluck('bab') : collect([]);
-        
-        $daftar_bab = $babNilai
-            ->concat($babUjian)
-            ->filter()
-            ->unique()
-            ->values();
+        // Daftar bab dari master bab (relasi pasti ujian <-> nilai).
+        $daftar_bab = Bab::orderBy('nama')->pluck('nama');
         
         $babSudahAdaPerKelas = Nilai::join('siswas', 'nilais.siswa_id', '=', 'siswas.id')
+            ->when($periode_id, fn ($q) => $q->where('nilais.periode_id', $periode_id))
             ->select('siswas.kelas_id', 'nilais.bab')
             ->distinct()
             ->get()
@@ -556,65 +602,50 @@ class GuruController extends Controller
         $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
         $kkm = $kkmSetting ? $kkmSetting->value : 75;
 
-        return view('guru.nilai', compact('kelas', 'siswas', 'riwayat_nilai', 'daftar_bab', 'kkm', 'babSudahAdaPerKelas'));
+        return view('guru.nilai', compact('kelas', 'siswas', 'riwayat_nilai', 'daftar_bab', 'kkm', 'babSudahAdaPerKelas', 'daftar_periode', 'periode_id'));
     }
 
     public function getRataUjian(Request $request)
     {
-        $bab = trim($request->bab ?? '');
+        $babNama = trim($request->bab ?? '');
+        $bab = Bab::cari($babNama);
+        $siswaAmpuan = Siswa::whereIn('kelas_id', $this->kelasIdsGuru())->pluck('id');
 
-        // Fetch from hasil_ujians with flexible matching (bab, lowercase, contains, or judul)
-        $rataFromUjian = [];
-        if (Schema::hasTable('hasil_ujians') && Schema::hasTable('ujians')) {
-            $queryUjian = DB::table('hasil_ujians')
+        if ($babNama !== '' && !$bab) {
+            // Bab tidak ada di master: jangan tebak, beri peringatan ke guru.
+            return response()->json([
+                '_peringatan' => 'Bab "' . $babNama . '" belum ada di master bab, nilai ulangan tidak ditarik. Pilih nama bab yang sama persis dengan bab ujian.',
+            ]);
+        }
+
+        $rata = [];
+        if ($bab) {
+            $rata = DB::table('hasil_ujians')
                 ->join('ujians', 'hasil_ujians.ujian_id', '=', 'ujians.id')
-                ->whereIn('hasil_ujians.status', ['selesai', 'dinilai', 'mengerjakan']);
-
-            if ($bab !== '') {
-                $queryUjian->where(function($q) use ($bab) {
-                    $q->where('ujians.bab', $bab)
-                      ->orWhere(DB::raw('LOWER(ujians.bab)'), strtolower($bab))
-                      ->orWhere('ujians.bab', 'LIKE', '%' . $bab . '%')
-                      ->orWhere('ujians.judul', 'LIKE', '%' . $bab . '%');
-                });
-            }
-
-            $rataFromUjian = $queryUjian
+                ->where('ujians.bab_id', $bab->id)
+                ->whereIn('hasil_ujians.siswa_id', $siswaAmpuan)
+                ->whereIn('hasil_ujians.status', ['selesai', 'dinilai', 'mengerjakan'])
                 ->groupBy('hasil_ujians.siswa_id')
                 ->select('hasil_ujians.siswa_id', DB::raw('AVG(hasil_ujians.nilai_akhir) as rata_nilai'))
                 ->pluck('rata_nilai', 'siswa_id')
                 ->toArray();
 
-            // If empty and $bab was provided, try fetching without bab filter as fallback
-            if (empty($rataFromUjian)) {
-                $rataFromUjian = DB::table('hasil_ujians')
-                    ->groupBy('siswa_id')
-                    ->select('siswa_id', DB::raw('AVG(nilai_akhir) as rata_nilai'))
-                    ->pluck('rata_nilai', 'siswa_id')
-                    ->toArray();
+            if (empty($rata)) {
+                $rata = DB::table('nilais')
+                    ->where('bab_id', $bab->id)
+                    ->whereIn('siswa_id', $siswaAmpuan)
+                    ->whereNotNull('ulangan')->where('ulangan', '>', 0)
+                    ->pluck('ulangan', 'siswa_id')->toArray();
             }
         }
 
-        // Fetch fallback from nilais.ulangan
-        $queryNilais = DB::table('nilais')
-            ->whereNotNull('ulangan')
-            ->where('ulangan', '>', 0);
-
-        if ($bab !== '') {
-            $queryNilais->where(function($q) use ($bab) {
-                $q->where('bab', $bab)
-                  ->orWhere(DB::raw('LOWER(bab)'), strtolower($bab))
-                  ->orWhere('bab', 'LIKE', '%' . $bab . '%');
-            });
+        if ($bab && empty($rata)) {
+            return response()->json([
+                '_peringatan' => 'Belum ada nilai ulangan untuk bab "' . $bab->nama . '". Nilai ulangan tidak ditarik dari bab lain.',
+            ]);
         }
 
-        $rataFromNilais = $queryNilais->pluck('ulangan', 'siswa_id')->toArray();
-
-        // Merge results giving priority to hasil_ujians
-        $merged = array_replace($rataFromNilais, $rataFromUjian);
-        $formatted = collect($merged)->map(fn($val) => round((float)$val, 2));
-
-        return response()->json($formatted);
+        return response()->json(collect($rata)->map(fn ($v) => round((float) $v, 2)));
     }
 
     public function storeNilai(Request $request)
@@ -642,12 +673,16 @@ class GuruController extends Controller
         }
 
         $siswaIds = array_keys($request->nilai);
+        $this->assertSiswaAmpuan($siswaIds);
         $babReq = trim($request->bab);
+        $babMaster = Bab::resolve($babReq);
+        $periodeId = PeriodeAkademik::aktifId();
         $isForceUpdate = $request->boolean('force_update') || $request->input('mode') === 'update';
 
         // Check if grades already exist for this class and bab
         $sudahAda = Nilai::whereIn('siswa_id', $siswaIds)
-            ->where('bab', $babReq)
+            ->where('bab_id', $babMaster?->id)
+            ->where('periode_id', $periodeId)
             ->exists();
 
         if ($sudahAda && !$isForceUpdate) {
@@ -672,14 +707,7 @@ class GuruController extends Controller
                 ->whereIn('hasil_ujians.siswa_id', $siswaIds)
                 ->whereIn('hasil_ujians.status', ['selesai', 'dinilai']);
 
-            if ($babReq !== '') {
-                $queryUlangan->where(function($q) use ($babReq) {
-                    $q->where('ujians.bab', $babReq)
-                      ->orWhere(DB::raw('LOWER(ujians.bab)'), strtolower($babReq))
-                      ->orWhere('ujians.bab', 'LIKE', '%' . $babReq . '%')
-                      ->orWhere('ujians.judul', 'LIKE', '%' . $babReq . '%');
-                });
-            }
+            $queryUlangan->where('ujians.bab_id', $babMaster?->id);
 
             $rataUlanganMap = $queryUlangan
                 ->groupBy('hasil_ujians.siswa_id')
@@ -690,7 +718,8 @@ class GuruController extends Controller
 
         // Pre-fetch existing nilai fallback
         $existingNilaiMap = \App\Models\Nilai::whereIn('siswa_id', $siswaIds)
-            ->where('bab', $request->bab)
+            ->where('bab_id', $babMaster?->id)
+            ->where('periode_id', $periodeId)
             ->pluck('ulangan', 'siswa_id')
             ->toArray();
 
@@ -735,7 +764,9 @@ class GuruController extends Controller
 
             $upsertData[] = [
                 'siswa_id' => $siswa_id,
-                'bab' => $request->bab,
+                'bab' => $babMaster?->nama ?? $babReq,
+                'bab_id' => $babMaster?->id,
+                'periode_id' => $periodeId,
                 'tugas' => round($tugas, 2),
                 'quiz' => round($quiz, 2),
                 'proyek' => round($proyek, 2),
@@ -749,8 +780,8 @@ class GuruController extends Controller
         if (!empty($upsertData)) {
             \App\Models\Nilai::upsert(
                 $upsertData,
-                ['siswa_id', 'bab'], // requires unique index nilais_siswa_id_bab_unique
-                ['tugas', 'quiz', 'proyek', 'ulangan', 'nilai_akhir', 'updated_at']
+                ['siswa_id', 'bab', 'periode_id'],
+                ['bab_id', 'tugas', 'quiz', 'proyek', 'ulangan', 'nilai_akhir', 'updated_at']
             );
         }
 
@@ -786,7 +817,9 @@ class GuruController extends Controller
         }
 
         $nilai = Nilai::findOrFail($id);
-        
+        $this->assertSiswaAmpuan([$nilai->siswa_id]);
+        $babMaster = Bab::resolve(trim($request->bab));
+
         if ($p_harian_raw > 0) {
             if ($request->has('harian') && $request->harian !== null && $request->harian !== '') {
                 $rata_harian = (float)$request->harian;
@@ -801,20 +834,11 @@ class GuruController extends Controller
             if ($request->has('ulangan') && $request->ulangan !== null && $request->ulangan !== '') {
                 $rata_ulangan = (float)$request->ulangan;
             } else {
-                $babReq = trim($request->bab);
                 $queryUlangan = DB::table('hasil_ujians')
                     ->join('ujians', 'hasil_ujians.ujian_id', '=', 'ujians.id')
                     ->where('hasil_ujians.siswa_id', $nilai->siswa_id)
+                    ->where('ujians.bab_id', $babMaster?->id)
                     ->whereIn('hasil_ujians.status', ['selesai', 'dinilai']);
-
-                if ($babReq !== '') {
-                    $queryUlangan->where(function($q) use ($babReq) {
-                        $q->where('ujians.bab', $babReq)
-                          ->orWhere(DB::raw('LOWER(ujians.bab)'), strtolower($babReq))
-                          ->orWhere('ujians.bab', 'LIKE', '%' . $babReq . '%')
-                          ->orWhere('ujians.judul', 'LIKE', '%' . $babReq . '%');
-                    });
-                }
 
                 $rata_ulangan = $queryUlangan->avg('hasil_ujians.nilai_akhir');
 
@@ -839,7 +863,8 @@ class GuruController extends Controller
         $nilai_akhir = round($totalNilaiBobot / $totalBobotAktif, 2);
 
         $nilai->update([
-            'bab' => $request->bab,
+            'bab' => $babMaster?->nama ?? trim($request->bab),
+            'bab_id' => $babMaster?->id,
             'tugas' => round($tugas, 2),
             'quiz' => round($quiz, 2),
             'proyek' => round($proyek, 2),
@@ -852,7 +877,9 @@ class GuruController extends Controller
 
     public function destroyNilai($id)
     {
-        Nilai::findOrFail($id)->delete();
+        $nilai = Nilai::findOrFail($id);
+        $this->assertSiswaAmpuan([$nilai->siswa_id]);
+        $nilai->delete();
         return back()->with('success', 'Data nilai berhasil dihapus!');
     }
 
@@ -863,9 +890,15 @@ class GuruController extends Controller
             return back()->withErrors(['Pilih kelas terlebih dahulu untuk mengekspor nilai!']);
         }
 
+        $this->assertKelasAmpuan($kelas_id);
         $kelas = Kelas::findOrFail($kelas_id);
-        $siswas = Siswa::where('kelas_id', $kelas_id)->with(['user', 'nilais'])->get();
-        $daftarBab = Nilai::whereIn('siswa_id', $siswas->pluck('id'))->pluck('bab')->unique()->values()->all();
+        $periode_id = $this->periodeFilter($request);
+        $siswas = Siswa::where('kelas_id', $kelas_id)->with(['user', 'nilais' => function ($q) use ($periode_id) {
+            if ($periode_id) $q->where('periode_id', $periode_id);
+        }])->get();
+        $daftarBab = Nilai::whereIn('siswa_id', $siswas->pluck('id'))
+            ->when($periode_id, fn ($q) => $q->where('periode_id', $periode_id))
+            ->pluck('bab')->unique()->values()->all();
 
         $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
         $kkm = $kkmSetting ? (float)$kkmSetting->value : 75.0;
@@ -914,10 +947,12 @@ class GuruController extends Controller
         ]);
 
         $bab = trim($request->bab);
-        $deletedCount = Nilai::where(function($q) use ($bab) {
-            $q->where('bab', $bab)
-              ->orWhere(DB::raw('LOWER(bab)'), strtolower($bab));
-        })->delete();
+        $babMaster = Bab::cari($bab);
+        // Hanya nilai siswa kelas ampuan guru ini yang terhapus.
+        $deletedCount = Nilai::where('bab_id', $babMaster?->id)
+            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $this->kelasIdsGuru()))
+            ->when($this->periodeFilter($request), fn ($q, $pid) => $q->where('periode_id', $pid))
+            ->delete();
 
         if ($deletedCount > 0) {
             return back()->with('success', "Berhasil menghapus $deletedCount data nilai untuk Materi/Bab: '$bab'!");
@@ -930,6 +965,8 @@ class GuruController extends Controller
     {
         $kelas = $this->getKelasGuru();
         $kelas_id = $request->kelas_id;
+        $periode_id = $this->periodeFilter($request);
+        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
 
         if ($kelas_id && !$kelas->contains('id', $kelas_id)) {
             $kelas_id = null;
@@ -939,6 +976,7 @@ class GuruController extends Controller
             try {
                 $query = JurnalMengajar::with('kelas')
                     ->where('kelas_id', $kelas_id)
+                    ->when($periode_id, fn ($q) => $q->where('periode_id', $periode_id))
                     ->orderBy('tanggal', 'desc')
                     ->orderBy('pertemuan', 'desc');
                 
@@ -950,7 +988,7 @@ class GuruController extends Controller
             $jurnals = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 20);
         }
 
-        return view('guru.rekap-jurnal', compact('kelas', 'kelas_id', 'jurnals'));
+        return view('guru.rekap-jurnal', compact('kelas', 'kelas_id', 'jurnals', 'daftar_periode', 'periode_id'));
     }
 
     /**
@@ -963,7 +1001,7 @@ class GuruController extends Controller
 
         if ($pertemuan === '') {
             // Ambil daftar riwayat template unik seluruh pertemuan yang pernah diisi
-            $templates = JurnalMengajar::with('kelas')
+            $templates = JurnalMengajar::with('kelas')->whereIn('kelas_id', $this->kelasIdsGuru())
                 ->select('pertemuan', 'materi', 'tujuan_pembelajaran', 'kegiatan', 'tindak_lanjut', 'kelas_id', 'tanggal')
                 ->orderBy('tanggal', 'desc')
                 ->get()
@@ -977,7 +1015,7 @@ class GuruController extends Controller
         }
 
         // Cari data pertemuan spesifik terakhir dari kelas mana pun
-        $query = JurnalMengajar::with('kelas')->where('pertemuan', $pertemuan);
+        $query = JurnalMengajar::with('kelas')->whereIn('kelas_id', $this->kelasIdsGuru())->where('pertemuan', $pertemuan);
         
         if ($excludeKelasId) {
             $query->orderByRaw("CASE WHEN kelas_id != ? THEN 0 ELSE 1 END", [$excludeKelasId]);
@@ -1013,8 +1051,11 @@ class GuruController extends Controller
             'tindak_lanjut' => 'nullable|string',
         ]);
 
+        $this->assertKelasAmpuan($request->kelas_id);
+
         try {
             $dataToSave = [
+                'periode_id' => PeriodeAkademik::aktifId(),
                 'materi' => $request->materi,
                 'tujuan_pembelajaran' => $request->tujuan_pembelajaran,
                 'kegiatan' => $request->kegiatan,
@@ -1044,6 +1085,10 @@ class GuruController extends Controller
     public function destroyJurnal($id)
     {
         $jurnal = JurnalMengajar::findOrFail($id);
+        $this->assertKelasAmpuan($jurnal->kelas_id);
+        if ($jurnal->guru_id && (int) $jurnal->guru_id !== (int) auth()->id()) {
+            abort(403, 'Jurnal ini milik guru lain.');
+        }
         $jurnal->delete();
 
         return back()->with('success', 'Jurnal mengajar berhasil dihapus!');
@@ -1052,7 +1097,11 @@ class GuruController extends Controller
     public function exportRekapJurnal(Request $request)
     {
         $kelas_id = $request->kelas_id;
-        $query = JurnalMengajar::with('kelas')->orderBy('tanggal', 'asc')->orderBy('pertemuan', 'asc');
+        if ($kelas_id) $this->assertKelasAmpuan($kelas_id);
+        $query = JurnalMengajar::with('kelas')
+            ->whereIn('kelas_id', $this->kelasIdsGuru())
+            ->when($this->periodeFilter($request), fn ($q, $pid) => $q->where('periode_id', $pid))
+            ->orderBy('tanggal', 'asc')->orderBy('pertemuan', 'asc');
         
         $filename_part = "semua_kelas";
         if ($kelas_id) {
@@ -1103,6 +1152,8 @@ class GuruController extends Controller
         $kelas = $this->getKelasGuru();
         $kelas_id = $request->kelas_id;
         $nama_siswa = $request->nama_siswa;
+        $periode_id = $this->periodeFilter($request);
+        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
 
         if ($kelas_id && !$kelas->contains('id', $kelas_id)) {
             $kelas_id = null;
@@ -1111,16 +1162,21 @@ class GuruController extends Controller
         if (!$kelas_id && !$nama_siswa) {
             $siswas = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 35);
             $stats = null;
-            return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'nama_siswa', 'siswas', 'stats'));
+            return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id'));
         }
         
+        $cnt = fn ($status) => function ($q) use ($status, $periode_id) {
+            $q->where('status', $status);
+            if ($periode_id) $q->where('periode_id', $periode_id);
+        };
         $query = Siswa::with('user', 'kelas')
+            ->whereIn('kelas_id', $this->kelasIdsGuru())
             ->withCount([
-                'absensis as hadir_count' => function ($q) { $q->where('status', 'hadir'); },
-                'absensis as sakit_count' => function ($q) { $q->where('status', 'sakit'); },
-                'absensis as izin_count' => function ($q) { $q->where('status', 'izin'); },
-                'absensis as dispen_count' => function ($q) { $q->where('status', 'dispen'); },
-                'absensis as alpha_count' => function ($q) { $q->where('status', 'alpha'); }
+                'absensis as hadir_count' => $cnt('hadir'),
+                'absensis as sakit_count' => $cnt('sakit'),
+                'absensis as izin_count' => $cnt('izin'),
+                'absensis as dispen_count' => $cnt('dispen'),
+                'absensis as alpha_count' => $cnt('alpha'),
             ]);
         
         if ($kelas_id) {
@@ -1157,21 +1213,28 @@ class GuruController extends Controller
         
         $siswas = $query->paginate(35)->withQueryString();
 
-        return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'nama_siswa', 'siswas', 'stats'));
+        return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id'));
     }
 
     public function exportRekapAbsensi(Request $request)
     {
         $kelas_id = $request->kelas_id;
+        if ($kelas_id) $this->assertKelasAmpuan($kelas_id);
         $nama_siswa = $request->nama_siswa;
+        $periode_id = $this->periodeFilter($request);
+        $cnt = fn ($status) => function ($q) use ($status, $periode_id) {
+            $q->where('status', $status);
+            if ($periode_id) $q->where('periode_id', $periode_id);
+        };
         
         $query = Siswa::with('user')
+            ->whereIn('kelas_id', $this->kelasIdsGuru())
             ->withCount([
-                'absensis as hadir_count' => function ($q) { $q->where('status', 'hadir'); },
-                'absensis as sakit_count' => function ($q) { $q->where('status', 'sakit'); },
-                'absensis as izin_count' => function ($q) { $q->where('status', 'izin'); },
-                'absensis as dispen_count' => function ($q) { $q->where('status', 'dispen'); },
-                'absensis as alpha_count' => function ($q) { $q->where('status', 'alpha'); }
+                'absensis as hadir_count' => $cnt('hadir'),
+                'absensis as sakit_count' => $cnt('sakit'),
+                'absensis as izin_count' => $cnt('izin'),
+                'absensis as dispen_count' => $cnt('dispen'),
+                'absensis as alpha_count' => $cnt('alpha'),
             ]);
             
         $filename_part = "semua";
@@ -1226,7 +1289,8 @@ class GuruController extends Controller
         $siswa = Siswa::with(['user', 'kelas', 'absensis' => function($q) {
             $q->orderBy('tanggal', 'desc');
         }])->findOrFail($id);
-        
+        $this->assertKelasAmpuan($siswa->kelas_id);
+
         return view('guru.rekap-absensi-detail', compact('siswa'));
     }
 
@@ -1235,6 +1299,7 @@ class GuruController extends Controller
         $siswa = Siswa::with(['user', 'absensis' => function($q) {
             $q->orderBy('tanggal', 'desc');
         }])->findOrFail($id);
+        $this->assertKelasAmpuan($siswa->kelas_id);
 
         $filename = "rekap_detail_" . str_replace(' ', '_', $siswa->user->name ?? $siswa->nis) . ".csv";
         $headers = array(
@@ -1305,6 +1370,8 @@ class GuruController extends Controller
             'file_tugas.mimes' => 'Format berkas harus berupa PDF, Word, Excel, PPT, Zip, RAR, atau Gambar.',
         ]);
 
+        foreach ($request->kelas_ids as $kid) $this->assertKelasAmpuan($kid);
+
         $data = [
             'guru_id' => auth()->id(),
             'judul' => $request->judul,
@@ -1372,6 +1439,7 @@ class GuruController extends Controller
             'file_tugas.mimes' => 'Format berkas harus berupa PDF, Word, Excel, PPT, Zip, RAR, atau Gambar.',
         ]);
 
+        $this->assertSiswaAmpuan($request->siswa_ids);
         $firstSiswa = Siswa::find($request->siswa_ids[0]);
 
         $data = [

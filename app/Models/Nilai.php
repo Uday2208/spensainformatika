@@ -17,6 +17,8 @@ class Nilai extends Model
         'proyek',
         'ulangan',
         'nilai_akhir',
+        'bab_id',
+        'periode_id',
     ];
 
     public function siswa()

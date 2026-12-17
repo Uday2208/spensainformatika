@@ -117,7 +117,7 @@
                 <!-- Bobot Persentase dengan Ceklis Dinamis -->
                 <div class="flex space-x-2 bg-blue-50 p-1.5 rounded border border-blue-100">
                     <div class="flex flex-col items-center">
-                        <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan Penilaian Harian">
+                        <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan komponen nilai harian">
                             <input type="checkbox" x-model="useHarian" @change="if(!useHarian) { pHarian = 0; } else if(pHarian <= 0) { pHarian = 20; }" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
                             <span class="text-[10px] font-bold text-blue-800">Harian (%)</span>
                         </label>
@@ -361,6 +361,15 @@
             </div>
             
             <div class="w-full md:w-auto flex items-center gap-2">
+                <form method="GET" action="{{ url('/app/nilai') }}" class="flex items-center gap-2">
+                    @if(request('kelas_id'))<input type="hidden" name="kelas_id" value="{{ request('kelas_id') }}">@endif
+                    <select name="periode_id" onchange="this.form.submit()" class="input-compact bg-slate-50 cursor-pointer" title="Periode">
+                        <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
+                        @foreach($daftar_periode ?? [] as $per)
+                            <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
+                        @endforeach
+                    </select>
+                </form>
                 <select id="filterRekapKelas" onchange="filterRekap()" class="input-compact bg-slate-50 w-full md:w-48 cursor-pointer">
                     <option value="all">Semua Kelas</option>
                     @foreach($kelas as $k)
@@ -458,7 +467,7 @@
                 
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-xs font-semibold text-blue-800 mb-1">Harian / Keaktifan</label>
+                        <label class="block text-xs font-semibold text-blue-800 mb-1">Harian</label>
                         <input type="number" name="harian" x-model.number="editData.harian" min="0" max="100" class="input-compact w-full bg-blue-50/60 text-center font-bold text-blue-900 border-blue-200" placeholder="80">
                     </div>
                     <div class="col-span-2 sm:col-span-1">
@@ -621,7 +630,9 @@
                     }
                 });
 
-                if (showToast) {
+                if (data && data._peringatan) {
+                    alert(data._peringatan);
+                } else if (showToast) {
                     if (foundCount > 0) {
                         alert(`Berhasil menarik nilai ulangan! Ditemukan ${foundCount} siswa yang memiliki nilai ujian.`);
                     } else {
@@ -865,7 +876,7 @@
             alert('Silakan pilih salah satu kelas spesifik pada dropdown filter untuk mengekspor rekap nilai.');
             return;
         }
-        window.location.href = "{{ url('/app/nilai/export') }}?kelas_id=" + selectedKelas;
+        window.location.href = "{{ url('/app/nilai/export') }}?kelas_id=" + selectedKelas + "&periode_id={{ $periode_id ?? 'semua' }}";
     }
 </script>
 @endsection
