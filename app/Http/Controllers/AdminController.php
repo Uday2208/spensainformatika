@@ -14,6 +14,8 @@ use App\Models\Setting;
 use App\Models\Komentar;
 use App\Models\PeriodeAkademik;
 use App\Models\Artikel;
+use App\Models\WaliKelas;
+use App\Models\HariLibur;
 use App\Services\FileStorageService;
 use App\Services\NisnService;
 use Illuminate\Support\Facades\Hash;
@@ -188,8 +190,51 @@ class AdminController extends Controller
     // ==========================================
     public function dataKelas()
     {
-        $kelas = Kelas::all();
-        return view('admin.data-kelas', compact('kelas'));
+        $kelas = Kelas::withCount('siswas')->orderBy('nama_kelas')->get();
+        $gurus = User::where('role', 'guru')->orderBy('name')->get();
+        $waliTabelAda = Schema::hasTable('wali_kelas');
+        $waliAktif = $waliTabelAda
+            ? WaliKelas::with('guru')->where('is_aktif', true)->get()->keyBy('kelas_id')
+            : collect();
+        $hariLibur = Schema::hasTable('hari_liburs')
+            ? HariLibur::orderByDesc('tanggal')->limit(60)->get() : collect();
+        return view('admin.data-kelas', compact('kelas', 'gurus', 'waliAktif', 'waliTabelAda', 'hariLibur'));
+    }
+
+    /** Admin menetapkan/menonaktifkan wali kelas (satu kelas satu wali per periode). */
+    public function updateWaliKelas(Request $request, $id)
+    {
+        if (!Schema::hasTable('wali_kelas')) {
+            return back()->withErrors(['wali' => 'Database belum diperbarui. Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
+        }
+        $kelas = Kelas::findOrFail($id);
+        $request->validate(['guru_id' => 'nullable|integer|exists:users,id']);
+        $pid = PeriodeAkademik::aktifId();
+        if (!$request->filled('guru_id')) {
+            WaliKelas::where('kelas_id', $kelas->id)->update(['is_aktif' => false]);
+            return back()->with('success', "Menu Wali Kelas {$kelas->nama_kelas} dinonaktifkan.");
+        }
+        $guru = User::where('id', $request->guru_id)->where('role', 'guru')->first();
+        if (!$guru) return back()->withErrors(['wali' => 'Pilihan bukan akun guru.']);
+        WaliKelas::updateOrCreate(
+            ['kelas_id' => $kelas->id, 'periode_id' => $pid],
+            ['guru_id' => $guru->id, 'is_aktif' => true]
+        );
+        return back()->with('success', "{$guru->name} diaktifkan sebagai Wali Kelas {$kelas->nama_kelas}. Menu Wali Kelas kini muncul di akun guru tersebut.");
+    }
+
+    public function storeHariLibur(Request $request)
+    {
+        if (!Schema::hasTable('hari_liburs')) return back()->withErrors(['libur' => 'Database belum diperbarui.']);
+        $request->validate(['tanggal' => 'required|date', 'keterangan' => 'nullable|string|max:150']);
+        HariLibur::updateOrCreate(['tanggal' => $request->tanggal], ['keterangan' => $request->keterangan]);
+        return back()->with('success', 'Hari libur ditambahkan; tanggal itu tidak tampil di kehadiran Wali Kelas.');
+    }
+
+    public function destroyHariLibur($id)
+    {
+        if (Schema::hasTable('hari_liburs')) HariLibur::whereKey($id)->delete();
+        return back()->with('success', 'Hari libur dihapus.');
     }
 
     public function storeKelas(Request $request)
@@ -549,7 +594,8 @@ class AdminController extends Controller
             Log::error('Pengaturan: gagal memeriksa sisa password NISN', ['error' => $e->getMessage()]);
         }
         $jk_kolom_ada = Schema::hasTable('siswas') && Schema::hasColumn('siswas', 'jenis_kelamin');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $wali_tabel_ada = Schema::hasTable('wali_kelas');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn'));
     }
 
@@ -572,6 +618,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_210000_perbaiki_isi_nisn.php',
             'database/migrations/2026_12_17_220000_password_nisn_bertahap.php',
             'database/migrations/2026_12_17_230000_struktur_data_siswa_jk_ttl.php',
+            'database/migrations/2026_12_17_240000_wali_kelas_dan_hari_libur.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
