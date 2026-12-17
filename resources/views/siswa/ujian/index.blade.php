@@ -101,13 +101,9 @@
                 </div>
                 
                 <div>
-                    @if($r->status === 'selesai')
-                    <span class="inline-block px-2 py-1 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-lg border border-amber-200">Koreksi</span>
-                    @else
                     <a href="{{ route('siswa.ujian.hasil', $r->ujian_id) }}" class="inline-block px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition-colors shadow-sm whitespace-nowrap">
-                        Lihat Nilai
+                        Bukti Selesai
                     </a>
-                    @endif
                 </div>
             </div>
             @empty

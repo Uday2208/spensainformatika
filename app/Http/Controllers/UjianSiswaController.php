@@ -390,7 +390,7 @@ class UjianSiswaController extends Controller
     }
 
     /**
-     * Halaman hasil ujian siswa (hanya skor akhir, tidak ada detail jawaban)
+     * Halaman bukti selesai ujian siswa (tanpa tampilan nilai)
      */
     public function hasil($id)
     {
@@ -412,10 +412,7 @@ class UjianSiswaController extends Controller
             return redirect()->route('siswa.ujian.index');
         }
 
-        // Ambil KKM dari settings
-        $kkm = \App\Models\Setting::where('key', 'kkm_nilai')->value('value') ?? 75;
-
-        return view('siswa.ujian.hasil', compact('ujian', 'hasil', 'kkm'));
+        return view('siswa.ujian.hasil', compact('ujian', 'hasil'));
     }
 
     /**

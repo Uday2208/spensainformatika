@@ -19,13 +19,7 @@ class SiswaController extends Controller
         // Load the student data along with their attendance and grades
         $siswa = Auth::user()->siswa()->with(['kelas'])->first();
         
-        $absensis = collect([]);
-        $nilais = collect([]);
-        $penilaianHarians = collect([]);
-        $rekapAbsensiMingguan = [];
-        
         if ($siswa) {
-            $nilais = $siswa->nilais()->get();
 
             // SQL Agregasi Absensi
             $agregasiAbsensi = $siswa->absensis()
@@ -43,21 +37,11 @@ class SiswaController extends Controller
             $izin = (int)($agregasiAbsensi->izin ?? 0);
             $dispen = (int)($agregasiAbsensi->dispen ?? 0);
             $alpha = (int)($agregasiAbsensi->alpha ?? 0);
-
-            // SQL Agregasi Penilaian Harian
-            $agregasiPH = $siswa->penilaianHarians()
-                ->selectRaw('count(*) as total, avg(nilai) as rata')
-                ->first();
-            $rataKeaktifan = ($agregasiPH && $agregasiPH->total > 0) ? (float)$agregasiPH->rata : 80;
         } else {
             $totalAbsen = $hadir = $sakit = $izin = $dispen = $alpha = 0;
-            $rataKeaktifan = 80;
         }
 
         $persentaseHadir = $totalAbsen > 0 ? (($hadir + $dispen) / $totalAbsen) * 100 : 0;
-
-        $kkmSetting = \App\Models\Setting::where('key', 'kkm_nilai')->first();
-        $kkm = $kkmSetting ? $kkmSetting->value : 75;
 
         // Cek apakah ada jadwal ujian harian yang sedang aktif untuk kelas siswa
         $ujianAktifCount = 0;
@@ -73,9 +57,9 @@ class SiswaController extends Controller
         }
 
         return view('siswa.dashboard', compact(
-            'siswa', 'nilais', 'kkm',
+            'siswa',
             'totalAbsen', 'hadir', 'sakit', 'izin', 'dispen', 'alpha',
-            'persentaseHadir', 'rataKeaktifan', 'ujianAktifCount'
+            'persentaseHadir', 'ujianAktifCount'
         ));
     }
 
@@ -274,12 +258,6 @@ class SiswaController extends Controller
             ->orderBy('tanggal', 'desc')
             ->paginate(15);
 
-        // Fetch meeting & notes mapping from penilaian_harians or absensis
-        $phMap = DB::table('penilaian_harians')
-            ->where('siswa_id', $siswa->id)
-            ->get()
-            ->keyBy(fn($item) => \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d'));
-
-        return view('siswa.kehadiran', compact('siswa', 'rekap', 'absensis', 'phMap'));
+        return view('siswa.kehadiran', compact('siswa', 'rekap', 'absensis'));
     }
 }
