@@ -13,6 +13,7 @@ class Komentar extends Model
         'siswa_id',
         'isi_komentar',
         'is_anonim',
+        'status',
     ];
 
     public function siswa()

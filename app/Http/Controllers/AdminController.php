@@ -643,7 +643,8 @@ class AdminController extends Controller
         $mode_essay_kolom_ada = Schema::hasTable('soals') && Schema::hasColumn('soals', 'mode_essay');
         $rubrik_essay_kolom_ada = Schema::hasTable('soals') && Schema::hasColumn('soals', 'poin_wajib');
         $tahap2_ada = Schema::hasTable('audit_logs') && Schema::hasColumn('absensis', 'sumber') && Schema::hasColumn('siswas', 'deleted_at');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $moderasi_komentar_ada = Schema::hasTable('komentars') && Schema::hasColumn('komentars', 'status');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
 
@@ -672,6 +673,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_270000_mode_essay_pada_soal.php',
             'database/migrations/2026_12_17_280000_rubrik_kunci_essay_pada_soal.php',
             'database/migrations/2026_12_17_290000_pisah_presensi_soft_delete_audit_log.php',
+            'database/migrations/2026_12_17_300000_moderasi_komentar.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
@@ -829,6 +831,41 @@ class AdminController extends Controller
     {
         Komentar::findOrFail($id)->delete();
         return back()->with('success', 'Komentar siswa berhasil dihapus!');
+    }
+
+    public function moderasiKomentar($id, $status)
+    {
+        abort_unless(in_array($status, ['disetujui', 'ditolak', 'menunggu'], true), 404);
+        abort_unless(Schema::hasColumn('komentars', 'status'), 404);
+        $komentar = Komentar::findOrFail($id);
+        $komentar->update(['status' => $status]);
+        Audit::catat('moderasi_komentar', 'komentars', $komentar->id, 'Komentar ' . $status);
+        return back()->with('success', 'Komentar ' . $status . '.');
+    }
+
+    /** Unduh backup logis seluruh tabel penting (JSON terkompresi). */
+    public function unduhBackupDatabase()
+    {
+        Audit::catat('unduh_backup_database', null, null, 'Admin mengunduh backup database');
+        $nama = 'backup-spensainformatika-' . now()->format('Ymd-His') . '.json.gz';
+        return response()->streamDownload(function () {
+            $gz = gzopen('php://output', 'wb9');
+            $kecuali = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens'];
+            $tabel = DB::connection()->getDriverName() === 'sqlite'
+                ? collect(DB::select("SELECT name FROM sqlite_master WHERE type='table'"))->pluck('name')
+                : collect(DB::select('SHOW TABLES'))->map(fn ($r) => array_values((array) $r)[0]);
+            $tabel = $tabel
+                ->reject(fn ($t) => in_array($t, $kecuali, true))->values();
+            gzwrite($gz, json_encode(['dibuat_pada' => now()->toIso8601String(), 'tabel' => $tabel->all()]) . "\n");
+            foreach ($tabel as $t) {
+                DB::table($t)->orderBy(DB::raw('1'))->chunk(500, function ($rows) use ($gz, $t) {
+                    foreach ($rows as $row) {
+                        gzwrite($gz, json_encode(['tabel' => $t, 'baris' => $row]) . "\n");
+                    }
+                });
+            }
+            gzclose($gz);
+        }, $nama, ['Content-Type' => 'application/gzip']);
     }
 
     // ==========================================

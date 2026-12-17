@@ -14,6 +14,7 @@ class PublicController extends Controller
         $limit = $limitSetting ? (int)$limitSetting->value : 50;
 
         $komentars = Komentar::with('siswa.user')
+            ->when(\Illuminate\Support\Facades\Schema::hasColumn('komentars', 'status'), fn ($q) => $q->where('status', 'disetujui'))
             ->latest()
             ->take($limit)
             ->get();

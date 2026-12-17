@@ -63,6 +63,8 @@ Route::prefix('app')->middleware('auth')->group(function () {
         // Moderasi Komentar
         Route::get('/admin/kelola-komentar', [AdminController::class, 'kelolaKomentar'])->name('admin.komentar.index');
         Route::delete('/admin/komentar/{id}', [AdminController::class, 'destroyKomentar'])->name('admin.komentar.destroy');
+        Route::post('/admin/komentar/{id}/moderasi/{status}', [AdminController::class, 'moderasiKomentar'])->name('admin.komentar.moderasi');
+        Route::get('/admin/backup-database', [AdminController::class, 'unduhBackupDatabase'])->name('admin.backup-database');
 
         // Artikel Web
         Route::get('/admin/artikel', [AdminController::class, 'artikel'])->name('admin.artikel.index');

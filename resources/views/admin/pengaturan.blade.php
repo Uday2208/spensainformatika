@@ -325,6 +325,7 @@
     <div id="tahun-ajaran" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-base">Tahun Ajaran &amp; Semester</h3>
+            <a href="{{ route('admin.backup-database') }}" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#173a63] text-white text-sm font-bold rounded-xl">Unduh Backup Database</a>
             <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
         </div>
         @if($pembaruan_perlu ?? !($periode_tabel_ada ?? true))
