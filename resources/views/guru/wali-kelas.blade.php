@@ -15,6 +15,64 @@
     </div>
 </div>
 
+@if(session('success'))
+<div class="bg-green-50 border border-green-200 text-green-800 rounded p-3 mb-4 text-sm font-semibold">{{ session('success') }}</div>
+@endif
+@if($errors->any())
+<div class="bg-red-50 border border-red-200 text-red-800 rounded p-3 mb-4 text-sm">{{ $errors->first() }}</div>
+@endif
+
+<div class="bg-white rounded border border-slate-200 shadow-sm p-4 mb-4">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <div>
+            <h3 class="font-bold text-slate-700 text-sm">Input Presensi Harian — Kelas {{ $wali->kelas->nama_kelas ?? '-' }}</h3>
+            <p class="text-xs text-slate-500">{{ $tanggalLabel }} · {{ $siswas->count() }} siswa
+                @if(count($statusTersimpan)) · <span class="text-green-700 font-semibold">sudah terisi {{ count($statusTersimpan) }} siswa, bisa diubah</span>@else · belum terisi @endif
+            </p>
+            @if($keteranganLibur)<p class="text-xs text-amber-700 font-semibold mt-1">{{ $keteranganLibur }} — presensi tetap bisa disimpan bila ada kegiatan.</p>@endif
+        </div>
+        <form method="GET" action="{{ url('/app/wali-kelas') }}" class="flex items-end gap-2">
+            <label class="text-xs font-semibold text-slate-600">Tanggal
+                <input type="date" name="tanggal" value="{{ $tanggalPresensi }}" class="block border border-slate-300 rounded px-2 min-h-[44px] text-sm">
+            </label>
+            <button type="submit" class="btn-compact bg-white border border-slate-300 min-h-[44px] px-3">Lihat Tanggal</button>
+        </form>
+    </div>
+    <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}">
+        @csrf
+        <input type="hidden" name="tanggal" value="{{ $tanggalPresensi }}">
+        <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" onclick="semuaHadirWali()" class="btn-compact bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold min-h-[44px] px-3">Semua Hadir</button>
+            <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-4">Simpan Presensi</button>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
+            <thead><tr><th class="w-10 text-center">No</th><th>Nama Siswa</th><th class="text-center w-48">Status Kehadiran</th><th class="text-center w-24">Data</th></tr></thead>
+            <tbody>
+            @foreach($siswas as $i => $siswa)
+            @php $st = $statusTersimpan[$siswa->id] ?? 'hadir'; $ada = isset($statusTersimpan[$siswa->id]); @endphp
+            <tr class="hover:bg-slate-50">
+                <td class="text-center">{{ $i + 1 }}</td>
+                <td class="font-semibold">{{ $siswa->user->name ?? '-' }}</td>
+                <td>
+                    <select name="absensi[{{ $siswa->id }}]" class="presensi-wali-select w-full text-sm font-semibold bg-white border border-slate-300 rounded px-2 min-h-[44px]">
+                        <option value="hadir" {{ $st === 'hadir' ? 'selected' : '' }}>Hadir</option>
+                        <option value="sakit" {{ $st === 'sakit' ? 'selected' : '' }}>Sakit</option>
+                        <option value="izin" {{ $st === 'izin' ? 'selected' : '' }}>Izin</option>
+                        <option value="dispen" {{ $st === 'dispen' ? 'selected' : '' }}>Dispen</option>
+                        <option value="alpha" {{ $st === 'alpha' ? 'selected' : '' }}>Alpha</option>
+                    </select>
+                </td>
+                <td class="text-center text-xs">{{ $ada ? 'Terisi' : '— Kosong' }}</td>
+            </tr>
+            @endforeach
+            </tbody></table></div>
+        <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-4 mt-3 w-full sm:w-auto">Simpan Presensi {{ $tanggalLabel }}</button>
+    </form>
+</div>
+<script>
+function semuaHadirWali() { document.querySelectorAll('.presensi-wali-select').forEach(s => s.value = 'hadir'); }
+</script>
+
 @if($hariIni)
 <div class="bg-white rounded border border-slate-200 shadow-sm p-4 mb-4">
     <h3 class="font-bold text-slate-700 text-sm mb-2">Hari ini — {{ $hariIni['label'] }}</h3>

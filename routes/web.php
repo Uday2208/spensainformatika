@@ -103,6 +103,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::delete('/nilai/{id}', [GuruController::class, 'destroyNilai']);
         Route::delete('/nilai-by-bab', [GuruController::class, 'destroyNilaiByBab'])->name('guru.nilai.destroy-by-bab');
         Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
+        Route::post('/wali-kelas/presensi', [GuruController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
         Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');
         Route::get('/rekap-absensi', [GuruController::class, 'rekapAbsensi']);
         Route::get('/rekap-absensi/export', [GuruController::class, 'exportRekapAbsensi']);
