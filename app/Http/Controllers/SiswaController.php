@@ -22,7 +22,10 @@ class SiswaController extends Controller
         if ($siswa) {
 
             // SQL Agregasi Absensi
+            $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
             $agregasiAbsensi = $siswa->absensis()
+                ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('absensis', 'periode_id'),
+                    fn ($q) => $q->where('periode_id', $periodeAktifId))
                 ->selectRaw('count(*) as total,
                              sum(case when status = "hadir" then 1 else 0 end) as hadir,
                              sum(case when status = "sakit" then 1 else 0 end) as sakit,
@@ -167,6 +170,13 @@ class SiswaController extends Controller
             'password_confirmation.required_with' => 'Konfirmasi kata sandi baru wajib diisi.',
         ]);
 
+        // Tidak ada yang diubah: username sama, kata sandi kosong, tanpa foto baru.
+        if ($request->username === $user->username
+            && !$request->filled('password')
+            && !$request->hasFile('avatar')) {
+            return back()->with('info', 'Tidak ada perubahan data. Isi atau ubah data terlebih dahulu bila ingin menyimpan.');
+        }
+
         $dataToUpdate = [
             'username' => $request->username,
         ];
@@ -189,14 +199,18 @@ class SiswaController extends Controller
             }
         }
 
-        $user->update($dataToUpdate);
+        try {
+            $user->update($dataToUpdate);
+        } catch (\Exception $e) {
+            return back()->with('error', 'Data gagal tersimpan. Silakan coba lagi.');
+        }
 
         // Hapus avatar lama SETELAH data baru berhasil tersimpan
         if ($oldAvatar && !str_starts_with($oldAvatar, 'data:image') && !str_starts_with($oldAvatar, 'http')) {
             \App\Services\FileStorageService::delete($oldAvatar, 'avatars');
         }
 
-        return back()->with('success', 'Profil berhasil diperbarui!');
+        return back()->with('success', 'Data berhasil tersimpan.');
     }
 
     public function storeKomentar(Request $request)
@@ -241,9 +255,15 @@ class SiswaController extends Controller
             return redirect('/app/dashboard-siswa')->withErrors(['Data siswa tidak ditemukan.']);
         }
 
+        // Hanya data kehadiran periode aktif yang ditampilkan.
+        $periodeAktif = \App\Models\PeriodeAkademik::aktif();
+        $periodeAktifId = $periodeAktif?->id;
+        $filterPeriode = $periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('absensis', 'periode_id');
+
         // Single optimized aggregation query to get rekap counts
         $rekapQuery = DB::table('absensis')
             ->where('siswa_id', $siswa->id)
+            ->when($filterPeriode, fn ($q) => $q->where('periode_id', $periodeAktifId))
             ->select('status', DB::raw('COUNT(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status')
@@ -266,9 +286,10 @@ class SiswaController extends Controller
 
         // Paginated attendance list sorted by date descending (latest first)
         $absensis = $siswa->absensis()
+            ->when($filterPeriode, fn ($q) => $q->where('periode_id', $periodeAktifId))
             ->orderBy('tanggal', 'desc')
             ->paginate(15);
 
-        return view('siswa.kehadiran', compact('siswa', 'rekap', 'absensis'));
+        return view('siswa.kehadiran', compact('siswa', 'rekap', 'absensis', 'periodeAktif'));
     }
 }
