@@ -43,7 +43,16 @@
     </div>
 </div>
 
-@if(empty($kelas_id))
+@if($soalEssay->count() === 0)
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
+        <h3 class="text-base font-bold text-amber-900 mb-1">Essay Dikerjakan Manual di Buku Siswa</h3>
+        <p class="text-xs sm:text-sm text-amber-800 max-w-lg mx-auto leading-relaxed">
+            Semua soal essay pada ujian ini dipilih manual, jadi koreksi essay di sistem tidak aktif.
+            Periksa jawaban siswa langsung di buku. Finalisasi nilai tidak menunggu koreksi essay.
+        </p>
+        <a href="{{ route('guru.hasil.show', $ujian->id) }}" class="inline-block mt-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2 px-4 rounded-xl border border-slate-200">← Kembali ke Hasil</a>
+    </div>
+@elseif(empty($kelas_id))
     <!-- TAMPILAN KOSONG / BELUM PILIH KELAS (Menghemat Beban Server & Browser) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-8 sm:p-12 text-center">
         <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100 shadow-xs">

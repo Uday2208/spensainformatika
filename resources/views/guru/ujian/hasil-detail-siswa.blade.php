@@ -52,7 +52,7 @@
             <!-- Form dan Wrapper Nilai -->
             @php
                 $bobotPg = $ujian->soalPg()->sum('bobot');
-                $bobotEssay = $ujian->soalEssay()->sum('bobot');
+                $bobotEssay = $ujian->soalEssayOtomatis()->sum('bobot');
                 $totalBobot = $bobotPg + $bobotEssay;
             @endphp
             <form action="{{ route('guru.hasil.update-siswa', [$ujian->id, $siswa->id]) }}" method="POST"
@@ -102,7 +102,7 @@
                 <div class="pt-3 border-t border-slate-100">
                     <h4 class="font-extrabold text-slate-800 text-xs mb-2"> Koreksi / Override Nilai</h4>
                     <div class="space-y-3">
-                        @if($ujian->soalEssay()->count() > 0)
+                        @if($ujian->soalEssayOtomatis()->count() > 0)
                         <div>
                             <div class="flex justify-between items-center mb-1">
                                 <label class="block text-[11px] font-bold text-slate-600">Nilai Total Essay (0-100)</label>
@@ -223,16 +223,22 @@
             </div>
         </div>
 
+        @if($ujian->soalEssayManual()->count() > 0)
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm font-semibold text-amber-900">
+            {{ $ujian->soalEssayManual()->count() }} soal essay dikerjakan manual di buku siswa dan tidak dikoreksi di sistem.
+        </div>
+        @endif
+
         <!-- Essay Answers -->
-        @if($ujian->soalEssay()->count() > 0)
+        @if($ujian->soalEssayOtomatis()->count() > 0)
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
             <h3 class="font-extrabold text-slate-800 text-base mb-4 pb-2 border-b border-slate-100 flex items-center justify-between">
                 <span>2. Lembar Jawaban Essay / Uraian</span>
-                <span class="text-xs text-slate-400 font-medium">Bobot Essay: {{ $ujian->soalEssay()->sum('bobot') }}</span>
+                <span class="text-xs text-slate-400 font-medium">Bobot Essay Otomatis: {{ $ujian->soalEssayOtomatis()->sum('bobot') }}</span>
             </h3>
 
             <div class="space-y-4">
-                @foreach($ujian->soals->where('tipe', 'essay') as $index => $soal)
+                @foreach($ujian->soals->filter(fn ($s) => $s->isEssayOtomatis()) as $index => $soal)
                 @php
                     $j = $jawaban[$soal->id] ?? null;
                     $jawabanText = $j ? trim((string)$j->jawaban) : '';

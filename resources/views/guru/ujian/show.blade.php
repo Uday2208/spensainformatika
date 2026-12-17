@@ -175,6 +175,9 @@
                                 {{ $soal->tipe }}
                             </span>
                             <span class="text-xs text-slate-500 font-bold">Bobot: {{ $soal->bobot }}</span>
+                            @if($soal->isEssay())
+                            <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $soal->isEssayManual() ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">{{ $soal->isEssayManual() ? 'Essay Manual (Buku)' : 'Essay Otomatis' }}</span>
+                            @endif
                         </div>
                         @if($ujian->isDraft())
                         <div class="flex items-center gap-1">
@@ -182,7 +185,8 @@
                                 @click="
                                     editSoalData = { 
                                         id: '{{ $soal->id }}', 
-                                        tipe: '{{ $soal->tipe }}', 
+                                        tipe: '{{ $soal->tipe }}',
+                                        mode_essay: '{{ $soal->mode_essay ?? 'otomatis' }}', 
                                         pertanyaan: {{ json_encode($soal->pertanyaan ?? '') }}, 
                                         opsi_a: {{ json_encode($soal->opsi_a ?? '') }}, 
                                         opsi_b: {{ json_encode($soal->opsi_b ?? '') }}, 
@@ -349,6 +353,22 @@
                     <textarea name="pertanyaan" required rows="3" placeholder="Ketikkan isi pertanyaan disini..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                 </div>
 
+
+                <!-- Mode pengerjaan essay -->
+                <div x-show="soalTipe === 'essay'" class="mb-3 border-t border-slate-100 pt-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
+                    <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
+                            <input type="radio" name="mode_essay" value="otomatis" checked class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <span><strong>Otomatis</strong> — siswa mengetik jawaban di textbox sistem, dikoreksi di sistem.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
+                            <input type="radio" name="mode_essay" value="manual" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <span><strong>Manual</strong> — siswa menulis jawaban di buku siswa. Sistem tidak menyediakan textbox dan koreksi essay tidak aktif.</span>
+                        </label>
+                    </div>
+                </div>
+
                 <!-- Fields for PG only -->
                 <div x-show="soalTipe === 'pg'" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -410,6 +430,22 @@
                 <div class="mb-3">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Soal</label>
                     <textarea name="pertanyaan" x-model="editSoalData.pertanyaan" required rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                </div>
+
+
+                <!-- Mode pengerjaan essay -->
+                <div x-show="editSoalData.tipe === 'essay'" class="mb-3 border-t border-slate-100 pt-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
+                    <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
+                            <input type="radio" name="mode_essay" value="otomatis" x-model="editSoalData.mode_essay" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <span><strong>Otomatis</strong> — siswa mengetik jawaban di textbox sistem, dikoreksi di sistem.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
+                            <input type="radio" name="mode_essay" value="manual" x-model="editSoalData.mode_essay" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <span><strong>Manual</strong> — siswa menulis jawaban di buku siswa. Sistem tidak menyediakan textbox dan koreksi essay tidak aktif.</span>
+                        </label>
+                    </div>
                 </div>
 
                 <!-- Fields for PG only -->

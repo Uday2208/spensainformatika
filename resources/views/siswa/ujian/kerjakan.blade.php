@@ -101,6 +101,11 @@
                 </label>
                 @endforeach
             </div>
+            @elseif($soal->isEssayManual())
+            <!-- Essay manual: dikerjakan di buku siswa, tanpa textbox -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm font-semibold text-amber-900">
+                Kerjakan soal ini di buku siswa. Jawaban tidak diketik di sistem.
+            </div>
             @else
             <!-- Essay / Uraian -->
             <div>
