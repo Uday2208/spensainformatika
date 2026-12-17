@@ -188,6 +188,11 @@
         cursor: pointer; transition: background-color .15s ease, color .15s ease;
     }
     .sp-btn-aksi svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .sp-table-guru { min-width: 640px; }
+    .sp-col-tgl { display: none; }
+    @media (min-width: 1024px) { .sp-col-tgl { display: table-cell; } }
+    .sp-btn-aksi-kelas { color: #065f46; background: #ecfdf5; border-color: #6ee7b7; }
+    .sp-btn-aksi-kelas:hover { color: #064e3b; background: #d1fae5; }
     .sp-btn-aksi-reset { color: #92400e; background: #fffbeb; border-color: #fcd34d; }
     .sp-btn-aksi-reset:hover { color: #78350f; background: #fef3c7; }
     .sp-btn-aksi-ubah { color: #1e40af; background: #eff6ff; border-color: #93c5fd; }
