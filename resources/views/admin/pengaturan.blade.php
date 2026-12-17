@@ -295,6 +295,32 @@
 
     </div>
 
+
+    {{-- CARD KOREKSI ESSAY AI --}}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="font-bold text-slate-800 text-base">Koreksi Essay AI (Gemini)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Model gratis <strong>gemini-3.5-flash-lite</strong>. Ambil API key gratis di Google AI Studio (aistudio.google.com &rarr; Get API key), tempel di sini. Key disimpan terenkripsi dan tidak pernah ditampilkan lagi.</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg {{ ($ai_key_terisi ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ ($ai_key_terisi ?? false) ? 'Key terisi — aktif' : 'Key belum diisi' }}</span>
+        </div>
+        <form action="{{ route('admin.setting-ai') }}" method="POST" class="p-6 space-y-4">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">API Key Gemini</label>
+                <input type="password" name="gemini_api_key" autocomplete="off" placeholder="{{ ($ai_key_terisi ?? false) ? 'Sudah terisi — isi hanya bila ingin mengganti' : 'Tempel API key di sini' }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                @error('gemini_api_key')<p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>@enderror
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Simpan Key</button>
+                @if($ai_key_terisi ?? false)
+                <label class="text-xs text-slate-500 flex items-center gap-2"><input type="checkbox" name="hapus_gemini_api_key" value="1"> Hapus key tersimpan</label>
+                @endif
+            </div>
+        </form>
+    </div>
+
     {{-- CARD PERIODE AKADEMIK --}}
     <div id="tahun-ajaran" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-100">

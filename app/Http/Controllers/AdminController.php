@@ -554,6 +554,8 @@ class AdminController extends Controller
     public function pengaturan()
     {
         $settings = Setting::pluck('value', 'key')->toArray();
+        $ai_key_terisi = !empty($settings['gemini_api_key'] ?? null) || !empty(config('services.ai.gemini.api_key'));
+        unset($settings['gemini_api_key']);
         // Database produksi bisa tertinggal satu migrasi dari kode yang ter-deploy.
         // Halaman ini tidak boleh crash karenanya: tampilkan peringatan ramah
         // dan tombol pembaruan, bukan halaman error teknis.
@@ -598,7 +600,7 @@ class AdminController extends Controller
         $tugas_periode_kolom_ada = Schema::hasTable('tugas') && Schema::hasColumn('tugas', 'periode_id');
         $ujian_arsip_kolom_ada = Schema::hasTable('ujians') && Schema::hasColumn('ujians', 'archived_at');
         $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
-        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn'));
+        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
 
     /**
@@ -745,6 +747,21 @@ class AdminController extends Controller
         );
 
         return back()->with('success', 'Pengaturan komentar berhasil diperbarui!');
+    }
+
+    public function updateSettingAi(Request $request)
+    {
+        $request->validate(['gemini_api_key' => 'nullable|string|max:255']);
+        if ($request->boolean('hapus_gemini_api_key')) {
+            Setting::where('key', 'gemini_api_key')->delete();
+            return back()->with('success', 'API key Gemini dihapus. Koreksi essay AI nonaktif sampai key baru diisi.');
+        }
+        if (!$request->filled('gemini_api_key')) {
+            return back()->withErrors(['gemini_api_key' => 'Isi API key Gemini terlebih dahulu (gratis dari Google AI Studio).']);
+        }
+        Setting::updateOrCreate(['key' => 'gemini_api_key'],
+            ['value' => \Illuminate\Support\Facades\Crypt::encryptString(trim($request->gemini_api_key))]);
+        return back()->with('success', 'API key Gemini tersimpan terenkripsi. Koreksi essay AI siap dipakai.');
     }
 
     // ==========================================
