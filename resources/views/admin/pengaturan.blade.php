@@ -301,10 +301,10 @@
             <h3 class="font-bold text-slate-800 text-base">Tahun Ajaran &amp; Semester</h3>
             <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
         </div>
-        @if(!($periode_tabel_ada ?? true))
+        @if($pembaruan_perlu ?? !($periode_tabel_ada ?? true))
         <div class="mx-6 mt-6 bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl">
             <p class="font-bold text-sm">Database belum diperbarui</p>
-            <p class="text-xs mt-1 leading-relaxed">Kode terbaru sudah terpasang, tetapi tabel tahun ajaran dan semester belum dibuat di database. Pengaturan lain di halaman ini tetap bisa dipakai. Tekan tombol di bawah satu kali untuk membuat tabelnya; data yang sudah ada tidak dihapus dan tidak diubah isinya.</p>
+            <p class="text-xs mt-1 leading-relaxed">Kode terbaru sudah terpasang, tetapi pembaruan database belum dijalankan. Tekan tombol di bawah satu kali untuk menyiapkan tahun ajaran, semester, dan kolom NISN siswa. Username dan password login siswa menjadi NISN.</p>
             @error('pembaruan')
             <p class="mt-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold p-3 rounded-xl">{{ $message }}</p>
             @enderror
@@ -339,7 +339,8 @@
             })();
             </script>
         </div>
-        @else
+        @endif
+        @if($periode_tabel_ada ?? true)
         <form action="{{ route('admin.periode.store') }}" method="POST" class="p-6 flex flex-col sm:flex-row gap-3 items-end">
             @csrf
             <div class="flex-1 w-full">

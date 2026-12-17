@@ -809,7 +809,9 @@ class AdminController extends Controller
                 $periode_tabel_ada = false;
             }
         }
-        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada'));
+        $nisn_kolom_ada = Schema::hasTable('siswas') && Schema::hasColumn('siswas', 'nisn');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada;
+        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu'));
     }
 
     /**
@@ -845,8 +847,8 @@ class AdminController extends Controller
             Log::error('Pembaruan database dari admin gagal', ['error' => $e->getMessage()]);
             return $kembali->withErrors(['pembaruan' => 'Pembaruan database gagal: ' . mb_substr($e->getMessage(), 0, 300)]);
         }
-        if (!Schema::hasTable('periode_akademiks')) {
-            return $kembali->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode belum terbentuk. Hubungi pengelola teknis.']);
+        if (!Schema::hasTable('periode_akademiks') || !Schema::hasColumn('siswas', 'nisn')) {
+            return $kembali->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode atau kolom NISN belum terbentuk. Hubungi pengelola teknis.']);
         }
         return $kembali->with('success', 'Pembaruan database berhasil. Tahun ajaran, semester, dan NISN siswa sekarang berlaku. Username dan password login siswa adalah NISN.');
     }
