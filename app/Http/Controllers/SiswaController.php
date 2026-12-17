@@ -173,6 +173,9 @@ class SiswaController extends Controller
 
         if ($request->filled('password')) {
             $dataToUpdate['password'] = Hash::make($request->password);
+            // Password pilihan siswa sendiri: proses bertahap password=NISN
+            // tidak boleh menimpanya lagi.
+            \App\Services\NisnService::tandaiPasswordSelesai($user->id);
         }
 
         $oldAvatar = null;
