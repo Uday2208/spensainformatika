@@ -52,6 +52,7 @@ class EssayManualOtomatisTest extends TestCase
         $this->actingAs($this->guru)->post("/app/ujian/{$ujian->id}/soal", [
             'tipe' => 'essay', 'mode_essay' => 'otomatis',
             'pertanyaan' => 'Ketik jawabanmu.', 'bobot' => 10,
+            'poin_wajib' => "Poin kunci satu\nPoin kunci dua",
         ])->assertSessionHas('success');
 
         $this->assertDatabaseHas('soals', ['pertanyaan' => 'Jelaskan di buku.', 'mode_essay' => 'manual']);

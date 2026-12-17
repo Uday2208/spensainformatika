@@ -229,6 +229,8 @@ class UjianController extends Controller
         $rules = [
             'tipe' => 'required|in:pg,essay',
             'mode_essay' => 'nullable|in:otomatis,manual',
+            'poin_wajib' => 'nullable|string|max:5000',
+            'poin_pendukung' => 'nullable|string|max:5000',
             'pertanyaan' => 'required|string',
             'bobot' => 'required|integer|min:1|max:100',
         ];
@@ -248,6 +250,15 @@ class UjianController extends Controller
         if ($modeEssay === 'manual' && !$kolomModeAda) {
             return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar essay manual di buku bisa dipakai.']);
         }
+        $kolomRubrikAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'poin_wajib');
+        if ($request->tipe === 'essay' && $modeEssay === 'otomatis') {
+            if (!$kolomRubrikAda) {
+                return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar rubrik kunci essay bisa dipakai.']);
+            }
+            if (\App\Models\Soal::pecahPoin($request->poin_wajib) === []) {
+                return back()->withErrors(['Essay otomatis wajib diisi kunci jawaban: tulis poin wajib, satu poin per baris. AI menilai makna poin, bukan kata yang persis sama.'])->withInput();
+            }
+        }
 
         $maxUrutan = $ujian->soals()->max('urutan') ?? 0;
 
@@ -265,6 +276,11 @@ class UjianController extends Controller
         ];
         if ($kolomModeAda) {
             $dataSoal['mode_essay'] = $modeEssay;
+        }
+        if ($kolomRubrikAda) {
+            $otomatis = $request->tipe === 'essay' && $modeEssay === 'otomatis';
+            $dataSoal['poin_wajib'] = $otomatis ? trim((string) $request->poin_wajib) : null;
+            $dataSoal['poin_pendukung'] = $otomatis ? (trim((string) $request->poin_pendukung) ?: null) : null;
         }
         Soal::create($dataSoal);
 
@@ -284,6 +300,8 @@ class UjianController extends Controller
 
         $rules = [
             'mode_essay' => 'nullable|in:otomatis,manual',
+            'poin_wajib' => 'nullable|string|max:5000',
+            'poin_pendukung' => 'nullable|string|max:5000',
             'pertanyaan' => 'required|string',
             'bobot' => 'required|integer|min:1|max:100',
         ];
@@ -303,6 +321,15 @@ class UjianController extends Controller
         if ($modeEssay === 'manual' && !$kolomModeAda) {
             return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar essay manual di buku bisa dipakai.']);
         }
+        $kolomRubrikAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'poin_wajib');
+        if ($soal->tipe === 'essay' && $modeEssay === 'otomatis') {
+            if (!$kolomRubrikAda) {
+                return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar rubrik kunci essay bisa dipakai.']);
+            }
+            if (\App\Models\Soal::pecahPoin($request->poin_wajib) === []) {
+                return back()->withErrors(['Essay otomatis wajib diisi kunci jawaban: tulis poin wajib, satu poin per baris. AI menilai makna poin, bukan kata yang persis sama.'])->withInput();
+            }
+        }
 
         $updateData = [
             'pertanyaan' => $request->pertanyaan,
@@ -310,6 +337,11 @@ class UjianController extends Controller
         ];
         if ($kolomModeAda) {
             $updateData['mode_essay'] = $modeEssay;
+        }
+        if ($kolomRubrikAda) {
+            $otomatis = $soal->tipe === 'essay' && $modeEssay === 'otomatis';
+            $updateData['poin_wajib'] = $otomatis ? trim((string) $request->poin_wajib) : null;
+            $updateData['poin_pendukung'] = $otomatis ? (trim((string) $request->poin_pendukung) ?: null) : null;
         }
 
         if ($soal->tipe === 'pg') {

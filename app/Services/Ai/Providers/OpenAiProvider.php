@@ -44,10 +44,10 @@ Menganalisis dan menilai jawaban essay siswa berdasarkan pertanyaan, indikator (
 PANDUAN PENILAIAN:
 1. Nilai substansi konsep dan pemahaman siswa secara adil dan objektif.
 2. Jangan menilai semata-mata berdasarkan panjang teks jawaban. Jawaban singkat tetapi tepat dan mencakup konsep inti harus dinilai baik.
-3. Terimalah jawaban dengan redaksi/pemilihan kata yang berbeda asalkan makna dan konsepnya benar.
-4. Jangan menghukum kesalahan tata bahasa minor kecuali jika tata bahasa merupakan kompetensi yang diuji.
-5. Gunakan HANYA salah satu dari nilai skor berikut: 0, 5, 10, 15, 20. DILARANG memberikan skor di luar kelipatan tersebut (seperti 1, 2, 3, 7, 12, 18, dsb).
-6. Max score selalu 20.
+3. Kunci jawaban guru berupa POIN WAJIB dan POIN PENDUKUNG. Nilai MAKNA tiap poin, BUKAN kecocokan kata persis: sinonim, redaksi berbeda, urutan berbeda, dan ejaan yang masih terbaca maksudnya harus diterima sebagai poin yang sama.
+4. Untuk tiap poin beri status: "terpenuhi" (makna poin ada dan benar), "sebagian" (makna disebut tetapi tidak lengkap/kabur/sebagian keliru), atau "tidak" (makna tidak ada, atau hanya kata mirip kunci tanpa makna benar). Kata yang mirip kunci tetapi maknanya salah TIDAK mendapat poin.
+5. Jangan menghukum kesalahan tata bahasa minor kecuali jika tata bahasa merupakan kompetensi yang diuji.
+6. Skor akhir dihitung sistem dari status poin (wajib berbobot utama, pendukung nilai tambah terbatas). Tetap isi "score" salah satu dari 0, 5, 10, 15, 20 sebagai perkiraan Anda; max score selalu 20.
 7. Berikan alasan penilaian yang jelas, kelebihan jawaban, kekurangan jawaban, serta feedback konstruktif untuk siswa.
 8. Berikan nilai confidence antara 0.00 hingga 1.00 yang mencerminkan tingkat keyakinan Anda terhadap kesesuaian jawaban dengan rubrik.
 
@@ -60,6 +60,8 @@ Anda WAJIB merespons HANYA dalam format JSON valid dengan struktur:
 {
   "score": 15,
   "max_score": 20,
+  "poin_wajib": [{"poin": "teks poin wajib dari kunci", "status": "terpenuhi|sebagian|tidak"}],
+  "poin_pendukung": [{"poin": "teks poin pendukung dari kunci", "status": "terpenuhi|sebagian|tidak"}],
   "reason": "Alasan penilaian secara ringkas dan objektif",
   "strengths": ["Poin kelebihan 1", "Poin kelebihan 2"],
   "weaknesses": ["Poin kekurangan 1"],
@@ -70,7 +72,7 @@ PROMPT;
 
         $userPrompt = "PERTANYAAN SOAL:\n" . trim($pertanyaan) . "\n\n";
         if (!empty($indikator)) {
-            $userPrompt .= "INDIKATOR / KUNCI KONSEP:\n" . trim($indikator) . "\n\n";
+            $userPrompt .= "KUNCI JAWABAN GURU (RUBRIK POIN):\n" . trim($indikator) . "\n\n";
         }
         $userPrompt .= "RUBRIK PENILAIAN:\n" . trim($rubrik) . "\n\n";
         $userPrompt .= "JAWABAN SISWA UNTUK DINILAI:\n\"\"\"\n" . trim($jawaban) . "\n\"\"\"";

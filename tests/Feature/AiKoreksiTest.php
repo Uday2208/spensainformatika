@@ -88,6 +88,7 @@ class AiKoreksiTest extends TestCase
         $this->soalEssay = Soal::create([
             'ujian_id' => $this->ujian->id,
             'tipe' => 'essay',
+            'poin_wajib' => "Poin kunci satu\nPoin kunci dua",
             'pertanyaan' => 'Jelaskan perbedaan RAM dan ROM serta fungsinya dalam komputer!',
             'bobot' => 10,
             'urutan' => 2,
@@ -136,7 +137,7 @@ class AiKoreksiTest extends TestCase
         $response->assertStatus(422);
         $response->assertJson([
             'status' => 'error',
-            'message' => 'Fitur AI Koreksi Essay saat ini dinonaktifkan di pengaturan server.',
+            'message' => 'Fitur AI Koreksi Essay dinonaktifkan (AI_GRADING_ENABLED=false).',
         ]);
     }
 
