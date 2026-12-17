@@ -25,10 +25,10 @@
                 <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
             @endforeach
         </select>
-        @include('partials.filter-bulan-rentang')
+        
         <div class="flex flex-wrap gap-2">
             <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4">Tampilkan</button>
-            <a href="{{ url('/app/rekap-absensi/siswa/' . $siswa->id) }}?{{ http_build_query(array_filter(['periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai'), 'cetak' => 1])) }}" target="_blank" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white px-3 flex items-center">Cetak Resmi</a>
+            <a href="{{ url('/app/rekap-absensi/siswa/' . $siswa->id) }}?{{ http_build_query(array_filter(['periode_id' => $periode_id ?? 'semua', 'cetak' => 1])) }}" target="_blank" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white px-3 flex items-center">Cetak Resmi</a>
         </div>
     </form>
 </div>
