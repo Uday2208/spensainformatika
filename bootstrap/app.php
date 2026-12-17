@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (\Throwable $e) {
+            error_log('[spensa-exception] '.get_class($e).' code='.(string) $e->getCode().' message='.$e->getMessage());
+        });
         // Di produksi pengguna tidak boleh melihat detail teknis error
         // (stack trace, struktur database, header permintaan), apa pun
         // setelan debug di server. Detail tetap tercatat di log aplikasi.
