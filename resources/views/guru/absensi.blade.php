@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Input Presensi')
-@section('page_title', '📝 Input Presensi')
+@section('page_title', 'Input Presensi')
 @section('content')
 
 {{-- ============================================================
@@ -151,7 +151,7 @@
                 <h3 class="font-bold text-slate-800 text-sm">
                     Jurnal Mengajar Harian
                     @if($currentJurnal)
-                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">✓ Sudah Terisi (Pertemuan Ke-{{ $currentJurnal->pertemuan }})</span>
+                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"> Sudah Terisi (Pertemuan Ke-{{ $currentJurnal->pertemuan }})</span>
                     @else
                         <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Belum Diisi</span>
                     @endif
@@ -169,7 +169,6 @@
         {{-- Banner Notifikasi Berhasil Salin Template --}}
         <div x-show="copySuccess" x-transition class="mb-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-2 text-emerald-800 text-xs font-semibold">
             <div class="flex items-center gap-2">
-                <span>✨</span>
                 <span>Data materi, tujuan, dan kegiatan belajar berhasil disalin ke formulir!</span>
             </div>
             <span class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold">Siap Disimpan</span>
@@ -178,9 +177,6 @@
         {{-- Banner Pintar: Rekomendasi Template dari Kelas Lain --}}
         <div x-show="templateFound && templateData" x-transition class="mb-4 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                    💡
-                </div>
                 <div>
                     <p class="text-xs font-bold text-blue-900 leading-tight">
                         Ditemukan template <span x-text="'Pertemuan ' + (templateData ? templateData.pertemuan || '' : '')"></span> dari <span class="text-indigo-700 font-extrabold" x-text="templateData ? templateData.kelas_asal : ''"></span>
@@ -194,7 +190,7 @@
             <button type="button" 
                     @click="applyTemplate()" 
                     class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all">
-                <span>📋 Salin & Gunakan Data Ini</span>
+                <span> Salin & Gunakan Data Ini</span>
             </button>
         </div>
 
@@ -216,7 +212,7 @@
                            value="{{ $currentJurnal->pertemuan ?? 1 }}" 
                            @input.debounce.400ms="checkTemplate($event.target.value)"
                            placeholder="Contoh: 1 atau Bab 1" 
-                           class="input-compact w-full bg-slate-50 font-bold min-h-[40px]">
+                           class="input-compact w-full bg-slate-50 font-bold min-h-[44px]">
                 </div>
                 <div class="sm:col-span-9">
                     <div class="flex justify-between items-center mb-1">
@@ -225,7 +221,7 @@
                         <button type="button" 
                                 @click="openBankModal = true"
                                 class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1">
-                            <span>📂 Bank Riwayat Pertemuan</span>
+                            <span> Bank Riwayat Pertemuan</span>
                         </button>
                         @endif
                     </div>
@@ -235,7 +231,7 @@
                            required 
                            value="{{ $currentJurnal->materi ?? '' }}" 
                            placeholder="Contoh: Berpikir Komputasional / Pengenalan Algoritma" 
-                           class="input-compact w-full bg-slate-50 min-h-[40px]">
+                           class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
             </div>
 
@@ -265,7 +261,7 @@
                            name="catatan" 
                            value="{{ $currentJurnal->catatan ?? '' }}" 
                            placeholder="Catatan khusus situasi kelas jika ada..." 
-                           class="input-compact w-full bg-slate-50 min-h-[40px]">
+                           class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Tindak Lanjut</label>
@@ -274,15 +270,15 @@
                            id="input_jurnal_tindak_lanjut" 
                            value="{{ $currentJurnal->tindak_lanjut ?? '' }}" 
                            placeholder="Tindak lanjut untuk pertemuan berikutnya..." 
-                           class="input-compact w-full bg-slate-50 min-h-[40px]">
+                           class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
             </div>
 
             <div class="flex justify-between items-center pt-2 border-t border-slate-100">
                 <div class="text-[11px] text-slate-400">
-                    💡 <span>Materi dan kegiatan yang Anda simpan di kelas ini dapat langsung disalin di kelas lainnya.</span>
+                     <span>Materi dan kegiatan yang Anda simpan di kelas ini dapat langsung disalin di kelas lainnya.</span>
                 </div>
-                <button type="submit" class="btn-compact bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm text-xs flex items-center gap-1.5 min-h-[40px] active:scale-95 transition-all">
+                <button type="submit" class="btn-compact bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm text-xs flex items-center gap-1.5 min-h-[44px] active:scale-95 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                     Simpan Jurnal Mengajar
                 </button>
@@ -297,10 +293,10 @@
             <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden" @click.outside="openBankModal = false">
                 <div class="px-5 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">
-                        <span class="text-base">📂</span>
+                        <span class="text-base"></span>
                         <h4 class="font-bold text-sm">Pilih Dari Bank Riwayat Jurnal</h4>
                     </div>
-                    <button type="button" @click="openBankModal = false" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">✕</button>
+                    <button type="button" @click="openBankModal = false" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs"></button>
                 </div>
                 <div class="p-4 max-h-80 overflow-y-auto divide-y divide-slate-100">
                     @forelse($bankJurnals as $bj)
@@ -384,7 +380,7 @@
             <div class="flex gap-2 flex-wrap">
                 <button type="button" onclick="setAll('hadir')"
                     class="flex items-center gap-1.5 px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 transition-all active:scale-95">
-                    ✅ Set Semua Hadir
+                     Set Semua Hadir
                 </button>
                 <button type="submit"
                     class="flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-500/25 transition-all">
@@ -413,11 +409,11 @@
                         $existingStatus = $existingAbsensi->get($siswa->id, 'hadir');
                         $adaData = $existingAbsensi->has($siswa->id);
                         $statusColor = [
-                            'hadir'  => 'text-emerald-700 bg-emerald-50 border-emerald-200',
-                            'sakit'  => 'text-amber-700 bg-amber-50 border-amber-200',
-                            'izin'   => 'text-blue-700 bg-blue-50 border-blue-200',
+                            'hadir' => 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                            'sakit' => 'text-amber-700 bg-amber-50 border-amber-200',
+                            'izin' => 'text-blue-700 bg-blue-50 border-blue-200',
                             'dispen' => 'text-purple-700 bg-purple-50 border-purple-200',
-                            'alpha'  => 'text-red-700 bg-red-50 border-red-200',
+                            'alpha' => 'text-red-700 bg-red-50 border-red-200',
                         ][$existingStatus] ?? 'text-slate-700 bg-slate-50 border-slate-200';
                     @endphp
                     <tr class="hover:bg-slate-50 transition-colors siswa-row {{ $adaData ? 'bg-white' : 'bg-slate-50/30' }}"
@@ -428,20 +424,20 @@
                         <td class="text-slate-500 text-xs px-3 py-3">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                         <td class="px-3 py-3">
                             <select name="absensi[{{ $siswa->id }}]"
-                                class="w-full text-sm font-semibold bg-white border-2 rounded-xl px-3 py-2 focus:outline-none transition-all cursor-pointer absensi-select min-h-[40px]
+                                class="w-full text-sm font-semibold bg-white border-2 rounded-xl px-3 py-2 focus:outline-none transition-all cursor-pointer absensi-select min-h-[44px]
                                        {{ $adaData ? $statusColor . ' border-2' : 'border-slate-200 text-slate-500' }}"
                                 onchange="updateRowColor(this)">
-                                <option value="hadir"  {{ $existingStatus === 'hadir'  ? 'selected' : '' }}>✅ Hadir</option>
-                                <option value="sakit"  {{ $existingStatus === 'sakit'  ? 'selected' : '' }}>🤒 Sakit</option>
-                                <option value="izin"   {{ $existingStatus === 'izin'   ? 'selected' : '' }}>📝 Izin</option>
-                                <option value="dispen" {{ $existingStatus === 'dispen' ? 'selected' : '' }}>🎫 Dispen</option>
-                                <option value="alpha"  {{ $existingStatus === 'alpha'  ? 'selected' : '' }}>❌ Alpha</option>
+                                <option value="hadir" {{ $existingStatus === 'hadir' ? 'selected' : '' }}> Hadir</option>
+                                <option value="sakit" {{ $existingStatus === 'sakit' ? 'selected' : '' }}> Sakit</option>
+                                <option value="izin" {{ $existingStatus === 'izin' ? 'selected' : '' }}> Izin</option>
+                                <option value="dispen" {{ $existingStatus === 'dispen' ? 'selected' : '' }}> Dispen</option>
+                                <option value="alpha" {{ $existingStatus === 'alpha' ? 'selected' : '' }}> Alpha</option>
                             </select>
                         </td>
                         <td class="text-center px-3 py-3">
                             @if($adaData)
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold {{ $statusColor }} border">
-                                    ✓ Terisi
+                                     Terisi
                                 </span>
                             @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-400 rounded-full text-[10px] font-bold border border-slate-200">
@@ -470,18 +466,18 @@
             <details class="group">
                 <summary class="flex items-center gap-2 cursor-pointer text-xs font-bold text-red-500 list-none select-none hover:text-red-700 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    🗑️ Zona Bahaya: Hapus Semua Data Absensi Tanggal Ini
+                     Zona Bahaya: Hapus Semua Data Absensi Tanggal Ini
                     <svg class="w-3 h-3 ml-auto group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </summary>
                 <form action="{{ url('/app/absensi/delete-by-date') }}" method="POST"
                     class="flex flex-col sm:flex-row items-end gap-3 mt-4"
-                    onsubmit="return confirm('⚠️ YAKIN ingin menghapus SELURUH data absensi tanggal {{ \Carbon\Carbon::parse($tanggal)->format('d/m/Y') }} untuk kelas yang dipilih? Tindakan ini tidak dapat dibatalkan!');">
+                    onsubmit="return confirm(' YAKIN ingin menghapus SELURUH data absensi tanggal {{ \Carbon\Carbon::parse($tanggal)->format('d/m/Y') }} untuk kelas yang dipilih? Tindakan ini tidak dapat dibatalkan!');">
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="tanggal_hapus" value="{{ $tanggal }}">
                     <div class="flex-1">
                         <label class="block text-xs font-semibold text-red-500 mb-1">Filter Kelas yang Dihapus</label>
-                        <select name="kelas_id_hapus" class="w-full text-sm bg-white border border-red-200 rounded-xl px-3 py-2 focus:outline-none focus:border-red-400 cursor-pointer min-h-[40px]">
+                        <select name="kelas_id_hapus" class="w-full text-sm bg-white border border-red-200 rounded-xl px-3 py-2 focus:outline-none focus:border-red-400 cursor-pointer min-h-[44px]">
                             <option value="all">Semua Kelas</option>
                             @foreach($kelas as $k)
                                 <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -489,7 +485,7 @@
                         </select>
                     </div>
                     <button type="submit"
-                        class="flex items-center gap-2 px-5 py-2 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-sm rounded-xl shadow-md shadow-red-500/20 transition-all min-h-[40px]">
+                        class="flex items-center gap-2 px-5 py-2 bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-sm rounded-xl shadow-md shadow-red-500/20 transition-all min-h-[44px]">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         Hapus Data
                     </button>

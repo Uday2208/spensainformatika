@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Rekap Keaktifan Siswa')
-@section('page_title', '📊 Rekap Nilai Keaktifan')
+@section('page_title', 'Rekap Nilai Keaktifan')
 @section('content')
 
 {{-- ============================================================
@@ -61,7 +61,7 @@
             </h3>
             <form action="{{ url('/app/rekap-keaktifan') }}" method="GET" id="formFilterKelas">
                 @if(request('nama_siswa')) <input type="hidden" name="nama_siswa" value="{{ request('nama_siswa') }}"> @endif
-                <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[42px]" onchange="this.form.submit()">
+                <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[44px]" onchange="this.form.submit()">
                     <option value="">-- Pilih Kelas untuk Rekap Matriks --</option>
                     @foreach($kelas as $k)
                         <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -78,10 +78,10 @@
             </h3>
             <form action="{{ url('/app/rekap-keaktifan') }}" method="GET" class="flex gap-2">
                 @if($kelas_id) <input type="hidden" name="kelas_id" value="{{ $kelas_id }}"> @endif
-                <input type="text" name="nama_siswa" value="{{ request('nama_siswa') }}" placeholder="Cari NIS / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[42px]">
-                <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[42px] font-bold">Cari</button>
+                <input type="text" name="nama_siswa" value="{{ request('nama_siswa') }}" placeholder="Cari NIS / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[44px]">
+                <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[44px] font-bold">Cari</button>
                 @if(request('nama_siswa') || request('kelas_id'))
-                    <a href="{{ url('/app/rekap-keaktifan') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[42px]" title="Reset Filter">✕</a>
+                    <a href="{{ url('/app/rekap-keaktifan') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[44px]" title="Reset Filter"></a>
                 @endif
             </form>
         </div>
@@ -96,17 +96,17 @@
                 @if($kelas_id)
                 <form action="{{ url('/app/rekap-keaktifan/export') }}" method="GET" class="flex-1">
                     <input type="hidden" name="kelas_id" value="{{ $kelas_id }}">
-                    <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs min-h-[42px] font-bold">
+                    <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs min-h-[44px] font-bold">
                         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         Excel CSV
                     </button>
                 </form>
                 @else
-                <button disabled class="btn-compact w-full bg-slate-200 text-slate-400 cursor-not-allowed flex items-center justify-center text-xs min-h-[42px] font-bold">
+                <button disabled class="btn-compact w-full bg-slate-200 text-slate-400 cursor-not-allowed flex items-center justify-center text-xs min-h-[44px] font-bold">
                     Pilih Kelas Dulu
                 </button>
                 @endif
-                <button onclick="window.print()" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs px-3.5 min-h-[42px] font-bold">
+                <button onclick="window.print()" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs px-3.5 min-h-[44px] font-bold">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                     Cetak
                 </button>
@@ -186,10 +186,10 @@
     <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <span>📑</span> Matriks Nilai Keaktifan Per Pertemuan
+                Matriks Nilai Keaktifan Per Pertemuan
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-                💡 <span class="font-semibold text-blue-700">Tips:</span> Klik pada <strong class="underline cursor-pointer">badge nilai</strong> atau tombol <strong class="text-slate-700">✏️ Edit</strong> untuk langsung memperbarui skor dan catatan siswa.
+                 <span class="font-semibold text-blue-700">Tips:</span> Klik pada <strong class="underline cursor-pointer">badge nilai</strong> atau tombol <strong class="text-slate-700"> Edit</strong> untuk langsung memperbarui skor dan catatan siswa.
             </p>
         </div>
         <div class="flex items-center gap-2">
@@ -288,7 +288,7 @@
                                     title="{{ $item->catatan ? 'Catatan: ' . $item->catatan : 'Klik untuk edit nilai' }}">
                                 <span>{{ $item->nilai }}</span>
                                 @if(!empty($item->catatan))
-                                    <span class="ml-1 text-[9px] opacity-80" title="Ada catatan">💬</span>
+                                    <span class="ml-1 text-[9px] opacity-80" title="Ada catatan"></span>
                                 @endif
                             </button>
                         @else
@@ -333,7 +333,7 @@
                 @empty
                 <tr>
                     <td colspan="{{ 6 + $daftarPertemuan->count() }}" class="py-12 px-4 text-center text-slate-400">
-                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-2 text-slate-400 text-xl">👥</div>
+                        <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-2 text-slate-400 text-xl"></div>
                         <p class="font-semibold text-sm">Tidak ada data siswa ditemukan pada filter ini.</p>
                     </td>
                 </tr>
@@ -366,7 +366,7 @@
             <span>Pasif (60)</span>
         </div>
         <div class="flex items-center gap-1.5 text-slate-400">
-            <span>💬 = Ada Catatan Guru</span>
+            <span> = Ada Catatan Guru</span>
         </div>
     </div>
 </div>
@@ -378,7 +378,7 @@
 <div class="space-y-4">
     <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
         <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs text-2xl font-bold">
-            📊
+            
         </div>
         <h3 class="text-base font-bold text-slate-800 mb-1">
             Silakan Pilih Kelas Terlebih Dahulu
@@ -407,16 +407,13 @@
         <!-- Modal Header -->
         <div class="px-6 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex justify-between items-center">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-amber-400 text-amber-900 flex items-center justify-center font-bold text-base shadow-sm">
-                    ✏️
-                </div>
                 <div>
                     <h3 class="font-bold text-sm leading-tight" id="modalTitle">Edit Nilai Keaktifan</h3>
                     <p class="text-[11px] text-blue-200" id="modalSubtitle">Perbarui skor dan catatan evaluasi siswa</p>
                 </div>
             </div>
             <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
-                ✕
+                
             </button>
         </div>
 
@@ -475,13 +472,13 @@
             <!-- Catatan Keaktifan Guru -->
             <div>
                 <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Catatan Guru / Catatan Pembinaan</label>
-                <textarea name="catatan" id="edit_catatan" rows="3" placeholder="💬 Tuliskan catatan apresiasi, dinamika kelompok, atau catatan pembinaan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:border-blue-400 focus:bg-white transition-all"></textarea>
+                <textarea name="catatan" id="edit_catatan" rows="3" placeholder=" Tuliskan catatan apresiasi, dinamika kelompok, atau catatan pembinaan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:border-blue-400 focus:bg-white transition-all"></textarea>
             </div>
 
             <!-- Modal Footer -->
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                 <button type="button" id="btnHapusLog" onclick="hapusLogKeaktifan()" class="px-3.5 py-2 text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold transition-colors hidden">
-                    🗑️ Hapus Log Ini
+                     Hapus Log Ini
                 </button>
                 <div class="flex items-center gap-2 ml-auto">
                     <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">

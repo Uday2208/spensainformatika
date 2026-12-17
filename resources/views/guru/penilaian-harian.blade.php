@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Input Nilai Keaktifan')
-@section('page_title', '📝 Input Nilai Keaktifan')
+@section('page_title', 'Input Nilai Keaktifan')
 @section('content')
 
 {{-- ============================================================
@@ -175,11 +175,11 @@
                             $catatan_awal = $existing ? $existing->catatan : '';
                             
                             $badgeColor = [
-                                'hadir'  => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                'sakit'  => 'bg-amber-50 text-amber-700 border-amber-200',
-                                'izin'   => 'bg-blue-50 text-blue-700 border-blue-200',
+                                'hadir' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'sakit' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                'izin' => 'bg-blue-50 text-blue-700 border-blue-200',
                                 'dispen' => 'bg-purple-50 text-purple-700 border-purple-200',
-                                'alpha'  => 'bg-red-50 text-red-700 border-red-200',
+                                'alpha' => 'bg-red-50 text-red-700 border-red-200',
                             ][$absensiStatus] ?? 'bg-slate-50 text-slate-700 border-slate-200';
                         @endphp
                         <tr class="hover:bg-slate-50/50 transition-colors {{ !$isHadir ? 'bg-slate-50/30 opacity-70' : '' }}">
@@ -202,7 +202,7 @@
                             </td>
                             <td class="px-4 py-3">
                                 <input type="text" name="catatan[{{ $siswa->id }}]" value="{{ $catatan_awal }}" 
-                                       placeholder="💬 Catatan keaktifan siswa..." 
+                                       placeholder=" Catatan keaktifan siswa..." 
                                        class="w-full text-xs py-1.5 px-3 rounded-lg bg-slate-50 border border-slate-200 focus:outline-none focus:border-blue-400 focus:bg-white transition-colors">
                             </td>
                         </tr>

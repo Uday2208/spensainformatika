@@ -1,18 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Akun & Profil Saya')
-@section('page_title', '👤 Pengaturan Akun')
+@section('page_title', 'Pengaturan Akun')
 @section('content')
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold">✓</div>
     <p class="font-semibold text-sm">{{ session('success') }}</p>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold mt-0.5">✕</div>
     <div class="flex-1">
         <strong class="block text-sm font-bold">Gagal Menyimpan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700 mt-1">
@@ -27,7 +25,7 @@
 <div class="max-w-2xl bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
     <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
         <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
-            ⚙️
+            
         </div>
         <div>
             <h2 class="text-base sm:text-lg font-black text-slate-800">Pengaturan Akun & Profil</h2>
@@ -72,7 +70,6 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Login</label>
             <input type="text" name="username" value="{{ $user->username }}" required placeholder="buat username tanpa spasi" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
             <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                <span>💡</span>
                 <span>Username standar adalah NIS. <strong>Buat username tanpa spasi</strong>.</span>
             </p>
         </div>

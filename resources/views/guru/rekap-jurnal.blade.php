@@ -27,7 +27,7 @@
                 </select>
             </div>
             @if($kelas_id)
-                <a href="{{ url('/app/rekap-jurnal') }}" class="btn-compact bg-slate-200 text-slate-700 hover:bg-slate-300 h-[30px] px-3 flex items-center justify-center">✕</a>
+                <a href="{{ url('/app/rekap-jurnal') }}" class="btn-compact bg-slate-200 text-slate-700 hover:bg-slate-300 h-[30px] px-3 flex items-center justify-center"></a>
             @endif
         </form>
 
@@ -77,7 +77,7 @@
                         <div class="whitespace-normal min-w-[200px]">
                             <p class="font-bold text-slate-900">{{ $j->materi ?: '-' }}</p>
                             @if($j->tujuan_pembelajaran)
-                                <p class="text-[11px] text-slate-500 mt-0.5">🎯 {{ $j->tujuan_pembelajaran }}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5"> {{ $j->tujuan_pembelajaran }}</p>
                             @endif
                         </div>
                     </td>
@@ -89,10 +89,10 @@
                     <td class="px-4 py-3">
                         <div class="whitespace-normal min-w-[150px] text-slate-500">
                             @if($j->catatan)
-                                <p class="text-xs text-amber-700">📝 {{ $j->catatan }}</p>
+                                <p class="text-xs text-amber-700"> {{ $j->catatan }}</p>
                             @endif
                             @if($j->tindak_lanjut)
-                                <p class="text-[11px] text-indigo-600 mt-0.5">➡️ {{ $j->tindak_lanjut }}</p>
+                                <p class="text-[11px] text-indigo-600 mt-0.5"> {{ $j->tindak_lanjut }}</p>
                             @endif
                             @if(!$j->catatan && !$j->tindak_lanjut)
                                 <span>-</span>

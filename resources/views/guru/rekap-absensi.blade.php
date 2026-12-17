@@ -45,7 +45,7 @@
                 <input type="text" name="nama_siswa" value="{{ request('nama_siswa') }}" placeholder="Ketik nama siswa..." class="input-compact bg-slate-50 flex-1">
                 <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-3">Cari</button>
                 @if(request('nama_siswa') || request('kelas_id'))
-                    <a href="{{ url('/app/rekap-absensi') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 flex items-center justify-center" title="Reset Filter">✕</a>
+                    <a href="{{ url('/app/rekap-absensi') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 flex items-center justify-center" title="Reset Filter"></a>
                 @endif
             </form>
         </div>

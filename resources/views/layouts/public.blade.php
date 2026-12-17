@@ -1,109 +1,109 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', ($app_settings['app_name'] ?? 'SPENSA') . ' | Portal Edukasi & Akademik')</title>
-    <!-- Favicon -->
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+ <title>@yield('title', ($app_settings['app_name'] ?? 'SPENSA') . ' | Portal Edukasi & Akademik')</title>
+ <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
         @if(str_starts_with($app_settings['app_logo'], 'data:image'))
-            <link rel="icon" type="image/png" href="{{ $app_settings['app_logo'] }}">
+ <link rel="icon" type="image/png" href="{{ $app_settings['app_logo'] }}">
         @else
-            <link rel="icon" type="image/png" href="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}">
+ <link rel="icon" type="image/png" href="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}">
         @endif
     @else
-        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+ <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
-    <!-- Tailwind CSS (CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
+ <!-- Tailwind CSS (CDN) -->
+ <script src="https://cdn.tailwindcss.com"></script>
+ <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        brand: '#3b82f6',
-                        dark: '#0f172a',
+                        brand: '#1d4e89',
+                        dark: '#10294a',
                     }
                 }
             }
         }
-    </script>
-    <!-- Alpine.js (CDN) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-    </style>
+ </script>
+ <!-- Alpine.js (CDN) -->
+ <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @include('partials.design-system')
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
-    <!-- Navigation -->
-    <nav x-data="{ open: false }" class="bg-white/90 backdrop-blur-md fixed w-full z-50 border-b border-slate-200 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex-shrink-0 flex items-center">
-                    <a href="{{ url('/') }}" class="flex items-center gap-3 group">
+ <!-- Navigation -->
+ <nav x-data="{ open: false }" class="bg-[#faf8f3] fixed w-full z-50 border-b-2 border-[#173a63]">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ <div class="flex justify-between h-16 items-center">
+ <div class="flex items-center min-w-0">
+ <a href="{{ url('/') }}" class="flex items-center gap-3 group min-w-0 min-h-[44px]">
                         @if(!empty($app_settings['app_logo']))
-                            <div class="w-9 h-9 rounded-xl overflow-hidden bg-white shadow-sm border border-slate-100 flex-shrink-0 flex items-center justify-center p-0.5">
+ <div class="w-9 h-9 rounded-xl overflow-hidden bg-white shadow-sm border border-slate-100 flex-shrink-0 flex items-center justify-center p-0.5">
                                 @if(str_starts_with($app_settings['app_logo'], 'data:image'))
-                                    <img src="{{ $app_settings['app_logo'] }}" class="w-full h-full object-contain" alt="Logo">
+ <img src="{{ $app_settings['app_logo'] }}" class="w-full h-full object-contain" alt="Logo">
                                 @else
-                                    <img src="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
+ <img src="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
                                 @endif
-                            </div>
+ </div>
                         @else
-                            <div class="w-9 h-9 bg-brand rounded-xl flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-500/20 flex-shrink-0">
+ <div class="w-9 h-9 bg-[#173a63] flex items-center justify-center text-white font-extrabold text-lg flex-shrink-0">
                                 {{ substr($app_settings['app_name'] ?? 'S', 0, 1) }}
-                            </div>
+ </div>
                         @endif
-                        <div class="flex flex-col">
-                            <span class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight group-hover:text-brand transition-colors">
+ <div class="flex flex-col">
+ <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight group-hover:text-brand transition-colors truncate">
                                 {{ $app_settings['app_name'] ?? 'SPENSA' }}
-                            </span>
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+ </span>
+ <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                 {{ $app_settings['app_subname'] ?? 'Informatika' }}
-                            </span>
-                        </div>
-                    </a>
-                </div>
-                <!-- Desktop Menu -->
-                <div class="hidden md:flex space-x-8 items-center">
-                    <a href="{{ url('/login') }}" class="bg-brand text-white px-5 py-2.5 rounded-full font-bold text-sm hover:bg-blue-600 transition shadow-lg shadow-blue-500/30 active:scale-95">Masuk Sistem</a>
-                </div>
-                <!-- Mobile menu button -->
-                <div class="md:hidden flex items-center">
-                    <button @click="open = !open" class="text-slate-600 hover:text-brand focus:outline-none p-2">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                            <path x-show="open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <!-- Mobile Menu -->
-        <div x-show="open" x-transition class="md:hidden bg-white border-b border-slate-200">
-            <div class="px-4 pt-2 pb-4 space-y-2">
-                <a href="{{ url('/login') }}" class="block px-4 py-2.5 text-center rounded-xl text-sm font-bold bg-brand text-white hover:bg-blue-600 shadow-md">Masuk Sistem</a>
-            </div>
-        </div>
-    </nav>
+ </span>
+ </div>
+ </a>
+ </div>
+ <!-- Desktop Menu -->
+ <div class="hidden md:flex space-x-8 items-center">
+ <a href="{{ url('/login') }}" class="sp-btn">Masuk Sistem</a>
+ </div>
+ <!-- Mobile menu button -->
+ <div class="md:hidden flex items-center">
+ <button @click="open = !open" aria-label="Menu" class="text-slate-600 hover:text-brand focus:outline-none p-2 min-w-[44px] min-h-[44px] flex items-center justify-center">
+ <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+ <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+ <path x-show="open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+ </svg>
+ </button>
+ </div>
+ </div>
+ </div>
+ <!-- Mobile Menu -->
+ <div x-show="open" x-transition class="md:hidden bg-white border-b border-slate-200">
+ <div class="px-4 pt-2 pb-4 space-y-2">
+ <a href="{{ url('/login') }}" class="sp-btn w-full justify-center">Masuk Sistem</a>
+ </div>
+ </div>
+ </nav>
 
-    <!-- Main Content -->
-    <main class="flex-grow pt-16">
+ <!-- Main Content -->
+ <main class="flex-grow pt-16">
         @yield('content')
-    </main>
+ </main>
 
-    <!-- Footer -->
-    <footer class="bg-dark text-white py-8">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-slate-400 text-sm">
-                &copy; {{ date('Y') }} <span class="text-white font-semibold">{{ $app_settings['app_name'] ?? 'SPENSA' }}</span>{{ !empty($app_settings['app_subname']) ? ' - ' . $app_settings['app_subname'] : '' }}. All rights reserved.
-            </p>
-        </div>
-    </footer>
+ <!-- Footer -->
+ <footer class="bg-dark text-white">
+ <div class="h-1 bg-[#c07a12]"></div>
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+ <div>
+ <p class="sp-serif text-xl font-bold">{{ $app_settings['app_name'] ?? 'SPENSA' }}{{ !empty($app_settings['app_subname']) ? ' ' . $app_settings['app_subname'] : '' }}</p>
+ <p class="text-slate-300 text-sm mt-1 max-w-md">Portal pembelajaran Informatika: kabar kelas, materi, tugas, dan ujian dalam satu tempat.</p>
+ </div>
+ <div class="text-sm text-slate-300 sm:text-right">
+ <a href="{{ url('/login') }}" class="font-semibold text-white hover:underline">Masuk Sistem</a>
+ <p class="mt-2">&copy; {{ date('Y') }} {{ $app_settings['app_name'] ?? 'SPENSA' }}. Hak cipta dilindungi.</p>
+ </div>
+ </div>
+ </footer>
 </body>
 </html>

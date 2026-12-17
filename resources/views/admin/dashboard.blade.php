@@ -7,7 +7,7 @@
 {{-- ============================================================
      WELCOME BANNER (PANEL ADMINISTRATOR)
      ============================================================ --}}
-<div class="relative overflow-hidden bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-5 sm:p-6 mb-6 shadow-xl">
+<div class="sp-banner relative overflow-hidden   rounded-2xl p-5 sm:p-6 mb-6 ">
     <div class="absolute inset-0 opacity-10 pointer-events-none">
         <div class="absolute top-0 right-0 w-72 h-72 bg-white rounded-full -translate-y-32 translate-x-32"></div>
         <div class="absolute bottom-0 left-0 w-56 h-56 bg-amber-400 rounded-full translate-y-24 -translate-x-24"></div>
@@ -53,10 +53,10 @@
 {{-- ============================================================
      8 STAT CARDS GRID
      ============================================================ --}}
-<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 mb-6">
     
     {{-- Card 1: Total Guru --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,7 +72,7 @@
     </div>
 
     {{-- Card 2: Total Siswa --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,7 +88,7 @@
     </div>
 
     {{-- Card 3: Total Kelas --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,7 +104,7 @@
     </div>
 
     {{-- Card 4: Hadir Hari Ini --}}
-    <div class="bg-emerald-50 rounded-2xl border border-emerald-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-emerald-50 rounded-2xl border border-emerald-200 shadow-sm p-4 hover:shadow-md transition-shadow">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-emerald-500 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -120,7 +120,7 @@
     </div>
 
     {{-- Card 5: Sakit / Izin --}}
-    <div class="bg-amber-50 rounded-2xl border border-amber-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-amber-50 rounded-2xl border border-amber-200 shadow-sm p-4 hover:shadow-md transition-shadow">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-amber-500 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,7 +136,7 @@
     </div>
 
     {{-- Card 6: Alpha Hari Ini --}}
-    <div class="bg-red-50 rounded-2xl border border-red-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-red-50 rounded-2xl border border-red-200 shadow-sm p-4 hover:shadow-md transition-shadow">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-red-500 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -171,14 +171,14 @@
                     {{ $sudahDiabsen ? 'Sudah' : 'Belum' }}
                 </h3>
                 <span class="text-[11px] {{ $sudahDiabsen ? 'text-teal-600' : 'text-slate-400' }} font-semibold">
-                    {{ $sudahDiabsen ? 'Diabsen hari ini ✓' : 'Belum ada data' }}
+                    {{ $sudahDiabsen ? 'Diabsen hari ini ' : 'Belum ada data' }}
                 </span>
             </div>
         </div>
     </div>
 
     {{-- Card 8: Ujian Aktif --}}
-    <div class="bg-violet-50 rounded-2xl border border-violet-200 shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div class="sp-stat bg-violet-50 rounded-2xl border border-violet-200 shadow-sm p-4 hover:shadow-md transition-shadow">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-violet-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

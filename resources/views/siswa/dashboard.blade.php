@@ -1,18 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Dashboard')
-@section('page_title', '🎓 Dashboard')
+@section('page_title', 'Dashboard')
 @section('content')
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold">✓</div>
     <p class="font-semibold text-sm">{{ session('success') }}</p>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold mt-0.5">✕</div>
     <div class="flex-1">
         <strong class="block text-sm font-bold">Terjadi Kesalahan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700 mt-1">
@@ -31,14 +29,14 @@
 {{-- ============================================================
      1. BANNER SAMBUTAN & STATUS AKADEMIK SISWA (HERO SECTION)
      ============================================================ --}}
-<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-5 sm:p-6 mb-6 shadow-xl relative overflow-hidden text-white">
+<div class="sp-banner    p-5 sm:p-6 mb-6 relative overflow-hidden text-white">
     <div class="absolute inset-0 opacity-10 pointer-events-none">
         <div class="absolute -top-12 -right-12 w-64 h-64 bg-white rounded-full blur-2xl"></div>
     </div>
     
     <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <!-- Identitas Siswa -->
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
             <img src="{{ auth()->user()->avatar_url }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-amber-400/80 shadow-lg flex-shrink-0 bg-white/10" alt="{{ auth()->user()->name }}">
             <div>
                 <div class="flex items-center gap-2 mb-1 flex-wrap">
@@ -57,7 +55,7 @@
         <!-- Quick Summary Badges -->
         <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full md:w-auto">
             <!-- Rata-rata Nilai -->
-            <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3 text-center flex-1">
+            <div class="bg-white/10 border border-white/15 rounded-lg p-2 sm:p-3 text-center flex-1 min-w-0">
                 <span class="text-[10px] uppercase font-bold text-blue-200 block">Rata-Rata</span>
                 <span class="text-lg sm:text-xl font-black block mt-0.5 {{ $rataRata >= $kkm ? 'text-emerald-400' : 'text-amber-400' }}">
                     {{ number_format($rataRata, 1) }}
@@ -68,7 +66,7 @@
             </div>
 
             <!-- Kehadiran -->
-            <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3 text-center flex-1">
+            <div class="bg-white/10 border border-white/15 rounded-lg p-2 sm:p-3 text-center flex-1 min-w-0">
                 <span class="text-[10px] uppercase font-bold text-blue-200 block">Kehadiran</span>
                 <span class="text-lg sm:text-xl font-black block mt-0.5 text-blue-300">
                     {{ number_format($persentaseHadir, 0) }}%
@@ -79,7 +77,7 @@
             </div>
 
             <!-- Keaktifan -->
-            <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-3 text-center flex-1">
+            <div class="bg-white/10 border border-white/15 rounded-lg p-2 sm:p-3 text-center flex-1 min-w-0">
                 <span class="text-[10px] uppercase font-bold text-blue-200 block">Keaktifan</span>
                 <span class="text-lg sm:text-xl font-black block mt-0.5 text-amber-300">
                     {{ number_format($rataKeaktifan, 1) }}
@@ -117,13 +115,13 @@
     <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
             <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <span>📑</span> Rapor Akademik Siswa
+                Rapor Akademik Siswa
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">Rekapitulasi nilai per bab mata pelajaran Informatika (KKM: {{ $kkm }}).</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('siswa.materi') }}" class="text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 shadow-xs">
-                <span>📚</span> Buka Materi Belajar →
+                Buka Materi Belajar →
             </a>
         </div>
     </div>

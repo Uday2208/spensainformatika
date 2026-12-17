@@ -6,18 +6,12 @@
 {{-- Flash Messages --}}
 @if(session('success'))
     <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-sm font-medium flex items-center gap-3 shadow-xs">
-        <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs">
-            ✓
-        </div>
         <span>{{ session('success') }}</span>
     </div>
 @endif
 
 @if($errors->any())
     <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start gap-3 shadow-xs">
-        <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs mt-0.5">
-            ✕
-        </div>
         <div>
             <strong class="font-bold block mb-1">Terjadi Kesalahan:</strong>
             <p>{{ $errors->first() }}</p>
@@ -39,7 +33,7 @@
             <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
         </div>
         <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-            👨‍🏫
+            ‍
         </div>
         <div class="relative flex-1 min-w-0">
             <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Manajemen Akun Guru & Penugasan Kelas</h2>
@@ -71,7 +65,7 @@
                 </button>
                 @if(request('search'))
                     <a href="{{ route('admin.guru.index') }}" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center" title="Reset Pencarian">
-                        ✕
+                        
                     </a>
                 @endif
             </form>
@@ -95,7 +89,7 @@
         <div class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
-                    👨‍🏫
+                    ‍
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -277,15 +271,12 @@
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
-                        🏫
-                    </div>
                     <div>
                         <h3 class="font-bold text-slate-800 text-base">Atur Kelas yang Diampu</h3>
                         <p class="text-xs text-slate-500">Guru: <strong class="text-indigo-700" x-text="assignGuru.name"></strong></p>
                     </div>
                 </div>
-                <button type="button" @click="assignModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors">✕</button>
+                <button type="button" @click="assignModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
             </div>
             
             <form :action="`{{ url('/app/admin/guru') }}/${assignGuru.id}/pengampu`" method="POST" class="space-y-4">
@@ -318,7 +309,7 @@
                 </div>
 
                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-xs leading-relaxed">
-                    💡 <strong>Catatan:</strong> Guru hanya dapat melihat presensi, menginput nilai, dan membuat ujian CBT pada kelas-kelas yang telah dicentang di atas.
+                     <strong>Catatan:</strong> Guru hanya dapat melihat presensi, menginput nilai, dan membuat ujian CBT pada kelas-kelas yang telah dicentang di atas.
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
@@ -355,12 +346,9 @@
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                        ➕
-                    </div>
                     <h3 class="font-bold text-slate-800 text-base">Tambah Akun Guru Baru</h3>
                 </div>
-                <button type="button" @click="addModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors">✕</button>
+                <button type="button" @click="addModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
             </div>
             
             <form action="{{ route('admin.guru.store') }}" method="POST" class="space-y-4">
@@ -395,7 +383,7 @@
                 </div>
                 
                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-xs">
-                    💡 <strong>Info:</strong> Akun yang dibuat akan memiliki hak akses sebagai <strong>Guru</strong>. Penugasan kelas dapat diatur setelah akun dibuat.
+                     <strong>Info:</strong> Akun yang dibuat akan memiliki hak akses sebagai <strong>Guru</strong>. Penugasan kelas dapat diatur setelah akun dibuat.
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
@@ -432,12 +420,9 @@
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">
-                        ✏️
-                    </div>
                     <h3 class="font-bold text-slate-800 text-base">Ubah Data Guru</h3>
                 </div>
-                <button type="button" @click="editModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors">✕</button>
+                <button type="button" @click="editModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
             </div>
             
             <form :action="`{{ url('/app/admin/data-guru') }}/${editGuru.id}`" method="POST" class="space-y-4">
@@ -463,7 +448,7 @@
                 </div>
 
                 <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-800 text-xs">
-                    ℹ️ <strong>Catatan:</strong> Untuk mengubah kata sandi guru, gunakan tombol <strong>Reset Password</strong> pada tabel.
+                    ℹ <strong>Catatan:</strong> Untuk mengubah kata sandi guru, gunakan tombol <strong>Reset Password</strong> pada tabel.
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">

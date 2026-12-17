@@ -5,18 +5,12 @@
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs">
-        ✓
-    </div>
     <span class="font-semibold text-sm">{{ session('success') }}</span>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs mt-0.5">
-        ✕
-    </div>
     <div>
         <strong class="font-bold block mb-1 text-sm">Terjadi Kesalahan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700">
@@ -34,7 +28,7 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
     <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-        🏫
+        
     </div>
     <div class="relative flex-1 min-w-0">
         <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Penugasan Rombel Kelas</h2>
@@ -69,7 +63,7 @@
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
-                    <input type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[40px] rounded-xl" placeholder="Contoh: Tugas Praktikum Pemrograman Web">
+                    <input type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Contoh: Tugas Praktikum Pemrograman Web">
                 </div>
 
                 <!-- Pemilih Rombel Kelas (Multi-Checkboxes) -->
@@ -95,7 +89,7 @@
                 <!-- Tenggat Waktu / Deadline -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
-                    <input type="datetime-local" name="deadline" class="input-compact w-full bg-slate-50 min-h-[40px] rounded-xl text-xs">
+                    <input type="datetime-local" name="deadline" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs">
                 </div>
 
                 <!-- Deskripsi / Petunjuk -->
@@ -124,7 +118,7 @@
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png" 
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
                     <div class="mt-1.5 p-2 bg-blue-50/60 rounded-lg border border-blue-100 flex items-start gap-1.5">
-                        <span class="text-blue-600 text-xs mt-0.5">ℹ️</span>
+                        <span class="text-blue-600 text-xs mt-0.5">ℹ</span>
                         <p class="text-[11px] text-blue-800 leading-tight">
                             Format: <strong>PDF, Word, Excel, PPT, Zip, Gambar</strong> (maks 4 MB). Untuk modul/buku besar, silakan cantumkan link Google Drive di bawah.
                         </p>
@@ -134,13 +128,13 @@
                 <!-- Link Eksternal -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
-                    <input type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[40px] rounded-xl text-xs" placeholder="https://drive.google.com/... atau YouTube">
+                    <input type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="https://drive.google.com/... atau YouTube">
                 </div>
                 
                 <button type="submit" 
                         :disabled="selectedKelas.length === 0"
                         :class="selectedKelas.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700'"
-                        class="btn-compact w-full bg-blue-600 text-white shadow-sm font-bold text-xs min-h-[42px] rounded-xl transition-all flex justify-center items-center gap-2">
+                        class="btn-compact w-full bg-blue-600 text-white shadow-sm font-bold text-xs min-h-[44px] rounded-xl transition-all flex justify-center items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                     Terbitkan Tugas Kelas
                 </button>
@@ -249,7 +243,7 @@
             @empty
             <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center shadow-xs">
                 <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-blue-100 text-2xl font-bold">
-                    🏫
+                    
                 </div>
                 <h3 class="font-bold text-slate-800 text-sm mb-1">Belum Ada Tugas Kelas</h3>
                 <p class="text-xs text-slate-500 max-w-sm mx-auto">

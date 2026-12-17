@@ -7,18 +7,12 @@
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs">
-        ✓
-    </div>
     <span class="font-semibold text-sm">{{ session('success') }}</span>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs mt-0.5">
-        ✕
-    </div>
     <div>
         <strong class="font-bold block mb-1 text-sm">Terjadi Kesalahan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700">
@@ -36,7 +30,7 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
     <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-        📰
+        
     </div>
     <div class="relative flex-1 min-w-0">
         <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Publikasi Artikel & Berita Sekolah</h2>
@@ -59,7 +53,7 @@
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
-                    <input type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[40px] rounded-xl" placeholder="Ketik judul artikel...">
+                    <input type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Ketik judul artikel...">
                 </div>
                 
                 <div>
@@ -73,7 +67,7 @@
                     <p class="text-[11px] text-slate-400 mt-1">Bisa pilih lebih dari satu gambar. Format JPG/PNG (Maks 5MB).</p>
                 </div>
                 
-                <button type="submit" class="btn-compact w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-bold text-xs min-h-[42px] rounded-xl transition-all flex justify-center items-center gap-2">
+                <button type="submit" class="btn-compact w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-bold text-xs min-h-[44px] rounded-xl transition-all flex justify-center items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                     Publikasikan Artikel
                 </button>
@@ -115,9 +109,9 @@
                             <h4 class="font-bold text-slate-800 text-sm leading-snug line-clamp-1">{{ $artikel->judul }}</h4>
                             <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{{ Str::limit(strip_tags($artikel->konten), 140) }}</p>
                             <div class="flex items-center gap-3 mt-2 text-[11px] text-slate-400 font-medium">
-                                <span>📅 {{ \Carbon\Carbon::parse($artikel->created_at)->translatedFormat('d M Y, H:i') }}</span>
+                                <span> {{ \Carbon\Carbon::parse($artikel->created_at)->translatedFormat('d M Y, H:i') }}</span>
                                 @if(!empty($artikel->gambar) && is_array($artikel->gambar))
-                                <span>📷 {{ count($artikel->gambar) }} Gambar</span>
+                                <span> {{ count($artikel->gambar) }} Gambar</span>
                                 @endif
                             </div>
                         </div>
@@ -168,7 +162,7 @@
             
             <div>
                 <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
-                <input type="text" name="judul" x-model="editJudul" required class="input-compact w-full bg-slate-50 min-h-[40px] rounded-xl">
+                <input type="text" name="judul" x-model="editJudul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl">
             </div>
             
             <div>

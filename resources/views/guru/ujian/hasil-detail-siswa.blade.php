@@ -94,7 +94,7 @@
 
                 <!-- Koreksi Section -->
                 <div class="pt-3 border-t border-slate-100">
-                    <h4 class="font-extrabold text-slate-800 text-xs mb-2">✍️ Koreksi / Override Nilai</h4>
+                    <h4 class="font-extrabold text-slate-800 text-xs mb-2"> Koreksi / Override Nilai</h4>
                     <div class="space-y-3">
                         @if($ujian->soalEssay()->count() > 0)
                         <div>
@@ -112,7 +112,7 @@
                         <div>
                             <div class="flex justify-between items-center mb-1">
                                 <label class="block text-[11px] font-bold text-slate-600">Nilai Akhir (Opsional Override)</label>
-                                <button type="button" @click="hitungOtomatis()" class="text-[10px] text-blue-600 hover:underline font-bold">⚡ Hitung Otomatis</button>
+                                <button type="button" @click="hitungOtomatis()" class="text-[10px] text-blue-600 hover:underline font-bold"> Hitung Otomatis</button>
                             </div>
                             <input type="number" step="0.1" name="nilai_akhir" min="0" max="100" 
                                    x-model="nilaiAkhir" 
@@ -120,7 +120,7 @@
                         </div>
 
                         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2 px-3 rounded-xl text-xs shadow-md transition-all active:scale-[0.98]">
-                            💾 Simpan Nilai Siswa
+                             Simpan Nilai Siswa
                         </button>
                     </div>
                 </div>
@@ -131,7 +131,7 @@
         @if($logs->count() > 0)
         <div class="bg-red-50/50 rounded-2xl border border-red-200 p-4 space-y-2">
             <h4 class="font-extrabold text-red-800 text-xs flex items-center gap-1.5">
-                <span>⚠️</span> Log Deteksi Kecurangan ({{ $logs->count() }} Aktivitas)
+                Log Deteksi Kecurangan ({{ $logs->count() }} Aktivitas)
             </h4>
             <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 @foreach($logs as $log)
@@ -172,11 +172,11 @@
                         <div>
                             @if($isCorrect)
                             <span class="px-2.5 py-0.5 bg-green-100 text-green-800 text-xs font-black rounded-full border border-green-200 flex items-center gap-1">
-                                ✓ BENAR
+                                 BENAR
                             </span>
                             @elseif($jawabanSiswa)
                             <span class="px-2.5 py-0.5 bg-red-100 text-red-800 text-xs font-black rounded-full border border-red-200 flex items-center gap-1">
-                                ✗ SALAH
+                                 SALAH
                             </span>
                             @else
                             <span class="px-2.5 py-0.5 bg-slate-200 text-slate-600 text-xs font-bold rounded-full">
@@ -262,7 +262,7 @@
                                 :disabled="loading"
                                 class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-extrabold shadow-2xs border transition-all cursor-pointer"
                                 :class="loading ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : (ai && ai.status !== 'failed' ? 'bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border-indigo-300' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white border-transparent')">
-                            <span x-show="!loading" x-text="ai && ai.status !== 'failed' ? '🔄 Koreksi Ulang AI' : '🤖 Koreksi dengan AI'"></span>
+                            <span x-show="!loading" x-text="ai && ai.status !== 'failed' ? ' Koreksi Ulang AI' : ' Koreksi dengan AI'"></span>
                             <span x-show="loading" class="inline-flex items-center gap-1">
                                 <svg class="animate-spin h-3 w-3 text-slate-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                 Menganalisis...
@@ -286,16 +286,16 @@
                     <!-- Panel Hasil AI Koreksi -->
                     <div x-cloak x-show="errorMsg" class="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start justify-between gap-2">
                         <div class="flex items-center gap-1.5">
-                            <span class="font-bold">⚠️</span>
+                            <span class="font-bold"></span>
                             <span x-text="errorMsg"></span>
                         </div>
-                        <button type="button" @click="errorMsg = ''" class="text-red-400 hover:text-red-600 font-bold">✕</button>
+                        <button type="button" @click="errorMsg = ''" class="text-red-400 hover:text-red-600 font-bold"></button>
                     </div>
 
                     <div x-cloak x-show="ai && ai.status !== 'failed'" class="p-3.5 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/40 via-white to-blue-50/30 space-y-2.5 shadow-2xs">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-100">
                             <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider">🤖 Rekomendasi AI</span>
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider"> Rekomendasi AI</span>
                                 <span class="text-[10px] text-slate-400 font-mono font-medium" x-text="'Model: ' + (ai ? ai.model : '')"></span>
                             </div>
                             <div class="flex items-center gap-3">
@@ -304,7 +304,7 @@
                                 </div>
                                 <template x-if="ai && ai.status === 'approved'">
                                     <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold rounded-md text-[10px] flex items-center gap-1">
-                                        ✓ Skor AI Disetujui
+                                         Skor AI Disetujui
                                     </span>
                                 </template>
                             </div>
@@ -325,8 +325,8 @@
                                     <button type="button" 
                                             @click="acceptAiScore()" 
                                             :disabled="accepting"
-                                            class="w-full h-full min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs border border-emerald-700 transition-all flex items-center justify-center gap-1 cursor-pointer">
-                                        <span x-show="!accepting">✓ Terima Skor AI</span>
+                                            class="w-full h-full min-h-[44px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs border border-emerald-700 transition-all flex items-center justify-center gap-1 cursor-pointer">
+                                        <span x-show="!accepting"> Terima Skor AI</span>
                                         <span x-show="accepting">Menerapkan...</span>
                                     </button>
                                 </template>
@@ -342,7 +342,7 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" x-show="ai && ((ai.strengths && ai.strengths.length > 0) || (ai.weaknesses && ai.weaknesses.length > 0))">
                                 <div class="bg-emerald-50/40 p-2 rounded-lg border border-emerald-100" x-show="ai && ai.strengths && ai.strengths.length > 0">
-                                    <span class="font-bold text-emerald-800 block mb-1">👍 Kelebihan:</span>
+                                    <span class="font-bold text-emerald-800 block mb-1"> Kelebihan:</span>
                                     <ul class="list-disc list-inside space-y-0.5 text-slate-700">
                                         <template x-for="st in (ai ? ai.strengths : [])">
                                             <li x-text="st"></li>
@@ -350,7 +350,7 @@
                                     </ul>
                                 </div>
                                 <div class="bg-amber-50/40 p-2 rounded-lg border border-amber-100" x-show="ai && ai.weaknesses && ai.weaknesses.length > 0">
-                                    <span class="font-bold text-amber-800 block mb-1">🔍 Kekurangan:</span>
+                                    <span class="font-bold text-amber-800 block mb-1"> Kekurangan:</span>
                                     <ul class="list-disc list-inside space-y-0.5 text-slate-700">
                                         <template x-for="wk in (ai ? ai.weaknesses : [])">
                                             <li x-text="wk"></li>
