@@ -182,13 +182,12 @@
     div.overflow-x-auto > table tbody tr:hover td.sp-aksi { background: #f8fafc; }
     td.sp-aksi form { margin: 0; }
     .sp-btn-aksi {
-        display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
-        min-height: 44px; min-width: 44px; padding: .5rem .7rem;
-        border: 1.5px solid; border-radius: 8px;
-        font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 36px; min-height: 36px; min-width: 36px; padding: 0;
+        border: 1.5px solid; border-radius: 8px; line-height: 1;
         cursor: pointer; transition: background-color .15s ease, color .15s ease;
     }
-    .sp-btn-aksi svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sp-btn-aksi svg { width: 18px; height: 18px; flex-shrink: 0; }
     .sp-btn-aksi-reset { color: #92400e; background: #fffbeb; border-color: #fcd34d; }
     .sp-btn-aksi-reset:hover { color: #78350f; background: #fef3c7; }
     .sp-btn-aksi-ubah { color: #1e40af; background: #eff6ff; border-color: #93c5fd; }
@@ -196,9 +195,8 @@
     .sp-btn-aksi-hapus { color: #b91c1c; background: #fef2f2; border-color: #fca5a5; }
     .sp-btn-aksi-hapus:hover { color: #991b1b; background: #fee2e2; }
     @media (max-width: 767px) {
-        .sp-btn-aksi { padding: .5rem .45rem; font-size: 11px; gap: .25rem; }
         div.overflow-x-auto > table td.sp-aksi,
-        div.overflow-x-auto > table th.sp-aksi { padding-left: .5rem; padding-right: .5rem; }
+        div.overflow-x-auto > table th.sp-aksi { padding-left: .35rem; padding-right: .35rem; }
     }
 
     /* --- Modal/dialog: tidak pernah melebihi layar --- */

@@ -55,7 +55,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Filter Per Kelas -->
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                     Pilih Kelas
                 </h3>
@@ -72,7 +72,7 @@
 
             <!-- Filter Pencarian Siswa -->
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     Pencarian Siswa
                 </h3>
@@ -88,7 +88,7 @@
 
             <!-- Tombol Tambah Siswa & CSV Tools -->
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
-                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Aksi Data
                 </h3>
@@ -182,26 +182,26 @@
                             {{ $siswa->user->username ?? $siswa->nisn }}
                         </td>
                         <td class="sp-aksi py-3 px-4 text-center">
-                            <div class="flex items-center justify-center gap-1.5 flex-nowrap">
+                            <div class="flex items-center justify-center gap-1 flex-nowrap">
                                 {{-- Reset Password --}}
                                 <form action="{{ url('/app/admin/data-siswa/'.$siswa->id.'/reset-password') }}" method="POST" onsubmit="return confirm('Reset username dan password siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} ke default NISN ({{ $siswa->nisn }})?');">
                                     @csrf
                                     <button type="submit" class="sp-btn-aksi sp-btn-aksi-reset" title="Reset Sandi Siswa ke NISN" aria-label="Reset sandi {{ $siswa->user->name ?? $siswa->nisn }} ke NISN">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>Reset
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                     </button>
                                 </form>
                                 {{-- Edit Siswa --}}
                                 <button type="button" 
                                     @click="editData = { id: '{{ $siswa->id }}', nisn: '{{ $siswa->nisn }}', name: {{ json_encode($siswa->user->name ?? '') }}, kelas_id: '{{ $siswa->kelas_id }}', jenis_kelamin: '{{ $siswa->jenis_kelamin ?? '' }}', tempat_lahir: {{ json_encode($siswa->tempat_lahir ?? '') }}, tanggal_lahir: '{{ $siswa->tanggal_lahir ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->format('Y-m-d') : '' }}' }; editModalOpen = true" 
                                     class="sp-btn-aksi sp-btn-aksi-ubah" title="Ubah Data Siswa" aria-label="Ubah data {{ $siswa->user->name ?? $siswa->nisn }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>Ubah
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 </button>
                                 {{-- Hapus Siswa --}}
                                 <form action="{{ url('/app/admin/data-siswa', $siswa->id) }}" method="POST" onsubmit="return confirm('Hapus siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} secara permanen?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="sp-btn-aksi sp-btn-aksi-hapus" title="Hapus Siswa" aria-label="Hapus siswa {{ $siswa->user->name ?? $siswa->nisn }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>Hapus
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                     </button>
                                 </form>
                             </div>
