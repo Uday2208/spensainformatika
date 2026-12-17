@@ -36,17 +36,17 @@ return [
     ],
 
     'ai' => [
-        'provider' => env('AI_PROVIDER', 'openai'),
-        'enabled' => filter_var(env('AI_GRADING_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
-        'timeout' => (int) env('AI_GRADING_TIMEOUT', 60),
-        'max_retries' => (int) env('AI_GRADING_MAX_RETRIES', 2),
+        'provider' => env('AI_PROVIDER', 'gemini'),
+        'enabled' => filter_var(env('AI_GRADING_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'timeout' => (int) env('AI_GRADING_TIMEOUT', 20),
+        'max_retries' => (int) env('AI_GRADING_MAX_RETRIES', 1),
         'openai' => [
             'api_key' => env('OPENAI_API_KEY'),
             'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
         ],
         'gemini' => [
             'api_key' => env('GEMINI_API_KEY'),
-            'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+            'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
         ],
     ],
 

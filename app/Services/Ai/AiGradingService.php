@@ -35,7 +35,7 @@ RUBRIC;
      */
     protected function resolveProvider(): AiProviderInterface
     {
-        $providerName = config('services.ai.provider', 'openai');
+        $providerName = config('services.ai.provider', 'gemini');
 
         return match ($providerName) {
             'gemini' => new GeminiProvider(),
@@ -79,7 +79,7 @@ RUBRIC;
     public function gradeJawaban(JawabanSiswa $jawabanSiswa, ?int $authUserId = null): AiKoreksiEssay
     {
         if (!$this->isEnabled()) {
-            throw new Exception('Fitur AI Koreksi Essay saat ini dinonaktifkan di pengaturan server.');
+            throw new Exception('Fitur AI Koreksi Essay dinonaktifkan (AI_GRADING_ENABLED=false).');
         }
 
         // Validasi soal bertipe essay
@@ -95,7 +95,7 @@ RUBRIC;
 
         $providerName = config('services.ai.provider', 'openai');
         $modelName = $providerName === 'gemini'
-            ? (string) config('services.ai.gemini.model', 'gemini-1.5-flash')
+            ? (string) config('services.ai.gemini.model', 'gemini-3.5-flash-lite')
             : (string) config('services.ai.openai.model', 'gpt-4o-mini');
 
         $rubrik = self::DEFAULT_RUBRIC;

@@ -4,7 +4,9 @@ namespace App\Services\Ai\Providers;
 
 use App\Services\Ai\Contracts\AiProviderInterface;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
+use App\Models\Setting;
 use Exception;
 
 class GeminiProvider implements AiProviderInterface
@@ -17,7 +19,13 @@ class GeminiProvider implements AiProviderInterface
     public function __construct(?string $apiKey = null, ?string $model = null, ?int $timeout = null, ?int $maxRetries = null)
     {
         $this->apiKey = $apiKey ?? (string) config('services.ai.gemini.api_key', '');
-        $this->model = $model ?? (string) config('services.ai.gemini.model', 'gemini-2.0-flash');
+        if ($this->apiKey === '') {
+            try {
+                $tersimpan = Setting::where('key', 'gemini_api_key')->value('value');
+                if ($tersimpan) $this->apiKey = Crypt::decryptString($tersimpan);
+            } catch (\Throwable $e) { $this->apiKey = ''; }
+        }
+        $this->model = $model ?? (string) config('services.ai.gemini.model', 'gemini-3.5-flash-lite');
         $this->timeout = $timeout ?? (int) config('services.ai.timeout', 60);
         $this->maxRetries = $maxRetries ?? (int) config('services.ai.max_retries', 2);
     }
@@ -28,7 +36,7 @@ class GeminiProvider implements AiProviderInterface
     public function gradeEssay(string $pertanyaan, ?string $indikator, string $rubrik, string $jawaban): array
     {
         if (empty($this->apiKey)) {
-            throw new Exception('Google Gemini API Key belum dikonfigurasi di server.');
+            throw new Exception('API key Gemini belum diisi. Admin: buka Pengaturan, isi kartu Koreksi Essay AI (key gratis dari Google AI Studio), lalu simpan.');
         }
 
         if (empty($this->model)) {
@@ -82,10 +90,14 @@ PROMPT;
             if (str_starts_with($modelName, 'models/')) {
                 $modelName = substr($modelName, 7);
             }
-            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelName}:generateContent?key={$this->apiKey}";
+            // Model lama sudah pensiun; arahkan ke model gratis yang masih hidup.
+            if (preg_match('/^gemini-(1\.5|2\.0|2\.5)/', $modelName)) $modelName = 'gemini-3.5-flash-lite';
+            $this->model = $modelName;
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelName}:generateContent";
 
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
+                'x-goog-api-key' => $this->apiKey,
             ])
             ->timeout($this->timeout)
             ->retry($this->maxRetries, 1000, function ($exception, $request) {
