@@ -28,7 +28,12 @@ class ModerasiBackupAksesibilitasTest extends TestCase
     }
     public function test_backup_admin_dan_aksesibilitas_layout(): void
     {
-        $this->actingAs($this->admin)->get('/app/admin/backup-database')->assertOk();
+        $unduh = $this->actingAs($this->admin)->get('/app/admin/backup-database');
+        $unduh->assertOk()->assertDownload();
+        $path = $unduh->baseResponse->getFile()->getPathname();
+        $isi = gzdecode(file_get_contents($path));
+        $this->assertStringContainsString('"tabel"', $isi);
+        $this->assertSame((string) filesize($path), $unduh->headers->get('Content-Length'));
         $this->actingAs($this->admin)->get('/app/admin/kelola-komentar')->assertOk()
             ->assertSee('aria-label="Buka menu"', false)
             ->assertSee('aria-controls="sidebar-utama"', false)
