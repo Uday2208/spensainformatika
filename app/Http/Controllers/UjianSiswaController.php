@@ -214,7 +214,10 @@ class UjianSiswaController extends Controller
                 return response()->json(['error' => 'Ujian sudah selesai'], 409);
             }
 
-            $soalIds = Soal::where('ujian_id', $id)->pluck('id')->toArray();
+            // Essay manual dikerjakan di buku: jawabannya tidak disimpan sistem.
+            $soalIds = Soal::where('ujian_id', $id)->get()
+                ->reject(fn ($soal) => $soal->isEssayManual())
+                ->pluck('id')->toArray();
             
             $now = now();
             $batchJawaban = [];
@@ -284,7 +287,7 @@ class UjianSiswaController extends Controller
             // Simpan seluruh jawaban dari payload (termasuk yang gagal auto-save) secara batch
             $jawabanPayload = $request->input('jawaban', []);
             if (is_array($jawabanPayload) && !empty($jawabanPayload)) {
-                $soalIds = $ujian->soals->pluck('id')->toArray();
+                $soalIds = $ujian->soals->reject(fn ($soal) => $soal->isEssayManual())->pluck('id')->toArray();
                 $now = now();
                 $batchSubmitJawaban = [];
 
@@ -347,7 +350,9 @@ class UjianSiswaController extends Controller
             $nilaiPg = $totalBobotPg > 0 ? round(($bobotBenar / $totalBobotPg) * 100, 2) : 0;
 
             // Jika tidak ada essay, nilai_akhir = nilai_pg
-            $hasEssay = $ujian->soals->where('tipe', 'essay')->count() > 0;
+            // Hanya essay otomatis yang menunggu koreksi sistem;
+            // essay manual di buku tidak menahan nilai akhir.
+            $hasEssay = $ujian->soals->filter(fn ($soal) => $soal->isEssayOtomatis())->count() > 0;
             $updateData = [
                 'nilai_pg'    => $nilaiPg,
                 'status'      => 'selesai',

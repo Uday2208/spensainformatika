@@ -599,7 +599,8 @@ class AdminController extends Controller
         $wali_tabel_ada = Schema::hasTable('wali_kelas');
         $tugas_periode_kolom_ada = Schema::hasTable('tugas') && Schema::hasColumn('tugas', 'periode_id');
         $ujian_arsip_kolom_ada = Schema::hasTable('ujians') && Schema::hasColumn('ujians', 'archived_at');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $mode_essay_kolom_ada = Schema::hasTable('soals') && Schema::hasColumn('soals', 'mode_essay');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
 
@@ -625,6 +626,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_240000_wali_kelas_dan_hari_libur.php',
             'database/migrations/2026_12_17_250000_periode_pada_tugas.php',
             'database/migrations/2026_12_17_260000_arsip_ujian.php',
+            'database/migrations/2026_12_17_270000_mode_essay_pada_soal.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.

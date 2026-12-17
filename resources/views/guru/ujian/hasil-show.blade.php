@@ -45,6 +45,9 @@
     </div>
 
     <div class="flex items-center gap-2.5 flex-wrap">
+        @if(($hasEssayManual ?? false) && !$hasEssay)
+        <span class="bg-amber-50 text-amber-800 font-bold px-3 py-2.5 rounded-xl text-xs border border-amber-200">Essay manual di buku — koreksi essay tidak aktif</span>
+        @endif
         @if($hasEssay && $ujian->isSelesai() && !$ujian->isArchived())
         <a href="{{ route('guru.ujian.koreksi', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5 border border-indigo-700">
              Koreksi Essay Massal

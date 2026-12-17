@@ -228,6 +228,7 @@ class UjianController extends Controller
 
         $rules = [
             'tipe' => 'required|in:pg,essay',
+            'mode_essay' => 'nullable|in:otomatis,manual',
             'pertanyaan' => 'required|string',
             'bobot' => 'required|integer|min:1|max:100',
         ];
@@ -242,9 +243,15 @@ class UjianController extends Controller
 
         $request->validate($rules);
 
+        $modeEssay = $request->tipe === 'essay' ? ($request->mode_essay ?? 'otomatis') : 'otomatis';
+        $kolomModeAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay');
+        if ($modeEssay === 'manual' && !$kolomModeAda) {
+            return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar essay manual di buku bisa dipakai.']);
+        }
+
         $maxUrutan = $ujian->soals()->max('urutan') ?? 0;
 
-        Soal::create([
+        $dataSoal = [
             'ujian_id' => $ujian->id,
             'tipe' => $request->tipe,
             'pertanyaan' => $request->pertanyaan,
@@ -255,7 +262,11 @@ class UjianController extends Controller
             'jawaban_benar' => $request->jawaban_benar,
             'bobot' => $request->bobot,
             'urutan' => $maxUrutan + 1,
-        ]);
+        ];
+        if ($kolomModeAda) {
+            $dataSoal['mode_essay'] = $modeEssay;
+        }
+        Soal::create($dataSoal);
 
         return back()->with('success', 'Soal berhasil ditambahkan!');
     }
@@ -272,6 +283,7 @@ class UjianController extends Controller
         $soal = Soal::where('ujian_id', $id)->findOrFail($soalId);
 
         $rules = [
+            'mode_essay' => 'nullable|in:otomatis,manual',
             'pertanyaan' => 'required|string',
             'bobot' => 'required|integer|min:1|max:100',
         ];
@@ -286,10 +298,19 @@ class UjianController extends Controller
 
         $request->validate($rules);
 
+        $modeEssay = $soal->tipe === 'essay' ? ($request->mode_essay ?? ($soal->mode_essay ?? 'otomatis')) : 'otomatis';
+        $kolomModeAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay');
+        if ($modeEssay === 'manual' && !$kolomModeAda) {
+            return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar essay manual di buku bisa dipakai.']);
+        }
+
         $updateData = [
             'pertanyaan' => $request->pertanyaan,
             'bobot' => $request->bobot,
         ];
+        if ($kolomModeAda) {
+            $updateData['mode_essay'] = $modeEssay;
+        }
 
         if ($soal->tipe === 'pg') {
             $updateData['opsi_a'] = $request->opsi_a;
@@ -430,7 +451,7 @@ class UjianController extends Controller
         if ($hasilMengerjakan->count() > 0) {
             $soalPg = $ujian->soals()->where('tipe', 'pg')->get();
             $totalBobotPg = $soalPg->sum('bobot');
-            $hasEssay = $ujian->soalEssay()->exists();
+            $hasEssay = $ujian->soalEssayOtomatis()->exists();
             
             $siswaIds = $hasilMengerjakan->pluck('siswa_id')->toArray();
             $allJawaban = JawabanSiswa::where('ujian_id', $id)
@@ -550,7 +571,8 @@ class UjianController extends Controller
             return back()->withErrors(['Akhiri ujian terlebih dahulu sebelum koreksi.']);
         }
 
-        $soalEssay = $ujian->soals()->where('tipe', 'essay')->get();
+        $soalEssay = $ujian->soalEssayOtomatis()->get();
+        $soalEssayManual = $ujian->soalEssayManual()->get();
 
         $kelasList = $ujian->kelasList->count() > 0 ? $ujian->kelasList : auth()->user()->kelasMengajar()->orderBy('nama_kelas', 'asc')->get();
 
@@ -585,7 +607,7 @@ class UjianController extends Controller
             $jawabanEssay = JawabanSiswa::with('aiKoreksi')
                 ->where('ujian_id', $id)
                 ->whereIn('siswa_id', $siswaIds)
-                ->whereHas('soal', fn($q) => $q->where('tipe', 'essay'))
+                ->whereIn('soal_id', $soalEssay->pluck('id'))
                 ->get()
                 ->groupBy('siswa_id');
         }
@@ -593,7 +615,7 @@ class UjianController extends Controller
         $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
         $kkm = $kkmSetting ? $kkmSetting->value : 75;
 
-        return view('guru.ujian.koreksi', compact('ujian', 'soalEssay', 'hasilUjians', 'jawabanEssay', 'kkm', 'kelasList', 'kelas_id', 'statsPerKelas', 'selectedKelas'));
+        return view('guru.ujian.koreksi', compact('ujian', 'soalEssay', 'soalEssayManual', 'hasilUjians', 'jawabanEssay', 'kkm', 'kelasList', 'kelas_id', 'statsPerKelas', 'selectedKelas'));
     }
 
     public function storeKoreksi(Request $request, $id)
@@ -607,6 +629,9 @@ class UjianController extends Controller
         if ($ujian->isArchived()) {
             return back()->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk melanjutkan koreksi essay.']);
         }
+        if ($ujian->soalEssayOtomatis()->count() === 0) {
+            return back()->withErrors(['Essay ujian ini dikerjakan manual di buku siswa, jadi koreksi essay di sistem tidak aktif.']);
+        }
 
         $request->validate([
             'nilai_essay' => 'required|array',
@@ -614,9 +639,9 @@ class UjianController extends Controller
             'kelas_id' => 'nullable|integer',
         ]);
 
-        $totalBobot = $ujian->totalBobot();
+        $totalBobot = $ujian->totalBobotSistem();
         $bobotPg = $ujian->soalPg()->sum('bobot');
-        $bobotEssay = $ujian->soalEssay()->sum('bobot');
+        $bobotEssay = $ujian->soalEssayOtomatis()->sum('bobot');
 
         $siswaIds = array_keys($request->nilai_essay);
         $hasilMap = HasilUjian::where('ujian_id', $id)
@@ -669,7 +694,7 @@ class UjianController extends Controller
         }
 
         $hasilUjians = HasilUjian::where('ujian_id', $id)->get();
-        $hasEssay = $ujian->soalEssay()->count() > 0;
+        $hasEssay = $ujian->soalEssayOtomatis()->count() > 0;
 
         // Jika ada essay, pastikan sudah dikoreksi
         if ($hasEssay) {
@@ -768,7 +793,7 @@ class UjianController extends Controller
         $nilaiPg = ($bobotBenar / $totalBobotPg) * 100;
         
         // Jika tidak ada essay, nilai_akhir = nilai_pg
-        $hasEssay = $hasEssay ?? ($ujian->soalEssay()->count() > 0);
+        $hasEssay = $hasEssay ?? ($ujian->soalEssayOtomatis()->count() > 0);
         $updateData = ['nilai_pg' => round($nilaiPg, 2)];
         
         if (!$hasEssay) {
@@ -794,6 +819,11 @@ class UjianController extends Controller
                 },
                 'soals as soal_essay_count' => function ($q) {
                     $q->where('tipe', 'essay');
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay')) {
+                        $q->where(function ($w) {
+                            $w->where('mode_essay', 'otomatis')->orWhereNull('mode_essay');
+                        });
+                    }
                 }
             ])
             ->where('status', 'selesai')
@@ -837,7 +867,7 @@ class UjianController extends Controller
 
         $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
         $kkm = $kkmSetting ? (float)$kkmSetting->value : 75;
-        $hasEssay = $ujian->soalEssay()->count() > 0;
+        $hasEssay = $ujian->soalEssayOtomatis()->count() > 0;
 
         // Hanya load data detail siswa dan KPI jika kelas_id dipilih
         if ($selectedKelas) {
@@ -874,7 +904,8 @@ class UjianController extends Controller
 
         $cetak = $request->boolean('cetak');
         $periodeLabel = $ujian->periode_id ? Laporan::labelPeriode((int) $ujian->periode_id) : Laporan::labelPeriode(PeriodeAkademik::aktifId());
-        return view('guru.ujian.hasil-show', compact('ujian', 'hasilUjians', 'kelasList', 'selectedKelas', 'selectedKelasObj', 'kkm', 'hasEssay', 'stats', 'statsPerKelas', 'cetak', 'periodeLabel'));
+        $hasEssayManual = $ujian->soalEssayManual()->count() > 0;
+        return view('guru.ujian.hasil-show', compact('ujian', 'hasilUjians', 'kelasList', 'selectedKelas', 'selectedKelasObj', 'kkm', 'hasEssay', 'hasEssayManual', 'stats', 'statsPerKelas', 'cetak', 'periodeLabel'));
     }
 
     /** Export CSV hasil ujian, termasuk siswa target yang belum mengerjakan. */
@@ -991,9 +1022,9 @@ class UjianController extends Controller
             'essay_scores.*' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        $totalBobot = $ujian->totalBobot();
+        $totalBobot = $ujian->totalBobotSistem();
         $bobotPg = $ujian->soalPg()->sum('bobot');
-        $bobotEssay = $ujian->soalEssay()->sum('bobot');
+        $bobotEssay = $ujian->soalEssayOtomatis()->sum('bobot');
 
         $nilaiPg = $request->input('nilai_pg', $hasil->nilai_pg);
         $nilaiEssay = $request->input('nilai_essay', $hasil->nilai_essay);

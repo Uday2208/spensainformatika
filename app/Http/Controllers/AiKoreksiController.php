@@ -45,6 +45,13 @@ class AiKoreksiController extends Controller
             $jawabanSiswa = JawabanSiswa::with(['soal', 'ujian'])->findOrFail($jawabanId);
             $this->assertPemilikUjian($jawabanSiswa->ujian);
 
+            if ($jawabanSiswa->soal?->isEssayManual()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Essay ini dikerjakan manual di buku siswa, jadi koreksi AI tidak aktif.',
+                ], 422);
+            }
+
             if ($jawabanSiswa->ujian?->isArchived()) {
                 return response()->json([
                     'status' => 'error',
@@ -109,6 +116,12 @@ class AiKoreksiController extends Controller
 
         $ujian = $jawabanSiswa->ujian;
         $this->assertPemilikUjian($ujian);
+        if ($jawabanSiswa->soal?->isEssayManual()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Essay ini dikerjakan manual di buku siswa, jadi koreksi AI tidak aktif.',
+            ], 422);
+        }
         if ($ujian->isArchived()) {
             return response()->json([
                 'status' => 'error',
@@ -136,9 +149,9 @@ class AiKoreksiController extends Controller
 
             $nilaiAkhir = null;
             if ($hasil) {
-                $totalBobot = $ujian->totalBobot();
+                $totalBobot = $ujian->totalBobotSistem();
                 $bobotPg = $ujian->soalPg()->sum('bobot');
-                $bobotEssay = $ujian->soalEssay()->sum('bobot');
+                $bobotEssay = $ujian->soalEssayOtomatis()->sum('bobot');
 
                 // Update nilai_essay siswa
                 if ($totalBobot > 0 && $bobotEssay > 0) {

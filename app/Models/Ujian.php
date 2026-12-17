@@ -98,4 +98,32 @@ class Ujian extends Model
     {
         return $this->soals()->where('tipe', 'essay');
     }
+
+    /** Essay yang diketik siswa di textbox dan dikoreksi di sistem. */
+    public function soalEssayOtomatis()
+    {
+        $query = $this->soalEssay();
+        if (\Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay')) {
+            $query->where(function ($q) {
+                $q->where('mode_essay', 'otomatis')->orWhereNull('mode_essay');
+            });
+        }
+        return $query;
+    }
+
+    /** Essay manual di buku siswa; tidak dikoreksi/dinilai sistem. */
+    public function soalEssayManual()
+    {
+        $query = $this->soalEssay();
+        if (\Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay')) {
+            return $query->where('mode_essay', 'manual');
+        }
+        return $query->whereRaw('1 = 0');
+    }
+
+    /** Bobot yang dinilai sistem: PG + essay otomatis (manual dikecualikan). */
+    public function totalBobotSistem()
+    {
+        return $this->soalPg()->sum('bobot') + $this->soalEssayOtomatis()->sum('bobot');
+    }
 }
