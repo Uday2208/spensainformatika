@@ -21,6 +21,20 @@ class AiKoreksiController extends Controller
         $this->aiService = $aiService;
     }
 
+    protected function assertPemilikUjian(?Ujian $ujian): void
+    {
+        if (!$ujian) abort(404);
+        if ($ujian->guru_id) {
+            if ((int) $ujian->guru_id !== (int) Auth::id()) abort(403, 'Ujian ini milik guru lain.');
+            return;
+        }
+        $kelasIds = Auth::user()->kelasMengajar()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
+        $target = $ujian->kelasList()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
+        if (!empty($target) && empty(array_intersect($target, $kelasIds))) {
+            abort(403, 'Ujian ini bukan untuk kelas ampuan Anda.');
+        }
+    }
+
     /**
      * Memproses koreksi 1 jawaban essay menggunakan AI.
      * Endpoint: POST /app/ujian/jawaban/{jawabanId}/koreksi-ai
@@ -29,6 +43,7 @@ class AiKoreksiController extends Controller
     {
         try {
             $jawabanSiswa = JawabanSiswa::with(['soal', 'ujian'])->findOrFail($jawabanId);
+            $this->assertPemilikUjian($jawabanSiswa->ujian);
 
             // Validasi otorisasi: hanya ujian yang sudah selesai yang bisa dikoreksi
             if ($jawabanSiswa->ujian && !$jawabanSiswa->ujian->isSelesai()) {
@@ -86,6 +101,7 @@ class AiKoreksiController extends Controller
         }
 
         $ujian = $jawabanSiswa->ujian;
+        $this->assertPemilikUjian($ujian);
         $siswaId = $jawabanSiswa->siswa_id;
 
         DB::beginTransaction();

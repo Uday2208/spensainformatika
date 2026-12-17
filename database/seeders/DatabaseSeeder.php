@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Buat akun Guru
-        \App\Models\User::create([
+        $guru = \App\Models\User::create([
             'name' => 'Pak Guru Informatika',
             'username' => 'guru',
             'role' => 'guru',
@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
             'nama_kelas' => 'X RPL 1',
             'tingkat' => '10'
         ]);
+
+        $guru->kelasMengajar()->attach($kelas->id);
 
         // Buat akun Siswa
         $userSiswa = \App\Models\User::create([

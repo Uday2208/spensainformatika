@@ -12,6 +12,7 @@ use App\Models\Ujian;
 use App\Models\HasilUjian;
 use App\Models\Setting;
 use App\Models\Komentar;
+use App\Models\PeriodeAkademik;
 use App\Models\Artikel;
 use App\Services\FileStorageService;
 use Illuminate\Support\Facades\Hash;
@@ -472,7 +473,30 @@ class AdminController extends Controller
     public function pengaturan()
     {
         $settings = Setting::pluck('value', 'key')->toArray();
-        return view('admin.pengaturan', compact('settings'));
+        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $periode_aktif = PeriodeAkademik::aktif();
+        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif'));
+    }
+
+    /** Buat/aktifkan tahun ajaran + semester. Data lama tidak dipindah. */
+    public function storePeriodeAkademik(Request $request)
+    {
+        $request->validate([
+            'tahun_ajaran' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
+            'semester' => 'required|in:ganjil,genap',
+        ], [
+            'tahun_ajaran.regex' => 'Format tahun ajaran contoh: 2026/2027',
+        ]);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            PeriodeAkademik::query()->update(['is_aktif' => false]);
+            PeriodeAkademik::updateOrCreate(
+                ['tahun_ajaran' => $request->tahun_ajaran, 'semester' => $request->semester],
+                ['is_aktif' => true]
+            );
+        });
+
+        return back()->with('success', 'Periode aktif: ' . $request->tahun_ajaran . ' semester ' . $request->semester . '. Presensi, nilai, jurnal, dan ujian baru masuk periode ini.');
     }
 
     public function storePengaturan(Request $request)

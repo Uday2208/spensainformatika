@@ -13,12 +13,57 @@ use App\Models\JawabanSiswa;
 use App\Models\LogUjian;
 use App\Models\Setting;
 use App\Models\Nilai;
+use App\Models\Bab;
+use App\Models\PeriodeAkademik;
 
 class UjianController extends Controller
 {
+    protected function kelasIdsGuru(): array
+    {
+        return auth()->user()->kelasMengajar()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
+    }
+
+    /** Ujian milik guru login; ujian lama tanpa pemilik hanya untuk guru kelas targetnya. */
+    protected function assertPemilik(Ujian $ujian): void
+    {
+        if ($ujian->guru_id) {
+            if ((int) $ujian->guru_id !== (int) auth()->id()) {
+                abort(403, 'Ujian ini milik guru lain.');
+            }
+            return;
+        }
+        $kelasTarget = $ujian->kelasList()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
+        if (!empty($kelasTarget) && empty(array_intersect($kelasTarget, $this->kelasIdsGuru()))) {
+            abort(403, 'Ujian ini bukan untuk kelas ampuan Anda.');
+        }
+    }
+
+    protected function scopeMilik($query)
+    {
+        $kelasIds = $this->kelasIdsGuru();
+        return $query->where(function ($q) use ($kelasIds) {
+            $q->where('guru_id', auth()->id())
+              ->orWhere(function ($q2) use ($kelasIds) {
+                  $q2->whereNull('guru_id')->where(function ($q3) use ($kelasIds) {
+                      $q3->whereDoesntHave('kelasList')
+                         ->orWhereHas('kelasList', fn ($qk) => $qk->whereIn('kelas.id', $kelasIds));
+                  });
+              });
+        });
+    }
+
+    protected function assertKelasAmpuanList(array $kelasIds): void
+    {
+        foreach ($kelasIds as $kid) {
+            if (!in_array((int) $kid, $this->kelasIdsGuru(), true)) {
+                abort(403, 'Ada kelas di luar kelas ampuan Anda.');
+            }
+        }
+    }
+
     public function index(Request $request)
     {
-        $query = Ujian::with('kelasList')->orderBy('created_at', 'desc');
+        $query = $this->scopeMilik(Ujian::with('kelasList'))->orderBy('created_at', 'desc');
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -30,7 +75,7 @@ class UjianController extends Controller
 
     public function create()
     {
-        $daftar_bab = \App\Models\Nilai::select('bab')->distinct()->orderBy('bab')->pluck('bab');
+        $daftar_bab = Bab::orderBy('nama')->pluck('nama');
         return view('guru.ujian.create', compact('daftar_bab'));
     }
 
@@ -41,9 +86,13 @@ class UjianController extends Controller
             'bab' => 'required|string|max:255',
         ]);
 
+        $babMaster = Bab::resolve($request->bab);
         $ujian = Ujian::create([
             'judul' => $request->judul,
-            'bab' => $request->bab,
+            'bab' => $babMaster?->nama ?? trim($request->bab),
+            'bab_id' => $babMaster?->id,
+            'guru_id' => auth()->id(),
+            'periode_id' => PeriodeAkademik::aktifId(),
             'status' => 'draft',
             'durasi' => 60,
         ]);
@@ -54,6 +103,7 @@ class UjianController extends Controller
     public function show($id)
     {
         $ujian = Ujian::with(['kelasList', 'soals'])->findOrFail($id);
+        $this->assertPemilik($ujian);
         $user = \Illuminate\Support\Facades\Auth::user();
         $allKelas = ($user && $user->isAdmin()) ? Kelas::all() : ($user ? $user->kelasMengajar()->orderBy('nama_kelas')->get() : Kelas::all());
         return view('guru.ujian.show', compact('ujian', 'allKelas'));
@@ -62,6 +112,7 @@ class UjianController extends Controller
     public function update(Request $request, $id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Ujian yang sudah aktif/selesai tidak bisa diedit.']);
@@ -76,9 +127,13 @@ class UjianController extends Controller
             'kelas_ids.*' => 'exists:kelas,id',
         ]);
 
+        $this->assertKelasAmpuanList($request->kelas_ids);
+        $babMaster = Bab::resolve($request->bab);
         $ujian->update([
             'judul' => $request->judul,
-            'bab' => $request->bab,
+            'bab' => $babMaster?->nama ?? trim($request->bab),
+            'bab_id' => $babMaster?->id,
+            'guru_id' => $ujian->guru_id ?? auth()->id(),
             'tanggal' => $request->tanggal,
             'durasi' => $request->durasi,
         ]);
@@ -91,6 +146,7 @@ class UjianController extends Controller
     public function destroy($id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Hanya ujian berstatus draft yang bisa dihapus.']);
@@ -105,6 +161,7 @@ class UjianController extends Controller
     public function storeSoal(Request $request, $id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Tidak bisa menambah soal saat ujian aktif/selesai.']);
@@ -147,6 +204,7 @@ class UjianController extends Controller
     public function updateSoal(Request $request, $id, $soalId)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Tidak bisa mengedit soal saat ujian aktif/selesai.']);
@@ -190,6 +248,7 @@ class UjianController extends Controller
     public function destroySoal($id, $soalId)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Tidak bisa menghapus soal saat ujian aktif/selesai.']);
@@ -204,6 +263,7 @@ class UjianController extends Controller
     public function activate($id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Ujian sudah aktif atau selesai.']);
@@ -229,6 +289,7 @@ class UjianController extends Controller
     public function saveSetting(Request $request, $id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         $request->validate([
             'tanggal' => 'nullable|date',
@@ -268,6 +329,8 @@ class UjianController extends Controller
 
         // Sync kelas list
         $kelasIds = $request->input('kelas_ids', []);
+        $this->assertKelasAmpuanList($kelasIds);
+        if (!$ujian->guru_id) $ujian->update(['guru_id' => auth()->id()]);
         $ujian->kelasList()->sync($kelasIds);
 
         return back()->with('success', 'Setting Ujian berhasil diperbarui!');
@@ -276,6 +339,7 @@ class UjianController extends Controller
     public function finish($id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isAktif()) {
             return back()->withErrors(['Hanya ujian aktif yang bisa diakhiri.']);
@@ -401,7 +465,7 @@ class UjianController extends Controller
 
         $soalEssay = $ujian->soals()->where('tipe', 'essay')->get();
 
-        $kelasList = $ujian->kelasList->count() > 0 ? $ujian->kelasList : Kelas::orderBy('nama_kelas', 'asc')->get();
+        $kelasList = $ujian->kelasList->count() > 0 ? $ujian->kelasList : auth()->user()->kelasMengajar()->orderBy('nama_kelas', 'asc')->get();
 
         // Hitung statistik ringkas per kelas (total peserta & yang belum dinilai) untuk badge navigasi tab
         $statsPerKelas = HasilUjian::where('ujian_id', $id)
@@ -448,6 +512,7 @@ class UjianController extends Controller
     public function storeKoreksi(Request $request, $id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isSelesai()) {
             return back()->withErrors(['Ujian belum selesai.']);
@@ -504,6 +569,7 @@ class UjianController extends Controller
     public function finalisasi($id)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
 
         if (!$ujian->isSelesai()) {
             return back()->withErrors(['Ujian belum selesai.']);
@@ -542,6 +608,8 @@ class UjianController extends Controller
                 $upsertData[] = [
                     'siswa_id'   => $hasil->siswa_id,
                     'bab'        => $ujian->bab,
+                    'bab_id'     => $ujian->bab_id ?? Bab::resolve($ujian->bab)?->id,
+                    'periode_id' => $ujian->periode_id ?? PeriodeAkademik::aktifId(),
                     'ulangan'    => $hasil->nilai_akhir,
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -551,8 +619,8 @@ class UjianController extends Controller
             if (!empty($upsertData)) {
                 Nilai::upsert(
                     $upsertData,
-                    ['siswa_id', 'bab'], // Unique composite index
-                    ['ulangan', 'updated_at']
+                    ['siswa_id', 'bab', 'periode_id'],
+                    ['bab_id', 'ulangan', 'updated_at']
                 );
             }
 
@@ -621,7 +689,7 @@ class UjianController extends Controller
 
     public function indexHasil(Request $request)
     {
-        $query = Ujian::with('kelasList')
+        $query = $this->scopeMilik(Ujian::with('kelasList'))
             ->withCount([
                 'soals', 
                 'hasilUjians',
@@ -653,12 +721,13 @@ class UjianController extends Controller
     public function showHasil(Request $request, $id)
     {
         $ujian = Ujian::with(['kelasList', 'soals'])->findOrFail($id);
+        $this->assertPemilik($ujian);
         $selectedKelas = $request->input('kelas_id', '');
 
         // Ambil daftar kelas yang ditargetkan oleh ujian ini (jika ada target khusus), atau semua kelas
-        $kelasList = $ujian->kelasList->count() > 0 
-            ? $ujian->kelasList 
-            : Kelas::orderBy('nama_kelas', 'asc')->get();
+        $kelasList = $ujian->kelasList->count() > 0
+            ? $ujian->kelasList
+            : auth()->user()->kelasMengajar()->orderBy('nama_kelas', 'asc')->get();
 
         // Hitung statistik ringkas per kelas (total peserta & yang belum dinilai) untuk badge navigasi tab
         $statsPerKelas = HasilUjian::where('ujian_id', $id)
@@ -745,6 +814,7 @@ class UjianController extends Controller
     public function updateNilaiSiswaIndividu(Request $request, $id, $siswaId)
     {
         $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
         $hasil = HasilUjian::where('ujian_id', $id)->where('siswa_id', $siswaId)->firstOrFail();
 
         $request->validate([

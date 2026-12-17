@@ -95,7 +95,7 @@
         Anda harus mengisi kehadiran siswa terlebih dahulu pada tanggal ini sebelum memberikan nilai keaktifan harian.
     </p>
     <div class="mt-4 flex gap-3">
-        <a href="{{ url('app/input-pembelajaran') }}?kelas_id={{ $kelas_id }}&tanggal={{ $tanggal }}&pertemuan={{ $pertemuan }}" 
+        <a href="{{ url('app/absensi') }}?kelas_id={{ $kelas_id }}&tanggal={{ $tanggal }}&pertemuan={{ $pertemuan }}" 
            class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-95">
             Lakukan Input Terpadu (Sangat Direkomendasikan)
         </a>

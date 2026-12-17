@@ -10,7 +10,7 @@ class Ujian extends Model
     use HasFactory;
 
     protected $fillable = [
-        'judul', 'bab', 'tanggal', 'durasi', 'status', 'token', 'token_expired_at'
+        'judul', 'bab', 'bab_id', 'guru_id', 'periode_id', 'tanggal', 'durasi', 'status', 'token', 'token_expired_at'
     ];
 
     protected function casts(): array
@@ -19,6 +19,21 @@ class Ujian extends Model
             'tanggal' => 'date',
             'token_expired_at' => 'datetime',
         ];
+    }
+
+    public function guru()
+    {
+        return $this->belongsTo(User::class, 'guru_id');
+    }
+
+    public function babMaster()
+    {
+        return $this->belongsTo(Bab::class, 'bab_id');
+    }
+
+    public function periode()
+    {
+        return $this->belongsTo(PeriodeAkademik::class, 'periode_id');
     }
 
     public function kelasList()

@@ -25,6 +25,12 @@
             </h3>
             <form action="{{ url('/app/rekap-absensi') }}" method="GET" id="formFilterKelas">
                 @if(request('nama_siswa')) <input type="hidden" name="nama_siswa" value="{{ request('nama_siswa') }}"> @endif
+                <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 mb-2" onchange="this.form.submit()">
+                    <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
+                    @foreach($daftar_periode ?? [] as $per)
+                        <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
+                    @endforeach
+                </select>
                 <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700" onchange="this.form.submit()">
                     <option value="">-- Semua Kelas --</option>
                     @foreach($kelas as $k)
@@ -60,6 +66,7 @@
                 <form action="{{ url('/app/rekap-absensi/export') }}" method="GET" class="flex-1">
                     @if($kelas_id) <input type="hidden" name="kelas_id" value="{{ $kelas_id }}"> @endif
                     @if($nama_siswa) <input type="hidden" name="nama_siswa" value="{{ $nama_siswa }}"> @endif
+                    <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
                     <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs">
                         <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         CSV Excel

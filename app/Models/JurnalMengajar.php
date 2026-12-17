@@ -20,7 +20,8 @@ class JurnalMengajar extends Model
         'tujuan_pembelajaran',
         'kegiatan',
         'catatan',
-        'tindak_lanjut'
+        'tindak_lanjut',
+        'periode_id'
     ];
 
     public function kelas()

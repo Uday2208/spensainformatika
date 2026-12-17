@@ -68,6 +68,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/admin/pengaturan', [AdminController::class, 'pengaturan'])->name('admin.pengaturan');
         Route::post('/admin/pengaturan', [AdminController::class, 'storePengaturan'])->name('admin.pengaturan.store');
         Route::post('/admin/setting-kkm', [AdminController::class, 'updateSettingKkm'])->name('admin.setting-kkm');
+        Route::post('/admin/periode-akademik', [AdminController::class, 'storePeriodeAkademik'])->name('admin.periode.store');
         Route::post('/admin/setting-komentar', [AdminController::class, 'updateSettingKomentar'])->name('admin.setting-komentar');
     });
 
@@ -86,12 +87,10 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/absensi', [GuruController::class, 'absensi']);
         Route::post('/absensi', [GuruController::class, 'storeAbsensi']);
         Route::delete('/absensi/delete-by-date', [GuruController::class, 'destroyAbsensiByDate']);
-        Route::get('/penilaian-harian', [GuruController::class, 'penilaianHarian']);
-        Route::post('/penilaian-harian', [GuruController::class, 'storePenilaianHarian']);
-        Route::put('/penilaian-harian/{id}', [GuruController::class, 'updatePenilaianHarianSingle'])->name('guru.penilaian-harian.update-single');
-        Route::delete('/penilaian-harian/{id}', [GuruController::class, 'destroyPenilaianHarianSingle'])->name('guru.penilaian-harian.destroy-single');
-        Route::get('/rekap-keaktifan', [GuruController::class, 'rekapKeaktifan'])->name('guru.rekap-keaktifan');
-        Route::get('/rekap-keaktifan/export', [GuruController::class, 'exportRekapKeaktifan'])->name('guru.rekap-keaktifan.export');
+        // Menu keaktifan dihapus (keputusan 17 Des 2026); data lama tetap, URL lama dialihkan.
+        Route::get('/penilaian-harian', fn () => redirect('/app/absensi'));
+        Route::get('/rekap-keaktifan', fn () => redirect('/app/rekap-absensi'));
+        Route::get('/rekap-keaktifan/export', fn () => redirect('/app/rekap-absensi'));
         Route::get('/nilai', [GuruController::class, 'nilai']);
         Route::get('/nilai/export', [GuruController::class, 'exportNilai'])->name('guru.nilai.export');
         Route::get('/nilai/rata-ujian', [GuruController::class, 'getRataUjian'])->name('guru.nilai.rata-ujian');
@@ -135,6 +134,25 @@ Route::prefix('app')->middleware('auth')->group(function () {
         // ============ AI KOREKSI ESSAY (GURU) ============
         Route::post('/ujian/jawaban/{jawabanId}/koreksi-ai', [AiKoreksiController::class, 'gradeSingle'])->middleware('throttle:30,1')->name('guru.ujian.koreksi-ai');
         Route::post('/ujian/koreksi-ai/{id}/accept', [AiKoreksiController::class, 'acceptScore'])->name('guru.ujian.koreksi-ai.accept');
+
+        // Alias URL menu agar bookmark/tautan lama tidak 404 (query string diteruskan).
+        foreach ([
+            'input-pembelajaran' => '/app/absensi',
+            'input-presensi' => '/app/absensi',
+            'presensi' => '/app/absensi',
+            'input-nilai' => '/app/nilai',
+            'input-nilai-akhir' => '/app/nilai',
+            'ujian-harian' => '/app/ujian',
+            'hasil-koreksi' => '/app/hasil-ujian',
+            'koreksi-ujian' => '/app/hasil-ujian',
+            'jurnal' => '/app/rekap-jurnal',
+            'jurnal-mengajar' => '/app/rekap-jurnal',
+        ] as $alias => $tujuan) {
+            Route::get('/' . $alias, function (\Illuminate\Http\Request $request) use ($tujuan) {
+                $qs = $request->getQueryString();
+                return redirect($tujuan . ($qs ? '?' . $qs : ''));
+            });
+        }
     });
 
     // Siswa Routes

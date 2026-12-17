@@ -69,6 +69,8 @@ class AiKoreksiTest extends TestCase
             'status' => 'selesai',
         ]);
         $this->ujian->kelasList()->attach($this->kelas->id);
+        $this->ujian->update(['guru_id' => $this->guru->id]);
+        $this->guru->kelasMengajar()->attach($this->kelas->id);
 
         $this->soalPg = Soal::create([
             'ujian_id' => $this->ujian->id,
