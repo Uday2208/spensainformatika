@@ -262,6 +262,9 @@ class AdminController extends Controller
             'nisn'     => 'required|digits:10|unique:siswas,' . \App\Models\Siswa::kolomNisn(),
             'name'     => 'required|string|max:255',
             'kelas_id' => 'required|exists:kelas,id',
+            'jenis_kelamin' => 'nullable|in:L,P',
+            'tempat_lahir' => 'nullable|string|max:100',
+            'tanggal_lahir' => 'nullable|date',
         ]);
 
         DB::beginTransaction();
@@ -278,6 +281,9 @@ class AdminController extends Controller
                 'user_id'  => $user->id,
                 'kelas_id' => $request->kelas_id,
                 \App\Models\Siswa::kolomNisn() => $request->nisn,
+                'jenis_kelamin' => $request->jenis_kelamin,
+                'tempat_lahir' => $request->tempat_lahir,
+                'tanggal_lahir' => $request->tanggal_lahir,
             ]);
 
             DB::commit();
@@ -296,6 +302,9 @@ class AdminController extends Controller
             'nisn'     => 'required|digits:10|unique:siswas,' . \App\Models\Siswa::kolomNisn() . ',' . $siswa->id,
             'name'     => 'required|string|max:255',
             'kelas_id' => 'required|exists:kelas,id',
+            'jenis_kelamin' => 'nullable|in:L,P',
+            'tempat_lahir' => 'nullable|string|max:100',
+            'tanggal_lahir' => 'nullable|date',
         ]);
 
         DB::beginTransaction();
@@ -303,6 +312,9 @@ class AdminController extends Controller
             $siswa->update([
                 \App\Models\Siswa::kolomNisn() => $request->nisn,
                 'kelas_id' => $request->kelas_id,
+                'jenis_kelamin' => $request->jenis_kelamin,
+                'tempat_lahir' => $request->tempat_lahir,
+                'tanggal_lahir' => $request->tanggal_lahir,
             ]);
 
             if ($siswa->user) {
