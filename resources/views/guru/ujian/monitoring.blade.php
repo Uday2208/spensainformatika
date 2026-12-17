@@ -13,7 +13,7 @@
     <div class="flex items-center gap-2">
         <h2 class="text-lg font-bold text-slate-800">{{ $ujian->judul }}</h2>
         @if($ujian->isAktif())
-        <span class="px-2 py-0.5 bg-green-100 text-green-800 text-xs font-bold rounded-full border border-green-200 animate-pulse">AKTIF</span>
+        <span class="px-2 py-0.5 bg-green-100 text-green-800 text-xs font-bold rounded-full border border-green-200">AKTIF</span>
         @else
         <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-bold rounded-full border border-amber-200">SELESAI</span>
         @endif
@@ -74,7 +74,7 @@
                         </td>
                         <td class="py-3 px-4 text-center">
                             @if($hasil->status === 'mengerjakan')
-                            <span class="inline-block px-2.5 py-0.5 bg-blue-100 text-blue-700 text-xs font-bold rounded-full border border-blue-200 animate-pulse">Mengerjakan</span>
+                            <span class="inline-block px-2.5 py-0.5 bg-blue-100 text-blue-700 text-xs font-bold rounded-full border border-blue-200">Mengerjakan</span>
                             @elseif($hasil->status === 'selesai')
                             <span class="inline-block px-2.5 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full border border-indigo-200">Selesai (Koreksi)</span>
                             @else

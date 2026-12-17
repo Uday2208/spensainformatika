@@ -21,8 +21,8 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-700/60 border border-blue-400/30 text-blue-200 text-xs font-semibold mb-1.5 backdrop-blur-sm">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-700/60 border border-blue-400/30 text-blue-200 text-xs font-semibold mb-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                     Panel Administrator
                 </div>
                 <h2 class="text-white font-bold text-xl sm:text-2xl leading-tight">Selamat Datang, {{ auth()->user()->name ?? 'Administrator' }}!</h2>
@@ -328,7 +328,7 @@
                 @forelse($guruList as $guru)
                     <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-100 transition-colors">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-sm">
+                            <div class="w-10 h-10 rounded-full sp-solid-blue text-white font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-sm">
                                 {{ strtoupper(substr($guru->name, 0, 1)) }}
                             </div>
                             <div class="min-w-0">

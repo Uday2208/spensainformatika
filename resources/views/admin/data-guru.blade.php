@@ -28,7 +28,7 @@
 }">
 
     {{-- Banner Info Card --}}
-    <div class="flex items-start gap-4 bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 rounded-2xl p-5 sm:p-6 mb-6 shadow-xl relative overflow-hidden text-white">
+    <div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
         <div class="absolute inset-0 opacity-10 pointer-events-none">
             <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
         </div>
@@ -257,7 +257,7 @@
          ============================================================ --}}
     <div x-cloak 
          x-show="assignModal" 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
         
         <div x-show="assignModal" 
              x-transition:enter="transition ease-out duration-200"
@@ -266,7 +266,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-lg border border-slate-100" 
+             class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-lg border border-slate-100" 
              @click.outside="assignModal = false">
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -332,7 +332,7 @@
          ============================================================ --}}
     <div x-cloak 
          x-show="addModal" 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
         
         <div x-show="addModal" 
              x-transition:enter="transition ease-out duration-200"
@@ -341,7 +341,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md border border-slate-100" 
+             class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md border border-slate-100" 
              @click.outside="addModal = false">
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
@@ -406,7 +406,7 @@
          ============================================================ --}}
     <div x-cloak 
          x-show="editModal" 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
         
         <div x-show="editModal" 
              x-transition:enter="transition ease-out duration-200"
@@ -415,7 +415,7 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md border border-slate-100" 
+             class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md border border-slate-100" 
              @click.outside="editModal = false">
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">

@@ -46,7 +46,7 @@
                 @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
                     @if(count($artikel->gambar) == 1)
                         <div class="w-full rounded-2xl overflow-hidden mb-8 shadow-md max-h-[450px]">
-                            <img src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul }}" class="w-full h-full object-cover">
+                            <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul }}" class="w-full h-full object-cover">
                         </div>
                     @else
                         <!-- Carousel Gambar -->
@@ -54,30 +54,30 @@
                             <div class="w-full h-[240px] sm:h-[450px] relative">
                                 @foreach($artikel->gambar as $index => $img)
                                 <div x-show="activeSlide === {{ $index }}" x-transition.opacity.duration.500ms class="absolute inset-0">
-                                    <img src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover">
+                                    <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover">
                                 </div>
                                 @endforeach
                             </div>
 
                             <!-- Buttons -->
-                            <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all">
+                            <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                             </button>
-                            <button @click="activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all">
+                            <button @click="activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                             </button>
 
                             <!-- Indicators -->
                             <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
                                 @foreach($artikel->gambar as $index => $img)
-                                <button @click="activeSlide = {{ $index }}" :class="activeSlide === {{ $index }} ? 'bg-white w-6' : 'bg-white/50 w-2.5'" class="h-2.5 rounded-full transition-all duration-300"></button>
+                                <button aria-label="Ke gambar {{ $index + 1 }}" @click="activeSlide = {{ $index }}" :class="activeSlide === {{ $index }} ? 'bg-white w-6' : 'bg-white/50 w-2.5'" class="h-2.5 rounded-full transition-all duration-300"></button>
                                 @endforeach
                             </div>
                         </div>
                     @endif
                 @else
                     <div class="w-full rounded-2xl overflow-hidden mb-8 shadow-md max-h-[400px]">
-                        <img src="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1200&q=80" alt="{{ $artikel->judul }}" class="w-full h-full object-cover">
+                        <div class="sp-thumb-empty w-full h-64"><span>{{ strtoupper(substr($artikel->judul,0,1)) }}</span></div>
                     </div>
                 @endif
 
@@ -112,9 +112,9 @@
                             <a href="{{ route('artikel.show', $item->slug) }}" class="group flex gap-4 items-center p-2 rounded-xl hover:bg-slate-50 transition-colors">
                                 <div class="w-20 h-20 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 relative">
                                     @if($item->gambar && is_array($item->gambar) && count($item->gambar) > 0)
-                                        <img src="{{ \App\Services\FileStorageService::url($item->gambar[0], 'artikel') }}" alt="{{ $item->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($item->gambar[0], 'artikel') }}" alt="{{ $item->judul }}" class="w-full h-full object-cover transition-transform duration-300">
                                     @else
-                                        <img src="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=300&q=80" alt="{{ $item->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        <div class="sp-thumb-empty w-full h-full"><span>{{ strtoupper(substr($item->judul,0,1)) }}</span></div>
                                     @endif
                                 </div>
                                 <div class="flex-1 min-w-0">

@@ -26,7 +26,7 @@
     
     <!-- Kolom Kiri: Form Kirim Masukan -->
     <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
+        <div class="bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-7">
             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                 <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
                     
@@ -84,7 +84,7 @@
 
     <!-- Kolom Kanan: Riwayat Masukan Saya -->
     <div class="space-y-6">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div class="bg-white sp-radius-lg border border-slate-200 shadow-sm p-6">
             <h3 class="font-black text-slate-800 text-sm mb-4 pb-3 border-b border-slate-100 flex items-center gap-2">
                 Riwayat Masukan Saya
             </h3>

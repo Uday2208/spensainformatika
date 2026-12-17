@@ -7,7 +7,7 @@
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
  <div class="sp-rule pt-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
  <div class="max-w-2xl">
- <p class="sp-eyebrow">Buletin Kelas Informatika</p>
+ <p class="sp-section-label">Buletin Kelas Informatika</p>
  <h1 class="sp-serif text-4xl sm:text-5xl font-bold text-[#10294a] leading-[1.08] mt-2">
                     Kabar terbaru<br>dari kelas
  </h1>
@@ -44,14 +44,14 @@
  <a href="{{ route('artikel.show', $unggulan->slug) }}" class="lg:col-span-7 group block">
                     @if($unggulan->gambar && is_array($unggulan->gambar) && count($unggulan->gambar) > 0)
  <div class="overflow-hidden border border-[#e3ddd0] bg-white">
- <img src="{{ \App\Services\FileStorageService::url($unggulan->gambar[0], 'artikel') }}" alt="{{ $unggulan->judul }}" class="w-full h-72 sm:h-96 object-cover">
+ <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($unggulan->gambar[0], 'artikel') }}" alt="{{ $unggulan->judul }}" class="w-full h-72 sm:h-96 object-cover">
  </div>
                     @else
  <div class="sp-thumb-empty h-72 sm:h-96 border border-[#e3ddd0]">
  <span>{{ strtoupper(substr($unggulan->judul, 0, 1)) }}</span>
  </div>
                     @endif
- <p class="mt-5 text-xs font-bold uppercase tracking-widest text-[#c07a12]">
+ <p class="mt-5 text-xs font-bold uppercase tracking-widest text-[#8a5708]">
                         {{ $unggulan->created_at->translatedFormat('l, d F Y') }}
  </p>
  <h2 class="sp-serif text-3xl sm:text-4xl font-bold text-[#10294a] leading-tight mt-2 group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4">
@@ -64,7 +64,7 @@
  </a>
 
  <div class="lg:col-span-5">
- <h2 class="sp-eyebrow border-b-2 border-[#173a63] pb-2">Kabar sebelumnya</h2>
+ <h2 class="sp-section-label border-b-2 border-[#173a63] pb-2">Kabar sebelumnya</h2>
  <ul class="divide-y divide-[#e3ddd0]">
                         @forelse($lainnya as $artikel)
  <li>
@@ -91,7 +91,7 @@
  </div>
         @else
  <div class="sp-card max-w-xl p-8">
- <p class="sp-eyebrow">Belum ada kabar</p>
+ <p class="sp-section-label">Belum ada kabar</p>
  <p class="mt-2 text-[#5d6b7a]">Artikel dan pengumuman terbaru akan tampil di halaman ini.</p>
  </div>
         @endif
@@ -104,7 +104,7 @@
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
  <div class="flex items-baseline justify-between gap-4 border-b-2 border-[#173a63] pb-3">
  <h2 class="sp-serif text-2xl font-bold text-[#10294a]">Suara dari kelas kita</h2>
- <p class="sp-eyebrow hidden sm:block">Kesan siswa</p>
+ <p class="sp-section-label hidden sm:block">Kesan siswa</p>
  </div>
  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8 mt-8">
             @foreach($komentars->take(6) as $komentar)

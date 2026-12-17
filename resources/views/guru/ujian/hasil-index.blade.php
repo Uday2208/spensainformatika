@@ -75,7 +75,7 @@
                             {{ $u->selesai_count }} Siswa
                         </span>
                         @if($u->perlu_koreksi)
-                        <span class="block text-[10px] text-amber-700 font-bold mt-1 animate-pulse">
+                        <span class="block text-[10px] text-amber-700 font-bold mt-1">
                              Perlu Koreksi Essay
                         </span>
                         @endif

@@ -7,7 +7,7 @@
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
  <div class="sp-rule pt-5 mb-10">
- <p class="sp-eyebrow">Arsip buletin</p>
+ <p class="sp-section-label">Arsip buletin</p>
  <h1 class="sp-serif text-4xl font-bold text-[#10294a] mt-2">Artikel &amp; informasi</h1>
  <p class="text-[#5d6b7a] mt-2 max-w-xl">Kumpulan kabar, wawasan, dan pengumuman seputar kegiatan pembelajaran.</p>
  </div>
@@ -19,7 +19,7 @@
                 
  <div class="w-full h-48 overflow-hidden bg-slate-100 relative">
                     @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
- <img src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+ <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul }}" class="w-full h-full object-cover transition-transform duration-500">
                     @else
  <div class="sp-thumb-empty w-full h-full"><span>{{ strtoupper(substr($artikel->judul, 0, 1)) }}</span></div>
                     @endif
@@ -52,7 +52,7 @@
             {{ $artikels->links() }}
  </div>
         @else
- <div class="text-center py-16 bg-white rounded-3xl border border-slate-100 max-w-xl mx-auto shadow-sm">
+ <div class="text-center py-16 bg-white sp-radius-lg border border-slate-100 max-w-xl mx-auto shadow-sm">
  <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
  <h3 class="text-lg font-bold text-slate-700 mb-1">Belum Ada Artikel</h3>
  <p class="text-slate-500 text-sm">Artikel dan informasi terbaru akan ditampilkan di halaman ini.</p>

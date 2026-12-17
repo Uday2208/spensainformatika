@@ -6,7 +6,7 @@
 {{-- ============================================================
      BANNER INFO UTAMA
      ============================================================ --}}
-<div class="flex items-start gap-4 bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-5 mb-5 shadow-xl relative overflow-hidden">
+<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 mb-5 sp-shadow relative overflow-hidden">
     <div class="absolute inset-0 opacity-10">
         <div class="absolute top-0 right-0 w-48 h-48 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
@@ -247,8 +247,8 @@
     {{-- ============================================================
          MODAL TAMBAH SISWA BARU
          ============================================================ --}}
-    <div x-show="createModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md" @click.outside="createModalOpen = false">
+    <div x-show="createModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="createModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>
@@ -294,8 +294,8 @@
     {{-- ============================================================
          MODAL EDIT SISWA
          ============================================================ --}}
-    <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md" @click.outside="editModalOpen = false">
+    <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="editModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>
@@ -337,8 +337,8 @@
     {{-- ============================================================
          MODAL IMPORT CSV SISWA
          ============================================================ --}}
-    <div x-show="importModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md" @click.outside="importModalOpen = false">
+    <div x-show="importModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="importModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>

@@ -127,7 +127,7 @@
         <div class="grid grid-cols-2 gap-2">
             {{-- Input Presensi (unggulan) --}}
             <a href="{{ url('/app/absensi') }}"
-               class="col-span-2 flex items-center gap-3 p-3 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl hover:border-amber-400 hover:shadow-md transition-all group">
+               class="col-span-2 flex items-center gap-3 p-3 sp-solid-warm border-2 border-amber-300 rounded-xl hover:border-amber-400 hover:shadow-md transition-all group">
                 <div class="w-9 h-9 bg-amber-400 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-amber-500 transition-colors">
                     <svg class="w-5 h-5 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                 </div>

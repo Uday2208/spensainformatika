@@ -249,7 +249,7 @@
                                                 @click="runAiGrading()" 
                                                 :disabled="loading"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-2xs border transition-all cursor-pointer"
-                                                :class="loading ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : (ai && ai.status !== 'failed' ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white border-transparent')">
+                                                :class="loading ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : (ai && ai.status !== 'failed' ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'sp-solid-blue hover:from-blue-700 hover:to-indigo-700 text-white border-transparent')">
                                             <span x-show="!loading" x-text="ai && ai.status !== 'failed' ? ' Koreksi Ulang AI' : ' Koreksi dengan AI'"></span>
                                             <span x-show="loading" class="inline-flex items-center gap-1">
                                                 <svg class="animate-spin h-3 w-3 text-slate-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
@@ -273,7 +273,7 @@
                                         <button type="button" @click="errorMsg = ''" class="text-red-400 hover:text-red-600 font-bold"></button>
                                     </div>
 
-                                    <div x-cloak x-show="ai && ai.status !== 'failed'" class="mt-2.5 p-3.5 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/40 via-white to-blue-50/30 space-y-2.5 shadow-2xs">
+                                    <div x-cloak x-show="ai && ai.status !== 'failed'" class="mt-2.5 p-3.5 rounded-xl border border-indigo-200 sp-solid-soft via-white space-y-2.5 shadow-2xs">
                                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-100">
                                             <div class="flex items-center gap-2">
                                                 <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider"> Koreksi AI</span>

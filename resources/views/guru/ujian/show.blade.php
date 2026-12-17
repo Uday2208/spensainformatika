@@ -35,7 +35,7 @@
                 @if($ujian->isDraft())
                 <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-full border border-slate-200">Status: Draft</span>
                 @elseif($ujian->isAktif())
-                <span class="px-2.5 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full border border-green-200 animate-pulse">Status: Aktif Ujian</span>
+                <span class="px-2.5 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full border border-green-200">Status: Aktif Ujian</span>
                 @else
                 <span class="px-2.5 py-0.5 bg-amber-100 text-amber-700 text-xs font-bold rounded-full border border-amber-200">Status: Selesai</span>
                 @endif
@@ -214,7 +214,7 @@
 
     <!-- Modal: SETTING UJIAN & AKTIVASI KELAS -->
     <div x-show="settingModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 shadow-2xl w-full max-w-lg" @click.away="settingModal = false">
+        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="settingModal = false">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
                     Setting Ujian & Aktivasi Kelas
@@ -300,7 +300,7 @@
 
     <!-- Modal: Tambah Soal -->
     <div x-show="addSoalModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 shadow-2xl w-full max-w-lg" @click.away="addSoalModal = false">
+        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="addSoalModal = false">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Tambah Soal Ujian</h3>
             <form action="{{ route('guru.ujian.soal.store', $ujian->id) }}" method="POST">
                 @csrf
@@ -365,7 +365,7 @@
 
     <!-- Modal: Edit Soal -->
     <div x-show="editSoalModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 shadow-2xl w-full max-w-lg" @click.away="editSoalModal = false">
+        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="editSoalModal = false">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Ubah Soal Ujian</h3>
             <form :action="`{{ url('/app/ujian') }}/${{{ $ujian->id }}}/soal/${editSoalData.id}`" method="POST">
                 @csrf

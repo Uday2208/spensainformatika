@@ -431,7 +431,7 @@
 
     <!-- Edit Modal -->
     <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
-        <div class="bg-white rounded-lg p-6 shadow-xl w-full max-w-md mx-4" @click.away="editModalOpen = false">
+        <div class="bg-white rounded-lg p-6 sp-shadow w-full max-w-md mx-4" @click.away="editModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
                 <h3 class="font-bold text-slate-800 text-lg"> Ubah Nilai Siswa</h3>
                 <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 font-bold">&times;</button>
@@ -503,7 +503,7 @@
 
     <!-- KKM Modal -->
     <div x-show="kkmModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
-        <div class="bg-white rounded p-6 shadow-xl w-full max-w-sm mx-4" @click.away="kkmModalOpen = false">
+        <div class="bg-white rounded p-6 sp-shadow w-full max-w-sm mx-4" @click.away="kkmModalOpen = false">
             <h3 class="font-bold text-slate-800 text-lg mb-2">Pengaturan KKM</h3>
             <p class="text-xs text-slate-500 mb-4">Kriteria Ketuntasan Minimal akan digunakan untuk menentukan batas lulus nilai siswa pada tabel nilai dan rapor.</p>
             

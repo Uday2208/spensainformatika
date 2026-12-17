@@ -27,7 +27,6 @@
      ============================================================ --}}
 <div class="sp-banner    p-5 sm:p-6 mb-6 relative overflow-hidden text-white">
     <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute -top-12 -right-12 w-64 h-64 bg-white rounded-full blur-2xl"></div>
     </div>
     
     <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
@@ -83,7 +82,7 @@
     @endif
 </div>
 
-<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+<div class="bg-white sp-radius-lg border border-slate-200 shadow-sm overflow-hidden mb-6">
     <div class="p-5 border-b border-slate-100">
         <h2 class="text-base sm:text-lg font-black text-slate-800">Akses Cepat</h2>
         <p class="text-xs text-slate-500 mt-0.5">Materi, tugas, ujian, dan kehadiranmu.</p>

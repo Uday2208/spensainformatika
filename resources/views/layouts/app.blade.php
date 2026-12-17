@@ -14,7 +14,7 @@
     @else
  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
- <script src="https://cdn.tailwindcss.com"></script>
+ @vite(['resources/css/app.css', 'resources/js/app.js'])
  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @include('partials.design-system')
@@ -34,6 +34,7 @@
  </style>
 </head>
 <body class="antialiased flex h-screen overflow-hidden" x-data="{ sidebarOpen: false, avatarModalOpen: false }">
+ <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
  <!-- Overlay -->
  <div x-cloak x-show="sidebarOpen" 
@@ -44,11 +45,11 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="sidebarOpen = false" 
-         class="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"></div>
+         class="fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
  <!-- Sidebar -->
  <div :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
-         class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col shadow-2xl">
+         class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col sp-shadow">
         
  <!-- Sidebar Header -->
  <div class="flex items-center justify-between h-[60px] px-6 bg-[#10294a] border-b border-white/10">
@@ -305,7 +306,7 @@
                          x-transition:leave="transition ease-in duration-75"
                          x-transition:leave-start="transform opacity-100 scale-100"
                          x-transition:leave-end="transform opacity-0 scale-95"
-                         class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-50">
+                         class="absolute right-0 mt-2 w-56 bg-white rounded-xl sp-shadow border border-slate-100 py-2 z-50">
                         
  <!-- Profile Header -->
  <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
@@ -351,7 +352,7 @@
  </header>
 
  <!-- Main Scrollable Content -->
- <main class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain touch-pan-y px-3 py-4 sm:p-6 lg:p-8 scroll-smooth">
+ <main id="konten" class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain touch-pan-y px-3 py-4 sm:p-6 lg:p-8 scroll-smooth">
  <div class="max-w-7xl mx-auto pb-16">
                 @yield('content')
  </div>
@@ -370,7 +371,7 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              @click="avatarModalOpen = false" 
-             class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"></div>
+             class="fixed inset-0 bg-black/60 transition-opacity"></div>
         
  <!-- Modal Content -->
  <div x-show="avatarModalOpen" 
@@ -380,7 +381,7 @@
              x-transition:leave="ease-in duration-200"
              x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
              x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-             class="relative bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 overflow-hidden transform transition-all text-center">
+             class="relative bg-white rounded-2xl sp-shadow w-full max-w-sm p-6 overflow-hidden transform transition-all text-center">
              
  <!-- Close Button -->
  <button @click="avatarModalOpen = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors bg-slate-100 rounded-full p-1">
@@ -397,7 +398,7 @@
  <div class="w-full h-full rounded-full border-4 border-slate-100 shadow-md overflow-hidden bg-slate-100 text-slate-300 flex items-center justify-center bg-cover bg-center" style="background-image: url('{{ auth()->user()->avatar_url }}')">
  </div>
                     
- <label class="absolute inset-0 w-full h-full bg-black/50 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity backdrop-blur-sm">
+ <label class="absolute inset-0 w-full h-full bg-black/50 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
  <span class="text-xs font-bold" id="avatarUploadText">Pilih Foto</span>
  <input type="file" id="avatarFileInput" name="avatar" class="hidden" accept=".jpg,.jpeg,.png,.webp" required onchange="handleAvatarUpload(this)">
