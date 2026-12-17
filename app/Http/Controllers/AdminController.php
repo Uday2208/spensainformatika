@@ -346,6 +346,268 @@ class AdminController extends Controller
         return back()->withErrors(['Akun user untuk siswa ini tidak ditemukan.']);
     }
 
+    /**
+     * Import pemetaan nama/NIS -> NISN.
+     *
+     * HANYA mengubah users.username akun siswa menjadi NISN.
+     * Password, NIS, nama, dan kelas tidak pernah diubah.
+     *
+     * Format CSV (pemisah ; atau , terdeteksi otomatis), baris pertama header:
+     *   nisn;nama;nis;kelas
+     * Kolom nisn wajib (10 digit, nol di depan dipertahankan).
+     * Kolom nama dan/atau nis wajib salah satu; kelas opsional
+     * (mis. "VII A" / "VII-A") untuk membedakan nama yang sama.
+     *
+     * Mode "pratinjau" (bawaan) hanya melaporkan hasil pencocokan.
+     * Mode "terapkan" menulis dalam satu transaksi: bila ada satu baris
+     * saja yang gagal/konflik, seluruh import dibatalkan (tidak ada
+     * perubahan sebagian).
+     */
+    public function importNisn(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:1024',
+            'mode' => 'nullable|in:pratinjau,terapkan',
+        ]);
+
+        $terapkan = $request->input('mode') === 'terapkan';
+        $parsed = $this->parseCsvNisn($request->file('file')->getPathname());
+
+        if (isset($parsed['error'])) {
+            return back()->withErrors(['nisn' => $parsed['error']])
+                ->with('nisn_report', ['mode' => $terapkan ? 'terapkan' : 'pratinjau', 'rows' => []]);
+        }
+
+        $rows = $parsed['rows'];
+        if (count($rows) > 1000) {
+            return back()->withErrors(['nisn' => 'Maksimal 1000 baris per import. Pecah file per kelas.']);
+        }
+
+        // Indeks siswa yang ada: per NIS dan per nama ternormalisasi.
+        $siswas = Siswa::with(['user:id,name,username,role', 'kelas:id,nama_kelas'])
+            ->whereHas('user', fn ($q) => $q->where('role', 'siswa'))
+            ->get();
+        $byNis = [];
+        $byNama = [];
+        foreach ($siswas as $s) {
+            $byNis[(string) $s->nis] = $s;
+            $byNama[$this->normalisasiNama($s->user->name ?? '')][] = $s;
+        }
+        // Username yang sudah dipakai akun mana pun (termasuk guru/admin).
+        $usernameDipakai = User::pluck('id', 'username');
+
+        $report = [];
+        $rencana = []; // user_id => nisn
+        $nisnDiFile = [];
+        $targetDiFile = [];
+        $gagal = 0;
+
+        foreach ($rows as $i => $row) {
+            $no = $i + 2; // nomor baris di file (header = baris 1)
+            $nisn = $row['nisn'];
+            $label = $row['nama'] !== '' ? $row['nama'] : ('NIS ' . $row['nis']);
+            $catat = function (string $status, string $pesan) use (&$report, $no, $label, $nisn) {
+                $report[] = [
+                    'baris' => $no,
+                    'nama' => $label,
+                    'nisn' => '******' . substr($nisn, -4),
+                    'status' => $status,
+                    'pesan' => $pesan,
+                ];
+            };
+
+            if (!preg_match('/^\d{10}$/', $nisn)) {
+                $catat('gagal', 'NISN harus tepat 10 digit angka.');
+                $gagal++;
+                continue;
+            }
+            if (isset($nisnDiFile[$nisn])) {
+                $catat('gagal', 'NISN duplikat di dalam file (baris ' . $nisnDiFile[$nisn] . ').');
+                $gagal++;
+                continue;
+            }
+            $nisnDiFile[$nisn] = $no;
+
+            // Cari siswa: NIS lebih dulu, lalu nama (+kelas bila diisi).
+            $siswa = null;
+            if ($row['nis'] !== '') {
+                $siswa = $byNis[$row['nis']] ?? null;
+                if (!$siswa) {
+                    $catat('gagal', 'NIS tidak ditemukan di database.');
+                    $gagal++;
+                    continue;
+                }
+                if ($row['nama'] !== ''
+                    && $this->normalisasiNama($siswa->user->name ?? '') !== $this->normalisasiNama($row['nama'])) {
+                    $catat('gagal', 'Nama tidak cocok dengan NIS tersebut (database: ' . ($siswa->user->name ?? '-') . ').');
+                    $gagal++;
+                    continue;
+                }
+            } else {
+                $kandidat = $byNama[$this->normalisasiNama($row['nama'])] ?? [];
+                if ($row['kelas'] !== '') {
+                    $kelasNorm = $this->normalisasiKelas($row['kelas']);
+                    $kandidat = array_values(array_filter(
+                        $kandidat,
+                        fn ($s) => $this->normalisasiKelas($s->kelas->nama_kelas ?? '') === $kelasNorm
+                    ));
+                }
+                if (count($kandidat) === 0) {
+                    $catat('gagal', 'Nama tidak ditemukan' . ($row['kelas'] !== '' ? ' di kelas ' . $row['kelas'] : '') . '.');
+                    $gagal++;
+                    continue;
+                }
+                if (count($kandidat) > 1) {
+                    $catat('gagal', 'Nama ambigu (' . count($kandidat) . ' siswa sama). Tambahkan kolom nis atau kelas.');
+                    $gagal++;
+                    continue;
+                }
+                $siswa = $kandidat[0];
+            }
+
+            if (!$siswa->user) {
+                $catat('gagal', 'Siswa tidak punya akun login.');
+                $gagal++;
+                continue;
+            }
+            if (isset($targetDiFile[$siswa->user_id])) {
+                $catat('gagal', 'Siswa yang sama muncul dua kali di file (baris ' . $targetDiFile[$siswa->user_id] . ').');
+                $gagal++;
+                continue;
+            }
+            $targetDiFile[$siswa->user_id] = $no;
+
+            if ((string) $siswa->user->username === $nisn) {
+                $catat('tetap', 'Username sudah NISN, tidak berubah.');
+                continue;
+            }
+            $pemilik = $usernameDipakai[$nisn] ?? null;
+            if ($pemilik !== null && (int) $pemilik !== (int) $siswa->user_id) {
+                $catat('gagal', 'NISN sudah dipakai sebagai username akun lain.');
+                $gagal++;
+                continue;
+            }
+
+            $rencana[(int) $siswa->user_id] = $nisn;
+            $catat($terapkan ? 'diubah' : 'siap', $terapkan
+                ? 'Username login diubah menjadi NISN.'
+                : 'Cocok. Username akan diubah menjadi NISN saat mode Terapkan.');
+        }
+
+        $ringkasan = [
+            'mode' => $terapkan ? 'terapkan' : 'pratinjau',
+            'total' => count($rows),
+            'diubah' => 0,
+            'tetap' => collect($report)->where('status', 'tetap')->count(),
+            'gagal' => $gagal,
+            'rows' => array_slice($report, 0, 200),
+        ];
+
+        if ($gagal > 0) {
+            return back()
+                ->withErrors(['nisn' => "Import dibatalkan: {$gagal} baris gagal/konflik. Tidak ada username yang diubah. Perbaiki file lalu ulangi."])
+                ->with('nisn_report', $ringkasan);
+        }
+
+        if (!$terapkan) {
+            return back()
+                ->with('success', 'Pratinjau selesai: ' . count($rencana) . ' username siap diubah menjadi NISN, '
+                    . $ringkasan['tetap'] . ' sudah NISN. Belum ada perubahan. Upload file yang sama dengan mode Terapkan untuk menerapkan.')
+                ->with('nisn_report', $ringkasan);
+        }
+
+        DB::transaction(function () use ($rencana) {
+            foreach ($rencana as $userId => $nisn) {
+                // Hanya username (+updated_at). Password/NIS/nama/kelas utuh.
+                User::where('id', $userId)->where('role', 'siswa')
+                    ->update(['username' => $nisn, 'updated_at' => now()]);
+            }
+        });
+
+        $ringkasan['diubah'] = count($rencana);
+
+        return back()
+            ->with('success', 'Import NISN selesai: ' . count($rencana) . ' username login diubah menjadi NISN, '
+                . $ringkasan['tetap'] . ' sudah NISN. Password, NIS, nama, dan kelas tidak diubah.')
+            ->with('nisn_report', $ringkasan);
+    }
+
+    /** Baca CSV pemetaan NISN; kembalikan ['rows'=>...] atau ['error'=>...]. */
+    private function parseCsvNisn(string $path): array
+    {
+        $handle = fopen($path, 'r');
+        if ($handle === false) {
+            return ['error' => 'File tidak bisa dibaca.'];
+        }
+
+        $barisPertama = fgets($handle);
+        if ($barisPertama === false) {
+            fclose($handle);
+            return ['error' => 'File kosong.'];
+        }
+        $pemisah = substr_count($barisPertama, ';') >= substr_count($barisPertama, ',') ? ';' : ',';
+        rewind($handle);
+
+        $header = fgetcsv($handle, 0, $pemisah);
+        if ($header === false) {
+            fclose($handle);
+            return ['error' => 'Header CSV tidak terbaca.'];
+        }
+        $header = array_map(fn ($h) => $this->normalisasiNama(str_replace("\xEF\xBB\xBF", '', (string) $h)), $header);
+
+        $kolom = ['nisn' => null, 'nama' => null, 'nis' => null, 'kelas' => null];
+        foreach ($header as $idx => $h) {
+            if ($h === 'nisn') {
+                $kolom['nisn'] = $idx;
+            } elseif (in_array($h, ['nama', 'nama siswa', 'nama lengkap', 'nama lengkap siswa'], true)) {
+                $kolom['nama'] = $idx;
+            } elseif (in_array($h, ['nis', 'nomor induk', 'no induk'], true)) {
+                $kolom['nis'] = $idx;
+            } elseif (in_array($h, ['kelas', 'rombel', 'rombongan belajar'], true)) {
+                $kolom['kelas'] = $idx;
+            }
+        }
+        if ($kolom['nisn'] === null || ($kolom['nama'] === null && $kolom['nis'] === null)) {
+            fclose($handle);
+            return ['error' => 'Header wajib memuat kolom nisn dan nama (atau nis). Contoh: nisn;nama;nis;kelas'];
+        }
+
+        $rows = [];
+        while (($data = fgetcsv($handle, 0, $pemisah)) !== false) {
+            $ambil = fn ($idx) => $idx === null ? '' : trim((string) ($data[$idx] ?? ''));
+            // NISN dari Excel kadang berbentuk ="0123456789" atau ber-spasi/strip.
+            $nisn = preg_replace('/[\s\-]/', '', trim($ambil($kolom['nisn']), " \t\"'="));
+            $nama = $ambil($kolom['nama']);
+            $nis = trim($ambil($kolom['nis']), " \t\"'=");
+            $kelas = $ambil($kolom['kelas']);
+            if ($nisn === '' && $nama === '' && $nis === '') {
+                continue; // baris kosong
+            }
+            $rows[] = ['nisn' => $nisn, 'nama' => $nama, 'nis' => $nis, 'kelas' => $kelas];
+        }
+        fclose($handle);
+
+        if ($rows === []) {
+            return ['error' => 'Tidak ada baris data di file.'];
+        }
+
+        return ['rows' => $rows];
+    }
+
+    private function normalisasiNama(string $nama): string
+    {
+        $nama = mb_strtolower(trim($nama));
+        $nama = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $nama);
+        return trim(preg_replace('/\s+/', ' ', $nama));
+    }
+
+    private function normalisasiKelas(string $kelas): string
+    {
+        // "VII-A", "VII A", "7A" dianggap sama.
+        $kelas = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '', $kelas));
+        return str_replace(['VIII', 'VII', 'IX'], ['8', '7', '9'], $kelas);
+    }
+
     public function importSiswa(Request $request)
     {
         $request->validate([
