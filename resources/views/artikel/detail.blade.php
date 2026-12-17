@@ -22,7 +22,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             <!-- Main Article Content (8 columns) -->
-            <article class="lg:col-span-8 bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden p-6 sm:p-8 lg:p-10">
+            <article class="lg:col-span-8 bg-white border border-slate-200 overflow-hidden p-4 sm:p-8 lg:p-10 min-w-0">
                 
                 <!-- Category / Tag & Date -->
                 <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500 mb-4">
@@ -51,7 +51,7 @@
                     @else
                         <!-- Carousel Gambar -->
                         <div x-data="{ activeSlide: 0, slides: {{ count($artikel->gambar) }} }" class="relative w-full rounded-2xl overflow-hidden mb-8 shadow-md max-h-[450px] bg-slate-900 group">
-                            <div class="w-full h-[350px] sm:h-[450px] relative">
+                            <div class="w-full h-[240px] sm:h-[450px] relative">
                                 @foreach($artikel->gambar as $index => $img)
                                 <div x-show="activeSlide === {{ $index }}" x-transition.opacity.duration.500ms class="absolute inset-0">
                                     <img src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover">
@@ -60,10 +60,10 @@
                             </div>
 
                             <!-- Buttons -->
-                            <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all">
+                            <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                             </button>
-                            <button @click="activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all">
+                            <button @click="activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                             </button>
 
@@ -100,7 +100,7 @@
 
             <!-- Sidebar / Rekomendasi Artikel Lainnya (4 columns) -->
             <aside class="lg:col-span-4 space-y-6">
-                <div class="bg-white rounded-3xl border border-slate-100 shadow-xl p-6">
+                <div class="bg-white border border-slate-200 p-4 sm:p-6">
                     <h3 class="text-lg font-extrabold text-slate-900 mb-6 pb-3 border-b border-slate-100 flex items-center justify-between">
                         <span>Artikel Lainnya</span>
                         <span class="w-2 h-2 rounded-full bg-brand"></span>

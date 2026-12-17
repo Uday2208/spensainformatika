@@ -20,9 +20,6 @@
             <p class="text-xs text-slate-500 font-medium">Buku Presensi Digital Siswa</p>
         </div>
         <div class="bg-blue-50 border border-blue-200 px-4 py-2.5 rounded-xl flex items-center gap-3 w-full md:w-auto">
-            <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center text-lg flex-shrink-0 font-bold">
-                💻
-            </div>
             <div>
                 <span class="text-[10px] text-blue-600 font-bold uppercase block">Mata Pelajaran</span>
                 <span class="text-sm font-black text-blue-900 block">Informatika</span>
@@ -33,7 +30,7 @@
     <!-- B. REKAP KEHADIRAN -->
     <div>
         <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <span>📊</span> Rekap Kehadiran Presensi
+            Rekap Kehadiran Presensi
         </h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             
@@ -86,7 +83,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <span>📋</span> Detail Riwayat Kehadiran
+                Detail Riwayat Kehadiran
             </h3>
             <span class="text-xs text-slate-500 font-medium">Read-Only</span>
         </div>

@@ -118,7 +118,7 @@
                             </form>
                             @else
                             <a href="{{ route('guru.ujian.show', $u->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 py-1 px-2.5 rounded border border-blue-200 transition-colors">
-                                ⚙️ Setting / Detail
+                                 Setting / Detail
                             </a>
                             <a href="{{ route('guru.ujian.monitoring', $u->id) }}" class="text-slate-600 hover:text-slate-800 font-semibold text-xs bg-slate-100 hover:bg-slate-200 py-1 px-2.5 rounded border border-slate-300 transition-colors">
                                 Hasil

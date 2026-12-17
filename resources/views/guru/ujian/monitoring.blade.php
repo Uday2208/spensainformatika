@@ -99,7 +99,7 @@
 
     <!-- Tab: Log Aktivitas -->
     <div x-show="activeTab === 'logs'" x-cloak class="bg-white rounded border border-slate-200 shadow-sm p-4">
-        <div class="max-h-[500px] overflow-y-auto">
+        <div class="max-h-[500px] overflow-y-auto overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
                     <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">

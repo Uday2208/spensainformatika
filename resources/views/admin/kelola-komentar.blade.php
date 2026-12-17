@@ -5,18 +5,12 @@
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs">
-        ✓
-    </div>
     <span class="font-semibold text-sm">{{ session('success') }}</span>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-xs mt-0.5">
-        ✕
-    </div>
     <div>
         <strong class="font-bold block mb-1 text-sm">Terjadi Kesalahan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700">
@@ -34,7 +28,7 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
     <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-        💬
+        
     </div>
     <div class="relative flex-1 min-w-0">
         <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Moderasi & Kelola Komentar Siswa</h2>
@@ -55,11 +49,11 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Maks. Komentar di Homepage</label>
-                <input type="number" name="komentar_homepage_limit" value="{{ $limit }}" min="1" max="500" class="input-compact w-full bg-slate-50 min-h-[40px]" required>
+                <input type="number" name="komentar_homepage_limit" value="{{ $limit }}" min="1" max="500" class="input-compact w-full bg-slate-50 min-h-[44px]" required>
                 <p class="text-[11px] text-slate-400 mt-1">Berapa banyak komentar terbaru yang ditampilkan pada slider halaman depan.</p>
             </div>
             <div class="pt-1">
-                <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm w-full font-bold text-xs min-h-[40px] rounded-xl transition-all">Simpan Pengaturan</button>
+                <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm w-full font-bold text-xs min-h-[44px] rounded-xl transition-all">Simpan Pengaturan</button>
             </div>
         </form>
     </div>
@@ -67,7 +61,6 @@
     <!-- Informasi -->
     <div class="lg:col-span-2 bg-slate-50 p-6 border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-center">
         <h4 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
-            <span>📌</span>
             <span>Panduan & Aturan Komentar Siswa</span>
         </h4>
         <ul class="text-xs text-slate-600 space-y-2.5 list-disc ml-5 leading-relaxed">

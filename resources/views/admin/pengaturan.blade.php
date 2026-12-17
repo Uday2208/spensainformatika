@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     {{-- Banner Header --}}
-    <div class="relative overflow-hidden bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-5 shadow-xl text-white">
+    <div class="sp-banner relative overflow-hidden   rounded-2xl p-5 text-white">
         <div class="absolute inset-0 opacity-10 pointer-events-none">
             <div class="absolute -top-10 -right-10 w-48 h-48 bg-white rounded-full blur-2xl"></div>
             <div class="absolute -bottom-10 left-20 w-40 h-40 bg-blue-400 rounded-full blur-xl"></div>

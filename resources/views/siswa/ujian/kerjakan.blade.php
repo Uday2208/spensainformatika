@@ -36,7 +36,7 @@
      x-init="initUjian()">
      
     <!-- Sticky Top Header -->
-    <div class="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 shadow-sm z-40 flex items-center justify-between">
+    <div class="sticky top-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-3 shadow-sm z-40 flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-extrabold text-slate-800 truncate">{{ $ujian->judul }}</h2>
             <div class="flex items-center gap-2 mt-0.5">

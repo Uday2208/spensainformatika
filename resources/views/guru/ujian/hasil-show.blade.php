@@ -38,7 +38,7 @@
     <div class="flex items-center gap-2.5 flex-wrap">
         @if($hasEssay && $ujian->isSelesai())
         <a href="{{ route('guru.ujian.koreksi', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5 border border-indigo-700">
-            ✍️ Koreksi Essay Massal
+             Koreksi Essay Massal
         </a>
         @endif
 
@@ -46,7 +46,7 @@
         <form action="{{ route('guru.ujian.finalisasi', $ujian->id) }}" method="POST" onsubmit="return confirm('Simpan & publish nilai ulangan ini ke Rekap Nilai Utama?');">
             @csrf
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all border border-emerald-700 flex items-center gap-1.5">
-                📌 Finalisasi & Push Nilai
+                 Finalisasi & Push Nilai
             </button>
         </form>
         @endif
@@ -82,7 +82,7 @@
                     </span>
                 @else
                     <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $isActive ? 'bg-blue-800 text-white' : 'bg-emerald-100 text-emerald-700' }}">
-                        ✓ Lengkap
+                         Lengkap
                     </span>
                 @endif
             @else
@@ -126,7 +126,7 @@
                         @if($needGrade > 0)
                             <span class="block text-amber-600 font-bold mt-0.5 text-[11px]">{{ $needGrade }} belum dikoreksi</span>
                         @else
-                            <span class="block text-emerald-600 font-bold mt-0.5 text-[11px]">✓ Selesai dinilai</span>
+                            <span class="block text-emerald-600 font-bold mt-0.5 text-[11px]"> Selesai dinilai</span>
                         @endif
                     @else
                         <span class="text-slate-400 italic">Belum ada peserta</span>
@@ -217,7 +217,7 @@
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 mb-4 border-b border-slate-100 gap-3">
                 <div>
                     <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
-                        <span>📋 Hasil Siswa: Kelas {{ $selectedKelasObj->nama_kelas ?? '' }}</span>
+                        <span> Hasil Siswa: Kelas {{ $selectedKelasObj->nama_kelas ?? '' }}</span>
                         <span class="text-xs bg-blue-100 text-blue-800 font-extrabold px-2.5 py-0.5 rounded-full border border-blue-200">{{ $hasilUjians->count() }} Peserta</span>
                     </h3>
                     <p class="text-xs text-slate-500 font-medium mt-0.5">Daftar nilai pengerjaan ulangan harian siswa di kelas ini.</p>
@@ -261,7 +261,7 @@
                                     @if($h->status !== 'dinilai')
                                     <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-extrabold rounded-md border border-amber-200 uppercase">⏳ Belum Dikoreksi</span>
                                     @else
-                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-md border border-slate-200 uppercase">✓ Sudah Dinilai</span>
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-md border border-slate-200 uppercase"> Sudah Dinilai</span>
                                     @endif
                                 </div>
                                 <span class="text-xs text-slate-400 font-mono block mt-0.5">NISN: {{ $h->siswa->nisn ?? $h->siswa->nis ?? '-' }}</span>
@@ -287,7 +287,7 @@
                             <td class="py-4 px-4 text-center">
                                 @if($h->tab_switch_count > 0)
                                 <span class="px-2.5 py-1 bg-red-100 text-red-800 text-xs font-black rounded-lg border border-red-200 inline-flex items-center justify-center gap-1">
-                                    ⚠️ {{ $h->tab_switch_count }}x Switch
+                                     {{ $h->tab_switch_count }}x Switch
                                 </span>
                                 @else
                                 <span class="text-xs text-slate-400 font-semibold">Aman (0x)</span>
@@ -295,7 +295,7 @@
                             </td>
                             <td class="py-4 px-4 text-center">
                                 <a href="{{ route('guru.hasil.detail-siswa', [$ujian->id, $h->siswa_id]) }}" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs py-1.5 px-3 rounded-xl border border-blue-200 transition-all inline-block shadow-2xs">
-                                    🔍 Periksa Jawaban
+                                     Periksa Jawaban
                                 </a>
                             </td>
                         </tr>

@@ -1,18 +1,16 @@
 @extends('layouts.app')
 @section('title', 'Kesan & Masukan')
-@section('page_title', '💬 Kesan & Masukan')
+@section('page_title', 'Kesan & Masukan')
 @section('content')
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold">✓</div>
     <p class="font-semibold text-sm">{{ session('success') }}</p>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-xs">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold mt-0.5">✕</div>
     <div class="flex-1">
         <strong class="block text-sm font-bold">Gagal Mengirim Masukan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700 mt-1">
@@ -31,7 +29,7 @@
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
                 <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
-                    ✍️
+                    
                 </div>
                 <div>
                     <h2 class="text-base font-black text-slate-800">Kirim Kesan & Masukan Pembelajaran</h2>
@@ -67,8 +65,7 @@
                 <div class="pt-2 flex justify-end">
                     <button type="submit" class="px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-md active:scale-95 transition-all flex items-center gap-2">
                         <span>Kirim Masukan</span>
-                        <span>➔</span>
-                    </button>
+                        </button>
                 </div>
             </form>
             @else
@@ -89,7 +86,7 @@
     <div class="space-y-6">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <h3 class="font-black text-slate-800 text-sm mb-4 pb-3 border-b border-slate-100 flex items-center gap-2">
-                <span>📋</span> Riwayat Masukan Saya
+                Riwayat Masukan Saya
             </h3>
 
             @if($komentars->isEmpty())
@@ -103,7 +100,7 @@
                 <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 shadow-xs flex flex-col gap-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] text-slate-400 font-medium">
-                            📅 {{ \Carbon\Carbon::parse($k->created_at)->translatedFormat('d M Y, H:i') }}
+                             {{ \Carbon\Carbon::parse($k->created_at)->translatedFormat('d M Y, H:i') }}
                         </span>
                         @if($k->is_anonim)
                         <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-bold text-[9px] uppercase">Anonim</span>

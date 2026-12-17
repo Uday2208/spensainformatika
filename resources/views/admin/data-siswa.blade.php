@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Data Siswa')
-@section('page_title', '👥 Manajemen Data Siswa')
+@section('page_title', 'Manajemen Data Siswa')
 @section('content')
 
 {{-- ============================================================
@@ -11,7 +11,7 @@
         <div class="absolute top-0 right-0 w-48 h-48 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
     <div class="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg relative text-white font-bold text-xl">
-        👥
+        
     </div>
     <div class="relative flex-1 min-w-0">
         <h2 class="text-white font-bold text-base leading-tight">Manajemen & Master Data Siswa</h2>
@@ -23,18 +23,12 @@
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-sm">
-    <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold">
-        ✓
-    </div>
     <p class="font-semibold text-sm">{{ session('success') }}</p>
 </div>
 @endif
 
 @if($errors->any())
 <div class="mb-4 flex items-start gap-3 bg-red-50 border border-red-200 text-red-800 p-4 rounded-2xl shadow-sm">
-    <div class="w-7 h-7 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold mt-0.5">
-        ✕
-    </div>
     <div class="flex-1">
         <strong class="block text-sm font-bold">Terjadi Kesalahan:</strong>
         <ul class="list-disc ml-5 text-xs text-red-700 mt-1">
@@ -66,7 +60,7 @@
                 </h3>
                 <form action="{{ url('/app/admin/data-siswa') }}" method="GET" id="formFilterKelas">
                     @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
-                    <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[42px]" onchange="this.form.submit()">
+                    <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[44px]" onchange="this.form.submit()">
                         <option value="">-- Pilih Kelas untuk Melihat Data --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }} ({{ $k->siswas_count }} Siswa)</option>
@@ -83,10 +77,10 @@
                 </h3>
                 <form action="{{ url('/app/admin/data-siswa') }}" method="GET" class="flex gap-2">
                     @if($kelas_id) <input type="hidden" name="kelas_id" value="{{ $kelas_id }}"> @endif
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIS / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[42px]">
-                    <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[42px] font-bold">Cari</button>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIS / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[44px]">
+                    <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[44px] font-bold">Cari</button>
                     @if(request('search') || request('kelas_id'))
-                        <a href="{{ url('/app/admin/data-siswa') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[42px]" title="Reset Filter">✕</a>
+                        <a href="{{ url('/app/admin/data-siswa') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[44px]" title="Reset Filter"></a>
                     @endif
                 </form>
             </div>
@@ -98,18 +92,18 @@
                     Aksi Data
                 </h3>
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="createModalOpen = true" class="btn-compact flex-1 bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm text-xs min-h-[42px] font-bold rounded-xl active:scale-95 transition-all">
+                    <button type="button" @click="createModalOpen = true" class="btn-compact flex-1 bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm text-xs min-h-[44px] font-bold rounded-xl active:scale-95 transition-all">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         Tambah Siswa
                     </button>
-                    <button type="button" @click="importModalOpen = true" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm text-xs px-3 min-h-[42px] font-bold rounded-xl transition-all" title="Import CSV">
-                        📥 Import
+                    <button type="button" @click="importModalOpen = true" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Import CSV">
+                         Import
                     </button>
                     @if($kelas_id)
                     <form action="{{ url('/app/admin/export-siswa') }}" method="GET" class="inline-block">
                         <input type="hidden" name="kelas_id" value="{{ $kelas_id }}">
-                        <button type="submit" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 min-h-[42px] font-bold rounded-xl transition-all" title="Export CSV Kelas Ini">
-                            📤 Export
+                        <button type="submit" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Export CSV Kelas Ini">
+                             Export
                         </button>
                     </form>
                     @endif
@@ -127,7 +121,7 @@
         <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
-                    {{ $selectedKelas ? $selectedKelas->nama_kelas : '🔍' }}
+                    {{ $selectedKelas ? $selectedKelas->nama_kelas : '' }}
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -214,7 +208,7 @@
         </div>
         <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
             <span>Menampilkan total <strong>{{ $siswas->count() }}</strong> data siswa.</span>
-            <span class="font-bold text-blue-700">✓ Seluruh siswa termuat dalam 1 halaman</span>
+            <span class="font-bold text-blue-700"> Seluruh siswa termuat dalam 1 halaman</span>
         </div>
         @endif
     </div>
@@ -226,7 +220,7 @@
     <div class="space-y-4 mb-8">
         <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
             <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs text-2xl font-bold">
-                🏫
+                
             </div>
             <h3 class="text-base font-bold text-slate-800 mb-1">
                 Silakan Pilih Kelas Terlebih Dahulu
@@ -257,27 +251,27 @@
         <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md" @click.outside="createModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <span class="text-lg">➕</span>
+                    <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Tambah Siswa Baru</h3>
                 </div>
-                <button type="button" @click="createModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs">✕</button>
+                <button type="button" @click="createModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
             
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomer Induk (NIS) *</label>
-                    <input type="text" name="nis" required placeholder="Contoh: 004123" class="input-compact w-full bg-slate-50 min-h-[40px]">
+                    <input type="text" name="nis" required placeholder="Contoh: 004123" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap Siswa *</label>
-                    <input type="text" name="name" required placeholder="Nama lengkap siswa" class="input-compact w-full bg-slate-50 min-h-[40px]">
+                    <input type="text" name="name" required placeholder="Nama lengkap siswa" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Pilih Kelas *</label>
-                    <select name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[40px]">
+                    <select name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Kelas --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -286,7 +280,7 @@
                 </div>
                 
                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-[11px]">
-                    💡 <strong>Info:</strong> Akun login siswa otomatis dibuat dengan username & password default menggunakan <strong>NIS</strong>.
+                     <strong>Info:</strong> Akun login siswa otomatis dibuat dengan username & password default menggunakan <strong>NIS</strong>.
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
@@ -304,10 +298,10 @@
         <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md" @click.outside="editModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <span class="text-lg">✏️</span>
+                    <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Ubah Data Siswa</h3>
                 </div>
-                <button type="button" @click="editModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs">✕</button>
+                <button type="button" @click="editModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
             <form :action="`{{ url('/app/admin/data-siswa') }}/${editData.id}`" method="POST" class="space-y-3.5">
                 @csrf
@@ -315,17 +309,17 @@
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomer Induk (NIS)</label>
-                    <input type="text" name="nis" x-model="editData.nis" required class="input-compact w-full bg-slate-50 min-h-[40px]">
+                    <input type="text" name="nis" x-model="editData.nis" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" x-model="editData.name" required class="input-compact w-full bg-slate-50 min-h-[40px]">
+                    <input type="text" name="name" x-model="editData.name" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Kelas</label>
-                    <select name="kelas_id" x-model="editData.kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[40px]">
+                    <select name="kelas_id" x-model="editData.kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
                         @endforeach
@@ -347,16 +341,16 @@
         <div class="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-md" @click.outside="importModalOpen = false">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <span class="text-lg">📥</span>
+                    <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Import Data Siswa (CSV)</h3>
                 </div>
-                <button type="button" @click="importModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs">✕</button>
+                <button type="button" @click="importModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
             <form action="{{ url('/app/admin/import-siswa') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Target Kelas *</label>
-                    <select name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[40px]">
+                    <select name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Kelas Tujuan --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>

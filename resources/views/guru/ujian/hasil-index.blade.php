@@ -58,8 +58,8 @@
                         <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold uppercase inline-block mt-1 border border-slate-200">{{ $u->bab }}</span>
                     </td>
                     <td class="py-4 px-4 text-xs text-slate-600">
-                        <div>📅 {{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->translatedFormat('d M Y') : '-' }}</div>
-                        <div class="text-slate-400 font-semibold mt-0.5">⏱️ {{ $u->durasi }} Menit</div>
+                        <div> {{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->translatedFormat('d M Y') : '-' }}</div>
+                        <div class="text-slate-400 font-semibold mt-0.5">⏱ {{ $u->durasi }} Menit</div>
                     </td>
                     <td class="py-4 px-4">
                         <div class="flex flex-wrap gap-1">
@@ -76,7 +76,7 @@
                         </span>
                         @if($u->perlu_koreksi)
                         <span class="block text-[10px] text-amber-700 font-bold mt-1 animate-pulse">
-                            ⚠️ Perlu Koreksi Essay
+                             Perlu Koreksi Essay
                         </span>
                         @endif
                     </td>
@@ -92,7 +92,7 @@
                     <td class="py-4 px-4 text-center">
                         <a href="{{ route('guru.hasil.show', $u->id) }}" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs py-2 px-3.5 rounded-xl shadow-md transition-all active:scale-[0.98] inline-flex items-center gap-1.5 border border-blue-700">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            Periksa Hasil ➔
+                            Periksa Hasil 
                         </a>
                     </td>
                 </tr>
