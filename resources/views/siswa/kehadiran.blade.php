@@ -13,7 +13,7 @@
                     Kelas: {{ $siswa->kelas->nama_kelas ?? '-' }}
                 </span>
                 <span class="text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md border border-slate-200">
-                    NIS: {{ $siswa->nis ?? '-' }}
+                    NISN: {{ $siswa->nisn ?? '-' }}
                 </span>
             </div>
             <h1 class="text-xl font-black text-slate-800">{{ Auth::user()->name }}</h1>

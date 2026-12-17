@@ -34,16 +34,16 @@ class DatabaseSeeder extends Seeder
         // Buat akun Siswa
         $userSiswa = \App\Models\User::create([
             'name' => 'Budi Siswa',
-            'username' => 'siswa',
+            'username' => '0100120231',
             'role' => 'siswa',
-            'password' => bcrypt('password'),
+            'password' => bcrypt('0100120231'),
         ]);
 
         // Hubungkan Siswa dengan Kelas dan User
         \App\Models\Siswa::create([
             'user_id' => $userSiswa->id,
             'kelas_id' => $kelas->id,
-            'nis' => '10012023',
+            'nisn' => '0100120231',
         ]);
     }
 }

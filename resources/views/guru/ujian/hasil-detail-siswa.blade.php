@@ -33,7 +33,7 @@
         <div class="pb-3 border-b border-slate-100">
             <span class="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-md font-bold uppercase">{{ $siswa->kelas->nama_kelas ?? 'Siswa' }}</span>
             <h2 class="text-lg font-black text-slate-800 mt-1">{{ $siswa->user->name ?? '-' }}</h2>
-            <p class="text-xs text-slate-400 font-mono">NIS: {{ $siswa->nis }}</p>
+            <p class="text-xs text-slate-400 font-mono">NISN: {{ $siswa->nisn }}</p>
         </div>
 
         <div class="space-y-3 text-sm">

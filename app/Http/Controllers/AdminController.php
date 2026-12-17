@@ -234,7 +234,7 @@ class AdminController extends Controller
         }
 
         $query = Siswa::with('user', 'kelas')
-            ->orderByRaw('CAST(nis AS UNSIGNED) ASC, nis ASC');
+            ->orderByRaw('CAST(' . \App\Models\Siswa::kolomNisn() . ' AS UNSIGNED) ASC');
         
         if ($kelas_id) {
             $query->where('kelas_id', $kelas_id);
@@ -242,7 +242,7 @@ class AdminController extends Controller
         
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('nis', 'like', "%{$search}%")
+                $q->where(\App\Models\Siswa::kolomNisn(), 'like', "%{$search}%")
                   ->orWhereHas('user', function($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%");
                   });
@@ -258,7 +258,7 @@ class AdminController extends Controller
     public function storeSiswa(Request $request)
     {
         $request->validate([
-            'nis'      => 'required|unique:siswas,nis',
+            'nisn'     => 'required|digits:10|unique:siswas,' . \App\Models\Siswa::kolomNisn(),
             'name'     => 'required|string|max:255',
             'kelas_id' => 'required|exists:kelas,id',
         ]);
@@ -267,15 +267,15 @@ class AdminController extends Controller
         try {
             $user = User::create([
                 'name'     => $request->name,
-                'username' => $request->nis,
-                'password' => Hash::make($request->nis),
+                'username' => $request->nisn,
+                'password' => Hash::make($request->nisn),
                 'role'     => 'siswa',
             ]);
 
             Siswa::create([
                 'user_id'  => $user->id,
                 'kelas_id' => $request->kelas_id,
-                'nis'      => $request->nis,
+                \App\Models\Siswa::kolomNisn() => $request->nisn,
             ]);
 
             DB::commit();
@@ -291,7 +291,7 @@ class AdminController extends Controller
         $siswa = Siswa::with('user')->findOrFail($id);
 
         $request->validate([
-            'nis'      => 'required|unique:siswas,nis,' . $siswa->id,
+            'nisn'     => 'required|digits:10|unique:siswas,' . \App\Models\Siswa::kolomNisn() . ',' . $siswa->id,
             'name'     => 'required|string|max:255',
             'kelas_id' => 'required|exists:kelas,id',
         ]);
@@ -299,14 +299,15 @@ class AdminController extends Controller
         DB::beginTransaction();
         try {
             $siswa->update([
-                'nis'      => $request->nis,
+                \App\Models\Siswa::kolomNisn() => $request->nisn,
                 'kelas_id' => $request->kelas_id,
             ]);
 
             if ($siswa->user) {
                 $siswa->user->update([
                     'name'     => $request->name,
-                    'username' => $request->nis,
+                    'username' => $request->nisn,
+                    'password' => Hash::make($request->nisn),
                 ]);
             }
 
@@ -321,7 +322,7 @@ class AdminController extends Controller
     public function destroySiswa($id)
     {
         $siswa = Siswa::with('user')->findOrFail($id);
-        $nama  = $siswa->user->name ?? $siswa->nis;
+        $nama  = $siswa->user->name ?? $siswa->nisn;
 
         // Menghapus user akan otomatis menghapus siswa karena foreign key cascade
         if ($siswa->user) {
@@ -338,24 +339,24 @@ class AdminController extends Controller
         $siswa = Siswa::with('user')->findOrFail($id);
         if ($siswa->user) {
             $siswa->user->update([
-                'password' => Hash::make($siswa->nis),
-                'username' => $siswa->nis,
+                'password' => Hash::make($siswa->nisn),
+                'username' => $siswa->nisn,
             ]);
-            return back()->with('success', "Username dan Password siswa {$siswa->user->name} berhasil di-reset ke NIS: {$siswa->nis}");
+            return back()->with('success', "Username dan Password siswa {$siswa->user->name} berhasil di-reset ke NISN: {$siswa->nisn}");
         }
         return back()->withErrors(['Akun user untuk siswa ini tidak ditemukan.']);
     }
 
     /**
-     * Import pemetaan nama/NIS -> NISN.
+     * Import pemetaan nama -> NISN.
      *
-     * HANYA mengubah users.username akun siswa menjadi NISN.
-     * Password, NIS, nama, dan kelas tidak pernah diubah.
+     * Mengubah siswas.nisn, username, dan password login siswa menjadi NISN.
+     * Nama dan kelas tidak pernah diubah.
      *
      * Format CSV (pemisah ; atau , terdeteksi otomatis), baris pertama header:
      *   nisn;nama;nis;kelas
      * Kolom nisn wajib (10 digit, nol di depan dipertahankan).
-     * Kolom nama dan/atau nis wajib salah satu; kelas opsional
+     * Kolom nama wajib (kolom nis lama diterima sebagai NISN lama); kelas opsional
      * (mis. "VII A" / "VII-A") untuk membedakan nama yang sama.
      *
      * Mode "pratinjau" (bawaan) hanya melaporkan hasil pencocokan.
@@ -383,14 +384,15 @@ class AdminController extends Controller
             return back()->withErrors(['nisn' => 'Maksimal 1000 baris per import. Pecah file per kelas.']);
         }
 
-        // Indeks siswa yang ada: per NIS dan per nama ternormalisasi.
+        // Indeks siswa yang ada: per NISN/username dan per nama ternormalisasi.
         $siswas = Siswa::with(['user:id,name,username,role', 'kelas:id,nama_kelas'])
             ->whereHas('user', fn ($q) => $q->where('role', 'siswa'))
             ->get();
         $byNis = [];
         $byNama = [];
         foreach ($siswas as $s) {
-            $byNis[(string) $s->nis] = $s;
+            $byNis[(string) $s->nisn] = $s;
+            if ($s->user) $byNis[(string) $s->user->username] = $s;
             $byNama[$this->normalisasiNama($s->user->name ?? '')][] = $s;
         }
         // Username yang sudah dipakai akun mana pun (termasuk guru/admin).
@@ -405,7 +407,7 @@ class AdminController extends Controller
         foreach ($rows as $i => $row) {
             $no = $i + 2; // nomor baris di file (header = baris 1)
             $nisn = $row['nisn'];
-            $label = $row['nama'] !== '' ? $row['nama'] : ('NIS ' . $row['nis']);
+            $label = $row['nama'] !== '' ? $row['nama'] : ('NISN ' . $row['nis']);
             $catat = function (string $status, string $pesan) use (&$report, $no, $label, $nisn) {
                 $report[] = [
                     'baris' => $no,
@@ -428,18 +430,18 @@ class AdminController extends Controller
             }
             $nisnDiFile[$nisn] = $no;
 
-            // Cari siswa: NIS lebih dulu, lalu nama (+kelas bila diisi).
+            // Cari siswa: NISN lama lebih dulu, lalu nama (+kelas bila diisi).
             $siswa = null;
             if ($row['nis'] !== '') {
                 $siswa = $byNis[$row['nis']] ?? null;
                 if (!$siswa) {
-                    $catat('gagal', 'NIS tidak ditemukan di database.');
+                    $catat('gagal', 'NISN lama tidak ditemukan di database.');
                     $gagal++;
                     continue;
                 }
                 if ($row['nama'] !== ''
                     && $this->normalisasiNama($siswa->user->name ?? '') !== $this->normalisasiNama($row['nama'])) {
-                    $catat('gagal', 'Nama tidak cocok dengan NIS tersebut (database: ' . ($siswa->user->name ?? '-') . ').');
+                    $catat('gagal', 'Nama tidak cocok dengan NISN tersebut (database: ' . ($siswa->user->name ?? '-') . ').');
                     $gagal++;
                     continue;
                 }
@@ -458,7 +460,7 @@ class AdminController extends Controller
                     continue;
                 }
                 if (count($kandidat) > 1) {
-                    $catat('gagal', 'Nama ambigu (' . count($kandidat) . ' siswa sama). Tambahkan kolom nis atau kelas.');
+                    $catat('gagal', 'Nama ambigu (' . count($kandidat) . ' siswa sama). Tambahkan kolom nis (NISN lama) atau kelas.');
                     $gagal++;
                     continue;
                 }
@@ -477,7 +479,7 @@ class AdminController extends Controller
             }
             $targetDiFile[$siswa->user_id] = $no;
 
-            if ((string) $siswa->user->username === $nisn) {
+            if ((string) $siswa->user->username === $nisn && (string) $siswa->nisn === $nisn) {
                 $catat('tetap', 'Username sudah NISN, tidak berubah.');
                 continue;
             }
@@ -488,10 +490,10 @@ class AdminController extends Controller
                 continue;
             }
 
-            $rencana[(int) $siswa->user_id] = $nisn;
+            $rencana[(int) $siswa->id] = $nisn;
             $catat($terapkan ? 'diubah' : 'siap', $terapkan
-                ? 'Username login diubah menjadi NISN.'
-                : 'Cocok. Username akan diubah menjadi NISN saat mode Terapkan.');
+                ? 'NISN, username, dan password login diubah menjadi NISN.'
+                : 'Cocok. NISN, username, dan password akan diubah menjadi NISN saat mode Terapkan.');
         }
 
         $ringkasan = [
@@ -517,18 +519,20 @@ class AdminController extends Controller
         }
 
         DB::transaction(function () use ($rencana) {
-            foreach ($rencana as $userId => $nisn) {
-                // Hanya username (+updated_at). Password/NIS/nama/kelas utuh.
-                User::where('id', $userId)->where('role', 'siswa')
-                    ->update(['username' => $nisn, 'updated_at' => now()]);
+            foreach ($rencana as $siswaId => $nisn) {
+                $siswa = Siswa::find($siswaId);
+                if (!$siswa) continue;
+                $siswa->update([\App\Models\Siswa::kolomNisn() => $nisn]);
+                User::where('id', $siswa->user_id)->where('role', 'siswa')
+                    ->update(['username' => $nisn, 'password' => Hash::make($nisn), 'updated_at' => now()]);
             }
         });
 
         $ringkasan['diubah'] = count($rencana);
 
         return back()
-            ->with('success', 'Import NISN selesai: ' . count($rencana) . ' username login diubah menjadi NISN, '
-                . $ringkasan['tetap'] . ' sudah NISN. Password, NIS, nama, dan kelas tidak diubah.')
+            ->with('success', 'Import NISN selesai: ' . count($rencana) . ' NISN, username, dan password login diubah menjadi NISN, '
+                . $ringkasan['tetap'] . ' sudah NISN. Nama dan kelas tidak diubah.')
             ->with('nisn_report', $ringkasan);
     }
 
@@ -627,13 +631,13 @@ class AdminController extends Controller
             $nama = trim($data[1] ?? '');
             
             if ($nis && $nama) {
-                $rows[] = ['nis' => $nis, 'nama' => $nama];
+                $rows[] = ['nisn' => $nis, 'nama' => $nama];
                 $nisList[] = $nis;
             }
         }
         fclose($handle);
 
-        $existingNis = Siswa::whereIn('nis', $nisList)->pluck('nis')->toArray();
+        $existingNis = Siswa::whereIn(\App\Models\Siswa::kolomNisn(), $nisList)->pluck(\App\Models\Siswa::kolomNisn())->toArray();
         $count = 0;
 
         DB::beginTransaction();
@@ -643,21 +647,21 @@ class AdminController extends Controller
             $now = now();
 
             foreach ($rows as $row) {
-                if (in_array($row['nis'], $existingNis)) {
+                if (in_array($row['nisn'], $existingNis)) {
                     continue;
                 }
 
                 $userInserts[] = [
                     'name'       => $row['nama'],
-                    'username'   => $row['nis'],
-                    'password'   => Hash::make($row['nis']),
+                    'username'   => $row['nisn'],
+                    'password'   => Hash::make($row['nisn']),
                     'role'       => 'siswa',
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
                 
-                $existingNis[] = $row['nis'];
-                $newNisList[]  = $row['nis'];
+                $existingNis[] = $row['nisn'];
+                $newNisList[]  = $row['nisn'];
             }
 
             if (!empty($userInserts)) {
@@ -674,7 +678,7 @@ class AdminController extends Controller
                         $siswaInserts[] = [
                             'user_id'    => $createdUsers[$nis],
                             'kelas_id'   => $request->kelas_id,
-                            'nis'        => $nis,
+                            \App\Models\Siswa::kolomNisn() => $nis,
                             'created_at' => $now,
                             'updated_at' => $now,
                         ];
@@ -703,10 +707,10 @@ class AdminController extends Controller
         if (!$kelas_id) return back()->withErrors(['Kelas harus dipilih untuk export!']);
 
         $kelas = Kelas::findOrFail($kelas_id);
-        $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy('nis')->get();
+        $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy(\App\Models\Siswa::kolomNisn())->get();
 
         $filename = 'data_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.csv';
-        $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'];
+        $columns = ['No', 'NISN', 'Nama Lengkap', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'];
 
         $callback = function () use ($siswas, $columns, $kelas) {
             $file = fopen('php://output', 'w');
@@ -715,7 +719,7 @@ class AdminController extends Controller
             foreach ($siswas as $index => $siswa) {
                 fputcsv($file, [
                     $index + 1,
-                    $siswa->nis,
+                    $siswa->nisn,
                     $siswa->user->name ?? '',
                     $siswa->user->username ?? '-',
                     $siswa->user->email ?? '-',
@@ -823,6 +827,7 @@ class AdminController extends Controller
         $paths = [
             'database/migrations/2026_12_17_000000_periode_akademik_master_bab_dan_pemilik_ujian.php',
             'database/migrations/2026_12_17_100000_indeks_optimasi_laporan.php',
+            'database/migrations/2026_12_17_200000_nis_menjadi_nisn.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
@@ -843,7 +848,7 @@ class AdminController extends Controller
         if (!Schema::hasTable('periode_akademiks')) {
             return $kembali->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode belum terbentuk. Hubungi pengelola teknis.']);
         }
-        return $kembali->with('success', 'Pembaruan database berhasil. Tahun ajaran dan semester sekarang bisa diatur di halaman ini.');
+        return $kembali->with('success', 'Pembaruan database berhasil. Tahun ajaran, semester, dan NISN siswa sekarang berlaku. Username dan password login siswa adalah NISN.');
     }
 
     /** Buat/aktifkan tahun ajaran + semester. Data lama tidak dipindah. */

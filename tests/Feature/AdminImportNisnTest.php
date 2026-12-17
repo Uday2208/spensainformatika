@@ -34,7 +34,7 @@ class AdminImportNisnTest extends TestCase
         $this->siswa = Siswa::create([
             'user_id' => $this->siswaUser->id,
             'kelas_id' => $this->kelas->id,
-            'nis' => '12345',
+            'nisn' => '12345',
         ]);
     }
 
@@ -56,9 +56,8 @@ class AdminImportNisnTest extends TestCase
         $this->assertSame('12345', $this->siswaUser->fresh()->username);
     }
 
-    public function test_terapkan_hanya_mengubah_username(): void
+    public function test_terapkan_mengubah_nisn_username_dan_password(): void
     {
-        $passwordLama = $this->siswaUser->password;
 
         $this->actingAs($this->admin)
             ->post('/app/admin/import-nisn', [
@@ -69,9 +68,9 @@ class AdminImportNisnTest extends TestCase
 
         $user = $this->siswaUser->fresh();
         $this->assertSame('0123456789', $user->username);
-        $this->assertSame($passwordLama, $user->password);
+        $this->assertTrue(Hash::check('0123456789', $user->password));
         $this->assertSame('Contoh Siswa', $user->name);
-        $this->assertSame('12345', $this->siswa->fresh()->nis);
+        $this->assertSame('0123456789', $this->siswa->fresh()->nisn);
         $this->assertSame($this->kelas->id, $this->siswa->fresh()->kelas_id);
     }
 
@@ -81,7 +80,7 @@ class AdminImportNisnTest extends TestCase
             'name' => 'Siswa Lain', 'username' => '67890',
             'password' => Hash::make('67890'), 'role' => 'siswa',
         ]);
-        Siswa::create(['user_id' => $lain->id, 'kelas_id' => $this->kelas->id, 'nis' => '67890']);
+        Siswa::create(['user_id' => $lain->id, 'kelas_id' => $this->kelas->id, 'nisn' => '67890']);
 
         $this->actingAs($this->admin)
             ->post('/app/admin/import-nisn', [

@@ -181,7 +181,7 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
                         <th class="w-12 text-center py-3">No</th>
-                        <th class="py-3">Nomor Induk</th>
+                        <th class="py-3">NISN</th>
                         <th class="py-3">Nama Siswa</th>
                         <th class="py-3">Kelas</th>
                         <th class="text-center w-16 py-3 text-green-700 bg-green-50/50 font-bold">H</th>
@@ -202,7 +202,7 @@
                         @endphp
                         <tr class="hover:bg-slate-50 transition-colors {{ $isWarning ? 'bg-red-50/20' : '' }}">
                             <td class="text-center text-slate-500 font-medium">{{ $siswas->firstItem() + $index }}</td>
-                            <td class="font-mono font-bold text-slate-700">{{ $siswa->nis }}</td>
+                            <td class="font-mono font-bold text-slate-700">{{ $siswa->nisn }}</td>
                             <td class="font-semibold text-slate-900">
                                 <div class="flex items-center gap-1.5">
                                     <span>{{ $siswa->user->name ?? '-' }}</span>

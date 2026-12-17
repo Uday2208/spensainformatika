@@ -17,7 +17,7 @@ class SiswaProfilPasswordTest extends TestCase
     {
         parent::setUp();
         $this->artisan('db:seed');
-        $this->siswa = User::where('username', 'siswa')->firstOrFail();
+        $this->siswa = User::where('username', '0100120231')->firstOrFail();
         $this->siswa->update(['password' => Hash::make('sandi-lama-123')]);
     }
 

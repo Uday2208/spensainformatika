@@ -20,7 +20,7 @@ class SiswaTanpaNilaiKeaktifanTest extends TestCase
 
     public function test_dashboard_siswa_tanpa_nilai_dan_keaktifan(): void
     {
-        $siswaUser = User::where('username', 'siswa')->firstOrFail();
+        $siswaUser = User::where('username', '0100120231')->firstOrFail();
         $siswa = Siswa::where('user_id', $siswaUser->id)->firstOrFail();
         Nilai::create([
             'siswa_id' => $siswa->id, 'bab' => 'Bab Rahasia Nilai',

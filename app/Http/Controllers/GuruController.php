@@ -573,7 +573,7 @@ class GuruController extends Controller
                 if ($periode_id) $q->where('periode_id', $periode_id);
                 Laporan::terapkanRentang($q, 'created_at', $rentangMulai, $rentangSelesai);
                 $q->orderBy('bab');
-            }])->orderBy('nis')->get();
+            }])->orderBy(\App\Models\Siswa::kolomNisn())->get();
             $daftarBab = $siswas->flatMap(fn ($sw) => $sw->nilais->pluck('bab'))->unique()->values()->all();
         }
 
@@ -604,7 +604,7 @@ class GuruController extends Controller
             if ($periode_id) $q->where('periode_id', $periode_id);
             Laporan::terapkanRentang($q, 'created_at', $rentangMulai, $rentangSelesai);
             $q->orderBy('bab');
-        }])->orderBy('nis')->get();
+        }])->orderBy(\App\Models\Siswa::kolomNisn())->get();
         $daftarBab = $siswas->flatMap(fn ($sw) => $sw->nilais->pluck('bab'))->unique()->values()->all();
 
         // Komponen harian tersimpan sebagai rata-rata penilaian harian lama (data dipertahankan).
@@ -624,7 +624,7 @@ class GuruController extends Controller
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM untuk Excel
 
-            $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'KKM', 'Harian (rata-rata tersimpan)'];
+            $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'KKM', 'Harian (rata-rata tersimpan)'];
             foreach ($daftarBab as $bab) {
                 foreach (['Tugas', 'Quiz', 'Proyek', 'Ulangan', 'Nilai Akhir'] as $komponen) {
                     $columns[] = $bab . ' - ' . $komponen;
@@ -638,7 +638,7 @@ class GuruController extends Controller
                 $nilaiMap = $siswa->nilais->keyBy('bab');
                 $row = [
                     $index + 1,
-                    $siswa->nis,
+                    $siswa->nisn,
                     $siswa->user->name ?? '-',
                     $kelas->nama_kelas,
                     $periodeLabel,
@@ -977,7 +977,7 @@ class GuruController extends Controller
                 'absensis as dispen_count' => $cnt('dispen'),
                 'absensis as alpha_count' => $cnt('alpha'),
             ])
-            ->orderBy('kelas_id')->orderBy('nis');
+            ->orderBy('kelas_id')->orderBy(\App\Models\Siswa::kolomNisn());
 
         $filename_part = 'semua';
         if ($kelas_id) {
@@ -992,7 +992,7 @@ class GuruController extends Controller
 
         $siswas = $query->get();
         $filename = 'rekap_presensi_' . $filename_part . '_' . Laporan::slugPeriodeRentang($request, $periode_id) . '.csv';
-        $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'Hadir', 'Sakit', 'Izin', 'Dispen', 'Alpha', 'Total Pertemuan', '% Kehadiran', 'Perhatian'];
+        $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'Hadir', 'Sakit', 'Izin', 'Dispen', 'Alpha', 'Total Pertemuan', '% Kehadiran', 'Perhatian'];
 
         $callback = function () use ($siswas, $columns, $periodeLabel, $rentangLabel) {
             $file = fopen('php://output', 'w');
@@ -1003,7 +1003,7 @@ class GuruController extends Controller
                 $persen = $total > 0 ? ($siswa->hadir_count / $total) * 100 : null;
                 $perhatian = ($siswa->alpha_count >= 3 || ($total > 0 && $persen < 75)) ? 'Perhatian' : '-';
                 fputcsv($file, [
-                    $index + 1, $siswa->nis, $siswa->user->name ?? '', $siswa->kelas->nama_kelas ?? '-',
+                    $index + 1, $siswa->nisn, $siswa->user->name ?? '', $siswa->kelas->nama_kelas ?? '-',
                     $periodeLabel, $rentangLabel ?? '-',
                     $siswa->hadir_count, $siswa->sakit_count, $siswa->izin_count, $siswa->dispen_count, $siswa->alpha_count,
                     $total, $total > 0 ? Laporan::desimal($persen, 1) : '-', $perhatian,
@@ -1044,9 +1044,9 @@ class GuruController extends Controller
         }])->findOrFail($id);
         $this->assertKelasAmpuan($siswa->kelas_id);
 
-        $filename = 'rekap_detail_presensi_' . str_replace(' ', '_', $siswa->user->name ?? $siswa->nis)
+        $filename = 'rekap_detail_presensi_' . str_replace(' ', '_', $siswa->user->name ?? $siswa->nisn)
             . '_' . Laporan::slugPeriodeRentang($request, $periode_id) . '.csv';
-        $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'Tanggal', 'Hari', 'Status Kehadiran'];
+        $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'Tanggal', 'Hari', 'Status Kehadiran'];
 
         $callback = function () use ($siswa, $columns, $periodeLabel, $rentangLabel) {
             $file = fopen('php://output', 'w');
@@ -1055,7 +1055,7 @@ class GuruController extends Controller
             foreach ($siswa->absensis as $index => $absensi) {
                 $tgl = \Carbon\Carbon::parse($absensi->tanggal);
                 fputcsv($file, [
-                    $index + 1, $siswa->nis, $siswa->user->name ?? '-', $siswa->kelas->nama_kelas ?? '-',
+                    $index + 1, $siswa->nisn, $siswa->user->name ?? '-', $siswa->kelas->nama_kelas ?? '-',
                     $periodeLabel, $rentangLabel ?? '-',
                     $tgl->translatedFormat('d F Y'), $tgl->translatedFormat('l'), ucfirst($absensi->status),
                 ], ';');

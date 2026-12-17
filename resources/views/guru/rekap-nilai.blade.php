@@ -64,7 +64,7 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
                         <th class="w-12 text-center py-3">No</th>
-                        <th class="py-3">Nomor Induk</th>
+                        <th class="py-3">NISN</th>
                         <th class="py-3">Nama Siswa</th>
                         @foreach($daftarBab as $bab)
                             <th class="text-center py-3">{{ $bab }}</th>
@@ -82,7 +82,7 @@
                         @endphp
                         <tr class="hover:bg-slate-50">
                             <td class="text-center text-slate-500">{{ $index + 1 }}</td>
-                            <td class="font-mono font-bold text-slate-700">{{ $siswa->nis }}</td>
+                            <td class="font-mono font-bold text-slate-700">{{ $siswa->nisn }}</td>
                             <td class="font-semibold text-slate-900">{{ $siswa->user->name ?? '-' }}</td>
                             @foreach($daftarBab as $bab)
                                 <td class="text-center">{{ $nilaiMap->has($bab) ? \App\Support\Laporan::desimal($nilaiMap->get($bab)->nilai_akhir, 1) : '-' }}</td>

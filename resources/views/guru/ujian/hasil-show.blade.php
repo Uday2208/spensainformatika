@@ -274,7 +274,7 @@
                                     <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-md border border-slate-200 uppercase"> Sudah Dinilai</span>
                                     @endif
                                 </div>
-                                <span class="text-xs text-slate-400 font-mono block mt-0.5">NISN: {{ $h->siswa->nisn ?? $h->siswa->nis ?? '-' }}</span>
+                                <span class="text-xs text-slate-400 font-mono block mt-0.5">NISN: {{ $h->siswa->nisn ?? $h->siswa->nisn ?? '-' }}</span>
                             </td>
                             <td class="py-4 px-4 text-center font-extrabold text-slate-700">
                                 {{ \App\Support\Laporan::desimal($h->nilai_pg, 1) }}

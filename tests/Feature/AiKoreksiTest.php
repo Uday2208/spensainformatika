@@ -58,7 +58,7 @@ class AiKoreksiTest extends TestCase
         $this->siswa = Siswa::create([
             'user_id' => $this->siswaUser->id,
             'kelas_id' => $this->kelas->id,
-            'nis' => '12345' . rand(100, 999),
+            'nisn' => '12345' . rand(100, 999),
         ]);
 
         $this->ujian = Ujian::create([

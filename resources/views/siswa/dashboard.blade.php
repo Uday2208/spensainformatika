@@ -39,7 +39,7 @@
                         Kelas {{ $siswa->kelas->nama_kelas ?? '-' }}
                     </span>
                     <span class="px-2.5 py-0.5 rounded-lg bg-white/10 text-blue-200 font-mono font-bold text-[11px] border border-white/10">
-                        NIS: {{ $siswa->nis ?? '-' }}
+                        NISN: {{ $siswa->nisn ?? '-' }}
                     </span>
                 </div>
                 <h1 class="text-lg sm:text-2xl font-black leading-tight">{{ auth()->user()->name }}</h1>

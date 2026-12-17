@@ -802,7 +802,7 @@ class UjianController extends Controller
 
         $siswas = Siswa::whereIn('kelas_id', $kelasTargetIds)
             ->with(['user', 'kelas'])
-            ->orderBy('kelas_id')->orderBy('nis')->get();
+            ->orderBy('kelas_id')->orderBy(\App\Models\Siswa::kolomNisn())->get();
         $hasilMap = HasilUjian::where('ujian_id', $id)
             ->whereIn('siswa_id', $siswas->pluck('id'))
             ->get()->keyBy('siswa_id');
@@ -817,7 +817,7 @@ class UjianController extends Controller
             : 'semua_kelas';
         $filename = 'hasil_ujian_' . preg_replace('/[^A-Za-z0-9]+/', '_', $ujian->judul)
             . '_' . str_replace(' ', '_', $kelasLabel) . '.csv';
-        $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Kelas', 'Ujian', 'Bab', 'Periode', 'KKM',
+        $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Ujian', 'Bab', 'Periode', 'KKM',
             'Nilai PG', 'Nilai Essay', 'Nilai Akhir', 'Ketuntasan', 'Status', 'Mulai', 'Selesai'];
 
         $callback = function () use ($siswas, $hasilMap, $ujian, $kkm, $periodeLabel, $columns) {
@@ -828,7 +828,7 @@ class UjianController extends Controller
                 $h = $hasilMap->get($siswa->id);
                 fputcsv($file, [
                     $index + 1,
-                    $siswa->nis,
+                    $siswa->nisn,
                     $siswa->user->name ?? '-',
                     $siswa->kelas->nama_kelas ?? '-',
                     $ujian->judul,

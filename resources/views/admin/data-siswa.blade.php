@@ -70,7 +70,7 @@
 
 <div x-data="{ 
     editModalOpen: false, 
-    editData: { id: '', nis: '', name: '', kelas_id: '' },
+    editData: { id: '', nisn: '', name: '', kelas_id: '' },
     createModalOpen: false,
     importModalOpen: false,
     nisnModalOpen: false
@@ -106,7 +106,7 @@
                 </h3>
                 <form action="{{ url('/app/admin/data-siswa') }}" method="GET" class="flex gap-2">
                     @if($kelas_id) <input type="hidden" name="kelas_id" value="{{ $kelas_id }}"> @endif
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NIS / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[44px]">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NISN / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[44px]">
                     <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[44px] font-bold">Cari</button>
                     @if(request('search') || request('kelas_id'))
                         <a href="{{ url('/app/admin/data-siswa') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[44px]" title="Reset Filter"></a>
@@ -187,7 +187,7 @@
                 <thead>
                     <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200">
                         <th class="py-3 px-4 w-12 text-center">No</th>
-                        <th class="py-3 px-4 w-32">Nomor Induk (NIS)</th>
+                        <th class="py-3 px-4 w-32">NISN (Nomor Induk Siswa Nasional)</th>
                         <th class="py-3 px-4">Nama Lengkap Siswa</th>
                         <th class="py-3 px-4 w-28">Kelas</th>
                         <th class="py-3 px-4 w-36">Username Login</th>
@@ -198,7 +198,7 @@
                     @foreach($siswas as $index => $siswa)
                     <tr class="hover:bg-slate-50 transition-colors">
                         <td class="py-3 px-4 text-center text-slate-500 font-bold">{{ $index + 1 }}</td>
-                        <td class="py-3 px-4 font-mono font-bold text-slate-700">{{ $siswa->nis }}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-700">{{ $siswa->nisn }}</td>
                         <td class="py-3 px-4 font-bold text-slate-900">{{ $siswa->user->name ?? '-' }}</td>
                         <td class="py-3 px-4">
                             <span class="px-2.5 py-0.5 bg-blue-50 text-blue-700 rounded-md font-extrabold text-[11px] border border-blue-200">
@@ -206,25 +206,25 @@
                             </span>
                         </td>
                         <td class="py-3 px-4 font-mono text-slate-500 text-[11px]">
-                            {{ $siswa->user->username ?? $siswa->nis }}
+                            {{ $siswa->user->username ?? $siswa->nisn }}
                         </td>
                         <td class="py-3 px-4 text-center">
                             <div class="flex items-center justify-center gap-1.5">
                                 {{-- Reset Password --}}
-                                <form action="{{ url('/app/admin/data-siswa/'.$siswa->id.'/reset-password') }}" method="POST" onsubmit="return confirm('Reset username dan password siswa {{ addslashes($siswa->user->name ?? $siswa->nis) }} ke default NIS ({{ $siswa->nis }})?');">
+                                <form action="{{ url('/app/admin/data-siswa/'.$siswa->id.'/reset-password') }}" method="POST" onsubmit="return confirm('Reset username dan password siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} ke default NISN ({{ $siswa->nisn }})?');">
                                     @csrf
-                                    <button type="submit" class="btn-compact p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-lg transition-colors" title="Reset Sandi Siswa ke NIS">
+                                    <button type="submit" class="btn-compact p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-lg transition-colors" title="Reset Sandi Siswa ke NISN">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                                     </button>
                                 </form>
                                 {{-- Edit Siswa --}}
                                 <button type="button" 
-                                    @click="editData = { id: '{{ $siswa->id }}', nis: '{{ $siswa->nis }}', name: {{ json_encode($siswa->user->name ?? '') }}, kelas_id: '{{ $siswa->kelas_id }}' }; editModalOpen = true" 
+                                    @click="editData = { id: '{{ $siswa->id }}', nisn: '{{ $siswa->nisn }}', name: {{ json_encode($siswa->user->name ?? '') }}, kelas_id: '{{ $siswa->kelas_id }}' }; editModalOpen = true" 
                                     class="btn-compact p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors" title="Ubah Data Siswa">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 </button>
                                 {{-- Hapus Siswa --}}
-                                <form action="{{ url('/app/admin/data-siswa', $siswa->id) }}" method="POST" onsubmit="return confirm('Hapus siswa {{ addslashes($siswa->user->name ?? $siswa->nis) }} secara permanen?');">
+                                <form action="{{ url('/app/admin/data-siswa', $siswa->id) }}" method="POST" onsubmit="return confirm('Hapus siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} secara permanen?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-compact p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Siswa">
@@ -292,8 +292,8 @@
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomor Induk (NIS) *</label>
-                    <input type="text" name="nis" required placeholder="Contoh: 004123" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional) *</label>
+                    <input type="text" name="nisn" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="Contoh: 0123456789" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
@@ -312,7 +312,7 @@
                 </div>
                 
                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-[11px]">
-                     <strong>Info:</strong> Akun login siswa otomatis dibuat dengan username & password default menggunakan <strong>NIS</strong>.
+                     <strong>Info:</strong> Akun login siswa otomatis dibuat dengan username & password default menggunakan <strong>NISN</strong>.
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
@@ -340,8 +340,8 @@
                 @method('PUT')
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomor Induk (NIS)</label>
-                    <input type="text" name="nis" x-model="editData.nis" required class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional)</label>
+                    <input type="text" name="nisn" x-model="editData.nisn" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
@@ -392,7 +392,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV *</label>
                     <input type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
-                    <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>Nomor Induk;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>NISN;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="importModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
@@ -418,8 +418,8 @@
                     <input type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
                     <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
                         Baris pertama header: <code class="font-bold">nisn;nama;nis;kelas</code> (pemisah <code>;</code> atau <code>,</code>).
-                        Kolom <code>nisn</code> wajib 10 digit; <code>nama</code> dan/atau <code>nis</code> wajib salah satu; <code>kelas</code> opsional, mis. VII A.
-                        Hanya username login yang diubah &mdash; password, NIS, nama, dan kelas tidak berubah.
+                        Kolom <code>nisn</code> wajib 10 digit; <code>nama</code> wajib (kolom <code>nis</code> lama diterima sebagai NISN lama); <code>kelas</code> opsional, mis. VII A.
+                        NISN, username, dan password login diubah menjadi NISN &mdash; nama dan kelas tidak berubah.
                     </p>
                 </div>
                 <div>
