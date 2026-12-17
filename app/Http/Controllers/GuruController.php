@@ -1025,7 +1025,7 @@ class GuruController extends Controller
         $bulan = [];
         foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
             $kunci = substr($tgl, 0, 7);
-            $bulan[$kunci]['label'] = \Carbon\Carbon::parse($tgl)->translatedFormat('F Y');
+            $bulan[$kunci]['label'] = \Carbon\Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
             $bulan[$kunci]['tanggal'][] = $tgl;
         }
 
