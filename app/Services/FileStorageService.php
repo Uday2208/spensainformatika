@@ -22,6 +22,19 @@ class FileStorageService
             // Lingkungan Serverless (Vercel): Simpan sebagai Micro-Data URI langsung ke database
             $mime = $file->getMimeType() ?: 'image/jpeg';
             $data = file_get_contents($file->getRealPath());
+            // Kompres gambar sebelum masuk database (plan DB kecil): maks 1200px, JPEG q75.
+            if (str_starts_with($mime, 'image/') && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
+                $img = @imagecreatefromstring($data);
+                if ($img) {
+                    $w = imagesx($img); $h = imagesy($img);
+                    if ($w > 1200 || $h > 1200) {
+                        $scale = 1200 / max($w, $h);
+                        $img = imagescale($img, (int)($w*$scale), (int)($h*$scale));
+                    }
+                    ob_start(); imagejpeg($img, null, 75); $compressed = ob_get_clean();
+                    if ($compressed && strlen($compressed) < strlen($data)) { $data = $compressed; $mime = 'image/jpeg'; }
+                }
+            }
             return 'data:' . $mime . ';base64,' . base64_encode($data);
         }
 
