@@ -487,32 +487,12 @@ class AdminController extends Controller
 
         $kelas = Kelas::findOrFail($kelas_id);
         $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy(\App\Models\Siswa::kolomNisn())->get();
+        $filename = 'daftar_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.xlsx';
 
-        $filename = 'data_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.csv';
-        $columns = ['No', 'NISN', 'Nama Lengkap', 'JK', 'TTL', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'];
-
-        $callback = function () use ($siswas, $columns, $kelas) {
-            $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, $columns, ';');
-            foreach ($siswas as $index => $siswa) {
-                fputcsv($file, [
-                    $index + 1,
-                    $siswa->nisn,
-                    $siswa->user->name ?? '',
-                    $siswa->jenis_kelamin ?? '',
-                    $siswa->ttl ?? '',
-                    $siswa->user->username ?? '-',
-                    $siswa->user->email ?? '-',
-                    $kelas->nama_kelas,
-                    $kelas->tingkat ?? '-',
-                    $siswa->created_at ? $siswa->created_at->translatedFormat('d F Y') : '-',
-                ], ';');
-            }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, Laporan::csvHeaders($filename));
+        return response(\App\Support\ExportExcelSiswa::buat($kelas->nama_kelas, $siswas), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 
     /** Laporan admin sederhana: kehadiran per kelas + guru belum presensi/jurnal hari ini. */
