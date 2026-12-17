@@ -128,49 +128,44 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <table class="sp-table-guru w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
                         <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200 tracking-wider">
-                            <th class="py-3.5 px-4 w-12 text-center">No</th>
-                            <th class="py-3.5 px-4">Nama Guru</th>
-                            <th class="py-3.5 px-4 w-40">Username</th>
-                            <th class="py-3.5 px-4">Kelas yang Diampu</th>
-                            <th class="py-3.5 px-4 w-36">Tgl Dibuat</th>
-                            <th class="py-3.5 px-4 text-center w-48">Aksi</th>
+                            <th class="py-3 px-3 sm:px-4 w-10 text-center">No</th>
+                            <th class="py-3 px-3 sm:px-4">Nama Guru</th>
+                            <th class="py-3 px-3 sm:px-4">Kelas yang Diampu</th>
+                            <th class="sp-col-tgl py-3 px-4 w-32">Tgl Dibuat</th>
+                            <th class="sp-aksi py-3 px-3 sm:px-4 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach($gurus as $index => $guru)
                             <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3.5 px-4 text-center text-slate-500 font-bold">
+                                <td class="py-3 px-3 sm:px-4 text-center text-slate-500 font-bold">
                                     {{ $gurus->firstItem() ? $gurus->firstItem() + $index : $index + 1 }}
                                 </td>
-                                <td class="py-3.5 px-4">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                                <td class="py-3 px-3 sm:px-4">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 hidden sm:flex items-center justify-center font-bold text-xs flex-shrink-0">
                                             {{ strtoupper(substr($guru->name, 0, 1)) }}
                                         </div>
-                                        <div>
-                                            <span class="font-bold text-slate-800 block">{{ $guru->name }}</span>
-                                            <span class="inline-block px-2 py-0.5 mt-0.5 text-[10px] font-semibold text-blue-700 bg-blue-50 rounded-full border border-blue-100">
-                                                Guru Pengajar
-                                            </span>
+                                        <div class="min-w-0">
+                                            <span class="font-bold text-slate-800 block leading-snug">{{ $guru->name }}</span>
+                                            <span class="font-mono text-[11px] text-slate-500">{{ $guru->username }}</span>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="py-3.5 px-4">
-                                    <span class="font-mono text-xs font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg border border-slate-200">
-                                        {{ $guru->username }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-4">
+                                <td class="py-3 px-3 sm:px-4">
                                     @if($guru->kelasMengajar && $guru->kelasMengajar->count() > 0)
-                                        <div class="flex flex-wrap gap-1.5">
-                                            @foreach($guru->kelasMengajar as $km)
-                                                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-800 text-[11px] font-extrabold rounded-md border border-emerald-200">
+                                        <div class="flex flex-wrap gap-1" title="{{ $guru->kelasMengajar->pluck('nama_kelas')->join(', ') }}">
+                                            @foreach($guru->kelasMengajar->take(6) as $km)
+                                                <span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 text-[11px] font-bold rounded border border-emerald-200 whitespace-nowrap">
                                                     {{ $km->nama_kelas }}
                                                 </span>
                                             @endforeach
+                                            @if($guru->kelasMengajar->count() > 6)
+                                                <span class="px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-bold rounded border border-slate-200 whitespace-nowrap">+{{ $guru->kelasMengajar->count() - 6 }} kelas</span>
+                                            @endif
                                         </div>
                                     @else
                                         <span class="text-xs text-amber-600 italic bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
@@ -178,26 +173,25 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-4 text-slate-500 text-xs">
+                                <td class="sp-col-tgl py-3 px-4 text-slate-500 text-xs whitespace-nowrap">
                                     {{ $guru->created_at ? $guru->created_at->translatedFormat('d M Y') : '-' }}
                                 </td>
-                                <td class="py-3.5 px-4 text-center">
+                                <td class="sp-aksi py-3 px-3 sm:px-4 text-center">
                                     <div class="flex items-center justify-center gap-1.5">
                                         {{-- Tombol Atur Kelas Pengampu --}}
                                         <button type="button" 
                                                 @click="assignGuru = { id: '{{ $guru->id }}', name: {{ json_encode($guru->name) }}, kelas_ids: {{ json_encode($guru->kelasMengajar->pluck('id')->toArray()) }} }; assignModal = true" 
-                                                class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg border border-indigo-200 text-xs transition-colors flex items-center gap-1" 
-                                                title="Atur Kelas yang Diampu">
-                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                                            <span>Atur Kelas</span>
+                                                class="sp-btn-aksi sp-btn-aksi-kelas"
+                                                title="Atur Kelas yang Diampu" aria-label="Atur kelas {{ $guru->name }}">
+                                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                                         </button>
 
                                         {{-- Edit Button --}}
                                         <button type="button" 
                                                 @click="editGuru = { id: '{{ $guru->id }}', name: {{ json_encode($guru->name) }}, username: {{ json_encode($guru->username) }} }; editModal = true" 
-                                                class="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors" 
+                                                class="sp-btn-aksi sp-btn-aksi-ubah"
                                                 title="Edit Data Guru">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                                             </svg>
                                         </button>
@@ -209,9 +203,9 @@
                                               class="inline-block">
                                             @csrf
                                             <button type="submit" 
-                                                    class="p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-lg transition-colors" 
+                                                    class="sp-btn-aksi sp-btn-aksi-reset"
                                                     title="Reset Password Guru (Default: guru123)">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
                                                 </svg>
                                             </button>
@@ -225,9 +219,9 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" 
-                                                    class="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors" 
+                                                    class="sp-btn-aksi sp-btn-aksi-hapus"
                                                     title="Hapus Akun Guru">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                 </svg>
                                             </button>
