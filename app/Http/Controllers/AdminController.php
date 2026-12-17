@@ -15,6 +15,7 @@ use App\Models\Komentar;
 use App\Models\PeriodeAkademik;
 use App\Models\Artikel;
 use App\Services\FileStorageService;
+use App\Services\NisnService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -272,6 +273,7 @@ class AdminController extends Controller
                 'role'     => 'siswa',
             ]);
 
+            NisnService::tandaiPasswordSelesai($user->id);
             Siswa::create([
                 'user_id'  => $user->id,
                 'kelas_id' => $request->kelas_id,
@@ -309,6 +311,7 @@ class AdminController extends Controller
                     'username' => $request->nisn,
                     'password' => Hash::make($request->nisn),
                 ]);
+                NisnService::tandaiPasswordSelesai($siswa->user->id);
             }
 
             DB::commit();
@@ -342,6 +345,7 @@ class AdminController extends Controller
                 'password' => Hash::make($siswa->nisn),
                 'username' => $siswa->nisn,
             ]);
+            NisnService::tandaiPasswordSelesai($siswa->user->id);
             return back()->with('success', "Username dan Password siswa {$siswa->user->name} berhasil di-reset ke NISN: {$siswa->nisn}");
         }
         return back()->withErrors(['Akun user untuk siswa ini tidak ditemukan.']);
@@ -525,6 +529,7 @@ class AdminController extends Controller
                 $siswa->update([\App\Models\Siswa::kolomNisn() => $nisn]);
                 User::where('id', $siswa->user_id)->where('role', 'siswa')
                     ->update(['username' => $nisn, 'password' => Hash::make($nisn), 'updated_at' => now()]);
+                NisnService::tandaiPasswordSelesai((int) $siswa->user_id);
             }
         });
 
@@ -651,7 +656,7 @@ class AdminController extends Controller
                     continue;
                 }
 
-                $userInserts[] = [
+                $insert = [
                     'name'       => $row['nama'],
                     'username'   => $row['nisn'],
                     'password'   => Hash::make($row['nisn']),
@@ -659,6 +664,10 @@ class AdminController extends Controller
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
+                if (Schema::hasColumn('users', 'password_nisn_at')) {
+                    $insert['password_nisn_at'] = $now;
+                }
+                $userInserts[] = $insert;
                 
                 $existingNis[] = $row['nisn'];
                 $newNisList[]  = $row['nisn'];
@@ -825,8 +834,16 @@ class AdminController extends Controller
                 Log::error('Pengaturan: gagal memeriksa keselarasan NISN', ['error' => $e->getMessage()]);
             }
         }
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || $nisn_belum_selaras;
-        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu'));
+        // Password = NISN diproses bertahap per klik (bcrypt per siswa),
+        // jadi tombol tetap muncul selama masih ada sisa yang belum diproses.
+        $sisa_password_nisn = 0;
+        try {
+            $sisa_password_nisn = NisnService::sisaPasswordNisn();
+        } catch (\Throwable $e) {
+            Log::error('Pengaturan: gagal memeriksa sisa password NISN', ['error' => $e->getMessage()]);
+        }
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn'));
     }
 
     /**
@@ -846,6 +863,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_100000_indeks_optimasi_laporan.php',
             'database/migrations/2026_12_17_200000_nis_menjadi_nisn.php',
             'database/migrations/2026_12_17_210000_perbaiki_isi_nisn.php',
+            'database/migrations/2026_12_17_220000_password_nisn_bertahap.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
@@ -865,6 +883,13 @@ class AdminController extends Controller
         }
         if (!Schema::hasTable('periode_akademiks') || !Schema::hasColumn('siswas', 'nisn')) {
             return $kembali->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode atau kolom NISN belum terbentuk. Hubungi pengelola teknis.']);
+        }
+        // Password = NISN: satu bcrypt per siswa, ratusan siswa sekaligus
+        // membuat request timeout (504). Proses sebagian dalam anggaran
+        // waktu; sisanya dilanjutkan klik berikutnya sampai habis.
+        $hasil = NisnService::prosesPasswordNisnBertahap(20.0);
+        if ($hasil['sisa'] > 0) {
+            return $kembali->with('success', "Pembaruan database berjalan bertahap: {$hasil['diproses']} password siswa disamakan dengan NISN pada klik ini, masih tersisa {$hasil['sisa']} siswa. Tekan tombol Jalankan Pembaruan Database lagi untuk melanjutkan sampai selesai.");
         }
         return $kembali->with('success', 'Pembaruan database berhasil. Tahun ajaran, semester, dan NISN siswa sekarang berlaku. Username dan password login siswa adalah NISN.');
     }

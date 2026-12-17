@@ -304,7 +304,7 @@
         @if($pembaruan_perlu ?? !($periode_tabel_ada ?? true))
         <div class="mx-6 mt-6 bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl">
             <p class="font-bold text-sm">Database belum diperbarui</p>
-            <p class="text-xs mt-1 leading-relaxed">Kode terbaru sudah terpasang, tetapi pembaruan database belum dijalankan. Tekan tombol di bawah satu kali untuk menyiapkan tahun ajaran, semester, dan kolom NISN siswa. Username dan password login siswa menjadi NISN.</p>
+            <p class="text-xs mt-1 leading-relaxed">Kode terbaru sudah terpasang, tetapi pembaruan database belum selesai. Tekan tombol di bawah untuk menyiapkan tahun ajaran, semester, dan kolom NISN siswa. Username dan password login siswa menjadi NISN; penyamaan password berjalan bertahap per klik agar tidak timeout.@if(($sisa_password_nisn ?? 0) > 0) Masih tersisa <strong>{{ $sisa_password_nisn }} siswa</strong> yang passwordnya belum disamakan — tekan tombol lagi untuk melanjutkan.@endif</p>
             @error('pembaruan')
             <p class="mt-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold p-3 rounded-xl">{{ $message }}</p>
             @enderror
