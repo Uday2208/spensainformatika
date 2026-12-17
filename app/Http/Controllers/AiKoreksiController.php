@@ -45,6 +45,13 @@ class AiKoreksiController extends Controller
             $jawabanSiswa = JawabanSiswa::with(['soal', 'ujian'])->findOrFail($jawabanId);
             $this->assertPemilikUjian($jawabanSiswa->ujian);
 
+            if ($jawabanSiswa->ujian?->isArchived()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk melanjutkan koreksi essay.',
+                ], 422);
+            }
+
             // Validasi otorisasi: hanya ujian yang sudah selesai yang bisa dikoreksi
             if ($jawabanSiswa->ujian && !$jawabanSiswa->ujian->isSelesai()) {
                 return response()->json([
@@ -102,6 +109,12 @@ class AiKoreksiController extends Controller
 
         $ujian = $jawabanSiswa->ujian;
         $this->assertPemilikUjian($ujian);
+        if ($ujian->isArchived()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk menerapkan skor AI.',
+            ], 422);
+        }
         $siswaId = $jawabanSiswa->siswa_id;
 
         DB::beginTransaction();

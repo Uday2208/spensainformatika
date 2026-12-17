@@ -10,7 +10,7 @@ class Ujian extends Model
     use HasFactory;
 
     protected $fillable = [
-        'judul', 'bab', 'bab_id', 'guru_id', 'periode_id', 'tanggal', 'durasi', 'status', 'token', 'token_expired_at'
+        'judul', 'bab', 'bab_id', 'guru_id', 'periode_id', 'tanggal', 'durasi', 'status', 'token', 'token_expired_at', 'archived_at'
     ];
 
     protected function casts(): array
@@ -18,6 +18,7 @@ class Ujian extends Model
         return [
             'tanggal' => 'date',
             'token_expired_at' => 'datetime',
+            'archived_at' => 'datetime',
         ];
     }
 
@@ -69,6 +70,11 @@ class Ujian extends Model
     public function isSelesai()
     {
         return $this->status === 'selesai';
+    }
+
+    public function isArchived(): bool
+    {
+        return !empty($this->archived_at);
     }
 
     public function generateToken()

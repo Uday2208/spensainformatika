@@ -129,6 +129,8 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/ujian/{id}/activate', [UjianController::class, 'activate'])->name('guru.ujian.activate');
         Route::post('/ujian/{id}/setting', [UjianController::class, 'saveSetting'])->name('guru.ujian.setting');
         Route::post('/ujian/{id}/finish', [UjianController::class, 'finish'])->name('guru.ujian.finish');
+        Route::post('/ujian/{id}/arsip', [UjianController::class, 'archive'])->name('guru.ujian.archive');
+        Route::post('/ujian/{id}/pulihkan-arsip', [UjianController::class, 'restoreArchive'])->name('guru.ujian.restore-archive');
         Route::get('/ujian/{id}/monitoring', [UjianController::class, 'monitoring'])->name('guru.ujian.monitoring');
         Route::get('/ujian/{id}/koreksi', [UjianController::class, 'koreksiEssay'])->name('guru.ujian.koreksi');
         Route::post('/ujian/{id}/koreksi', [UjianController::class, 'storeKoreksi'])->name('guru.ujian.koreksi.store');

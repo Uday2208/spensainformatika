@@ -23,14 +23,12 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 pb-4 border-b border-slate-100">
         <div>
             <h2 class="text-lg font-black text-slate-800">Daftar Hasil & Koreksi Ujian</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pilih paket ujian di bawah ini untuk memeriksa lembar jawaban siswa dan menginput nilai essay.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Khusus ujian selesai. Pilih ujian untuk memeriksa hasil, koreksi essay, dan finalisasi nilai.</p>
         </div>
         <form action="{{ route('guru.hasil.index') }}" method="GET" class="flex gap-2">
-            <select name="status" onchange="this.form.submit()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
-                <option value="">Semua Status</option>
-                <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                <option value="selesai" {{ request('status') === 'selesai' ? 'selected' : '' }}>Selesai</option>
+            <select name="arsip" onchange="this.form.submit()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer" aria-label="Filter arsip hasil ujian">
+                <option value="" {{ !request()->boolean('arsip') ? 'selected' : '' }}>Ujian Selesai</option>
+                <option value="1" {{ request()->boolean('arsip') ? 'selected' : '' }}>Arsip Ujian</option>
             </select>
         </form>
     </div>
@@ -81,7 +79,9 @@
                         @endif
                     </td>
                     <td class="py-4 px-4 text-center">
-                        @if($u->isDraft())
+                        @if($u->isArchived())
+                        <span class="inline-block px-2.5 py-0.5 bg-slate-200 text-slate-700 text-xs font-bold rounded-full border border-slate-300">Arsip</span>
+                        @elseif($u->isDraft())
                         <span class="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-full border border-slate-200">Draft</span>
                         @elseif($u->isAktif())
                         <span class="inline-block px-2.5 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full border border-green-200">Aktif</span>
@@ -92,14 +92,14 @@
                     <td class="py-4 px-4 text-center">
                         <a href="{{ route('guru.hasil.show', $u->id) }}" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs py-2 px-3.5 rounded-xl shadow-md transition-all active:scale-[0.98] inline-flex items-center gap-1.5 border border-blue-700">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            Periksa Hasil 
+                            {{ $u->isArchived() ? 'Lihat Hasil Arsip' : 'Periksa Hasil' }}
                         </a>
                     </td>
                 </tr>
                 @empty
                 <tr>
                     <td colspan="7" class="py-8 text-center text-slate-400 text-sm font-semibold">
-                        Belum ada paket ujian. Silakan buat ujian baru terlebih dahulu.
+                        {{ request()->boolean('arsip') ? 'Belum ada ujian selesai yang diarsipkan.' : 'Belum ada ujian selesai. Hasil dan koreksi muncul setelah ujian diakhiri.' }}
                     </td>
                 </tr>
                 @endforelse

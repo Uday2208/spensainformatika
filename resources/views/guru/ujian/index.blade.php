@@ -23,10 +23,11 @@
         <div class="flex items-center gap-2">
             <form action="{{ route('guru.ujian.index') }}" method="GET" class="flex gap-2">
                 <select name="status" onchange="this.form.submit()" class="input-compact bg-slate-50 w-40 cursor-pointer">
-                    <option value="">Semua Status</option>
+                    <option value="">Semua (Tanpa Arsip)</option>
                     <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
                     <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
                     <option value="selesai" {{ request('status') === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                    <option value="arsip" {{ request('status') === 'arsip' ? 'selected' : '' }}>Arsip</option>
                 </select>
             </form>
         </div>
@@ -68,7 +69,9 @@
                         </div>
                     </td>
                     <td class="py-3 px-4 text-center">
-                        @if($u->isDraft())
+                        @if($u->isArchived())
+                        <span class="inline-block px-2 py-0.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-full border border-slate-300">Arsip</span>
+                        @elseif($u->isDraft())
                         <span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full border border-slate-200">Draft</span>
                         @elseif($u->isAktif())
                         <span class="inline-block px-2 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded-full border border-green-200">Aktif</span>
@@ -118,29 +121,33 @@
                             </form>
                             @else
                             <a href="{{ route('guru.ujian.show', $u->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 py-1 px-2.5 rounded border border-blue-200 transition-colors">
-                                 Setting / Detail
+                                 Detail
                             </a>
-                            <a href="{{ route('guru.ujian.monitoring', $u->id) }}" class="text-slate-600 hover:text-slate-800 font-semibold text-xs bg-slate-100 hover:bg-slate-200 py-1 px-2.5 rounded border border-slate-300 transition-colors">
-                                Hasil
+                            <a href="{{ route('guru.hasil.show', $u->id) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-indigo-700 transition-colors shadow-sm">
+                                Hasil & Koreksi
                             </a>
-                            @if($u->soals->where('tipe', 'essay')->count() > 0)
-                            <a href="{{ route('guru.ujian.koreksi', $u->id) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-indigo-700 transition-colors shadow-sm">
-                                Koreksi Essay
-                            </a>
-                            @endif
-                            <form action="{{ route('guru.ujian.finalisasi', $u->id) }}" method="POST" onsubmit="return confirm('Finalisasi nilai ujian? Nilai akan masuk ke Rekap Nilai Akhir.');" class="inline">
+                            @if($u->isArchived())
+                            <form action="{{ route('guru.ujian.restore-archive', $u->id) }}" method="POST" onsubmit="return confirm('Pulihkan ujian ini dari arsip?');" class="inline">
                                 @csrf
-                                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-blue-700 transition-colors shadow-sm">
-                                    Finalisasi
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-emerald-700 transition-colors shadow-sm">
+                                    Pulihkan
                                 </button>
                             </form>
+                            @else
+                            <form action="{{ route('guru.ujian.archive', $u->id) }}" method="POST" onsubmit="return confirm('Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan.');" class="inline">
+                                @csrf
+                                <button type="submit" class="text-slate-700 hover:text-slate-900 font-semibold text-xs bg-slate-100 hover:bg-slate-200 py-1 px-2.5 rounded border border-slate-300 transition-colors">
+                                    Arsipkan
+                                </button>
+                            </form>
+                            @endif
                             @endif
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="text-center py-8 text-slate-500 italic">Belum ada data ujian harian.</td>
+                    <td colspan="9" class="text-center py-8 text-slate-500 italic">{{ request('status') === 'arsip' ? 'Belum ada ujian yang diarsipkan.' : 'Belum ada data ujian harian.' }}</td>
                 </tr>
                 @endforelse
             </tbody>

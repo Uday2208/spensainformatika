@@ -39,15 +39,37 @@
                 @else
                 <span class="px-2.5 py-0.5 bg-amber-100 text-amber-700 text-xs font-bold rounded-full border border-amber-200">Status: Selesai</span>
                 @endif
+                @if($ujian->isArchived())
+                <span class="px-2.5 py-0.5 bg-slate-200 text-slate-700 text-xs font-bold rounded-full border border-slate-300">Arsip</span>
+                @endif
             </div>
             <h2 class="text-xl font-black text-slate-800">{{ $ujian->judul }}</h2>
         </div>
 
         <div class="flex items-center gap-2.5 flex-wrap">
+            @if(!$ujian->isArchived())
             <button @click="settingModal = true" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] flex items-center gap-2 border border-blue-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                  Setting Ujian & Kelas Aktif
             </button>
+            @endif
+
+            @if($ujian->isSelesai())
+            <a href="{{ route('guru.hasil.show', $ujian->id) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] flex items-center gap-2 border border-indigo-700">
+                Hasil & Koreksi
+            </a>
+            @if($ujian->isArchived())
+            <form action="{{ route('guru.ujian.restore-archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Pulihkan ujian ini dari arsip?');" class="inline">
+                @csrf
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] border border-emerald-700">Pulihkan Arsip</button>
+            </form>
+            @else
+            <form action="{{ route('guru.ujian.archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan.');" class="inline">
+                @csrf
+                <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-4 py-2.5 rounded-xl text-sm transition-all border border-slate-300">Arsipkan</button>
+            </form>
+            @endif
+            @endif
 
             @if($ujian->isAktif())
             <a href="{{ route('guru.ujian.monitoring', $ujian->id) }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] flex items-center gap-2 border border-emerald-700">
@@ -71,9 +93,11 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit space-y-4">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                 <h3 class="font-extrabold text-slate-800 text-base">Parameter Ujian</h3>
+                    @if(!$ujian->isArchived())
                 <button @click="settingModal = true" class="text-blue-600 hover:text-blue-800 text-xs font-extrabold flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
                     Edit Setting
                 </button>
+                    @endif
             </div>
 
             <div class="space-y-3.5 text-sm">
@@ -282,10 +306,11 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Status Ujian</label>
                     <select name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer focus:ring-2 focus:ring-blue-500">
-                        <option value="draft" {{ $ujian->isDraft() ? 'selected' : '' }}> Draft (Belum bisa diakses siswa)</option>
-                        <option value="aktif" {{ $ujian->isAktif() ? 'selected' : '' }}> Aktif (Kelas terpilih & token valid bisa akses)</option>
-                        <option value="selesai" {{ $ujian->isSelesai() ? 'selected' : '' }}>⏹ Selesai (Ujian diakhiri)</option>
+                        <option value="draft" {{ $ujian->isDraft() ? 'selected' : '' }} {{ !$ujian->isDraft() ? 'disabled' : '' }}> Draft (Belum bisa diakses siswa)</option>
+                        <option value="aktif" {{ $ujian->isAktif() ? 'selected' : '' }} {{ $ujian->isSelesai() ? 'disabled' : '' }}> Aktif (Kelas terpilih & token valid bisa akses)</option>
+                        <option value="selesai" {{ $ujian->isSelesai() ? 'selected' : '' }} {{ !$ujian->isSelesai() ? 'disabled' : '' }}>⏹ Selesai (Ujian diakhiri)</option>
                     </select>
+                    <p class="text-[11px] text-slate-500 mt-1">Status hanya bisa maju. Ujian aktif diakhiri lewat tombol Akhiri; ujian selesai diarsipkan, tidak dikembalikan ke draft.</p>
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
