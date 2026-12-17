@@ -148,22 +148,53 @@ class AiKoreksiController extends Controller
                 ->first();
 
             $nilaiAkhir = null;
+            $semuaEssayDinilai = true;
             if ($hasil) {
                 $totalBobot = $ujian->totalBobotSistem();
                 $bobotPg = $ujian->soalPg()->sum('bobot');
                 $bobotEssay = $ujian->soalEssayOtomatis()->sum('bobot');
 
-                // Update nilai_essay siswa
+                // Skor AI berlaku per soal: nilai essay adalah rata-rata
+                // berbobot dari skor AI yang sudah disetujui guru untuk
+                // tiap soal essay otomatis siswa ini. Satu essay yang
+                // diterima tidak lagi menimpa nilai essay keseluruhan,
+                // dan status baru "dinilai" bila semua essay otomatis
+                // sudah punya skor yang disetujui.
+                $soalEssay = $ujian->soalEssayOtomatis()->get();
+                $jawabanEssayIds = JawabanSiswa::where('ujian_id', $ujian->id)
+                    ->where('siswa_id', $siswaId)
+                    ->whereIn('soal_id', $soalEssay->pluck('id'))
+                    ->pluck('id', 'soal_id');
+                $skorDisetujui = AiKoreksiEssay::whereIn('jawaban_siswa_id', $jawabanEssayIds->values())
+                    ->where('status', 'approved')
+                    ->orderBy('id')
+                    ->get()
+                    ->keyBy('jawaban_siswa_id');
+
+                $totalSkorEssay = 0.0;
+                $totalBobotDinilai = 0.0;
+                foreach ($soalEssay as $soal) {
+                    $jawabanId = $jawabanEssayIds->get($soal->id);
+                    $koreksi = $jawabanId ? $skorDisetujui->get($jawabanId) : null;
+                    if (!$koreksi) {
+                        $semuaEssayDinilai = false;
+                        continue;
+                    }
+                    $totalSkorEssay += (float) $koreksi->score_percentage * (float) $soal->bobot;
+                    $totalBobotDinilai += (float) $soal->bobot;
+                }
+                $nilaiEssay = $totalBobotDinilai > 0 ? $totalSkorEssay / $totalBobotDinilai : $acceptedScore;
+
                 if ($totalBobot > 0 && $bobotEssay > 0) {
-                    $nilaiAkhir = (($hasil->nilai_pg * $bobotPg) + ($acceptedScore * $bobotEssay)) / $totalBobot;
+                    $nilaiAkhir = (($hasil->nilai_pg * $bobotPg) + ($nilaiEssay * $bobotEssay)) / $totalBobot;
                 } else {
                     $nilaiAkhir = $hasil->nilai_pg;
                 }
 
                 $hasil->update([
-                    'nilai_essay' => $acceptedScore,
+                    'nilai_essay' => round($nilaiEssay, 2),
                     'nilai_akhir' => round($nilaiAkhir, 2),
-                    'status' => 'dinilai',
+                    'status' => $semuaEssayDinilai ? 'dinilai' : $hasil->status,
                 ]);
             }
 

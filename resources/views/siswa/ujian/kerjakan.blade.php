@@ -193,7 +193,7 @@
                 // Initialize local state of answers from Blade values
                 @foreach($ujian->soals as $soal)
                     @if(isset($jawabanTersimpan[$soal->id]))
-                        this.jawabanState['{{ $soal->id }}'] = '{{ $jawabanTersimpan[$soal->id] }}';
+                        this.jawabanState[@js((string) $soal->id)] = @js($jawabanTersimpan[$soal->id]);
                     @endif
                 @endforeach
 

@@ -453,11 +453,11 @@ class UjianController extends Controller
 
         // Handle Token logic
         if ($request->token_option === 'random') {
-            $updateData['token'] = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
+            $updateData['token'] = collect(range(1, 6))->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])->implode('');
         } elseif ($request->token_option === 'custom' && $request->filled('custom_token')) {
             $updateData['token'] = strtoupper(trim($request->custom_token));
         } elseif (!$ujian->token) {
-            $updateData['token'] = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
+            $updateData['token'] = collect(range(1, 6))->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])->implode('');
         }
 
         if (!$ujian->guru_id) {
