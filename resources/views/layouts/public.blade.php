@@ -4,6 +4,14 @@
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <title>@yield('title', ($app_settings['app_name'] ?? 'SPENSA') . ' | Portal Edukasi & Akademik')</title>
+ <meta name="description" content="@yield('meta_description', 'Portal pembelajaran Informatika ' . ($app_settings['app_name'] ?? 'SPENSA') . ': kabar kelas, materi, tugas, dan ujian dalam satu tempat.')">
+ <link rel="canonical" href="{{ url()->current() }}">
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="{{ $app_settings['app_name'] ?? 'SPENSA' }} {{ $app_settings['app_subname'] ?? 'Informatika' }}">
+ <meta property="og:title" content="@yield('title', ($app_settings['app_name'] ?? 'SPENSA') . ' | Portal Edukasi & Akademik')">
+ <meta property="og:description" content="@yield('meta_description', 'Portal pembelajaran Informatika: kabar kelas, materi, tugas, dan ujian dalam satu tempat.')">
+ <meta property="og:url" content="{{ url()->current() }}">
+ <meta name="twitter:card" content="summary">
  <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
         @if(str_starts_with($app_settings['app_logo'], 'data:image'))
@@ -14,25 +22,13 @@
     @else
  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
- <!-- Tailwind CSS (CDN) -->
- <script src="https://cdn.tailwindcss.com"></script>
- <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: '#1d4e89',
-                        dark: '#10294a',
-                    }
-                }
-            }
-        }
- </script>
+ @vite(['resources/css/app.css', 'resources/js/app.js'])
  <!-- Alpine.js (CDN) -->
  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @include('partials.design-system')
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
+ <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
  <!-- Navigation -->
  <nav x-data="{ open: false }" class="bg-[#faf8f3] fixed w-full z-50 border-b-2 border-[#173a63]">
@@ -87,13 +83,13 @@
  </nav>
 
  <!-- Main Content -->
- <main class="flex-grow pt-16">
+ <main id="konten" class="flex-grow pt-16">
         @yield('content')
  </main>
 
  <!-- Footer -->
  <footer class="bg-dark text-white">
- <div class="h-1 bg-[#c07a12]"></div>
+ <div class="h-1 bg-[#8a5708]"></div>
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
  <div>
  <p class="sp-serif text-xl font-bold">{{ $app_settings['app_name'] ?? 'SPENSA' }}{{ !empty($app_settings['app_subname']) ? ' ' . $app_settings['app_subname'] : '' }}</p>

@@ -22,7 +22,7 @@
 </div>
 @endif
 
-<div class="max-w-2xl bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+<div class="max-w-2xl bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
     <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
         <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
             

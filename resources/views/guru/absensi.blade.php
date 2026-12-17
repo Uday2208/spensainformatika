@@ -6,7 +6,7 @@
 {{-- ============================================================
      BANNER INFO UTAMA
      ============================================================ --}}
-<div class="flex items-start gap-4 bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-5 mb-5 shadow-xl relative overflow-hidden">
+<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 mb-5 sp-shadow relative overflow-hidden">
     <div class="absolute inset-0 opacity-10">
         <div class="absolute top-0 right-0 w-48 h-48 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
@@ -175,7 +175,7 @@
         </div>
 
         {{-- Banner Pintar: Rekomendasi Template dari Kelas Lain --}}
-        <div x-show="templateFound && templateData" x-transition class="mb-4 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+        <div x-show="templateFound && templateData" x-transition class="mb-4 p-3 sp-solid-soft border border-blue-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-2.5">
                 <div>
                     <p class="text-xs font-bold text-blue-900 leading-tight">
@@ -203,7 +203,7 @@
                 <div class="sm:col-span-3">
                     <div class="flex justify-between items-center mb-1">
                         <label class="block text-xs font-semibold text-slate-600">Pertemuan Ke- *</label>
-                        <span x-show="loadingTemplate" class="text-[10px] text-blue-600 animate-pulse font-medium">Mengecek...</span>
+                        <span x-show="loadingTemplate" class="text-[10px] text-blue-600 font-medium">Mengecek...</span>
                     </div>
                     <input type="text" 
                            name="pertemuan" 
@@ -288,10 +288,10 @@
         {{-- Modal Bank Riwayat Jurnal Pertemuan --}}
         <div x-show="openBankModal" 
              x-transition 
-             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" 
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" 
              style="display: none;">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden" @click.outside="openBankModal = false">
-                <div class="px-5 py-4 bg-gradient-to-r from-blue-900 to-indigo-900 text-white flex justify-between items-center">
+            <div class="bg-white sp-radius-lg border border-slate-200 sp-shadow max-w-lg w-full overflow-hidden" @click.outside="openBankModal = false">
+                <div class="px-5 py-4 sp-solid-navy text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">
                         <span class="text-base"></span>
                         <h4 class="font-bold text-sm">Pilih Dari Bank Riwayat Jurnal</h4>

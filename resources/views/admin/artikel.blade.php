@@ -25,7 +25,7 @@
 @endif
 
 {{-- Banner Card --}}
-<div class="flex items-start gap-4 bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 rounded-2xl p-5 sm:p-6 mb-6 shadow-xl relative overflow-hidden text-white">
+<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
     <div class="absolute inset-0 opacity-10 pointer-events-none">
         <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
     </div>
@@ -149,8 +149,8 @@
 </div>
 
 <!-- Modal Edit Artikel -->
-<div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative" @click.away="editModalOpen = false">
+<div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sp-shadow relative" @click.away="editModalOpen = false">
         <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
             <h3 class="font-bold text-slate-800 text-sm">Edit Artikel</h3>
             <button @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>

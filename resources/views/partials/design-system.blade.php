@@ -9,7 +9,7 @@
         --sp-navy: #173a63; /* biru seragam */
         --sp-navy-deep: #10294a;
         --sp-blue: #1d4e89;
-        --sp-kunyit: #c07a12; /* aksen, dipakai hemat */
+        --sp-kunyit: #8a5708; /* kontras 5,7:1 di atas kertas */ /* aksen, dipakai hemat */
         --sp-paper: #faf8f3; /* latar kertas hangat */
         --sp-ink: #22303f;
         --sp-muted: #5d6b7a;
@@ -18,8 +18,8 @@
 
     html { scroll-behavior: smooth; }
     body {
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
-        background-color: var(--sp-paper) !important;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        background-color: var(--sp-paper);
         color: var(--sp-ink);
         font-size: 15px;
         line-height: 1.55;
@@ -29,27 +29,21 @@
 
     ::selection { background: #f3dfae; }
 
-    /* --- Ratakan pola generik: gradasi jadi warna solid --- */
-    [class*="bg-gradient"] { background-image: none !important; }
-    .from-blue-900, .from-blue-800 { background-color: var(--sp-navy) !important; }
-    .from-blue-700, .from-blue-600 { background-color: var(--sp-blue) !important; }
-    .from-blue-50, .from-indigo-50 { background-color: #eef3f8 !important; }
-    .from-amber-50 { background-color: #fdf6e9 !important; }
-    /* lingkaran blur dekoratif di banner */
-    .blur-2xl, .blur-3xl { display: none !important; }
-
-    /* --- Radius dan bayangan lebih tenang --- */
-    .rounded-3xl { border-radius: 14px !important; }
-    .rounded-2xl { border-radius: 10px !important; }
-    .rounded-xl { border-radius: 8px !important; }
-    .shadow-xl, .shadow-2xl { box-shadow: 0 1px 2px rgba(23,58,99,.06), 0 8px 24px -12px rgba(23,58,99,.18) !important; }
-    .shadow-lg { box-shadow: 0 1px 2px rgba(23,58,99,.06), 0 6px 16px -8px rgba(23,58,99,.16) !important; }
-
     /* --- Komponen bersama --- */
-    .sp-eyebrow {
-        font-size: 11px; font-weight: 700; letter-spacing: .14em;
-        text-transform: uppercase; color: var(--sp-kunyit);
+    .sp-section-label {
+        font-size: 13px; font-weight: 700; color: var(--sp-kunyit);
     }
+    .sp-solid-navy { background-color: var(--sp-navy); }
+    .sp-solid-blue { background-color: var(--sp-blue); }
+    .sp-solid-soft { background-color: #eef3f8; }
+    .sp-solid-warm { background-color: #fdf6e9; }
+    .sp-radius-lg { border-radius: 14px; }
+    .sp-shadow { box-shadow: 0 1px 2px rgba(23,58,99,.06), 0 8px 24px -12px rgba(23,58,99,.18); }
+    .sp-skip {
+        position: absolute; left: -9999px; top: 0; z-index: 100;
+        background: var(--sp-navy); color: #fff; padding: .75rem 1rem; font-weight: 700;
+    }
+    .sp-skip:focus { left: 0; }
     .sp-rule { border-top: 3px double var(--sp-navy); }
     .sp-card {
         background: #fff; border: 1px solid var(--sp-line);
@@ -78,10 +72,10 @@
 
     /* --- Tabel akademik: seperti buku nilai, bukan kartu --- */
     table thead th {
-        font-size: 11px !important; letter-spacing: .08em;
-        text-transform: uppercase; color: var(--sp-muted) !important;
-        border-bottom: 2px solid var(--sp-navy) !important;
-        background: transparent !important;
+        font-size: 11px; letter-spacing: .08em;
+        text-transform: uppercase; color: var(--sp-muted);
+        border-bottom: 2px solid var(--sp-navy);
+        background: transparent;
     }
     table tbody tr { border-bottom: 1px solid #eee7d8; }
     table tbody tr:hover { background: #fbf8f1; }
@@ -89,13 +83,13 @@
     /* --- Form --- */
     input, select, textarea { font-family: inherit; }
     input:focus, select:focus, textarea:focus {
-        outline: 2px solid rgba(29,78,137,.35) !important;
-        outline-offset: 0; border-color: var(--sp-blue) !important;
+        outline: 2px solid rgba(29,78,137,.35);
+        outline-offset: 0; border-color: var(--sp-blue);
     }
 
     /* --- Sidebar aplikasi --- */
-    .sp-sidebar { background: var(--sp-navy) !important; }
-    .sp-sidebar nav p { color: #9db8d6 !important; }
+    .sp-sidebar { background: var(--sp-navy); }
+    .sp-sidebar nav p { color: #9db8d6; }
 
     /* ============================================================
        TAHAP 2 — KOMPATIBILITAS SEGALA DEVICE (360 s.d. 1440+)
@@ -109,8 +103,8 @@
     }
     img, video, canvas, svg, iframe { max-width: 100%; }
     img, video { height: auto; }
-    .h-screen { height: 100dvh !important; }
-    .min-h-screen { min-height: 100dvh !important; }
+    .h-screen { height: 100dvh; }
+    .min-h-screen { min-height: 100dvh; }
     .grid > *, .flex > * { min-width: 0; }
     p, li, td, th, h1, h2, h3, h4 { overflow-wrap: break-word; }
     main h1 { font-size: clamp(1.25rem, 1.05rem + 1.2vw, 1.75rem); line-height: 1.2; }
@@ -143,7 +137,7 @@
     textarea { min-height: 96px; }
     @media (max-width: 767px) {
         input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-        select, textarea { font-size: 16px !important; }
+        select, textarea { font-size: 16px; }
         main form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
         main form select, main form textarea { width: 100%; }
         main table input, main table select { width: auto; min-width: 64px; }
@@ -163,7 +157,7 @@
     div.overflow-x-auto > table { border-collapse: separate; border-spacing: 0; }
     div.overflow-x-auto > table thead th {
         position: sticky; top: 0; z-index: 5;
-        background: var(--sp-paper) !important;
+        background: var(--sp-paper);
     }
     @media (max-width: 1023px) {
         div.overflow-x-auto > table th:first-child,
@@ -171,8 +165,8 @@
             position: sticky; left: 0; z-index: 4; background: #fff;
             box-shadow: 6px 0 8px -6px rgba(23,58,99,.25);
         }
-        div.overflow-x-auto > table thead th:first-child { z-index: 6; background: var(--sp-paper) !important; }
-        table th, table td { padding-left: .65rem !important; padding-right: .65rem !important; }
+        div.overflow-x-auto > table thead th:first-child { z-index: 6; background: var(--sp-paper); }
+        table th, table td { padding-left: .65rem; padding-right: .65rem; }
     }
 
     /* --- Modal/dialog: tidak pernah melebihi layar --- */
@@ -183,56 +177,56 @@
         margin-inline: auto;
     }
     @media (max-width: 639px) {
-        .fixed.inset-0 { padding: .75rem !important; }
+        .fixed.inset-0 { padding: .75rem; }
         .fixed.inset-0 > [class*="max-w-"] { width: 100%; }
     }
 
     /* --- Banner sambutan & kartu statistik: buletin, bukan kartu AI --- */
     .sp-banner {
-        background: var(--sp-navy) !important; color: #fff;
+        background: var(--sp-navy); color: #fff;
         border-top: 4px solid var(--sp-kunyit);
-        border-radius: 10px !important; box-shadow: none !important;
+        border-radius: 10px; box-shadow: none;
     }
-    .sp-banner .absolute.opacity-10, .sp-banner [class*="blur-"] { display: none !important; }
+    .sp-banner .absolute.opacity-10, .sp-banner [class*="blur-"] { display: none; }
     .sp-stat {
-        border-radius: 8px !important; box-shadow: none !important;
-        border-top: 3px solid var(--sp-navy) !important;
+        border-radius: 8px; box-shadow: none;
+        border-top: 3px solid var(--sp-navy);
     }
-    .sp-stat.flex > div:first-child, .sp-stat > div.flex > div:first-child { border-radius: 6px !important; }
+    .sp-stat.flex > div:first-child, .sp-stat > div.flex > div:first-child { border-radius: 6px; }
     .sp-stat h3, .sp-stat .sp-stat-num {
         font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
         font-size: clamp(1.35rem, 1.15rem + .8vw, 1.6rem); line-height: 1.1;
     }
-    .sp-stat p { font-size: 11px !important; }
+    .sp-stat p { font-size: 11px; }
 
     /* --- Grid padat runtuh rapi di layar kecil --- */
     @media (max-width: 479px) {
         [class~="grid-cols-4"], [class~="grid-cols-5"], [class~="grid-cols-6"] {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         [class~="grid-cols-3"]:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]) {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .sp-stat { padding: .8rem !important; gap: .6rem !important; min-width: 0; }
+        .sp-stat { padding: .8rem; gap: .6rem; min-width: 0; }
         /* Ikon kartu saja yang dikecilkan. Struktur kartu admin membungkus isi
            dalam satu div flex, kartu guru ikonnya anak langsung; keduanya
            ditangani tanpa menyusutkan wadah teks (penyebab label per huruf). */
         .sp-stat.flex > div:first-child,
         .sp-stat > div.flex > div:first-child {
-            width: 2.1rem !important; height: 2.1rem !important; flex-shrink: 0;
+            width: 2.1rem; height: 2.1rem; flex-shrink: 0;
         }
-        .sp-stat > div.flex { gap: .6rem !important; min-width: 0; }
+        .sp-stat > div.flex { gap: .6rem; min-width: 0; }
         .sp-stat p, .sp-stat span {
-            letter-spacing: normal !important; overflow-wrap: normal;
+            letter-spacing: normal; overflow-wrap: normal;
             word-break: normal; hyphens: none;
         }
     }
     @media (max-width: 639px) {
-        main .p-5, main .p-6, main .p-8 { padding: 1rem !important; }
-        main .px-6, main .px-8 { padding-left: 1rem !important; padding-right: 1rem !important; }
-        main .text-3xl { font-size: 1.55rem !important; }
-        main .text-4xl { font-size: 1.85rem !important; }
-        main .text-5xl { font-size: 2.2rem !important; }
+        main .p-5, main .p-6, main .p-8 { padding: 1rem; }
+        main .px-6, main .px-8 { padding-left: 1rem; padding-right: 1rem; }
+        main .text-3xl { font-size: 1.55rem; }
+        main .text-4xl { font-size: 1.85rem; }
+        main .text-5xl { font-size: 2.2rem; }
     }
 
     /* --- Sidebar & header aplikasi --- */
@@ -249,17 +243,17 @@
         .sp-sidebar, header, nav, button, .no-print { display: none !important; }
         .print-only { display: block !important; }
         main { overflow: visible !important; padding: 0 !important; }
-        body { background: #fff !important; font-size: 12px; }
+        body { background: #fff !important; font-size: 12px !important; }
         div.overflow-x-auto { overflow: visible !important; }
         table { width: 100% !important; border-collapse: collapse !important; }
-        thead { display: table-header-group; }
-        tr { page-break-inside: avoid; }
+        thead { display: table-header-group !important; }
+        tr { page-break-inside: avoid !important; }
         th, td { border: 1px solid #94a3b8 !important; padding: 5px 7px !important; }
         @page { margin: 14mm; }
     }
 
     /* Perbaikan hasil uji visual breakpoint */
     .sp-sidebar nav a { display: flex; width: 100%; align-items: center; }
-    table td { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+    table td { padding-top: .5rem; padding-bottom: .5rem; }
     .sp-stat p { line-height: 1.3; }
 </style>

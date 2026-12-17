@@ -4,7 +4,7 @@
 @section('content')
 
 <!-- Header Section -->
-<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-5 sm:p-6 mb-6 shadow-xl text-white relative overflow-hidden">
+<div class="sp-solid-navy sp-radius-lg p-5 sm:p-6 mb-6 sp-shadow text-white relative overflow-hidden">
     <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
@@ -38,7 +38,7 @@
 
 <!-- Grid Daftar Tugas -->
 @if($tugasList->isEmpty())
-<div class="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center shadow-xs">
+<div class="bg-white sp-radius-lg border border-dashed border-slate-300 p-12 text-center shadow-xs">
     <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100 text-2xl">
         
     </div>

@@ -4,7 +4,7 @@
 <div class="min-h-[80vh] flex items-center justify-center py-8 sm:py-12 px-3 sm:px-6 lg:px-8">
  <div class="max-w-md w-full bg-white p-5 sm:p-10 border border-[#e3ddd0] border-t-4 border-t-[#c07a12]">
  <div>
- <p class="sp-eyebrow">Portal Akademik</p>
+ <p class="sp-section-label">Portal Akademik</p>
  <h2 class="sp-serif mt-2 text-3xl font-bold text-[#10294a]">Masuk sistem</h2>
  <p class="mt-2 text-sm text-[#5d6b7a]">Gunakan username dan password yang diberikan sekolah.</p>
  </div>

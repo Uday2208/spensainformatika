@@ -8,12 +8,11 @@
     {{-- Banner Header --}}
     <div class="sp-banner relative overflow-hidden   rounded-2xl p-5 text-white">
         <div class="absolute inset-0 opacity-10 pointer-events-none">
-            <div class="absolute -top-10 -right-10 w-48 h-48 bg-white rounded-full blur-2xl"></div>
             <div class="absolute -bottom-10 left-20 w-40 h-40 bg-blue-400 rounded-full blur-xl"></div>
         </div>
         <div class="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 bg-blue-500/30 backdrop-blur-md border border-blue-400/30 rounded-2xl flex items-center justify-center shadow-inner flex-shrink-0 text-white">
+                <div class="w-12 h-12 bg-blue-500/30 border border-blue-400/30 rounded-2xl flex items-center justify-center shadow-inner flex-shrink-0 text-white">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -24,8 +23,8 @@
                     <p class="text-blue-200 text-xs sm:text-sm mt-0.5">Kelola identitas website, standar nilai akademik KKM, dan konfigurasi komentar</p>
                 </div>
             </div>
-            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl text-xs text-blue-100 font-medium">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white/10 border border-white/10 rounded-xl text-xs text-blue-100 font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 Admin Master Settings
             </div>
         </div>
