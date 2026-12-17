@@ -302,6 +302,16 @@
             <h3 class="font-bold text-slate-800 text-base">Tahun Ajaran &amp; Semester</h3>
             <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
         </div>
+        @if(!($periode_tabel_ada ?? true))
+        <div class="mx-6 mt-6 bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl">
+            <p class="font-bold text-sm">Database belum diperbarui</p>
+            <p class="text-xs mt-1 leading-relaxed">Kode terbaru sudah terpasang, tetapi tabel tahun ajaran dan semester belum dibuat di database. Pengaturan lain di halaman ini tetap bisa dipakai. Tekan tombol di bawah satu kali untuk membuat tabelnya; data yang sudah ada tidak dihapus dan tidak diubah isinya.</p>
+            <form action="{{ route('admin.pembaruan-database') }}" method="POST" class="mt-3" onsubmit="return confirm('Jalankan pembaruan database sekarang? Proses ini membuat tabel tahun ajaran dan semester. Data lama tidak dihapus.')">
+                @csrf
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl">Jalankan Pembaruan Database</button>
+            </form>
+        </div>
+        @else
         <form action="{{ route('admin.periode.store') }}" method="POST" class="p-6 flex flex-col sm:flex-row gap-3 items-end">
             @csrf
             <div class="flex-1 w-full">
@@ -321,6 +331,7 @@
         <div class="px-6 pb-6 text-xs text-slate-500">
             Periode tersimpan: {{ $daftar_periode->map(fn($per) => $per->label() . ($per->is_aktif ? ' (aktif)' : ''))->implode(', ') }}
         </div>
+        @endif
         @endif
     </div>
 

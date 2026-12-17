@@ -18,6 +18,8 @@ use App\Services\FileStorageService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class AdminController extends Controller
@@ -473,14 +475,52 @@ class AdminController extends Controller
     public function pengaturan()
     {
         $settings = Setting::pluck('value', 'key')->toArray();
-        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
-        $periode_aktif = PeriodeAkademik::aktif();
-        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif'));
+        // Database produksi bisa tertinggal satu migrasi dari kode yang ter-deploy.
+        // Halaman ini tidak boleh crash karenanya: tampilkan peringatan ramah
+        // dan tombol pembaruan, bukan halaman error teknis.
+        $periode_tabel_ada = Schema::hasTable('periode_akademiks');
+        $daftar_periode = collect();
+        $periode_aktif = null;
+        if ($periode_tabel_ada) {
+            try {
+                $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+                $periode_aktif = PeriodeAkademik::aktif();
+            } catch (\Throwable $e) {
+                Log::error('Pengaturan: gagal membaca periode akademik', ['error' => $e->getMessage()]);
+                $periode_tabel_ada = false;
+            }
+        }
+        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada'));
+    }
+
+    /**
+     * Jalankan migrasi database yang tertinggal, khusus admin.
+     * Deploy Vercel tidak menjalankan migrasi, jadi admin menjalankannya
+     * sekali dari sini setelah deploy. Migrasi bersifat menambah kolom/tabel.
+     */
+    public function jalankanPembaruanDatabase()
+    {
+        if (Schema::hasTable('periode_akademiks')) {
+            return back()->with('success', 'Database sudah mutakhir, tidak ada pembaruan yang perlu dijalankan.');
+        }
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+        } catch (\Throwable $e) {
+            Log::error('Pembaruan database dari admin gagal', ['error' => $e->getMessage()]);
+            return back()->withErrors(['pembaruan' => 'Pembaruan database gagal dijalankan. Data tidak diubah. Hubungi pengelola teknis untuk menjalankan migrasi dari server.']);
+        }
+        if (!Schema::hasTable('periode_akademiks')) {
+            return back()->withErrors(['pembaruan' => 'Pembaruan selesai tetapi tabel periode belum terbentuk. Hubungi pengelola teknis.']);
+        }
+        return back()->with('success', 'Pembaruan database berhasil. Tahun ajaran dan semester sekarang bisa diatur di halaman ini.');
     }
 
     /** Buat/aktifkan tahun ajaran + semester. Data lama tidak dipindah. */
     public function storePeriodeAkademik(Request $request)
     {
+        if (!Schema::hasTable('periode_akademiks')) {
+            return back()->withErrors(['pembaruan' => 'Database belum diperbarui. Jalankan tombol Pembaruan Database di halaman Pengaturan terlebih dahulu.']);
+        }
         $request->validate([
             'tahun_ajaran' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
             'semester' => 'required|in:ganjil,genap',
