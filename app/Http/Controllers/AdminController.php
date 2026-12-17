@@ -846,26 +846,41 @@ class AdminController extends Controller
     /** Unduh backup logis seluruh tabel penting (JSON terkompresi). */
     public function unduhBackupDatabase()
     {
-        Audit::catat('unduh_backup_database', null, null, 'Admin mengunduh backup database');
         $nama = 'backup-spensainformatika-' . now()->format('Ymd-His') . '.json.gz';
-        return response()->streamDownload(function () {
-            $gz = gzopen('php://output', 'wb9');
+        // Tulis ke file sementara dulu, jangan stream ke php://output:
+        // di Vercel PHP stream gzip menghasilkan ERR_INVALID_RESPONSE di browser.
+        $tmp = tempnam(sys_get_temp_dir(), 'backup-spensa-');
+        try {
+            $gz = gzopen($tmp, 'wb9');
+            if ($gz === false) {
+                throw new \RuntimeException('Tidak bisa membuat file backup sementara.');
+            }
             $kecuali = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens'];
             $tabel = DB::connection()->getDriverName() === 'sqlite'
                 ? collect(DB::select("SELECT name FROM sqlite_master WHERE type='table'"))->pluck('name')
                 : collect(DB::select('SHOW TABLES'))->map(fn ($r) => array_values((array) $r)[0]);
             $tabel = $tabel
                 ->reject(fn ($t) => in_array($t, $kecuali, true))->values();
-            gzwrite($gz, json_encode(['dibuat_pada' => now()->toIso8601String(), 'tabel' => $tabel->all()]) . "\n");
+            gzwrite($gz, json_encode(['dibuat_pada' => now()->toIso8601String(), 'tabel' => $tabel->all()], JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
             foreach ($tabel as $t) {
                 DB::table($t)->orderBy(DB::raw('1'))->chunk(500, function ($rows) use ($gz, $t) {
                     foreach ($rows as $row) {
-                        gzwrite($gz, json_encode(['tabel' => $t, 'baris' => $row]) . "\n");
+                        gzwrite($gz, json_encode(['tabel' => $t, 'baris' => $row], JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
                     }
                 });
             }
             gzclose($gz);
-        }, $nama, ['Content-Type' => 'application/gzip']);
+        } catch (\Throwable $e) {
+            if (isset($gz) && $gz) {
+                gzclose($gz);
+            }
+            @unlink($tmp);
+            report($e);
+            return back()->withErrors(['backup' => 'Backup gagal dibuat: ' . $e->getMessage()]);
+        }
+        Audit::catat('unduh_backup_database', null, null, 'Admin mengunduh backup database');
+        return response()->download($tmp, $nama, ['Content-Type' => 'application/gzip'])
+            ->deleteFileAfterSend(true);
     }
 
     // ==========================================
