@@ -35,30 +35,32 @@ return new class extends Migration
             });
         }
 
-        foreach (['absensis', 'nilais', 'jurnal_mengajars', 'ujians', 'penilaian_harians'] as $t) {
-            if (Schema::hasTable($t) && !Schema::hasColumn($t, 'periode_id')) {
-                Schema::table($t, function (Blueprint $table) {
-                    $table->foreignId('periode_id')->nullable()->constrained('periode_akademiks')->nullOnDelete();
+        // Kolom referensi ditambah terpisah dari foreign key: TiDB
+        // menolak sebagian ALTER gabungan, dan aplikasi tidak bergantung
+        // pada penegakan FK. FK dicoba, gagal pun kolom tetap terpakai.
+        $addRef = function (string $t, string $col, string $ref) {
+            if (!Schema::hasTable($t)) return;
+            if (!Schema::hasColumn($t, $col)) {
+                Schema::table($t, function (Blueprint $table) use ($col) {
+                    $table->unsignedBigInteger($col)->nullable()->index();
                 });
             }
+            try {
+                Schema::table($t, function (Blueprint $table) use ($col, $ref) {
+                    $table->foreign($col)->references('id')->on($ref)->nullOnDelete();
+                });
+            } catch (\Throwable $e) {
+                // FK sudah ada / tidak didukung TiDB: abaikan.
+            }
+        };
+        foreach (['absensis', 'nilais', 'jurnal_mengajars', 'ujians', 'penilaian_harians'] as $t) {
+            $addRef($t, 'periode_id', 'periode_akademiks');
         }
         foreach (['ujians', 'nilais'] as $t) {
-            if (Schema::hasTable($t) && !Schema::hasColumn($t, 'bab_id')) {
-                Schema::table($t, function (Blueprint $table) {
-                    $table->foreignId('bab_id')->nullable()->constrained('babs')->nullOnDelete();
-                });
-            }
+            $addRef($t, 'bab_id', 'babs');
         }
-        if (Schema::hasTable('ujians') && !Schema::hasColumn('ujians', 'guru_id')) {
-            Schema::table('ujians', function (Blueprint $table) {
-                $table->foreignId('guru_id')->nullable()->constrained('users')->nullOnDelete();
-            });
-        }
-        if (Schema::hasTable('jurnal_mengajars') && !Schema::hasColumn('jurnal_mengajars', 'guru_id')) {
-            Schema::table('jurnal_mengajars', function (Blueprint $table) {
-                $table->foreignId('guru_id')->nullable()->constrained('users')->nullOnDelete();
-            });
-        }
+        $addRef('ujians', 'guru_id', 'users');
+        $addRef('jurnal_mengajars', 'guru_id', 'users');
 
         // Periode berjalan sebagai periode aktif awal.
         $now = now();
