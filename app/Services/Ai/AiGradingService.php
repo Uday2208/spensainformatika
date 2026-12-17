@@ -25,6 +25,14 @@ Skor 5: Jawaban sangat terbatas, kurang tepat, atau hanya menunjukkan sedikit pe
 Skor 0: Tidak menjawab, tidak relevan, atau sepenuhnya salah.
 RUBRIC;
 
+    public const RUBRIK_POIN = <<<RUBRIC
+Nilai tiap poin kunci berdasarkan MAKNA, bukan kata yang persis sama:
+- "terpenuhi": makna poin ada di jawaban siswa, walau redaksi, sinonim, urutan, atau ejaannya berbeda dari kunci.
+- "sebagian": makna poin disebut tetapi tidak lengkap, kabur, atau sebagian keliru.
+- "tidak": makna poin tidak ada, atau hanya kata-katanya mirip kunci tanpa makna yang benar.
+Skor akhir dihitung sistem dari status poin: poin wajib berbobot utama, poin pendukung hanya nilai tambah terbatas dan tidak bisa menggantikan poin wajib yang hilang. Jawaban benar dengan kalimat sendiri harus dinilai sama baiknya dengan jawaban yang meniru kata kunci.
+RUBRIC;
+
     public function __construct(?AiProviderInterface $provider = null)
     {
         $this->provider = $provider ?? $this->resolveProvider();
@@ -98,9 +106,21 @@ RUBRIC;
             ? (string) config('services.ai.gemini.model', 'gemini-3.5-flash-lite')
             : (string) config('services.ai.openai.model', 'gpt-4o-mini');
 
-        $rubrik = self::DEFAULT_RUBRIC;
         $pertanyaan = $soal->pertanyaan;
-        $indikator = null; // Masa depan: $soal->indikator jika ditambahkan
+        // Rubrik berasal dari kunci jawaban guru: poin wajib + pendukung.
+        // AI menilai MAKNA tiap poin, bukan kecocokan kata persis.
+        $poinWajib = method_exists($soal, 'poinWajibList') ? $soal->poinWajibList() : [];
+        $poinPendukung = method_exists($soal, 'poinPendukungList') ? $soal->poinPendukungList() : [];
+        if ($poinWajib === []) {
+            throw new Exception('Kunci jawaban essay belum diisi guru. Buka soal ini (saat ujian masih draft) dan isi poin wajib kunci jawaban, satu poin per baris, agar AI bisa mengoreksi berdasarkan kunci.');
+        }
+        $indikator = "POIN WAJIB (harus ada maknanya di jawaban siswa):\n"
+            . implode("\n", array_map(fn ($p, $i) => ($i + 1) . '. ' . $p, $poinWajib, array_keys($poinWajib)));
+        if ($poinPendukung !== []) {
+            $indikator .= "\n\nPOIN PENDUKUNG (pelengkap, nilai tambah terbatas):\n"
+                . implode("\n", array_map(fn ($p, $i) => ($i + 1) . '. ' . $p, $poinPendukung, array_keys($poinPendukung)));
+        }
+        $rubrik = self::RUBRIK_POIN;
 
         $startTime = microtime(true);
 
@@ -187,8 +207,47 @@ RUBRIC;
      * @return array
      * @throws Exception
      */
+    /**
+     * Skor deterministik dari status poin kunci.
+     * Wajib berbobot 85 (100 bila tidak ada pendukung), pendukung 15.
+     * terpenuhi = 1, sebagian = 0.5, tidak = 0. Hasil dibulatkan ke
+     * kelipatan rubrik terdekat (0, 5, 10, 15, 20).
+     */
+    public static function scoreFromPoin(array $poinWajib, array $poinPendukung): ?int
+    {
+        $nilai = function (array $daftar): ?float {
+            if ($daftar === []) {
+                return null;
+            }
+            $total = 0.0;
+            foreach ($daftar as $item) {
+                $status = strtolower(trim((string) (is_array($item) ? ($item['status'] ?? '') : $item)));
+                $total += match ($status) {
+                    'terpenuhi', 'penuh', 'ada' => 1.0,
+                    'sebagian', 'parsial' => 0.5,
+                    default => 0.0,
+                };
+            }
+            return $total / count($daftar);
+        };
+        $wajib = $nilai($poinWajib);
+        if ($wajib === null) {
+            return null;
+        }
+        $pendukung = $nilai($poinPendukung);
+        $proporsi = $pendukung === null ? $wajib : (0.85 * $wajib + 0.15 * $pendukung);
+        $skor = (int) round($proporsi * self::MAX_RUBRIC_SCORE / 5) * 5;
+        return max(0, min(self::MAX_RUBRIC_SCORE, $skor));
+    }
+
     protected function validateAiOutput(array $output): array
     {
+        $poinWajibAi = isset($output['poin_wajib']) && is_array($output['poin_wajib']) ? $output['poin_wajib'] : [];
+        $poinPendukungAi = isset($output['poin_pendukung']) && is_array($output['poin_pendukung']) ? $output['poin_pendukung'] : [];
+        $skorDariPoin = self::scoreFromPoin($poinWajibAi, $poinPendukungAi);
+        if ($skorDariPoin !== null) {
+            $output['score'] = $skorDariPoin;
+        }
         if (!isset($output['score']) || !in_array((int) $output['score'], self::ALLOWED_SCORES, true)) {
             $scoreVal = $output['score'] ?? 'null';
             throw new Exception("Output AI menghasilkan skor tidak valid ($scoreVal). Skor harus salah satu dari: " . implode(', ', self::ALLOWED_SCORES));
@@ -212,6 +271,21 @@ RUBRIC;
 
         $strengths = isset($output['strengths']) && is_array($output['strengths']) ? array_values(array_filter($output['strengths'])) : [];
         $weaknesses = isset($output['weaknesses']) && is_array($output['weaknesses']) ? array_values(array_filter($output['weaknesses'])) : [];
+        foreach (array_merge($poinWajibAi, $poinPendukungAi) as $item) {
+            if (!is_array($item) || empty($item['poin'])) {
+                continue;
+            }
+            $status = strtolower(trim((string) ($item['status'] ?? '')));
+            if ($status === 'terpenuhi') {
+                $strengths[] = 'Poin terpenuhi: ' . $item['poin'];
+            } elseif ($status === 'sebagian') {
+                $weaknesses[] = 'Poin sebagian: ' . $item['poin'];
+            } else {
+                $weaknesses[] = 'Poin belum ada: ' . $item['poin'];
+            }
+        }
+        $strengths = array_values(array_unique($strengths));
+        $weaknesses = array_values(array_unique($weaknesses));
         $feedback = isset($output['feedback']) ? trim((string) $output['feedback']) : 'Pertahankan pemahaman konsep dan lengkapi rincian penjelasan.';
 
         return [
