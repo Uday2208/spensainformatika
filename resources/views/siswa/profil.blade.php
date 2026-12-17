@@ -68,17 +68,27 @@
         <!-- Username Login -->
         <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Login</label>
-            <input type="text" name="username" value="{{ $user->username }}" required placeholder="buat username tanpa spasi" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
-            <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                <span>Username standar adalah NIS. <strong>Buat username tanpa spasi</strong>.</span>
+            <input type="text" id="siswaUsernameInput" name="username" value="{{ old('username', $user->username) }}" data-username-awal="{{ $user->username }}" required placeholder="buat username tanpa spasi" autocomplete="username" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
+            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-1.5">
+                <strong>Peringatan:</strong> bila username diganti, login berikutnya wajib memakai username baru. Catat username baru agar tidak terkunci dari akun dan ujian. Username standar adalah NIS dan dibuat tanpa spasi.
             </p>
         </div>
         
-        <!-- Password Baru -->
-        <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password Baru (Opsional)</label>
-            <input type="password" name="password" placeholder="Kosongkan jika tidak ingin mengubah sandi saat ini" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
-            <p class="text-[11px] text-slate-400 mt-1">Isi minimal 4 karakter hanya jika ingin mengganti kata sandi login.</p>
+        <!-- Ganti Kata Sandi -->
+        <div class="space-y-4 border border-slate-200 rounded-2xl p-4">
+            <div>
+                <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Lama</label>
+                <input type="password" id="current_password" name="current_password" placeholder="Wajib diisi bila mengganti kata sandi" autocomplete="current-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
+            </div>
+            <div>
+                <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Baru (Opsional)</label>
+                <input type="password" id="password" name="password" minlength="8" placeholder="Kosongkan jika tidak ingin mengubah kata sandi" autocomplete="new-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
+                <p class="text-[11px] text-slate-400 mt-1">Minimal 8 karakter.</p>
+            </div>
+            <div>
+                <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                <input type="password" id="password_confirmation" name="password_confirmation" minlength="8" placeholder="Ketik ulang kata sandi baru" autocomplete="new-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
+            </div>
         </div>
         
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
@@ -138,6 +148,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const profileForm = document.querySelector('form[action="{{ url('/app/profil') }}"]');
     if (profileForm) {
         profileForm.addEventListener('submit', function(e) {
+            const usernameInput = document.getElementById('siswaUsernameInput');
+            if (usernameInput && usernameInput.value.trim() !== usernameInput.dataset.usernameAwal) {
+                const yakin = confirm('Username akan diganti menjadi "' + usernameInput.value.trim() + '". Login berikutnya wajib memakai username baru ini. Catat username baru agar tidak terkunci dari akun dan ujian. Lanjutkan?');
+                if (!yakin) {
+                    e.preventDefault();
+                    return;
+                }
+            }
             if (compressedSiswaAvatarBlob) {
                 e.preventDefault();
                 const formData = new FormData(profileForm);
