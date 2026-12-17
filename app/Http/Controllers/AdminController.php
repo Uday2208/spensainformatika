@@ -810,7 +810,22 @@ class AdminController extends Controller
             }
         }
         $nisn_kolom_ada = Schema::hasTable('siswas') && Schema::hasColumn('siswas', 'nisn');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada;
+        // Tombol juga harus muncul bila kolom nisn sudah ada tetapi isinya
+        // belum semua NISN (migrasi NISN sempat berhenti di tengah).
+        $nisn_belum_selaras = false;
+        if ($nisn_kolom_ada) {
+            try {
+                $nisn_belum_selaras = DB::table('siswas')
+                    ->join('users', 'users.id', '=', 'siswas.user_id')
+                    ->where('users.role', 'siswa')
+                    ->whereRaw("users.username REGEXP '^[0-9]{10}$'")
+                    ->whereColumn('siswas.nisn', '!=', 'users.username')
+                    ->exists();
+            } catch (\Throwable $e) {
+                Log::error('Pengaturan: gagal memeriksa keselarasan NISN', ['error' => $e->getMessage()]);
+            }
+        }
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || $nisn_belum_selaras;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu'));
     }
 
@@ -830,6 +845,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_000000_periode_akademik_master_bab_dan_pemilik_ujian.php',
             'database/migrations/2026_12_17_100000_indeks_optimasi_laporan.php',
             'database/migrations/2026_12_17_200000_nis_menjadi_nisn.php',
+            'database/migrations/2026_12_17_210000_perbaiki_isi_nisn.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.

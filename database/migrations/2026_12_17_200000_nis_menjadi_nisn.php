@@ -33,24 +33,32 @@ return new class extends Migration
             });
         }
 
-        // Backfill: username siswa yang sudah NISN 10 digit menjadi nilai nisn,
-        // lalu password login disamakan dengan NISN tersebut.
+        // Backfill dua fase dalam satu transaksi: kolom nisn mewarisi
+        // UNIQUE dari nis, jadi nilai lama yang sama dengan NISN siswa
+        // lain harus dikosongkan dulu (nilai sementara unik per baris)
+        // sebelum nilai akhir ditulis, agar tidak bentrok unique.
         $rows = DB::table('siswas')
             ->join('users', 'users.id', '=', 'siswas.user_id')
             ->where('users.role', 'siswa')
-            ->select('siswas.id as siswa_id', 'users.id as user_id', 'users.username')
-            ->get();
+            ->select('siswas.id as siswa_id', 'siswas.nisn', 'users.id as user_id', 'users.username')
+            ->get()
+            ->filter(fn ($row) => preg_match('/^\d{10}$/', (string) $row->username));
 
-        foreach ($rows as $row) {
-            $username = (string) $row->username;
-            if (!preg_match('/^\d{10}$/', $username)) {
-                continue;
+        DB::transaction(function () use ($rows) {
+            foreach ($rows as $row) {
+                if ((string) $row->nisn !== (string) $row->username) {
+                    DB::table('siswas')->where('id', $row->siswa_id)
+                        ->update(['nisn' => 'tmp-nisn-' . $row->siswa_id, 'updated_at' => now()]);
+                }
             }
-            DB::table('siswas')->where('id', $row->siswa_id)
-                ->update(['nisn' => $username, 'updated_at' => now()]);
-            DB::table('users')->where('id', $row->user_id)
-                ->update(['password' => Hash::make($username), 'updated_at' => now()]);
-        }
+            foreach ($rows as $row) {
+                $username = (string) $row->username;
+                DB::table('siswas')->where('id', $row->siswa_id)
+                    ->update(['nisn' => $username, 'updated_at' => now()]);
+                DB::table('users')->where('id', $row->user_id)
+                    ->update(['password' => Hash::make($username), 'updated_at' => now()]);
+            }
+        });
     }
 
     public function down(): void
