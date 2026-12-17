@@ -36,19 +36,22 @@
         <div class="flex items-center gap-2 mb-1">
             <span class="text-xs bg-blue-50 text-blue-700 font-extrabold px-2.5 py-0.5 rounded-md border border-blue-100 uppercase">{{ $ujian->bab }}</span>
             <span class="text-xs text-slate-500 font-semibold">KKM: <span class="text-slate-700 font-bold">{{ $kkm }}</span></span>
+            @if($ujian->isArchived())
+            <span class="text-xs bg-slate-200 text-slate-700 font-extrabold px-2.5 py-0.5 rounded-md border border-slate-300 uppercase">Arsip</span>
+            @endif
         </div>
         <h2 class="text-lg sm:text-xl font-black text-slate-800">{{ $ujian->judul }}</h2>
         <p class="text-xs text-slate-500 mt-0.5">Rekap dan evaluasi capaian hasil belajar siswa per rombel / kelas.</p>
     </div>
 
     <div class="flex items-center gap-2.5 flex-wrap">
-        @if($hasEssay && $ujian->isSelesai())
+        @if($hasEssay && $ujian->isSelesai() && !$ujian->isArchived())
         <a href="{{ route('guru.ujian.koreksi', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5 border border-indigo-700">
              Koreksi Essay Massal
         </a>
         @endif
 
-        @if($ujian->isSelesai())
+        @if($ujian->isSelesai() && !$ujian->isArchived())
         <form action="{{ route('guru.ujian.finalisasi', $ujian->id) }}" method="POST" onsubmit="return confirm('Simpan & publish nilai ulangan ini ke Rekap Nilai Utama?');">
             @csrf
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all border border-emerald-700 flex items-center gap-1.5">
@@ -57,11 +60,23 @@
         </form>
         @endif
 
+        @if($ujian->isSelesai() && $ujian->isArchived())
+        <form action="{{ route('guru.ujian.restore-archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Pulihkan ujian ini dari arsip?');" class="inline">
+            @csrf
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all border border-emerald-700">Pulihkan Arsip</button>
+        </form>
+        @elseif($ujian->isSelesai())
+        <form action="{{ route('guru.ujian.archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan.');" class="inline">
+            @csrf
+            <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all border border-slate-300">Arsipkan</button>
+        </form>
+        @endif
+
         <a href="{{ route('guru.hasil.export', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Export CSV</a>
         @if($selectedKelas)
         <a href="{{ route('guru.hasil.show', $ujian->id) }}?kelas_id={{ $selectedKelas }}&cetak=1" target="_blank" class="no-print bg-slate-800 hover:bg-slate-900 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Cetak Resmi</a>
         @endif
-        <a href="{{ route('guru.hasil.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all border border-slate-200/80">
+        <a href="{{ route('guru.hasil.index') }}{{ $ujian->isArchived() ? '?arsip=1' : '' }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all border border-slate-200/80">
             ← Kembali
         </a>
     </div>

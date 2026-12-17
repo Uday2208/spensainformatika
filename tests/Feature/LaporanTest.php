@@ -45,7 +45,7 @@ class LaporanTest extends TestCase
     public function test_menu_laporan_guru(): void
     {
         $this->actingAs($this->guru)->get('/app/dashboard-guru')
-            ->assertOk()->assertSee('Rekap Nilai')->assertSee('Hasil Ujian')
+            ->assertOk()->assertSee('Rekap Nilai')->assertSee('Hasil & Koreksi Ujian', false)
             ->assertDontSee('Keaktifan');
         $this->actingAs($this->admin)->get('/app/dashboard-admin')
             ->assertOk()->assertDontSee('/app/admin/laporan');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Ujian;
 use App\Models\Soal;
 use App\Models\Kelas;
@@ -53,6 +54,23 @@ class UjianController extends Controller
         });
     }
 
+    protected function kolomArsipAda(): bool
+    {
+        return Schema::hasTable('ujians') && Schema::hasColumn('ujians', 'archived_at');
+    }
+
+    /** Sembunyikan arsip secara bawaan; filter arsip hanya menampilkan arsip. */
+    protected function filterArsip($query, bool $arsip)
+    {
+        if (!$this->kolomArsipAda()) {
+            return $arsip ? $query->whereRaw('1 = 0') : $query;
+        }
+
+        return $arsip
+            ? $query->whereNotNull('ujians.archived_at')
+            : $query->whereNull('ujians.archived_at');
+    }
+
     protected function assertKelasAmpuanList(array $kelasIds): void
     {
         foreach ($kelasIds as $kid) {
@@ -65,9 +83,11 @@ class UjianController extends Controller
     public function index(Request $request)
     {
         $query = $this->scopeMilik(Ujian::with('kelasList'))->orderBy('created_at', 'desc');
+        $status = $request->input('status');
+        $query = $this->filterArsip($query, $status === 'arsip');
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if (in_array($status, ['draft', 'aktif', 'selesai'], true)) {
+            $query->where('status', $status);
         }
 
         $ujians = $query->paginate(20)->withQueryString();
@@ -150,11 +170,49 @@ class UjianController extends Controller
         $this->assertPemilik($ujian);
 
         if (!$ujian->isDraft()) {
-            return back()->withErrors(['Hanya ujian berstatus draft yang bisa dihapus.']);
+            return back()->withErrors(['Hanya ujian draft yang bisa dihapus. Ujian selesai gunakan Arsipkan agar soal, jawaban, dan nilai tetap tersimpan.']);
         }
 
         $ujian->delete();
         return redirect('/app/ujian')->with('success', 'Ujian berhasil dihapus!');
+    }
+
+    /** Arsipkan ujian selesai tanpa menghapus soal, jawaban, hasil, atau nilai. */
+    public function archive($id)
+    {
+        $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
+
+        if (!$this->kolomArsipAda()) {
+            return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
+        }
+        if (!$ujian->isSelesai()) {
+            return back()->withErrors(['Hanya ujian selesai yang bisa diarsipkan.']);
+        }
+        if ($ujian->isArchived()) {
+            return back()->with('success', 'Ujian ini sudah berada di arsip.');
+        }
+
+        $ujian->update(['archived_at' => now()]);
+
+        return redirect('/app/ujian')->with('success', 'Ujian selesai berhasil diarsipkan. Soal, jawaban, hasil, dan nilai tetap tersimpan.');
+    }
+
+    public function restoreArchive($id)
+    {
+        $ujian = Ujian::findOrFail($id);
+        $this->assertPemilik($ujian);
+
+        if (!$this->kolomArsipAda()) {
+            return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
+        }
+        if (!$ujian->isArchived()) {
+            return back()->with('success', 'Ujian ini tidak berada di arsip.');
+        }
+
+        $ujian->update(['archived_at' => null]);
+
+        return redirect('/app/ujian?status=selesai')->with('success', 'Ujian berhasil dipulihkan dari arsip.');
     }
 
     // ==================== SOAL ====================
@@ -292,6 +350,10 @@ class UjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
+        if ($ujian->isArchived()) {
+            return back()->withErrors(['Ujian yang diarsipkan tidak bisa diubah. Pulihkan dari arsip terlebih dahulu.']);
+        }
+
         $request->validate([
             'tanggal' => 'nullable|date',
             'durasi' => 'required|integer|min:5|max:180',
@@ -302,11 +364,30 @@ class UjianController extends Controller
             'status' => 'required|in:draft,aktif,selesai',
         ]);
 
+        // Status hanya boleh maju melalui alur resmi. Setting tidak boleh
+        // mengembalikan ujian aktif/selesai ke draft (celah hapus permanen),
+        // melompat draft ke selesai, atau mengakhiri ujian aktif tanpa
+        // auto-submit melalui tombol Akhiri.
+        $transisiDiizinkan = [
+            'draft' => ['draft', 'aktif'],
+            'aktif' => ['aktif'],
+            'selesai' => ['selesai'],
+        ];
+        if (!in_array($request->status, $transisiDiizinkan[$ujian->status] ?? [$ujian->status], true)) {
+            $pesan = $ujian->isAktif() && $request->status === 'selesai'
+                ? 'Gunakan tombol Akhiri Ujian agar siswa yang masih mengerjakan otomatis dikumpulkan.'
+                : 'Status ujian tidak bisa dimundurkan. Ujian selesai gunakan Arsipkan, bukan dikembalikan ke draft.';
+            return back()->withErrors([$pesan])->withInput();
+        }
+
+        $kelasIds = $request->input('kelas_ids', []);
+        $this->assertKelasAmpuanList($kelasIds);
+
         if ($request->status === 'aktif') {
             if ($ujian->soals()->count() === 0) {
                 return back()->withErrors(['Tambahkan minimal 1 soal sebelum mengaktifkan ujian.']);
             }
-            if (empty($request->kelas_ids) || count($request->kelas_ids) === 0) {
+            if (empty($kelasIds)) {
                 return back()->withErrors(['Pilih minimal 1 kelas target yang diaktifkan untuk ujian ini.']);
             }
         }
@@ -326,12 +407,10 @@ class UjianController extends Controller
             $updateData['token'] = strtoupper(substr(str_shuffle('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'), 0, 6));
         }
 
+        if (!$ujian->guru_id) {
+            $updateData['guru_id'] = auth()->id();
+        }
         $ujian->update($updateData);
-
-        // Sync kelas list
-        $kelasIds = $request->input('kelas_ids', []);
-        $this->assertKelasAmpuanList($kelasIds);
-        if (!$ujian->guru_id) $ujian->update(['guru_id' => auth()->id()]);
         $ujian->kelasList()->sync($kelasIds);
 
         return back()->with('success', 'Setting Ujian berhasil diperbarui!');
@@ -422,7 +501,8 @@ class UjianController extends Controller
     public function monitoring($id)
     {
         $ujian = Ujian::with('kelasList')->findOrFail($id);
-        
+        $this->assertPemilik($ujian);
+
         $hasilUjians = HasilUjian::where('ujian_id', $id)
             ->with(['siswa.user', 'siswa.kelas'])
             ->paginate(25)
@@ -458,7 +538,13 @@ class UjianController extends Controller
     public function koreksiEssay(Request $request, $id)
     {
         $ujian = Ujian::with('soals')->findOrFail($id);
+        $this->assertPemilik($ujian);
         $kelas_id = $request->kelas_id;
+
+        if ($ujian->isArchived()) {
+            return redirect()->route('guru.hasil.show', $ujian->id)
+                ->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk melanjutkan koreksi essay.']);
+        }
 
         if (!$ujian->isSelesai()) {
             return back()->withErrors(['Akhiri ujian terlebih dahulu sebelum koreksi.']);
@@ -518,6 +604,9 @@ class UjianController extends Controller
         if (!$ujian->isSelesai()) {
             return back()->withErrors(['Ujian belum selesai.']);
         }
+        if ($ujian->isArchived()) {
+            return back()->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk melanjutkan koreksi essay.']);
+        }
 
         $request->validate([
             'nilai_essay' => 'required|array',
@@ -574,6 +663,9 @@ class UjianController extends Controller
 
         if (!$ujian->isSelesai()) {
             return back()->withErrors(['Ujian belum selesai.']);
+        }
+        if ($ujian->isArchived()) {
+            return back()->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk finalisasi nilai.']);
         }
 
         $hasilUjians = HasilUjian::where('ujian_id', $id)->get();
@@ -704,11 +796,12 @@ class UjianController extends Controller
                     $q->where('tipe', 'essay');
                 }
             ])
+            ->where('status', 'selesai')
             ->orderBy('created_at', 'desc');
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
+        // Menu Hasil & Koreksi khusus ujian selesai. Arsip disembunyikan
+        // secara bawaan dan hanya tampil melalui filter arsip.
+        $query = $this->filterArsip($query, $request->boolean('arsip'));
 
         $ujians = $query->paginate(15)->withQueryString();
 
@@ -853,6 +946,7 @@ class UjianController extends Controller
     public function detailJawabanSiswa($id, $siswaId)
     {
         $ujian = Ujian::with('soals')->findOrFail($id);
+        $this->assertPemilik($ujian);
         $siswa = Siswa::with(['user', 'kelas'])->findOrFail($siswaId);
         
         $hasil = HasilUjian::where('ujian_id', $id)
@@ -884,6 +978,9 @@ class UjianController extends Controller
     {
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
+        if ($ujian->isArchived()) {
+            return back()->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk mengubah nilai.']);
+        }
         $hasil = HasilUjian::where('ujian_id', $id)->where('siswa_id', $siswaId)->firstOrFail();
 
         $request->validate([

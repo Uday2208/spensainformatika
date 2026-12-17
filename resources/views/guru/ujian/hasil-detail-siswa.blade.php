@@ -18,6 +18,12 @@
 </div>
 @endif
 
+@if($ujian->isArchived())
+<div class="mb-4 bg-slate-100 text-slate-700 p-3.5 rounded-xl text-sm border border-slate-300">
+    Ujian ini sudah diarsipkan. Jawaban dan nilai hanya bisa dilihat; pulihkan dari arsip untuk mengubah nilai.
+</div>
+@endif
+
 <!-- Top Navigation & Action -->
 <div class="mb-6 flex justify-between items-center">
     <a href="{{ route('guru.hasil.show', $ujian->id) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition-all inline-flex items-center gap-1.5">
@@ -119,8 +125,8 @@
                                    class="w-full bg-slate-50 border border-blue-300 focus:border-blue-500 rounded-xl px-3 py-1.5 text-xs font-black text-center text-blue-800 shadow-inner">
                         </div>
 
-                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2 px-3 rounded-xl text-xs shadow-md transition-all active:scale-[0.98]">
-                             Simpan Nilai Siswa
+                        <button type="submit" {{ $ujian->isArchived() ? 'disabled' : '' }} class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold py-2 px-3 rounded-xl text-xs shadow-md transition-all active:scale-[0.98]">
+                             {{ $ujian->isArchived() ? 'Arsip (Tidak Bisa Diubah)' : 'Simpan Nilai Siswa' }}
                         </button>
                     </div>
                 </div>
