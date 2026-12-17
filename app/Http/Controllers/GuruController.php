@@ -901,7 +901,7 @@ class GuruController extends Controller
             $siswa->dispen_count = count($perStatus['dispen']);
             $siswa->alpha_count = count($perStatus['alpha']);
             $fmt = fn ($set) => collect(array_keys($set))->sort()
-                ->map(fn ($t) => \Carbon\Carbon::parse($t)->translatedFormat('l, d F Y'))->values()->all();
+                ->map(fn ($t) => \Carbon\Carbon::parse($t)->locale('id')->translatedFormat('l, d F Y'))->values()->all();
             $detail[$siswa->id] = [
                 'nama' => $siswa->user->name ?? '-',
                 'sakit' => $fmt($perStatus['sakit']),
