@@ -3,11 +3,34 @@
 @section('page_title', 'Detail Rekap Kehadiran')
 @section('content')
 
-<div class="mb-4">
+@include('partials.kop-cetak', [
+    'judulLaporan' => 'Detail Rekap Presensi Siswa',
+    'barisKop' => ['Siswa: ' . ($siswa->user->name ?? '-') . ' · Kelas: ' . ($siswa->kelas->nama_kelas ?? '-'), 'Guru: ' . auth()->user()->name],
+    'periodeLabel' => $periodeLabel ?? null,
+    'rentangLabel' => $rentangLabel ?? null,
+])
+
+<div class="mb-4 no-print">
     <a href="{{ url('/app/rekap-absensi') }}" class="btn-compact bg-slate-200 text-slate-700 hover:bg-slate-300 transition-colors inline-flex items-center">
         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
         Kembali ke Rekap
     </a>
+</div>
+
+<div class="no-print bg-white rounded-xl border border-slate-200 shadow-sm p-4 mb-4">
+    <form action="{{ url('/app/rekap-absensi/siswa/' . $siswa->id) }}" method="GET" class="space-y-3">
+        <select name="periode_id" class="input-compact bg-slate-50 w-full sm:w-72 cursor-pointer font-semibold text-slate-700">
+            <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
+            @foreach($daftar_periode ?? [] as $per)
+                <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
+            @endforeach
+        </select>
+        @include('partials.filter-bulan-rentang')
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4">Tampilkan</button>
+            <a href="{{ url('/app/rekap-absensi/siswa/' . $siswa->id) }}?{{ http_build_query(array_filter(['periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai'), 'cetak' => 1])) }}" target="_blank" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white px-3 flex items-center">Cetak Resmi</a>
+        </div>
+    </form>
 </div>
 
 <div class="bg-white rounded border border-slate-200 shadow-sm overflow-hidden mb-6">
@@ -20,7 +43,7 @@
             </div>
         </div>
         <div>
-            <a href="{{ url('/app/rekap-absensi/siswa/' . $siswa->id . '/export') }}" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm w-full sm:w-auto px-4 py-2 rounded-md">
+            <a href="{{ url('/app/rekap-absensi/siswa/' . $siswa->id . '/export') }}?{{ http_build_query(array_filter(['periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai')])) }}" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm w-full sm:w-auto px-4 py-2 rounded-md">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                 Export CSV Rincian
             </a>
@@ -106,5 +129,11 @@
         @endif
     </div>
 </div>
+
+@include('partials.tanda-tangan-cetak')
+
+@if(!empty($cetak))
+<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+@endif
 
 @endsection

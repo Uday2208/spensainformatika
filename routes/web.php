@@ -53,6 +53,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/admin/data-siswa/{id}/reset-password', [AdminController::class, 'resetPasswordSiswa'])->name('admin.siswa.reset-password');
         Route::post('/admin/import-siswa', [AdminController::class, 'importSiswa'])->name('admin.siswa.import');
         Route::get('/admin/export-siswa', [AdminController::class, 'exportSiswa'])->name('admin.siswa.export');
+        Route::get('/admin/laporan', [AdminController::class, 'laporan'])->name('admin.laporan');
 
         // Moderasi Komentar
         Route::get('/admin/kelola-komentar', [AdminController::class, 'kelolaKomentar'])->name('admin.komentar.index');
@@ -102,6 +103,8 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/rekap-absensi', [GuruController::class, 'rekapAbsensi']);
         Route::get('/rekap-absensi/export', [GuruController::class, 'exportRekapAbsensi']);
         Route::get('/rekap-absensi/siswa/{id}', [GuruController::class, 'rekapAbsensiSiswa']);
+        Route::get('/rekap-absensi/siswa/{id}/export', [GuruController::class, 'exportRekapAbsensiSiswa']);
+        Route::get('/rekap-nilai', [GuruController::class, 'rekapNilai'])->name('guru.rekap-nilai');
         Route::get('/rekap-jurnal', [GuruController::class, 'rekapJurnal']);
         Route::get('/jurnal/get-template', [GuruController::class, 'getJurnalTemplate'])->name('guru.jurnal.get-template');
         Route::post('/jurnal', [GuruController::class, 'storeJurnal'])->name('guru.jurnal.store');
@@ -129,6 +132,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         // ============ HASIL & KOREKSI UJIAN (GURU) ============
         Route::get('/hasil-ujian', [UjianController::class, 'indexHasil'])->name('guru.hasil.index');
         Route::get('/hasil-ujian/{id}', [UjianController::class, 'showHasil'])->name('guru.hasil.show');
+        Route::get('/hasil-ujian/{id}/export', [UjianController::class, 'exportHasil'])->name('guru.hasil.export');
         Route::get('/hasil-ujian/{id}/siswa/{siswaId}', [UjianController::class, 'detailJawabanSiswa'])->name('guru.hasil.detail-siswa');
         Route::post('/hasil-ujian/{id}/siswa/{siswaId}/nilai', [UjianController::class, 'updateNilaiSiswaIndividu'])->name('guru.hasil.update-siswa');
 

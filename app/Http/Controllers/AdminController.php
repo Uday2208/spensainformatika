@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use App\Support\Laporan;
+use App\Models\JurnalMengajar;
 
 class AdminController extends Controller
 {
@@ -438,35 +440,86 @@ class AdminController extends Controller
         $kelas_id = $request->kelas_id;
         if (!$kelas_id) return back()->withErrors(['Kelas harus dipilih untuk export!']);
 
-        $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->get();
-        $kelas = Kelas::find($kelas_id);
-        
-        $filename = "data_siswa_" . str_replace(' ', '_', $kelas->nama_kelas) . ".csv";
-        $headers = array(
-            "Content-type"        => "text/csv",
-            "Content-Disposition" => "attachment; filename=$filename",
-            "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
-        );
+        $kelas = Kelas::findOrFail($kelas_id);
+        $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy('nis')->get();
 
-        $columns = array('Nomer Induk', 'Nama Lengkap');
+        $filename = 'data_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.csv';
+        $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'];
 
-        $callback = function() use($siswas, $columns) {
+        $callback = function () use ($siswas, $columns, $kelas) {
             $file = fopen('php://output', 'w');
-            
-            // Tambahkan BOM agar Excel membaca file sebagai UTF-8 secara native
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-            
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($file, $columns, ';');
-
-            foreach ($siswas as $siswa) {
-                fputcsv($file, array($siswa->nis, $siswa->user->name ?? ''), ';');
+            foreach ($siswas as $index => $siswa) {
+                fputcsv($file, [
+                    $index + 1,
+                    $siswa->nis,
+                    $siswa->user->name ?? '',
+                    $siswa->user->username ?? '-',
+                    $siswa->user->email ?? '-',
+                    $kelas->nama_kelas,
+                    $kelas->tingkat ?? '-',
+                    $siswa->created_at ? $siswa->created_at->translatedFormat('d F Y') : '-',
+                ], ';');
             }
             fclose($file);
         };
 
-        return response()->stream($callback, 200, $headers);
+        return response()->stream($callback, 200, Laporan::csvHeaders($filename));
+    }
+
+    /** Laporan admin sederhana: kehadiran per kelas + guru belum presensi/jurnal hari ini. */
+    public function laporan(Request $request)
+    {
+        $periode_id = $request->input('periode_id') === 'semua'
+            ? null
+            : ($request->input('periode_id') ? (int) $request->input('periode_id') : PeriodeAkademik::aktifId());
+        [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
+        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $periodeLabel = Laporan::labelPeriode($periode_id);
+        $cetak = $request->boolean('cetak');
+        $today = now()->toDateString();
+
+        // Kehadiran per kelas pada periode/rentang terpilih.
+        $cnt = fn ($status) => function ($q) use ($status, $periode_id, $rentangMulai, $rentangSelesai) {
+            $q->join('siswas', 'absensis.siswa_id', '=', 'siswas.id')
+                ->where('absensis.status', $status)
+                ->whereColumn('siswas.kelas_id', 'kelas.id');
+            if ($periode_id) $q->where('absensis.periode_id', $periode_id);
+            Laporan::terapkanRentang($q, 'absensis.tanggal', $rentangMulai, $rentangSelesai);
+        };
+        $kelasList = Kelas::orderBy('nama_kelas')
+            ->withCount('siswas')
+            ->select('kelas.*')
+            ->selectSub(fn ($q) => $cnt('hadir')($q->from('absensis')->selectRaw('count(*)')), 'hadir_count')
+            ->selectSub(fn ($q) => $cnt('sakit')($q->from('absensis')->selectRaw('count(*)')), 'sakit_count')
+            ->selectSub(fn ($q) => $cnt('izin')($q->from('absensis')->selectRaw('count(*)')), 'izin_count')
+            ->selectSub(fn ($q) => $cnt('dispen')($q->from('absensis')->selectRaw('count(*)')), 'dispen_count')
+            ->selectSub(fn ($q) => $cnt('alpha')($q->from('absensis')->selectRaw('count(*)')), 'alpha_count')
+            ->get();
+
+        // Guru yang kelas ampuannya belum presensi / belum jurnal hari ini.
+        $kelasSudahPresensi = Absensi::where('tanggal', $today)
+            ->join('siswas', 'absensis.siswa_id', '=', 'siswas.id')
+            ->distinct()->pluck('siswas.kelas_id')->map(fn ($i) => (int) $i)->all();
+        $kelasSudahJurnal = Schema::hasTable('jurnal_mengajars')
+            ? JurnalMengajar::where('tanggal', $today)->distinct()->pluck('kelas_id')->map(fn ($i) => (int) $i)->all()
+            : [];
+
+        $guruBelum = User::where('role', 'guru')->with('kelasMengajar')->orderBy('name')->get()
+            ->map(function ($guru) use ($kelasSudahPresensi, $kelasSudahJurnal) {
+                $guru->kelas_belum_presensi = $guru->kelasMengajar
+                    ->reject(fn ($k) => in_array((int) $k->id, $kelasSudahPresensi, true))->values();
+                $guru->kelas_belum_jurnal = $guru->kelasMengajar
+                    ->reject(fn ($k) => in_array((int) $k->id, $kelasSudahJurnal, true))->values();
+                return $guru;
+            })
+            ->filter(fn ($g) => $g->kelas_belum_presensi->isNotEmpty() || $g->kelas_belum_jurnal->isNotEmpty())
+            ->values();
+
+        return view('admin.laporan', compact(
+            'kelasList', 'guruBelum', 'daftar_periode', 'periode_id', 'periodeLabel', 'rentangLabel', 'cetak'
+        ));
     }
 
     // ==========================================

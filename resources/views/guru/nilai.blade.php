@@ -189,7 +189,7 @@
                 <thead>
                     <tr>
                         <th class="w-10 text-center">No</th>
-                        <th>Nomer Induk</th>
+                        <th>Nomor Induk</th>
                         <th>Nama Siswa</th>
                         <th>Kelas</th>
                         <th class="w-24 text-center bg-blue-50/50 text-blue-900 font-bold" x-show="useHarian">Harian</th>
@@ -389,7 +389,7 @@
                 <thead>
                     <tr>
                         <th class="w-10 text-center">No</th>
-                        <th>Nomer Induk</th>
+                        <th>Nomor Induk</th>
                         <th>Nama Siswa</th>
                         <th>Kelas</th>
                         <th class="text-center">Total Bab</th>
@@ -411,7 +411,7 @@
                             <td class="text-slate-600">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                             <td class="text-center font-medium">{{ $total_bab }}</td>
                             <td class="text-center font-bold text-lg {{ $rata_rata < $kkm && $total_bab > 0 ? 'text-red-600 bg-red-50/50' : ($total_bab > 0 ? 'text-blue-700 bg-blue-50/50' : 'text-slate-400') }}">
-                                {{ $total_bab > 0 ? $rata_rata : '-' }}
+                                {{ $total_bab > 0 ? \App\Support\Laporan::desimal($rata_rata, 1) : '-' }}
                             </td>
                             <td class="text-center">
                                 @if($total_bab == 0)
@@ -876,7 +876,7 @@
             alert('Silakan pilih salah satu kelas spesifik pada dropdown filter untuk mengekspor rekap nilai.');
             return;
         }
-        window.location.href = "{{ url('/app/nilai/export') }}?kelas_id=" + selectedKelas + "&periode_id={{ $periode_id ?? 'semua' }}";
+        window.location.href = "{{ url('/app/nilai/export') }}?kelas_id=" + selectedKelas + "&periode_id={{ $periode_id ?? 'semua' }}&bulan={{ request('bulan') }}&tanggal_mulai={{ request('tanggal_mulai') }}&tanggal_selesai={{ request('tanggal_selesai') }}";
     }
 </script>
 @endsection

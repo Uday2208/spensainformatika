@@ -155,7 +155,7 @@
                 <thead>
                     <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200">
                         <th class="py-3 px-4 w-12 text-center">No</th>
-                        <th class="py-3 px-4 w-32">Nomer Induk (NIS)</th>
+                        <th class="py-3 px-4 w-32">Nomor Induk (NIS)</th>
                         <th class="py-3 px-4">Nama Lengkap Siswa</th>
                         <th class="py-3 px-4 w-28">Kelas</th>
                         <th class="py-3 px-4 w-36">Username Login</th>
@@ -260,7 +260,7 @@
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomer Induk (NIS) *</label>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomor Induk (NIS) *</label>
                     <input type="text" name="nis" required placeholder="Contoh: 004123" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
@@ -308,7 +308,7 @@
                 @method('PUT')
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomer Induk (NIS)</label>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nomor Induk (NIS)</label>
                     <input type="text" name="nis" x-model="editData.nis" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
@@ -360,7 +360,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV *</label>
                     <input type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
-                    <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>Nomer Induk;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>Nomor Induk;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="importModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
