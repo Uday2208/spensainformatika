@@ -977,7 +977,65 @@ class GuruController extends Controller
         $bulanLabel = $awal->locale('id')->translatedFormat('F Y');
         $bulanPrev = $awal->copy()->subMonth()->format('Y-m');
         $bulanNext = $awal->copy()->addMonth()->format('Y-m');
-        return view('guru.wali-kelas', compact('wali', 'siswas', 'detailPresensi', 'perHari', 'hariIni', 'bulan', 'bulanLabel', 'bulanPrev', 'bulanNext'));
+
+        // Form input presensi harian: tanggal terpilih (default hari ini),
+        // status tersimpan per siswa, dan keterangan libur/weekend.
+        $tanggalPresensi = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->tanggal)
+            ? $request->tanggal : now()->format('Y-m-d');
+        $tglObj = \Carbon\Carbon::createFromFormat('Y-m-d', $tanggalPresensi);
+        $statusTersimpan = [];
+        foreach ($siswas as $s) {
+            $st = $detailPresensi[$s->id]['per_tanggal'][$tanggalPresensi] ?? null;
+            if ($st) $statusTersimpan[$s->id] = $st;
+        }
+        $keteranganLibur = null;
+        if ($tglObj->isWeekend()) {
+            $keteranganLibur = 'Hari ' . $tglObj->locale('id')->translatedFormat('l') . ' (akhir pekan)';
+        } elseif (Schema::hasTable('hari_liburs')) {
+            $liburTgl = HariLibur::where('tanggal', $tanggalPresensi)->first();
+            if ($liburTgl) $keteranganLibur = 'Hari libur' . ($liburTgl->keterangan ? ': ' . $liburTgl->keterangan : '');
+        }
+        $tanggalLabel = $tglObj->locale('id')->translatedFormat('l, d F Y');
+        return view('guru.wali-kelas', compact('wali', 'siswas', 'detailPresensi', 'perHari', 'hariIni', 'bulan', 'bulanLabel', 'bulanPrev', 'bulanNext', 'tanggalPresensi', 'tanggalLabel', 'statusTersimpan', 'keteranganLibur'));
+    }
+
+    /**
+     * Simpan presensi harian kelas wali. Hanya siswa kelas wali sendiri
+     * (403 untuk guru bukan wali / siswa kelas lain). Upsert ke tabel
+     * absensis yang sama dengan presensi mapel, periode aktif, sehingga
+     * langsung tampil di rekap wali, popup detail, dan export PDF.
+     */
+    public function storePresensiWaliKelas(Request $request)
+    {
+        $wali = $this->waliAktifSaya();
+        $request->validate([
+            'tanggal' => 'required|date',
+            'absensi' => 'required|array',
+            'absensi.*' => 'required|in:hadir,sakit,izin,alpha,dispen',
+        ]);
+        $siswaIdsKelas = Siswa::where('kelas_id', $wali->kelas_id)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $diminta = array_map('intval', array_keys($request->absensi));
+        if (array_diff($diminta, $siswaIdsKelas)) {
+            abort(403, 'Presensi hanya untuk siswa kelas wali Anda.');
+        }
+        $now = now();
+        $upsertData = [];
+        foreach ($request->absensi as $siswa_id => $status) {
+            $upsertData[] = [
+                'siswa_id' => (int) $siswa_id,
+                'tanggal' => $request->tanggal,
+                'status' => $status,
+                'periode_id' => PeriodeAkademik::aktifId(),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+        if (!empty($upsertData)) {
+            Absensi::upsert($upsertData, ['siswa_id', 'tanggal'], ['status', 'periode_id', 'updated_at']);
+        }
+        $label = \Carbon\Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
+        return redirect('/app/wali-kelas?tanggal=' . $request->tanggal . '&bulan=' . substr($request->tanggal, 0, 7))
+            ->with('success', 'Presensi kelas ' . ($wali->kelas->nama_kelas ?? '') . ' tanggal ' . $label . ' berhasil disimpan (' . count($upsertData) . ' siswa).');
     }
 
     /** Export PDF landscape berkop khusus kelas wali (format sama Rekap Presensi). */
