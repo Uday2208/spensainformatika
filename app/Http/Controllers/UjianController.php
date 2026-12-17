@@ -15,6 +15,7 @@ use App\Models\Setting;
 use App\Models\Nilai;
 use App\Models\Bab;
 use App\Models\PeriodeAkademik;
+use App\Support\Laporan;
 
 class UjianController extends Controller
 {
@@ -778,7 +779,75 @@ class UjianController extends Controller
             ];
         }
 
-        return view('guru.ujian.hasil-show', compact('ujian', 'hasilUjians', 'kelasList', 'selectedKelas', 'selectedKelasObj', 'kkm', 'hasEssay', 'stats', 'statsPerKelas'));
+        $cetak = $request->boolean('cetak');
+        $periodeLabel = $ujian->periode_id ? Laporan::labelPeriode((int) $ujian->periode_id) : Laporan::labelPeriode(PeriodeAkademik::aktifId());
+        return view('guru.ujian.hasil-show', compact('ujian', 'hasilUjians', 'kelasList', 'selectedKelas', 'selectedKelasObj', 'kkm', 'hasEssay', 'stats', 'statsPerKelas', 'cetak', 'periodeLabel'));
+    }
+
+    /** Export CSV hasil ujian, termasuk siswa target yang belum mengerjakan. */
+    public function exportHasil(Request $request, $id)
+    {
+        $ujian = Ujian::with('kelasList')->findOrFail($id);
+        $this->assertPemilik($ujian);
+        $selectedKelas = $request->input('kelas_id');
+        if ($selectedKelas) {
+            $this->assertKelasAmpuanList([(int) $selectedKelas]);
+        }
+
+        $kelasTargetIds = $selectedKelas
+            ? [(int) $selectedKelas]
+            : ($ujian->kelasList->count() > 0
+                ? $ujian->kelasList->pluck('id')->map(fn ($i) => (int) $i)->all()
+                : $this->kelasIdsGuru());
+
+        $siswas = Siswa::whereIn('kelas_id', $kelasTargetIds)
+            ->with(['user', 'kelas'])
+            ->orderBy('kelas_id')->orderBy('nis')->get();
+        $hasilMap = HasilUjian::where('ujian_id', $id)
+            ->whereIn('siswa_id', $siswas->pluck('id'))
+            ->get()->keyBy('siswa_id');
+
+        $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
+        $kkm = $kkmSetting ? (float) $kkmSetting->value : 75;
+        $periodeLabel = $ujian->periode_id
+            ? Laporan::labelPeriode((int) $ujian->periode_id)
+            : Laporan::labelPeriode(PeriodeAkademik::aktifId());
+        $kelasLabel = $selectedKelas
+            ? (Kelas::find($selectedKelas)?->nama_kelas ?? 'kelas')
+            : 'semua_kelas';
+        $filename = 'hasil_ujian_' . preg_replace('/[^A-Za-z0-9]+/', '_', $ujian->judul)
+            . '_' . str_replace(' ', '_', $kelasLabel) . '.csv';
+        $columns = ['No', 'Nomor Induk', 'Nama Lengkap', 'Kelas', 'Ujian', 'Bab', 'Periode', 'KKM',
+            'Nilai PG', 'Nilai Essay', 'Nilai Akhir', 'Ketuntasan', 'Status', 'Mulai', 'Selesai'];
+
+        $callback = function () use ($siswas, $hasilMap, $ujian, $kkm, $periodeLabel, $columns) {
+            $file = fopen('php://output', 'w');
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($file, $columns, ';');
+            foreach ($siswas as $index => $siswa) {
+                $h = $hasilMap->get($siswa->id);
+                fputcsv($file, [
+                    $index + 1,
+                    $siswa->nis,
+                    $siswa->user->name ?? '-',
+                    $siswa->kelas->nama_kelas ?? '-',
+                    $ujian->judul,
+                    $ujian->bab ?? '-',
+                    $periodeLabel,
+                    Laporan::desimal($kkm, 0),
+                    $h ? Laporan::desimal($h->nilai_pg, 2) : '-',
+                    $h ? Laporan::desimal($h->nilai_essay, 2) : '-',
+                    $h ? Laporan::desimal($h->nilai_akhir, 2) : '-',
+                    $h ? ((float) $h->nilai_akhir >= $kkm ? 'TUNTAS' : 'BELUM TUNTAS') : 'BELUM MENGERJAKAN',
+                    $h ? ucfirst($h->status) : 'Belum mengerjakan',
+                    $h && $h->started_at ? $h->started_at->translatedFormat('d F Y H:i') : '-',
+                    $h && $h->finished_at ? $h->finished_at->translatedFormat('d F Y H:i') : '-',
+                ], ';');
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, Laporan::csvHeaders($filename));
     }
 
     public function detailJawabanSiswa($id, $siswaId)

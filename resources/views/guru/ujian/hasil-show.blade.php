@@ -3,6 +3,12 @@
 @section('page_title', 'Rekap Hasil & Koreksi Siswa')
 @section('content')
 
+@include('partials.kop-cetak', [
+    'judulLaporan' => 'Laporan Hasil Ujian',
+    'barisKop' => ['Ujian: ' . $ujian->judul . ' · Bab: ' . ($ujian->bab ?? '-'), 'Kelas: ' . ($selectedKelasObj->nama_kelas ?? '-') . ' · Guru: ' . auth()->user()->name . ' · KKM: ' . \App\Support\Laporan::desimal($kkm, 0)],
+    'periodeLabel' => $periodeLabel ?? null,
+])
+
 @if(session('success'))
 <div class="mb-4 bg-emerald-50 text-emerald-800 p-3.5 rounded-xl text-sm border border-emerald-200 shadow-xs flex items-center gap-2">
     <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -25,7 +31,7 @@
 @endif
 
 <!-- Exam Summary Card -->
-<div class="mb-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+<div class="mb-4 bg-white p-4 sm:p-5 rounded-2xl no-print border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
     <div>
         <div class="flex items-center gap-2 mb-1">
             <span class="text-xs bg-blue-50 text-blue-700 font-extrabold px-2.5 py-0.5 rounded-md border border-blue-100 uppercase">{{ $ujian->bab }}</span>
@@ -51,6 +57,10 @@
         </form>
         @endif
 
+        <a href="{{ route('guru.hasil.export', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Export CSV</a>
+        @if($selectedKelas)
+        <a href="{{ route('guru.hasil.show', $ujian->id) }}?kelas_id={{ $selectedKelas }}&cetak=1" target="_blank" class="no-print bg-slate-800 hover:bg-slate-900 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Cetak Resmi</a>
+        @endif
         <a href="{{ route('guru.hasil.index') }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all border border-slate-200/80">
             ← Kembali
         </a>
@@ -59,7 +69,7 @@
 
 <!-- Tab Pemilih Rombel / Kelas -->
 @if(isset($kelasList) && $kelasList->count() > 0)
-<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4">
+<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4 no-print">
     <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1 flex items-center gap-1">
             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -157,7 +167,7 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-Rata</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black {{ $stats['rata_kelas'] >= $kkm ? 'text-emerald-600' : 'text-amber-600' }}">
-                        {{ number_format($stats['rata_kelas'], 1) }}
+                        {{ \App\Support\Laporan::desimal($stats['rata_kelas'], 1) }}
                     </span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Skor</span>
                 </div>
@@ -196,7 +206,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Tertinggi</span>
                 <div class="flex items-baseline justify-between mt-1">
-                    <span class="text-2xl font-black text-indigo-700">{{ number_format($stats['nilai_tertinggi'], 1) }}</span>
+                    <span class="text-2xl font-black text-indigo-700">{{ \App\Support\Laporan::desimal($stats['nilai_tertinggi'], 1) }}</span>
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Maks</span>
                 </div>
             </div>
@@ -205,7 +215,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Terendah</span>
                 <div class="flex items-baseline justify-between mt-1">
-                    <span class="text-2xl font-black text-slate-700">{{ number_format($stats['nilai_terendah'], 1) }}</span>
+                    <span class="text-2xl font-black text-slate-700">{{ \App\Support\Laporan::desimal($stats['nilai_terendah'], 1) }}</span>
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Min</span>
                 </div>
             </div>
@@ -267,14 +277,14 @@
                                 <span class="text-xs text-slate-400 font-mono block mt-0.5">NISN: {{ $h->siswa->nisn ?? $h->siswa->nis ?? '-' }}</span>
                             </td>
                             <td class="py-4 px-4 text-center font-extrabold text-slate-700">
-                                {{ number_format($h->nilai_pg, 1) }}
+                                {{ \App\Support\Laporan::desimal($h->nilai_pg, 1) }}
                             </td>
                             <td class="py-4 px-4 text-center font-extrabold text-indigo-700">
-                                {{ number_format($h->nilai_essay, 1) }}
+                                {{ \App\Support\Laporan::desimal($h->nilai_essay, 1) }}
                             </td>
                             <td class="py-4 px-4 text-center">
                                 <span class="text-base font-black px-3 py-1 rounded-xl border {{ $h->nilai_akhir >= $kkm ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200' }}">
-                                    {{ number_format($h->nilai_akhir, 1) }}
+                                    {{ \App\Support\Laporan::desimal($h->nilai_akhir, 1) }}
                                 </span>
                             </td>
                             <td class="py-4 px-4 text-center">
@@ -305,6 +315,13 @@
             </div>
         </div>
     @endif
+@endif
+
+
+@include('partials.tanda-tangan-cetak')
+
+@if(!empty($cetak))
+<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
 @endif
 
 @endsection

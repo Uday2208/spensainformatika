@@ -244,11 +244,18 @@
     header { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
 
     /* --- Cetak rekap --- */
+    .print-only { display: none !important; }
     @media print {
-        .sp-sidebar, header, nav, button { display: none !important; }
+        .sp-sidebar, header, nav, button, .no-print { display: none !important; }
+        .print-only { display: block !important; }
         main { overflow: visible !important; padding: 0 !important; }
         body { background: #fff !important; font-size: 12px; }
         div.overflow-x-auto { overflow: visible !important; }
+        table { width: 100% !important; border-collapse: collapse !important; }
+        thead { display: table-header-group; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #94a3b8 !important; padding: 5px 7px !important; }
+        @page { margin: 14mm; }
     }
 
     /* Perbaikan hasil uji visual breakpoint */
