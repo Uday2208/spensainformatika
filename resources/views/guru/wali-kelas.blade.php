@@ -2,133 +2,157 @@
 @section('title', 'Wali Kelas')
 @section('page_title', 'Wali Kelas ' . ($wali->kelas->nama_kelas ?? ''))
 @section('content')
-<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-    <div>
-        <h2 class="font-bold text-slate-800">Kehadiran Kelas {{ $wali->kelas->nama_kelas ?? '-' }}</h2>
-        <p class="text-xs text-slate-500">Setiap hari sekolah (Senin–Jumat, di luar hari libur). Hari tanpa presensi tercatat tampil “belum ada presensi”.</p>
-    </div>
-    <div class="flex items-center gap-2">
-        <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanPrev }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">← Bulan lalu</a>
-        <span class="font-bold text-sm">{{ $bulanLabel }}</span>
-        <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanNext }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">Bulan depan →</a>
-        <a href="{{ url('/app/wali-kelas/export') }}" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3 inline-flex items-center">Export PDF</a>
-    </div>
-</div>
+{{-- Kehadiran Kelas Saya: satu tugas utama (presensi hari ini) di depan,
+     rekap dilipat di bawah agar halaman pendek dan cepat dipakai di HP. --}}
+<style>
+.wk-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #eef2f7}
+.wk-nama{flex:1 1 auto;min-width:0;font-weight:600;font-size:.9rem;color:#1e293b;overflow-wrap:anywhere}
+.wk-seg{display:flex;gap:4px;flex:0 0 auto}
+.wk-seg label{position:relative;cursor:pointer}
+.wk-seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.wk-seg span{display:flex;align-items:center;justify-content:center;width:40px;height:44px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:.85rem;color:#64748b;background:#fff}
+.wk-seg label:has(input:focus-visible) span{outline:2px solid #2563eb;outline-offset:1px}
+.wk-seg label[data-st="hadir"]:has(input:checked) span{background:#16a34a;border-color:#16a34a;color:#fff}
+.wk-seg label[data-st="sakit"]:has(input:checked) span{background:#d97706;border-color:#d97706;color:#fff}
+.wk-seg label[data-st="izin"]:has(input:checked) span{background:#0284c7;border-color:#0284c7;color:#fff}
+.wk-seg label[data-st="dispen"]:has(input:checked) span{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.wk-seg label[data-st="alpha"]:has(input:checked) span{background:#dc2626;border-color:#dc2626;color:#fff}
+.wk-bar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:.5rem;background:#fff;border-top:1px solid #e2e8f0;padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));margin-top:.5rem}
+.wk-lipat{background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:.75rem}
+.wk-lipat>summary{cursor:pointer;font-weight:700;font-size:.9rem;color:#334155;padding:.85rem 1rem;min-height:44px;list-style:none}
+.wk-lipat>summary::-webkit-details-marker{display:none}
+.wk-lipat>summary::after{content:'▾';float:right;color:#94a3b8}
+.wk-lipat[open]>summary::after{content:'▴'}
+.wk-lipat .wk-isi{padding:0 1rem 1rem}
+@media (max-width:480px){.wk-seg{gap:3px}.wk-seg span{width:33px;height:42px;font-size:.8rem}.wk-nama{font-size:.82rem;line-height:1.25}.wk-row{gap:.45rem}}
+</style>
 
 @if(session('success'))
-<div class="bg-green-50 border border-green-200 text-green-800 rounded p-3 mb-4 text-sm font-semibold">{{ session('success') }}</div>
+<div class="bg-green-50 border border-green-200 text-green-800 rounded p-3 mb-3 text-sm font-semibold">{{ session('success') }}</div>
 @endif
 @if($errors->any())
-<div class="bg-red-50 border border-red-200 text-red-800 rounded p-3 mb-4 text-sm">{{ $errors->first() }}</div>
+<div class="bg-red-50 border border-red-200 text-red-800 rounded p-3 mb-3 text-sm">{{ $errors->first() }}</div>
 @endif
 
-<div class="bg-white rounded border border-slate-200 shadow-sm p-4 mb-4">
-    <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+<div class="bg-white rounded border border-slate-200 shadow-sm p-4 mb-3">
+    <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-            <h3 class="font-bold text-slate-700 text-sm">Input Presensi Harian — Kelas {{ $wali->kelas->nama_kelas ?? '-' }}</h3>
+            <h2 class="font-bold text-slate-800">Presensi Kelas {{ $wali->kelas->nama_kelas ?? '-' }}</h2>
             <p class="text-xs text-slate-500">{{ $tanggalLabel }} · {{ $siswas->count() }} siswa
-                @if(count($statusTersimpan)) · <span class="text-green-700 font-semibold">sudah terisi {{ count($statusTersimpan) }} siswa, bisa diubah</span>@else · belum terisi @endif
+                @if(count($statusTersimpan)) · <span class="text-green-700 font-semibold">sudah terisi, bisa diubah</span>@else · belum terisi @endif
             </p>
-            @if($keteranganLibur)<p class="text-xs text-amber-700 font-semibold mt-1">{{ $keteranganLibur }} — presensi tetap bisa disimpan bila ada kegiatan.</p>@endif
+            @if($keteranganLibur)<p class="text-xs text-amber-700 font-semibold mt-1">{{ $keteranganLibur }} — tetap bisa disimpan bila ada kegiatan.</p>@endif
         </div>
-        <form method="GET" action="{{ url('/app/wali-kelas') }}" class="flex items-end gap-2">
+        <form method="GET" action="{{ url('/app/wali-kelas') }}">
             <label class="text-xs font-semibold text-slate-600">Tanggal
-                <input type="date" name="tanggal" value="{{ $tanggalPresensi }}" class="block border border-slate-300 rounded px-2 min-h-[44px] text-sm">
+                <input type="date" name="tanggal" value="{{ $tanggalPresensi }}" onchange="this.form.submit()" class="block border border-slate-300 rounded px-2 min-h-[44px] text-sm">
             </label>
-            <button type="submit" class="btn-compact bg-white border border-slate-300 min-h-[44px] px-3">Lihat Tanggal</button>
         </form>
     </div>
-    <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}">
+
+    <input type="search" id="wkCari" placeholder="Cari nama siswa…" autocomplete="off"
+        class="w-full border border-slate-300 rounded px-3 min-h-[44px] text-sm mt-3">
+    <p class="text-[11px] text-slate-500 mt-2">Ketuk huruf untuk mengubah: <b>H</b> Hadir · <b>S</b> Sakit · <b>I</b> Izin · <b>D</b> Dispen · <b>A</b> Alpha</p>
+
+    <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}" id="wkForm">
         @csrf
         <input type="hidden" name="tanggal" value="{{ $tanggalPresensi }}">
-        <div class="flex flex-wrap gap-2 mb-3">
-            <button type="button" onclick="semuaHadirWali()" class="btn-compact bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold min-h-[44px] px-3">Semua Hadir</button>
-            <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-4">Simpan Presensi</button>
+        <div id="wkDaftar">
+        @foreach($siswas as $siswa)
+        @php $st = $statusTersimpan[$siswa->id] ?? 'hadir'; @endphp
+        <div class="wk-row" data-nama="{{ \Illuminate\Support\Str::lower($siswa->user->name ?? '') }}">
+            <div class="wk-nama">{{ $siswa->user->name ?? '-' }}</div>
+            <div class="wk-seg" role="radiogroup" aria-label="Status {{ $siswa->user->name ?? 'siswa' }}">
+                @foreach(['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'] as $nilai => $huruf)
+                <label data-st="{{ $nilai }}" title="{{ ucfirst($nilai) }}">
+                    <input type="radio" name="absensi[{{ $siswa->id }}]" value="{{ $nilai }}" {{ $st === $nilai ? 'checked' : '' }}>
+                    <span>{{ $huruf }}</span>
+                </label>
+                @endforeach
+            </div>
         </div>
-        <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
-            <thead><tr><th class="w-10 text-center">No</th><th>Nama Siswa</th><th class="text-center w-48">Status Kehadiran</th><th class="text-center w-24">Data</th></tr></thead>
-            <tbody>
-            @foreach($siswas as $i => $siswa)
-            @php $st = $statusTersimpan[$siswa->id] ?? 'hadir'; $ada = isset($statusTersimpan[$siswa->id]); @endphp
-            <tr class="hover:bg-slate-50">
-                <td class="text-center">{{ $i + 1 }}</td>
-                <td class="font-semibold">{{ $siswa->user->name ?? '-' }}</td>
-                <td>
-                    <select name="absensi[{{ $siswa->id }}]" class="presensi-wali-select w-full text-sm font-semibold bg-white border border-slate-300 rounded px-2 min-h-[44px]">
-                        <option value="hadir" {{ $st === 'hadir' ? 'selected' : '' }}>Hadir</option>
-                        <option value="sakit" {{ $st === 'sakit' ? 'selected' : '' }}>Sakit</option>
-                        <option value="izin" {{ $st === 'izin' ? 'selected' : '' }}>Izin</option>
-                        <option value="dispen" {{ $st === 'dispen' ? 'selected' : '' }}>Dispen</option>
-                        <option value="alpha" {{ $st === 'alpha' ? 'selected' : '' }}>Alpha</option>
-                    </select>
-                </td>
-                <td class="text-center text-xs">{{ $ada ? 'Terisi' : '— Kosong' }}</td>
-            </tr>
-            @endforeach
-            </tbody></table></div>
-        <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-4 mt-3 w-full sm:w-auto">Simpan Presensi {{ $tanggalLabel }}</button>
+        @endforeach
+        </div>
+        <p id="wkKosong" class="hidden text-sm text-slate-500 py-4 text-center">Nama tidak ditemukan.</p>
+        <div class="wk-bar">
+            <span id="wkRingkasan" class="text-xs font-semibold text-slate-600 flex-1"></span>
+            <button type="button" onclick="semuaHadirWali()" class="btn-compact bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold min-h-[44px] px-3">Semua Hadir</button>
+            <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-5">Simpan</button>
+        </div>
     </form>
 </div>
 <script>
-function semuaHadirWali() { document.querySelectorAll('.presensi-wali-select').forEach(s => s.value = 'hadir'); }
+function wkHitung() {
+    const c = {hadir:0, sakit:0, izin:0, dispen:0, alpha:0};
+    document.querySelectorAll('#wkForm input[type=radio]:checked').forEach(r => c[r.value]++);
+    const tidak = c.sakit + c.izin + c.dispen + c.alpha;
+    document.getElementById('wkRingkasan').textContent =
+        'H ' + c.hadir + (tidak ? ' · S' + c.sakit + ' I' + c.izin + ' D' + c.dispen + ' A' + c.alpha : ' · semua hadir');
+}
+function semuaHadirWali() {
+    document.querySelectorAll('#wkForm input[type=radio][value=hadir]').forEach(r => r.checked = true);
+    wkHitung();
+}
+document.getElementById('wkForm').addEventListener('change', wkHitung);
+document.getElementById('wkCari').addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase(); let tampil = 0;
+    document.querySelectorAll('.wk-row').forEach(row => {
+        const cocok = !q || row.dataset.nama.includes(q);
+        row.style.display = cocok ? '' : 'none'; if (cocok) tampil++;
+    });
+    document.getElementById('wkKosong').classList.toggle('hidden', tampil > 0);
+});
+wkHitung();
 </script>
 
-@if($hariIni)
-<div class="bg-white rounded border border-slate-200 shadow-sm p-4 mb-4">
-    <h3 class="font-bold text-slate-700 text-sm mb-2">Hari ini — {{ $hariIni['label'] }}</h3>
-    @if($hariIni['ada_presensi'])
-    <div class="flex flex-wrap gap-2 text-sm">
-        <span class="px-3 py-2 rounded bg-green-50 text-green-800 font-semibold">Hadir {{ $hariIni['hitung']['hadir'] }}</span>
-        <span class="px-3 py-2 rounded bg-amber-50 text-amber-800 font-semibold">Sakit {{ $hariIni['hitung']['sakit'] }}</span>
-        <span class="px-3 py-2 rounded bg-sky-50 text-sky-800 font-semibold">Izin {{ $hariIni['hitung']['izin'] }}</span>
-        <span class="px-3 py-2 rounded bg-violet-50 text-violet-800 font-semibold">Dispen {{ $hariIni['hitung']['dispen'] }}</span>
-        <span class="px-3 py-2 rounded bg-red-50 text-red-800 font-semibold">Alpha {{ $hariIni['hitung']['alpha'] }}</span>
+<details class="wk-lipat">
+    <summary>Kehadiran per Hari — {{ $bulanLabel }}</summary>
+    <div class="wk-isi">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+            <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanPrev }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">← Bulan lalu</a>
+            <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanNext }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">Bulan depan →</a>
+            <a href="{{ url('/app/wali-kelas/export') }}" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3 inline-flex items-center ml-auto">Export PDF</a>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
+            <thead><tr><th>Hari, Tanggal</th><th class="text-center">H</th><th class="text-center">S</th><th class="text-center">I</th><th class="text-center">D</th><th class="text-center">A</th><th>Tidak Hadir</th></tr></thead>
+            <tbody>
+            @forelse($perHari as $hari)
+            <tr class="{{ $hari['hari_ini'] ? 'bg-amber-50 font-semibold' : 'hover:bg-slate-50' }}">
+                <td>{{ $hari['label'] }}</td>
+                @if($hari['ada_presensi'])
+                <td class="text-center">{{ $hari['hitung']['hadir'] }}</td><td class="text-center">{{ $hari['hitung']['sakit'] }}</td>
+                <td class="text-center">{{ $hari['hitung']['izin'] }}</td><td class="text-center">{{ $hari['hitung']['dispen'] }}</td>
+                <td class="text-center">{{ $hari['hitung']['alpha'] }}</td>
+                <td class="text-xs">{{ collect($hari['tidak_hadir'])->map(fn($t) => $t['nama'] . ' (' . ucfirst($t['status']) . ')')->join(', ') ?: '—' }}</td>
+                @else
+                <td colspan="6" class="text-slate-400 text-xs">Belum ada presensi</td>
+                @endif
+            </tr>
+            @empty
+            <tr><td colspan="7" class="text-center text-slate-500 py-6">Tidak ada hari sekolah pada bulan ini.</td></tr>
+            @endforelse
+            </tbody></table></div>
     </div>
-    @else
-    <p class="text-sm text-slate-500">Belum ada presensi tercatat hari ini.</p>
-    @endif
-</div>
-@endif
+</details>
 
-<div class="bg-white rounded border border-slate-200 shadow-sm p-4 mb-4">
-    <h3 class="font-bold text-slate-700 text-sm mb-3">Kehadiran per Hari — {{ $bulanLabel }}</h3>
-    <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
-        <thead><tr><th>Hari, Tanggal</th><th class="text-center">Hadir</th><th class="text-center">Sakit</th><th class="text-center">Izin</th><th class="text-center">Dispen</th><th class="text-center">Alpha</th><th>Tidak Hadir</th></tr></thead>
-        <tbody>
-        @forelse($perHari as $hari)
-        <tr class="{{ $hari['hari_ini'] ? 'bg-amber-50 font-semibold' : 'hover:bg-slate-50' }}">
-            <td>{{ $hari['label'] }}</td>
-            @if($hari['ada_presensi'])
-            <td class="text-center">{{ $hari['hitung']['hadir'] }}</td><td class="text-center">{{ $hari['hitung']['sakit'] }}</td>
-            <td class="text-center">{{ $hari['hitung']['izin'] }}</td><td class="text-center">{{ $hari['hitung']['dispen'] }}</td>
-            <td class="text-center">{{ $hari['hitung']['alpha'] }}</td>
-            <td class="text-xs">{{ collect($hari['tidak_hadir'])->map(fn($t) => $t['nama'] . ' (' . ucfirst($t['status']) . ')')->join(', ') ?: '—' }}</td>
-            @else
-            <td colspan="6" class="text-slate-400 text-xs">Belum ada presensi</td>
-            @endif
-        </tr>
-        @empty
-        <tr><td colspan="7" class="text-center text-slate-500 py-6">Tidak ada hari sekolah pada bulan ini.</td></tr>
-        @endforelse
-        </tbody></table></div>
-</div>
-
-<div class="bg-white rounded border border-slate-200 shadow-sm p-4">
-    <h3 class="font-bold text-slate-700 text-sm mb-3">Total per Siswa (periode aktif)</h3>
-    <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
-        <thead><tr><th class="w-10 text-center">No</th><th>Nama Siswa</th><th class="text-center">H</th><th class="text-center">S</th><th class="text-center">I</th><th class="text-center">D</th><th class="text-center">A</th><th class="text-center">Detail</th></tr></thead>
-        <tbody>
-        @foreach($siswas as $i => $siswa)
-        <tr class="hover:bg-slate-50">
-            <td class="text-center">{{ $i + 1 }}</td><td class="font-semibold">{{ $siswa->user->name ?? '-' }}</td>
-            <td class="text-center">{{ $siswa->hadir_count }}</td><td class="text-center">{{ $siswa->sakit_count }}</td>
-            <td class="text-center">{{ $siswa->izin_count }}</td><td class="text-center">{{ $siswa->dispen_count }}</td>
-            <td class="text-center">{{ $siswa->alpha_count }}</td>
-            <td class="text-center"><button type="button" onclick="bukaDetailPresensi({{ $siswa->id }})" class="btn-compact bg-blue-50 text-blue-700 min-h-[44px] px-3">Detail</button></td>
-        </tr>
-        @endforeach
-        </tbody></table></div>
-</div>
+<details class="wk-lipat">
+    <summary>Total per Siswa (periode aktif)</summary>
+    <div class="wk-isi">
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
+            <thead><tr><th>Nama Siswa</th><th class="text-center">H</th><th class="text-center">S</th><th class="text-center">I</th><th class="text-center">D</th><th class="text-center">A</th><th class="text-center">Detail</th></tr></thead>
+            <tbody>
+            @foreach($siswas as $siswa)
+            <tr class="hover:bg-slate-50">
+                <td class="font-semibold">{{ $siswa->user->name ?? '-' }}</td>
+                <td class="text-center">{{ $siswa->hadir_count }}</td><td class="text-center">{{ $siswa->sakit_count }}</td>
+                <td class="text-center">{{ $siswa->izin_count }}</td><td class="text-center">{{ $siswa->dispen_count }}</td>
+                <td class="text-center">{{ $siswa->alpha_count }}</td>
+                <td class="text-center"><button type="button" onclick="bukaDetailPresensi({{ $siswa->id }})" class="btn-compact bg-blue-50 text-blue-700 min-h-[44px] px-3">Detail</button></td>
+            </tr>
+            @endforeach
+            </tbody></table></div>
+    </div>
+</details>
 
 <div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" onclick="if(event.target===this)tutupDetailPresensi()">
     <div class="bg-white rounded-xl max-w-md w-full p-5 max-h-[85vh] overflow-y-auto">
