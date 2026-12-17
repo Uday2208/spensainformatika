@@ -15,7 +15,19 @@ class Siswa extends Model
         'kelas_id',
         'nisn',
         'nis',
+        'jenis_kelamin',
+        'tempat_lahir',
+        'tanggal_lahir',
     ];
+
+    protected $casts = ['tanggal_lahir' => 'date'];
+
+    /** TTL tampil: "Kota, 28 Oktober 2013" (kosong bila belum diisi). */
+    public function getTtlAttribute(): string
+    {
+        $tgl = $this->tanggal_lahir ? \Carbon\Carbon::parse($this->tanggal_lahir)->translatedFormat('d F Y') : null;
+        return trim(($this->tempat_lahir ?? '') . ($tgl ? ', ' . $tgl : ''), ', ');
+    }
 
     /** Nama kolom NISN di database; 'nis' hanya sebelum migrasi NIS->NISN dijalankan admin. */
     public static function kolomNisn(): string

@@ -73,7 +73,8 @@
     editData: { id: '', nisn: '', name: '', kelas_id: '' },
     createModalOpen: false,
     importModalOpen: false,
-    nisnModalOpen: false
+    nisnModalOpen: false,
+    jkModalOpen: false
 }">
 
     {{-- ============================================================
@@ -130,6 +131,9 @@
                     </button>
                     <button type="button" @click="nisnModalOpen = true" class="btn-compact bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Ubah username login menjadi NISN">
                          NISN
+                    </button>
+                    <button type="button" @click="jkModalOpen = true" class="btn-compact bg-teal-100 hover:bg-teal-200 text-teal-800 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Impor Jenis Kelamin dan TTL siswa">
+                         JK/TTL
                     </button>
                     @if($kelas_id)
                     <form action="{{ url('/app/admin/export-siswa') }}" method="GET" class="inline-block">
@@ -189,6 +193,8 @@
                         <th class="py-3 px-4 w-12 text-center">No</th>
                         <th class="py-3 px-4 w-32">NISN (Nomor Induk Siswa Nasional)</th>
                         <th class="py-3 px-4">Nama Lengkap Siswa</th>
+                        <th class="py-3 px-4 w-14 text-center">JK</th>
+                        <th class="py-3 px-4 w-44">TTL</th>
                         <th class="py-3 px-4 w-28">Kelas</th>
                         <th class="py-3 px-4 w-36">Username Login</th>
                         <th class="py-3 px-4 text-center w-36">Aksi</th>
@@ -200,6 +206,8 @@
                         <td class="py-3 px-4 text-center text-slate-500 font-bold">{{ $index + 1 }}</td>
                         <td class="py-3 px-4 font-mono font-bold text-slate-700">{{ $siswa->nisn }}</td>
                         <td class="py-3 px-4 font-bold text-slate-900">{{ $siswa->user->name ?? '-' }}</td>
+                        <td class="py-3 px-4 text-center font-bold text-slate-700">{{ $siswa->jenis_kelamin ?? '-' }}</td>
+                        <td class="py-3 px-4 text-slate-600">{{ $siswa->ttl ?: '-' }}</td>
                         <td class="py-3 px-4">
                             <span class="px-2.5 py-0.5 bg-blue-50 text-blue-700 rounded-md font-extrabold text-[11px] border border-blue-200">
                                 {{ $siswa->kelas->nama_kelas ?? '-' }}
@@ -433,6 +441,38 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="nisnModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs min-h-[44px]">Batal</button>
                     <button type="submit" class="btn-compact px-5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-md min-h-[44px]">Proses NISN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- MODAL IMPOR JK/TTL --}}
+    <div x-show="jkModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="jkModalOpen = false">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base">Impor JK dan TTL Siswa</h3>
+                <button type="button" @click="jkModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs" aria-label="Tutup">&times;</button>
+            </div>
+            <form action="{{ url('/app/admin/import-data-siswa') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV Data Siswa *</label>
+                    <input type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
+                    <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                        Header: <code class="font-bold">nisn;nama;jenis_kelamin;tempat_lahir;tanggal_lahir;kelas</code>.
+                        Cocok per NISN; hanya JK, tempat lahir, dan tanggal lahir yang diubah.
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Mode</label>
+                    <select name="mode" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                        <option value="pratinjau" selected>Pratinjau dulu (tidak mengubah apa pun)</option>
+                        <option value="terapkan">Terapkan (isi JK dan TTL)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="jkModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs min-h-[44px]">Batal</button>
+                    <button type="submit" class="btn-compact px-5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold text-xs shadow-md min-h-[44px]">Proses JK/TTL</button>
                 </div>
             </form>
         </div>

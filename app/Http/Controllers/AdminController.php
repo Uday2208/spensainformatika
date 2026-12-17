@@ -710,6 +710,63 @@ class AdminController extends Controller
         return back()->with('success', "$count data siswa berhasil diimpor!");
     }
 
+
+    /**
+     * Impor JK + TTL siswa cocok per NISN.
+     * CSV header: nisn;nama;jenis_kelamin;tempat_lahir;tanggal_lahir;kelas
+     * Mode pratinjau (bawaan) hanya laporan; terapkan satu transaksi,
+     * satu baris gagal membatalkan semua. Hanya JK/tempat/tanggal lahir diubah.
+     */
+    public function importDataSiswa(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:1024',
+            'mode' => 'nullable|in:pratinjau,terapkan',
+        ]);
+        if (!Schema::hasColumn('siswas', 'jenis_kelamin')) {
+            return back()->withErrors(['Database belum diperbarui. Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
+        }
+        $mode = $request->input('mode', 'pratinjau');
+        $lines = preg_split('/\r\n|\r|\n/', trim(file_get_contents($request->file('file')->getRealPath())));
+        $header = array_map(fn ($h) => strtolower(trim($h)), str_getcsv(array_shift($lines), ';'));
+        $idx = array_flip($header);
+        foreach (['nisn', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir'] as $wajib) {
+            if (!isset($idx[$wajib])) return back()->withErrors(["Kolom $wajib tidak ada di header CSV."]);
+        }
+        $kolomNisn = \App\Models\Siswa::kolomNisn();
+        $baris = []; $gagal = 0;
+        foreach ($lines as $i => $line) {
+            if (trim($line) === '') continue;
+            $c = str_getcsv($line, ';');
+            $nisn = trim($c[$idx['nisn']] ?? '');
+            $jk = strtoupper(trim($c[$idx['jenis_kelamin']] ?? ''));
+            $tempat = trim($c[$idx['tempat_lahir']] ?? '');
+            $tanggal = trim($c[$idx['tanggal_lahir']] ?? '');
+            $siswa = preg_match('/^\d{10}$/', $nisn) ? Siswa::where($kolomNisn, $nisn)->first() : null;
+            $ok = $siswa && in_array($jk, ['L', 'P'], true) && $tempat !== ''
+                && preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal);
+            if (!$ok) $gagal++;
+            $baris[] = compact('nisn', 'jk', 'tempat', 'tanggal', 'siswa', 'ok');
+        }
+        $total = count($baris);
+        if ($mode === 'terapkan') {
+            if ($gagal > 0) {
+                return back()->withErrors(["Impor JK/TTL dibatalkan: $gagal dari $total baris gagal cocok. Tidak ada data diubah."]);
+            }
+            DB::transaction(function () use ($baris) {
+                foreach ($baris as $b) {
+                    $b['siswa']->update([
+                        'jenis_kelamin' => $b['jk'],
+                        'tempat_lahir' => $b['tempat'],
+                        'tanggal_lahir' => $b['tanggal'],
+                    ]);
+                }
+            });
+            return back()->with('success', "Impor JK/TTL selesai: $total siswa diperbarui (NISN, Nama, JK, TTL).");
+        }
+        return back()->with('success', "Pratinjau JK/TTL: total $total baris, siap " . ($total - $gagal) . ", gagal $gagal. Belum ada data diubah.");
+    }
+
     public function exportSiswa(Request $request)
     {
         $kelas_id = $request->kelas_id;
@@ -719,7 +776,7 @@ class AdminController extends Controller
         $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy(\App\Models\Siswa::kolomNisn())->get();
 
         $filename = 'data_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.csv';
-        $columns = ['No', 'NISN', 'Nama Lengkap', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'];
+        $columns = ['No', 'NISN', 'Nama Lengkap', 'JK', 'TTL', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'];
 
         $callback = function () use ($siswas, $columns, $kelas) {
             $file = fopen('php://output', 'w');
@@ -730,6 +787,8 @@ class AdminController extends Controller
                     $index + 1,
                     $siswa->nisn,
                     $siswa->user->name ?? '',
+                    $siswa->jenis_kelamin ?? '',
+                    $siswa->ttl ?? '',
                     $siswa->user->username ?? '-',
                     $siswa->user->email ?? '-',
                     $kelas->nama_kelas,
@@ -842,7 +901,8 @@ class AdminController extends Controller
         } catch (\Throwable $e) {
             Log::error('Pengaturan: gagal memeriksa sisa password NISN', ['error' => $e->getMessage()]);
         }
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $jk_kolom_ada = Schema::hasTable('siswas') && Schema::hasColumn('siswas', 'jenis_kelamin');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn'));
     }
 
@@ -864,6 +924,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_200000_nis_menjadi_nisn.php',
             'database/migrations/2026_12_17_210000_perbaiki_isi_nisn.php',
             'database/migrations/2026_12_17_220000_password_nisn_bertahap.php',
+            'database/migrations/2026_12_17_230000_struktur_data_siswa_jk_ttl.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
