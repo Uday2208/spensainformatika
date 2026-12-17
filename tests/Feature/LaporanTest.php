@@ -77,7 +77,7 @@ class LaporanTest extends TestCase
         }
     }
 
-    public function test_presensi_jurnal_filter_rentang_export_dan_detail(): void
+    public function test_presensi_pdf_popup_jurnal_filter_rentang_dan_detail(): void
     {
         Absensi::create(['siswa_id' => $this->siswa->id, 'tanggal' => '2026-12-10', 'status' => 'hadir', 'periode_id' => $this->periode->id]);
         Absensi::create(['siswa_id' => $this->siswa->id, 'tanggal' => '2026-11-10', 'status' => 'alpha', 'periode_id' => $this->periode->id]);
@@ -87,11 +87,15 @@ class LaporanTest extends TestCase
         ]);
         $kelasId = $this->siswa->kelas_id;
 
-        $csv = $this->csv($this->actingAs($this->guru)
-            ->get("/app/rekap-absensi/export?kelas_id={$kelasId}&bulan=2026-12")->assertOk());
-        foreach (['NISN', 'Kelas', 'Total Pertemuan', '% Kehadiran', '100,0'] as $teks) {
-            $this->assertStringContainsString($teks, $csv);
-        }
+        // Rekap presensi: tanpa filter bulan/rentang, detail berupa popup.
+        $this->actingAs($this->guru)->get("/app/rekap-absensi?kelas_id={$kelasId}")
+            ->assertOk()->assertSee('popupDetailPresensi')->assertDontSee('name="bulan"', false)
+            ->assertDontSee('name="tanggal_mulai"', false)->assertDontSee('name="tanggal_selesai"', false);
+        // Export presensi kini PDF landscape berkop.
+        $pdf = $this->actingAs($this->guru)->get("/app/rekap-absensi/export?kelas_id={$kelasId}")->assertOk();
+        $this->assertStringContainsString('application/pdf', $pdf->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertStringContainsString('841.89 595.28', $pdf->getContent());
 
         $this->actingAs($this->guru)
             ->get("/app/rekap-jurnal?kelas_id={$kelasId}&tanggal_mulai=2026-12-01&tanggal_selesai=2026-12-31&cetak=1")
@@ -101,9 +105,9 @@ class LaporanTest extends TestCase
             ->assertOk()->assertDontSee('Materi Desember');
 
         $detail = $this->csv($this->actingAs($this->guru)
-            ->get("/app/rekap-absensi/siswa/{$this->siswa->id}/export?bulan=2026-12")->assertOk());
+            ->get("/app/rekap-absensi/siswa/{$this->siswa->id}/export")->assertOk());
         $this->assertStringContainsString('10 Desember 2026', $detail);
-        $this->assertStringNotContainsString('10 November 2026', $detail);
+        $this->assertStringContainsString('10 November 2026', $detail);
     }
 
     public function test_export_hasil_ujian_termasuk_belum_mengerjakan(): void

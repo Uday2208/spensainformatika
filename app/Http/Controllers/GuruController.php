@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use App\Support\Laporan;
+use App\Support\ExportPdfPresensi;
 
 class GuruController extends Controller
 {
@@ -877,13 +878,47 @@ class GuruController extends Controller
         return response()->stream($callback, 200, Laporan::csvHeaders($filename));
     }
 
+    /**
+     * Hitung presensi per siswa dari hari yang benar-benar ada presensinya.
+     * Satu hari dihitung sekali per status; hari tanpa presensi tidak
+     * masuk total hadir (maupun total lain).
+     */
+    private function hitungPresensi($siswas, $periode_id): array
+    {
+        $detail = [];
+        foreach ($siswas as $siswa) {
+            $perStatus = ['hadir' => [], 'sakit' => [], 'izin' => [], 'dispen' => [], 'alpha' => []];
+            $perTanggal = [];
+            foreach ($siswa->absensis as $a) {
+                if ($periode_id && (int) $a->periode_id !== (int) $periode_id) continue;
+                $tgl = \Carbon\Carbon::parse($a->tanggal)->format('Y-m-d');
+                if (isset($perStatus[$a->status])) $perStatus[$a->status][$tgl] = true;
+                $perTanggal[$tgl] = $a->status;
+            }
+            $siswa->hadir_count = count($perStatus['hadir']);
+            $siswa->sakit_count = count($perStatus['sakit']);
+            $siswa->izin_count = count($perStatus['izin']);
+            $siswa->dispen_count = count($perStatus['dispen']);
+            $siswa->alpha_count = count($perStatus['alpha']);
+            $fmt = fn ($set) => collect(array_keys($set))->sort()
+                ->map(fn ($t) => \Carbon\Carbon::parse($t)->translatedFormat('l, d F Y'))->values()->all();
+            $detail[$siswa->id] = [
+                'nama' => $siswa->user->name ?? '-',
+                'sakit' => $fmt($perStatus['sakit']),
+                'izin' => $fmt($perStatus['izin']),
+                'alpha' => $fmt($perStatus['alpha']),
+                'per_tanggal' => $perTanggal,
+            ];
+        }
+        return $detail;
+    }
+
     public function rekapAbsensi(Request $request)
     {
         $kelas = $this->getKelasGuru();
         $kelas_id = $request->kelas_id;
         $nama_siswa = $request->nama_siswa;
         $periode_id = $this->periodeFilter($request);
-        [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
         $cetak = $request->boolean('cetak');
         $periodeLabel = Laporan::labelPeriode($periode_id);
         $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
@@ -896,38 +931,29 @@ class GuruController extends Controller
         if (!$kelas_id && !$nama_siswa) {
             $siswas = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 35);
             $stats = null;
-            return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'kelasObj', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'rentangLabel', 'cetak'));
+            $detailPresensi = [];
+            return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'kelasObj', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'cetak', 'detailPresensi'));
         }
 
-        $cnt = fn ($status) => function ($q) use ($status, $periode_id, $rentangMulai, $rentangSelesai) {
-            $q->where('status', $status);
-            if ($periode_id) $q->where('periode_id', $periode_id);
-            Laporan::terapkanRentang($q, 'tanggal', $rentangMulai, $rentangSelesai);
-        };
-        $query = Siswa::with('user', 'kelas')
+        $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+                if ($periode_id) $q->where('periode_id', $periode_id);
+                $q->orderBy('tanggal');
+            }])
             ->whereIn('kelas_id', $this->kelasIdsGuru())
-            ->withCount([
-                'absensis as hadir_count' => $cnt('hadir'),
-                'absensis as sakit_count' => $cnt('sakit'),
-                'absensis as izin_count' => $cnt('izin'),
-                'absensis as dispen_count' => $cnt('dispen'),
-                'absensis as alpha_count' => $cnt('alpha'),
-            ]);
-        
+            ->join('users', 'users.id', '=', 'siswas.user_id')
+            ->select('siswas.*')
+            ->orderByRaw('LOWER(users.name) ASC');
+
         if ($kelas_id) {
-            $query->where('kelas_id', $kelas_id);
+            $query->where('siswas.kelas_id', $kelas_id);
         }
-        
         if ($nama_siswa) {
-            $query->whereHas('user', function($q) use ($nama_siswa) {
-                $q->where('name', 'like', '%' . $nama_siswa . '%');
-            });
+            $query->where('users.name', 'like', '%' . $nama_siswa . '%');
         }
-        
-        // Ringkasan Agregat Statistik untuk Kelas/Filter yang dipilih
-        $allSiswasQuery = clone $query;
-        $allSiswas = $allSiswasQuery->get();
-        
+
+        $allSiswas = $query->get();
+        $detailPresensi = $this->hitungPresensi($allSiswas, $periode_id);
+
         $totalHadir = $allSiswas->sum('hadir_count');
         $totalSakit = $allSiswas->sum('sakit_count');
         $totalIzin = $allSiswas->sum('izin_count');
@@ -945,13 +971,13 @@ class GuruController extends Controller
             'total_alpha' => $totalAlpha,
             'avg_kehadiran' => $avgKehadiran,
         ];
-        
-        // Cetak resmi memuat seluruh data terfilter, bukan satu halaman pagination.
-        $siswas = $cetak
-            ? new \Illuminate\Pagination\LengthAwarePaginator($query->get(), $allSiswas->count(), max(1, $allSiswas->count()))
-            : $query->paginate(35)->withQueryString();
 
-        return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'kelasObj', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'rentangLabel', 'cetak'));
+        $page = max(1, (int) $request->input('page', 1));
+        $siswas = $cetak
+            ? new \Illuminate\Pagination\LengthAwarePaginator($allSiswas, $allSiswas->count(), max(1, $allSiswas->count()), 1, ['path' => $request->url(), 'query' => $request->query()])
+            : new \Illuminate\Pagination\LengthAwarePaginator($allSiswas->forPage($page, 35)->values(), $allSiswas->count(), 35, $page, ['path' => $request->url(), 'query' => $request->query()]);
+
+        return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'kelasObj', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'cetak', 'detailPresensi'));
     }
 
     public function exportRekapAbsensi(Request $request)
@@ -960,73 +986,83 @@ class GuruController extends Controller
         if ($kelas_id) $this->assertKelasAmpuan($kelas_id);
         $nama_siswa = $request->nama_siswa;
         $periode_id = $this->periodeFilter($request);
-        [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
         $periodeLabel = Laporan::labelPeriode($periode_id);
-        $cnt = fn ($status) => function ($q) use ($status, $periode_id, $rentangMulai, $rentangSelesai) {
-            $q->where('status', $status);
-            if ($periode_id) $q->where('periode_id', $periode_id);
-            Laporan::terapkanRentang($q, 'tanggal', $rentangMulai, $rentangSelesai);
-        };
 
-        $query = Siswa::with('user', 'kelas')
+        $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+                if ($periode_id) $q->where('periode_id', $periode_id);
+                $q->orderBy('tanggal');
+            }])
             ->whereIn('kelas_id', $this->kelasIdsGuru())
-            ->withCount([
-                'absensis as hadir_count' => $cnt('hadir'),
-                'absensis as sakit_count' => $cnt('sakit'),
-                'absensis as izin_count' => $cnt('izin'),
-                'absensis as dispen_count' => $cnt('dispen'),
-                'absensis as alpha_count' => $cnt('alpha'),
-            ])
-            ->orderBy('kelas_id')->orderBy(\App\Models\Siswa::kolomNisn());
+            ->join('users', 'users.id', '=', 'siswas.user_id')
+            ->select('siswas.*')
+            ->orderBy('siswas.kelas_id')->orderByRaw('LOWER(users.name) ASC');
 
-        $filename_part = 'semua';
+        $namaKelas = 'Semua Kelas Ampuan';
         if ($kelas_id) {
-            $query->where('kelas_id', $kelas_id);
+            $query->where('siswas.kelas_id', $kelas_id);
             $kelas = Kelas::find($kelas_id);
-            if ($kelas) $filename_part = str_replace(' ', '_', $kelas->nama_kelas);
+            if ($kelas) $namaKelas = $kelas->nama_kelas;
         }
         if ($nama_siswa) {
-            $query->whereHas('user', fn ($q) => $q->where('name', 'like', '%' . $nama_siswa . '%'));
-            $filename_part .= '_filter_nama';
+            $query->where('users.name', 'like', '%' . $nama_siswa . '%');
         }
 
         $siswas = $query->get();
-        $filename = 'rekap_presensi_' . $filename_part . '_' . Laporan::slugPeriodeRentang($request, $periode_id) . '.csv';
-        $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'Hadir', 'Sakit', 'Izin', 'Dispen', 'Alpha', 'Total Pertemuan', '% Kehadiran', 'Perhatian'];
+        $detail = $this->hitungPresensi($siswas, $periode_id);
 
-        $callback = function () use ($siswas, $columns, $periodeLabel, $rentangLabel) {
-            $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, $columns, ';');
-            foreach ($siswas as $index => $siswa) {
-                $total = $siswa->hadir_count + $siswa->sakit_count + $siswa->izin_count + $siswa->dispen_count + $siswa->alpha_count;
-                $persen = $total > 0 ? ($siswa->hadir_count / $total) * 100 : null;
-                $perhatian = ($siswa->alpha_count >= 3 || ($total > 0 && $persen < 75)) ? 'Perhatian' : '-';
-                fputcsv($file, [
-                    $index + 1, $siswa->nisn, $siswa->user->name ?? '', $siswa->kelas->nama_kelas ?? '-',
-                    $periodeLabel, $rentangLabel ?? '-',
-                    $siswa->hadir_count, $siswa->sakit_count, $siswa->izin_count, $siswa->dispen_count, $siswa->alpha_count,
-                    $total, $total > 0 ? Laporan::desimal($persen, 1) : '-', $perhatian,
-                ], ';');
+        // Hari aktif = tanggal yang benar-benar ada presensinya, per bulan.
+        $hariAktif = [];
+        foreach ($detail as $d) {
+            foreach (array_keys($d['per_tanggal']) as $tgl) $hariAktif[$tgl] = true;
+        }
+        $bulan = [];
+        foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
+            $kunci = substr($tgl, 0, 7);
+            $bulan[$kunci]['label'] = \Carbon\Carbon::parse($tgl)->translatedFormat('F Y');
+            $bulan[$kunci]['tanggal'][] = $tgl;
+        }
+
+        $huruf = ['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'];
+        $rows = [];
+        foreach ($siswas as $i => $siswa) {
+            $status = [];
+            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) {
+                $status[$tgl] = $huruf[$st] ?? '-';
             }
-            fclose($file);
-        };
+            $rows[] = [
+                'no' => $i + 1,
+                'nisn' => (string) $siswa->nisn,
+                'nama' => $siswa->user->name ?? '-',
+                'status' => $status,
+                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'A' => $siswa->alpha_count],
+            ];
+        }
 
-        return response()->stream($callback, 200, Laporan::csvHeaders($filename));
+        $pdf = ExportPdfPresensi::buatPresensi(
+            'Rekap Presensi Kelas ' . $namaKelas,
+            'Periode: ' . $periodeLabel . ' | Guru: ' . auth()->user()->name,
+            $rows,
+            array_values($bulan)
+        );
+        $filename = 'rekap_presensi_' . str_replace(' ', '_', $namaKelas) . '.pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 
     public function rekapAbsensiSiswa(Request $request, $id)
     {
         $periode_id = $this->periodeFilter($request);
-        [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
-        $siswa = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id, $rentangMulai, $rentangSelesai) {
+        $siswa = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
             if ($periode_id) $q->where('periode_id', $periode_id);
-            Laporan::terapkanRentang($q, 'tanggal', $rentangMulai, $rentangSelesai);
             $q->orderBy('tanggal', 'desc');
         }])->findOrFail($id);
         $this->assertKelasAmpuan($siswa->kelas_id);
         $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
         $periodeLabel = Laporan::labelPeriode($periode_id);
+        $rentangLabel = null;
         $cetak = $request->boolean('cetak');
 
         return view('guru.rekap-absensi-detail', compact('siswa', 'daftar_periode', 'periode_id', 'periodeLabel', 'rentangLabel', 'cetak'));
@@ -1035,20 +1071,18 @@ class GuruController extends Controller
     public function exportRekapAbsensiSiswa(Request $request, $id)
     {
         $periode_id = $this->periodeFilter($request);
-        [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
         $periodeLabel = Laporan::labelPeriode($periode_id);
-        $siswa = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id, $rentangMulai, $rentangSelesai) {
+        $rentangLabel = null;
+        $siswa = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
             if ($periode_id) $q->where('periode_id', $periode_id);
-            Laporan::terapkanRentang($q, 'tanggal', $rentangMulai, $rentangSelesai);
             $q->orderBy('tanggal', 'asc');
         }])->findOrFail($id);
         $this->assertKelasAmpuan($siswa->kelas_id);
 
-        $filename = 'rekap_detail_presensi_' . str_replace(' ', '_', $siswa->user->name ?? $siswa->nisn)
-            . '_' . Laporan::slugPeriodeRentang($request, $periode_id) . '.csv';
-        $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Periode', 'Rentang', 'Tanggal', 'Hari', 'Status Kehadiran'];
+        $filename = 'rekap_detail_presensi_' . str_replace(' ', '_', $siswa->user->name ?? $siswa->nisn) . '.csv';
+        $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Periode', 'Tanggal', 'Hari', 'Status Kehadiran'];
 
-        $callback = function () use ($siswa, $columns, $periodeLabel, $rentangLabel) {
+        $callback = function () use ($siswa, $columns, $periodeLabel) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($file, $columns, ';');
@@ -1056,7 +1090,7 @@ class GuruController extends Controller
                 $tgl = \Carbon\Carbon::parse($absensi->tanggal);
                 fputcsv($file, [
                     $index + 1, $siswa->nisn, $siswa->user->name ?? '-', $siswa->kelas->nama_kelas ?? '-',
-                    $periodeLabel, $rentangLabel ?? '-',
+                    $periodeLabel,
                     $tgl->translatedFormat('d F Y'), $tgl->translatedFormat('l'), ucfirst($absensi->status),
                 ], ';');
             }

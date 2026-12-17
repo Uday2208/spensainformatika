@@ -5,7 +5,7 @@ namespace App\Support;
 /** Export daftar siswa PDF berkop sekolah, tanpa library tambahan. */
 class ExportPdfSiswa
 {
-    private const LOGO_KIRI =
+    protected const LOGO_KIRI =
         '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSEx'
         . 'IQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAGk'
         . 'AZsDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhBy'
@@ -748,7 +748,7 @@ class ExportPdfSiswa
         . 'H2FtMlxb3t9FLEwdHSRVZWByCCFyCDzmvub4W/tIfEqXwFpA1S4sNTuYo5IXvLuBjNMEkZFZyrKC21Rk4GTyeSTRRX0HDs5QryUXZW/VH5B4x4'
         . 'ajisqoVK8FKSqWTaTaTjK6TeydlfvZdj/9k=';
 
-    private const LOGO_KANAN =
+    protected const LOGO_KANAN =
         '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSEx'
         . 'IQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAGk'
         . 'AZwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhBy'
@@ -1214,7 +1214,7 @@ class ExportPdfSiswa
         return $pdf . "trailer\n<< /Size $count /Root 1 0 R >>\nstartxref\n$xref\n%%EOF";
     }
 
-    private static function halaman(string $namaKelas, array $rows, bool $kop): string
+    protected static function halaman(string $namaKelas, array $rows, bool $kop): string
     {
         $c = '';
         $y = 806;
@@ -1249,12 +1249,12 @@ class ExportPdfSiswa
         return $c;
     }
 
-    private static function teksTengah(string $t, float $y, float $size, bool $bold): string
+    protected static function teksTengah(string $t, float $y, float $size, bool $bold): string
     {
         return self::teks($t, 36, 559, $y, $size, $bold, true, false);
     }
 
-    private static function teks(string $t, float $x1, float $x2, float $y, float $size, bool $bold, bool $center, bool $white): string
+    protected static function teks(string $t, float $x1, float $x2, float $y, float $size, bool $bold, bool $center, bool $white): string
     {
         $t = self::potong($t, ($x2 - $x1 - 8) / ($size * 0.52));
         $w = strlen($t) * $size * 0.52;
@@ -1263,25 +1263,25 @@ class ExportPdfSiswa
         return "BT /" . ($bold ? 'F2' : 'F1') . " $size Tf $color $x $y Td (" . self::escape($t) . ") Tj ET\n";
     }
 
-    private static function potong(string $t, float $max): string
+    protected static function potong(string $t, float $max): string
     {
         return mb_strlen($t) > $max ? mb_substr($t, 0, max(1, (int) $max - 1)) . '…' : $t;
     }
 
-    private static function escape(string $t): string
+    protected static function escape(string $t): string
     {
         $t = mb_convert_encoding($t, 'Windows-1252', 'UTF-8');
         return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $t);
     }
 
-    private static function gambar(string $b64, int $w, int $h): string
+    protected static function gambar(string $b64, int $w, int $h): string
     {
         $jpg = base64_decode($b64);
         return "<< /Type /XObject /Subtype /Image /Width $w /Height $h /ColorSpace /DeviceRGB "
             . '/BitsPerComponent 8 /Filter /DCTDecode /Length ' . strlen($jpg) . " >>\nstream\n" . $jpg . "\nendstream";
     }
 
-    private static function stream(string $s): string
+    protected static function stream(string $s): string
     {
         $z = gzcompress($s);
         return '<< /Length ' . strlen($z) . " /Filter /FlateDecode >>\nstream\n" . $z . "\nendstream";
