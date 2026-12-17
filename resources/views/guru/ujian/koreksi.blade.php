@@ -43,43 +43,6 @@
     </div>
 </div>
 
-<!-- Tab Pemilih Rombel / Kelas -->
-@if(!empty($kelas_id) && isset($kelasList) && $kelasList->count() > 0)
-<div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4">
-    <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1 flex items-center gap-1 shrink-0">
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-            Pilih Kelas:
-        </span>
-        @foreach($kelasList as $k)
-        @php
-            $stat = $statsPerKelas->get($k->id);
-            $totalMhs = $stat ? $stat->total : 0;
-            $needGrade = $stat ? $stat->belum_dinilai : 0;
-            $isActive = (isset($kelas_id) && $kelas_id == $k->id);
-        @endphp
-        <a href="{{ route('guru.ujian.koreksi', $ujian->id) }}?kelas_id={{ $k->id }}" 
-           class="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 {{ $isActive ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-600/30' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-            <span>Kelas {{ $k->nama_kelas }}</span>
-            @if($totalMhs > 0)
-                @if($needGrade > 0)
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $isActive ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800' }}">
-                        {{ $needGrade }} perlu dinilai
-                    </span>
-                @else
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $isActive ? 'bg-blue-800 text-white' : 'bg-emerald-100 text-emerald-700' }}">
-                         Lengkap
-                    </span>
-                @endif
-            @else
-                <span class="text-[10px] font-normal opacity-70">(0 siswa)</span>
-            @endif
-        </a>
-        @endforeach
-    </div>
-</div>
-@endif
-
 @if(empty($kelas_id))
     <!-- TAMPILAN KOSONG / BELUM PILIH KELAS (Menghemat Beban Server & Browser) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-8 sm:p-12 text-center">
