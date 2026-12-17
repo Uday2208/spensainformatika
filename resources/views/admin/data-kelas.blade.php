@@ -124,4 +124,18 @@
     @endforelse
 </div>
 
+@if(!empty($kelasArsip) && $kelasArsip->count())
+<div class="mt-6 bg-white border border-slate-200 rounded-lg p-4">
+    <h3 class="font-semibold text-slate-800">Kelas Terarsip ({{ $kelasArsip->count() }})</h3>
+    @foreach($kelasArsip as $arsip)
+    <div class="flex items-center justify-between py-2 border-t border-slate-100">
+        <span class="text-sm">{{ $arsip->nama_kelas }}</span>
+        <form method="POST" action="{{ route('admin.kelas.restore', $arsip->id) }}">@csrf
+            <button class="text-sm font-medium text-emerald-700 hover:underline">Pulihkan</button>
+        </form>
+    </div>
+    @endforeach
+</div>
+@endif
+
 @endsection

@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use App\Support\Laporan;
 use App\Support\ExportPdfPresensi;
+use App\Support\Audit;
 
 class GuruController extends Controller
 {
@@ -70,6 +71,46 @@ class GuruController extends Controller
         return PeriodeAkademik::aktifId();
     }
 
+    /**
+     * Simpan presensi satu sumber (wali/mapel) tanpa menimpa sumber lain.
+     * Periode ditentukan dari tanggal, kelas/guru dicatat sebagai snapshot.
+     * Sebelum migrasi sumber dijalankan, berperilaku seperti lama.
+     */
+    protected function simpanPresensi(string $sumber, string $tanggal, array $absensi, ?int $kelasIdTetap = null): void
+    {
+        $kelasPerSiswa = $kelasIdTetap
+            ? []
+            : Siswa::whereIn('id', array_map('intval', array_keys($absensi)))->pluck('kelas_id', 'id')->all();
+        $periodeId = PeriodeAkademik::untukTanggal($tanggal);
+        $now = now();
+        $adaSumber = Absensi::kolomSumberAda();
+        $upsertData = [];
+        foreach ($absensi as $siswa_id => $status) {
+            $baris = [
+                'siswa_id' => (int) $siswa_id,
+                'tanggal' => $tanggal,
+                'status' => $status,
+                'periode_id' => $periodeId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            if ($adaSumber) {
+                $baris['sumber'] = $sumber;
+                $baris['kelas_id'] = $kelasIdTetap ?? ($kelasPerSiswa[(int) $siswa_id] ?? null);
+                $baris['guru_id'] = auth()->id();
+            }
+            $upsertData[] = $baris;
+        }
+        if (!$upsertData) return;
+        Absensi::upsert(
+            $upsertData,
+            $adaSumber ? ['siswa_id', 'tanggal', 'sumber'] : ['siswa_id', 'tanggal'],
+            $adaSumber
+                ? ['status', 'periode_id', 'kelas_id', 'guru_id', 'updated_at']
+                : ['status', 'periode_id', 'updated_at']
+        );
+    }
+
     public function dashboard()
     {
         $kelasGuru = $this->getKelasGuru();
@@ -79,7 +120,7 @@ class GuruController extends Controller
 
         $today = now()->toDateString();
         
-        $agregasiHariIni = Absensi::where('tanggal', $today)
+        $agregasiHariIni = Absensi::sumber(Absensi::SUMBER_MAPEL)->where('tanggal', $today)
             ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->selectRaw('count(*) as total, 
                          sum(case when status = "hadir" then 1 else 0 end) as hadir,
@@ -97,7 +138,7 @@ class GuruController extends Controller
         // Data grafik kehadiran 7 hari terakhir (dari DB nyata)
         $startDate = now()->subDays(6)->toDateString();
         
-        $agregasi7Hari = Absensi::whereBetween('tanggal', [$startDate, $today])
+        $agregasi7Hari = Absensi::sumber(Absensi::SUMBER_MAPEL)->whereBetween('tanggal', [$startDate, $today])
             ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->selectRaw('tanggal, count(*) as total, sum(case when status = "hadir" then 1 else 0 end) as hadir')
             ->groupBy('tanggal')
@@ -146,7 +187,7 @@ class GuruController extends Controller
             // Ambil siswa beserta data absensi untuk kelas dan tanggal yang dipilih
             $siswas = Siswa::where('kelas_id', $kelas_id)->with(['kelas', 'user'])->get();
             $siswaIds = $siswas->pluck('id');
-            $existingAbsensi = Absensi::where('tanggal', $tanggal)
+            $existingAbsensi = Absensi::sumber(Absensi::SUMBER_MAPEL)->where('tanggal', $tanggal)
                 ->whereIn('siswa_id', $siswaIds)
                 ->pluck('status', 'siswa_id'); // [siswa_id => status]
 
@@ -164,28 +205,7 @@ class GuruController extends Controller
             'absensi.*' => 'required|in:hadir,sakit,izin,alpha,dispen',
         ]);
         $this->assertSiswaAmpuan(array_keys($request->absensi));
-
-        $upsertData = [];
-        $now = now();
-        
-        foreach ($request->absensi as $siswa_id => $status) {
-            $upsertData[] = [
-                'siswa_id' => $siswa_id,
-                'tanggal' => $request->tanggal,
-                'status' => $status,
-                'periode_id' => PeriodeAkademik::aktifId(),
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
-
-        if (!empty($upsertData)) {
-            Absensi::upsert(
-                $upsertData,
-                ['siswa_id', 'tanggal'],
-                ['status', 'periode_id', 'updated_at']
-            );
-        }
+        $this->simpanPresensi(Absensi::SUMBER_MAPEL, $request->tanggal, $request->absensi);
 
         return back()->with('success', 'Absensi berhasil disimpan!');
     }
@@ -203,7 +223,7 @@ class GuruController extends Controller
         if ($kelas_id !== 'all') {
             $this->assertKelasAmpuan($kelas_id);
         }
-        $query = Absensi::where('tanggal', $tanggal)
+        $query = Absensi::sumber(Absensi::SUMBER_MAPEL)->where('tanggal', $tanggal)
             ->whereHas('siswa', function ($q) use ($kelas_id) {
                 // 'all' berarti semua kelas ampuan guru ini, bukan semua kelas sekolah.
                 $q->whereIn('kelas_id', $kelas_id === 'all' ? $this->kelasIdsGuru() : [(int) $kelas_id]);
@@ -211,6 +231,7 @@ class GuruController extends Controller
 
         $count = $query->count();
         $query->delete();
+        Audit::catat('hapus_presensi_mapel', 'absensis', null, "Menghapus $count presensi mapel tanggal $tanggal kelas $kelas_id");
 
         return back()->with('success', "Berhasil menghapus $count data kehadiran pada tanggal " . \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') . "!");
     }
@@ -457,6 +478,7 @@ class GuruController extends Controller
             );
         }
 
+        Audit::catat('simpan_nilai', 'nilais', null, 'Menyimpan nilai ' . count($request->input('nilai', [])) . ' siswa');
         return back()->with('success', 'Nilai berhasil disimpan!');
     }
 
@@ -544,6 +566,7 @@ class GuruController extends Controller
             'nilai_akhir' => round($nilai_akhir, 2),
         ]);
 
+        Audit::catat('ubah_nilai', 'nilais', $id, 'Memperbarui nilai');
         return back()->with('success', 'Nilai berhasil diperbarui!');
     }
 
@@ -552,6 +575,7 @@ class GuruController extends Controller
         $nilai = Nilai::findOrFail($id);
         $this->assertSiswaAmpuan([$nilai->siswa_id]);
         $nilai->delete();
+        Audit::catat('hapus_nilai', 'nilais', $id, 'Menghapus nilai');
         return back()->with('success', 'Data nilai berhasil dihapus!');
     }
 
@@ -593,6 +617,7 @@ class GuruController extends Controller
 
     public function exportNilai(Request $request)
     {
+        Audit::catat('export_nilai', null, null, 'Export oleh guru');
         $kelas_id = $request->kelas_id;
         if (!$kelas_id) {
             return back()->withErrors(['Pilih kelas terlebih dahulu untuk mengekspor nilai!']);
@@ -831,6 +856,7 @@ class GuruController extends Controller
 
     public function exportRekapJurnal(Request $request)
     {
+        Audit::catat('export_rekap_jurnal', null, null, 'Export oleh guru');
         $kelas_id = $request->kelas_id;
         if ($kelas_id) $this->assertKelasAmpuan($kelas_id);
         $periode_id = $this->periodeFilter($request);
@@ -928,6 +954,7 @@ class GuruController extends Controller
     protected function siswaKelasWali(WaliKelas $wali, ?int $periode_id)
     {
         return Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+                $q->sumber(Absensi::SUMBER_WALI);
                 if ($periode_id) $q->where('periode_id', $periode_id);
                 $q->orderBy('tanggal');
             }])
@@ -1002,7 +1029,7 @@ class GuruController extends Controller
     /**
      * Simpan presensi harian kelas wali. Hanya siswa kelas wali sendiri
      * (403 untuk guru bukan wali / siswa kelas lain). Upsert ke tabel
-     * absensis yang sama dengan presensi mapel, periode aktif, sehingga
+     * absensis sumber 'wali' terpisah dari presensi mapel, sehingga
      * langsung tampil di rekap wali, popup detail, dan export PDF.
      */
     public function storePresensiWaliKelas(Request $request)
@@ -1018,21 +1045,8 @@ class GuruController extends Controller
         if (array_diff($diminta, $siswaIdsKelas)) {
             abort(403, 'Presensi hanya untuk siswa kelas wali Anda.');
         }
-        $now = now();
-        $upsertData = [];
-        foreach ($request->absensi as $siswa_id => $status) {
-            $upsertData[] = [
-                'siswa_id' => (int) $siswa_id,
-                'tanggal' => $request->tanggal,
-                'status' => $status,
-                'periode_id' => PeriodeAkademik::aktifId(),
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
-        if (!empty($upsertData)) {
-            Absensi::upsert($upsertData, ['siswa_id', 'tanggal'], ['status', 'periode_id', 'updated_at']);
-        }
+        $upsertData = $request->absensi;
+        $this->simpanPresensi(Absensi::SUMBER_WALI, $request->tanggal, $request->absensi, (int) $wali->kelas_id);
         $label = \Carbon\Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
         return redirect('/app/wali-kelas?tanggal=' . $request->tanggal . '&bulan=' . substr($request->tanggal, 0, 7))
             ->with('success', 'Presensi kelas ' . ($wali->kelas->nama_kelas ?? '') . ' tanggal ' . $label . ' berhasil disimpan (' . count($upsertData) . ' siswa).');
@@ -1041,6 +1055,7 @@ class GuruController extends Controller
     /** Export PDF landscape berkop khusus kelas wali (format sama Rekap Presensi). */
     public function exportWaliKelas(Request $request)
     {
+        Audit::catat('export_presensi_wali', null, null, 'Export oleh guru');
         $wali = $this->waliAktifSaya();
         $periode_id = PeriodeAkademik::aktifId();
         $siswas = $this->siswaKelasWali($wali, $periode_id);
@@ -1095,6 +1110,7 @@ class GuruController extends Controller
         }
 
         $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+                $q->sumber(Absensi::SUMBER_MAPEL);
                 if ($periode_id) $q->where('periode_id', $periode_id);
                 $q->orderBy('tanggal');
             }])
@@ -1148,6 +1164,7 @@ class GuruController extends Controller
 
     public function exportRekapAbsensi(Request $request)
     {
+        Audit::catat('export_rekap_presensi', null, null, 'Export oleh guru');
         $kelas_id = $request->kelas_id;
         if ($kelas_id) $this->assertKelasAmpuan($kelas_id);
         $nama_siswa = $request->nama_siswa;
@@ -1155,6 +1172,7 @@ class GuruController extends Controller
         $periodeLabel = Laporan::labelPeriode($periode_id);
 
         $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+                $q->sumber(Absensi::SUMBER_MAPEL);
                 if ($periode_id) $q->where('periode_id', $periode_id);
                 $q->orderBy('tanggal');
             }])
@@ -1224,6 +1242,7 @@ class GuruController extends Controller
     {
         $periode_id = $this->periodeFilter($request);
         $siswa = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+            $q->sumber(Absensi::SUMBER_MAPEL);
             if ($periode_id) $q->where('periode_id', $periode_id);
             $q->orderBy('tanggal', 'desc');
         }])->findOrFail($id);
@@ -1238,10 +1257,12 @@ class GuruController extends Controller
 
     public function exportRekapAbsensiSiswa(Request $request, $id)
     {
+        Audit::catat('export_detail_presensi', null, null, 'Export oleh guru');
         $periode_id = $this->periodeFilter($request);
         $periodeLabel = Laporan::labelPeriode($periode_id);
         $rentangLabel = null;
         $siswa = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+            $q->sumber(Absensi::SUMBER_MAPEL);
             if ($periode_id) $q->where('periode_id', $periode_id);
             $q->orderBy('tanggal', 'asc');
         }])->findOrFail($id);
