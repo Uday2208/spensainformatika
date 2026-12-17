@@ -517,5 +517,42 @@
         reader.readAsDataURL(file);
     }
  </script>
+
+<script>
+// Tombol lihat/sembunyikan kata sandi untuk semua kolom password.
+(function () {
+    var mata = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var mataCoret = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+    function pasang(input) {
+        if (input.dataset.tombolMata) return;
+        input.dataset.tombolMata = '1';
+        var bungkus = document.createElement('span');
+        bungkus.style.cssText = 'position:relative;display:block;width:100%';
+        input.parentNode.insertBefore(bungkus, input);
+        bungkus.appendChild(input);
+        input.style.paddingRight = '2.75rem';
+        var tombol = document.createElement('button');
+        tombol.type = 'button';
+        tombol.innerHTML = mata;
+        tombol.title = 'Lihat kata sandi';
+        tombol.setAttribute('aria-label', 'Lihat kata sandi');
+        tombol.style.cssText = 'position:absolute;right:0.35rem;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border:0;background:transparent;color:#64748b;cursor:pointer;padding:0';
+        tombol.addEventListener('click', function () {
+            var terlihat = input.type === 'text';
+            input.type = terlihat ? 'password' : 'text';
+            tombol.innerHTML = terlihat ? mata : mataCoret;
+            tombol.title = terlihat ? 'Lihat kata sandi' : 'Sembunyikan kata sandi';
+            tombol.setAttribute('aria-label', tombol.title);
+            input.focus();
+        });
+        bungkus.appendChild(tombol);
+    }
+    function pindai() {
+        document.querySelectorAll('input[type="password"]').forEach(pasang);
+    }
+    pindai();
+    new MutationObserver(pindai).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
