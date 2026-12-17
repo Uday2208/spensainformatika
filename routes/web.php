@@ -47,8 +47,6 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::delete('/admin/data-kelas/{id}', [AdminController::class, 'destroyKelas'])->name('admin.kelas.destroy');
         Route::post('/admin/data-kelas/{id}/pulihkan', [AdminController::class, 'restoreKelas'])->name('admin.kelas.restore');
         Route::post('/admin/data-kelas/{id}/wali', [AdminController::class, 'updateWaliKelas'])->name('admin.kelas.wali');
-        Route::post('/admin/hari-libur', [AdminController::class, 'storeHariLibur'])->name('admin.hari-libur.store');
-        Route::delete('/admin/hari-libur/{id}', [AdminController::class, 'destroyHariLibur'])->name('admin.hari-libur.destroy');
 
         // Manajemen Siswa
         Route::get('/admin/data-siswa', [AdminController::class, 'dataSiswa'])->name('admin.siswa.index');

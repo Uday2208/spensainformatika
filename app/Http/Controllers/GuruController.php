@@ -20,7 +20,6 @@ use App\Models\HasilUjian;
 use App\Models\PeriodeAkademik;
 use App\Models\Bab;
 use App\Models\WaliKelas;
-use App\Models\HariLibur;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
@@ -964,10 +963,10 @@ class GuruController extends Controller
     }
 
     /**
-     * Menu Wali Kelas: kehadiran setiap hari sekolah (Senin-Jumat, di luar
-     * hari libur admin) pada bulan terpilih, ringkasan hari ini, total per
-     * siswa + popup. Data dari presensi yang sudah tercatat; hari tanpa
-     * presensi tampil "belum ada presensi", bukan dianggap hadir.
+     * Menu Wali Kelas. Logika hari aktif belajar: hari yang ada input
+     * presensi wali adalah hari aktif; hari tanpa input dianggap libur,
+     * tidak ditampilkan di rekap dan tidak dihitung. Tidak ada kalender
+     * hari libur dan tidak ada peringatan belum-input.
      */
     public function waliKelas(Request $request)
     {
@@ -975,18 +974,17 @@ class GuruController extends Controller
         $periode_id = PeriodeAkademik::aktifId();
         $bulan = preg_match('/^\d{4}-\d{2}$/', (string) $request->bulan) ? $request->bulan : now()->format('Y-m');
         $awal = \Carbon\Carbon::createFromFormat('Y-m-d', $bulan . '-01');
-        $libur = Schema::hasTable('hari_liburs')
-            ? HariLibur::whereBetween('tanggal', [$awal->toDateString(), $awal->copy()->endOfMonth()->toDateString()])
-                ->pluck('keterangan', 'tanggal')->mapWithKeys(fn ($v, $k) => [\Carbon\Carbon::parse($k)->format('Y-m-d') => $v])->all()
-            : [];
         $siswas = $this->siswaKelasWali($wali, $periode_id);
         $detailPresensi = $this->hitungPresensi($siswas, $periode_id);
 
+        // Hanya tanggal bulan terpilih yang ada input presensi wali.
+        $tanggalAktif = collect($detailPresensi)
+            ->flatMap(fn ($d) => array_keys($d['per_tanggal']))
+            ->filter(fn ($tgl) => str_starts_with($tgl, $bulan))
+            ->unique()->sort()->values();
         $perHari = [];
-        for ($d = $awal->copy(); $d->month === $awal->month; $d->addDay()) {
-            if ($d->isWeekend()) continue;
-            $tgl = $d->format('Y-m-d');
-            if (array_key_exists($tgl, $libur)) continue;
+        foreach ($tanggalAktif as $tgl) {
+            $d = \Carbon\Carbon::createFromFormat('Y-m-d', $tgl);
             $hitung = ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'dispen' => 0, 'alpha' => 0];
             $tidakHadir = [];
             foreach ($siswas as $s) {
@@ -998,7 +996,7 @@ class GuruController extends Controller
             }
             $perHari[] = ['tanggal' => $tgl, 'label' => $d->locale('id')->translatedFormat('l, d F Y'),
                 'hitung' => $hitung, 'tidak_hadir' => $tidakHadir,
-                'ada_presensi' => array_sum($hitung) > 0, 'hari_ini' => $tgl === now()->format('Y-m-d')];
+                'hari_ini' => $tgl === now()->format('Y-m-d')];
         }
         $hariIni = collect($perHari)->firstWhere('hari_ini', true);
         $bulanLabel = $awal->locale('id')->translatedFormat('F Y');
@@ -1006,7 +1004,7 @@ class GuruController extends Controller
         $bulanNext = $awal->copy()->addMonth()->format('Y-m');
 
         // Form input presensi harian: tanggal terpilih (default hari ini),
-        // status tersimpan per siswa, dan keterangan libur/weekend.
+        // status tersimpan per siswa pada tanggal terpilih.
         $tanggalPresensi = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->tanggal)
             ? $request->tanggal : now()->format('Y-m-d');
         $tglObj = \Carbon\Carbon::createFromFormat('Y-m-d', $tanggalPresensi);
@@ -1015,15 +1013,8 @@ class GuruController extends Controller
             $st = $detailPresensi[$s->id]['per_tanggal'][$tanggalPresensi] ?? null;
             if ($st) $statusTersimpan[$s->id] = $st;
         }
-        $keteranganLibur = null;
-        if ($tglObj->isWeekend()) {
-            $keteranganLibur = 'Hari ' . $tglObj->locale('id')->translatedFormat('l') . ' (akhir pekan)';
-        } elseif (Schema::hasTable('hari_liburs')) {
-            $liburTgl = HariLibur::where('tanggal', $tanggalPresensi)->first();
-            if ($liburTgl) $keteranganLibur = 'Hari libur' . ($liburTgl->keterangan ? ': ' . $liburTgl->keterangan : '');
-        }
         $tanggalLabel = $tglObj->locale('id')->translatedFormat('l, d F Y');
-        return view('guru.wali-kelas', compact('wali', 'siswas', 'detailPresensi', 'perHari', 'hariIni', 'bulan', 'bulanLabel', 'bulanPrev', 'bulanNext', 'tanggalPresensi', 'tanggalLabel', 'statusTersimpan', 'keteranganLibur'));
+        return view('guru.wali-kelas', compact('wali', 'siswas', 'detailPresensi', 'perHari', 'hariIni', 'bulan', 'bulanLabel', 'bulanPrev', 'bulanNext', 'tanggalPresensi', 'tanggalLabel', 'statusTersimpan'));
     }
 
     /**
@@ -1060,11 +1051,10 @@ class GuruController extends Controller
         $periode_id = PeriodeAkademik::aktifId();
         $siswas = $this->siswaKelasWali($wali, $periode_id);
         $detail = $this->hitungPresensi($siswas, $periode_id);
-        $libur = Schema::hasTable('hari_liburs')
-            ? HariLibur::pluck('tanggal')->map(fn ($t) => \Carbon\Carbon::parse($t)->format('Y-m-d'))->flip()->all() : [];
+        // Hari aktif belajar = tanggal unik yang ada input presensi wali.
         $hariAktif = [];
         foreach ($detail as $d) foreach (array_keys($d['per_tanggal']) as $tgl) {
-            if (!\Carbon\Carbon::parse($tgl)->isWeekend() && !isset($libur[$tgl])) $hariAktif[$tgl] = true;
+            $hariAktif[$tgl] = true;
         }
         $bulan = [];
         foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
