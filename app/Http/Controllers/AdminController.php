@@ -234,8 +234,12 @@ class AdminController extends Controller
             return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas'));
         }
 
+        // Urut alfabet A-Z berdasarkan nama siswa (users.name)
         $query = Siswa::with('user', 'kelas')
-            ->orderByRaw('CAST(' . \App\Models\Siswa::kolomNisn() . ' AS UNSIGNED) ASC');
+            ->join('users', 'users.id', '=', 'siswas.user_id')
+            ->select('siswas.*')
+            ->orderByRaw('LOWER(users.name) ASC')
+            ->orderBy('siswas.' . \App\Models\Siswa::kolomNisn());
         
         if ($kelas_id) {
             $query->where('kelas_id', $kelas_id);
@@ -486,7 +490,13 @@ class AdminController extends Controller
         if (!$kelas_id) return back()->withErrors(['Kelas harus dipilih untuk export!']);
 
         $kelas = Kelas::findOrFail($kelas_id);
-        $siswas = Siswa::where('kelas_id', $kelas_id)->with('user')->orderBy(\App\Models\Siswa::kolomNisn())->get();
+        // Urut alfabet A-Z berdasarkan nama siswa, sama seperti tabel Data Siswa
+        $siswas = Siswa::where('siswas.kelas_id', $kelas_id)->with('user')
+            ->join('users', 'users.id', '=', 'siswas.user_id')
+            ->select('siswas.*')
+            ->orderByRaw('LOWER(users.name) ASC')
+            ->orderBy('siswas.' . \App\Models\Siswa::kolomNisn())
+            ->get();
         $filename = 'daftar_siswa_' . str_replace(' ', '_', $kelas->nama_kelas) . '.pdf';
 
         return response(\App\Support\ExportPdfSiswa::buat($kelas->nama_kelas, $siswas), 200, [
