@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <title>{{ $app_settings['app_name'] ?? 'Sistem Akademik' }}</title>
+ <title>@yield('title', 'Dashboard') — {{ $app_settings['app_name'] ?? 'Sistem Akademik' }}</title>
  <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
         @if(str_starts_with($app_settings['app_logo'], 'data:image'))
@@ -48,7 +48,7 @@
          class="fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
  <!-- Sidebar -->
- <div :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
+ <div id="sidebar-utama" aria-label="Sidebar navigasi" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
          class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col sp-shadow">
         
  <!-- Sidebar Header -->
@@ -73,13 +73,13 @@
  </div>
  </a>
  <!-- Close button for mobile -->
- <button @click="sidebarOpen = false" class="lg:hidden p-2 rounded-md text-blue-200 hover:text-white hover:bg-white/10 transition-colors">
+ <button @click="sidebarOpen = false" aria-label="Tutup menu" class="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-md text-blue-200 hover:text-white hover:bg-white/10 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
  </button>
  </div>
 
  <!-- Sidebar Navigation -->
- <nav class="flex-1 overflow-y-auto overscroll-contain touch-pan-y py-4 px-3 space-y-6 sidebar-scroll pb-24">
+ <nav aria-label="Menu utama" class="flex-1 overflow-y-auto overscroll-contain touch-pan-y py-4 px-3 space-y-6 sidebar-scroll pb-24">
             
             @if(auth()->user()->role == 'admin')
  <!-- Menu Admin -->
@@ -281,7 +281,7 @@
  <!-- Header Atas Navbar -->
  <header class="h-[60px] bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 flex-shrink-0 shadow-sm z-30 relative">
  <div class="flex items-center gap-2 sm:gap-4 min-w-0">
- <button @click="sidebarOpen = true" class="p-2 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+ <button @click="sidebarOpen = true" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
  </button>
  <h1 class="text-base sm:text-lg font-bold text-slate-800 tracking-tight truncate min-w-0">@yield('page_title', 'Dashboard')</h1>
@@ -294,7 +294,7 @@
                 
  <!-- Dropdown Profile User di Navbar (Pojok Kanan Atas) -->
  <div x-data="{ userMenuOpen: false }" class="relative">
- <button @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false" class="flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+ <button @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false" aria-label="Menu akun" aria-haspopup="true" :aria-expanded="userMenuOpen" class="flex min-h-[44px] items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20">
  <img src="{{ Auth::user()->avatar_url }}" class="w-9 h-9 rounded-full object-cover border-2 border-[#c07a12] shadow-sm" alt="{{ Auth::user()->name }}">
  <span class="hidden md:inline-block font-semibold text-slate-700 text-sm truncate max-w-[180px]">{{ Auth::user()->name }}</span>
  <svg class="w-4 h-4 text-slate-500 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -367,7 +367,7 @@
  <!-- Avatar Upload Modal -->
  <div x-cloak x-show="avatarModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden p-4">
  <!-- Backdrop -->
- <div x-show="avatarModalOpen" 
+ <div x-show="avatarModalOpen" role="dialog" aria-modal="true" aria-label="Foto profil" 
              x-transition:enter="ease-out duration-300"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"

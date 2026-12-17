@@ -12,6 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::connection()->getDriverName() !== 'mysql') return; // LONGTEXT khusus MySQL; SQLite untuk test
         if (Schema::hasTable('tugas') && Schema::hasColumn('tugas', 'file_tugas')) {
             try {
                 DB::statement('ALTER TABLE tugas MODIFY file_tugas LONGTEXT NULL');
@@ -28,6 +29,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::connection()->getDriverName() !== 'mysql') return;
         if (Schema::hasTable('tugas') && Schema::hasColumn('tugas', 'file_tugas')) {
             try {
                 DB::statement('ALTER TABLE tugas MODIFY file_tugas VARCHAR(255) NULL');

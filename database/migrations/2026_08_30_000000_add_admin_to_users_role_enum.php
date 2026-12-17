@@ -14,7 +14,9 @@ return new class extends Migration
     public function up(): void
     {
         // Ubah enum role untuk menambahkan 'admin'
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'guru', 'siswa') DEFAULT 'siswa'");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'guru', 'siswa') DEFAULT 'siswa'");
+        }
     }
 
     /**
@@ -24,6 +26,8 @@ return new class extends Migration
     {
         // Hapus semua user admin terlebih dahulu agar ENUM bisa di-revert
         DB::table('users')->where('role', 'admin')->delete();
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('guru', 'siswa') DEFAULT 'siswa'");
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('guru', 'siswa') DEFAULT 'siswa'");
+        }
     }
 };

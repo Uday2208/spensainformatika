@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
  public function up(): void {
+  if (DB::connection()->getDriverName() !== 'mysql') return; // indeks information_schema khusus MySQL
   $indexes=[
    'absensis'=>['idx_abs_periode_tanggal'=>['periode_id','tanggal','status'],'idx_abs_tanggal_status'=>['tanggal','status']],
    'nilais'=>['idx_nilai_periode_bab'=>['periode_id','bab_id','siswa_id'],'idx_nilai_created'=>['created_at']],

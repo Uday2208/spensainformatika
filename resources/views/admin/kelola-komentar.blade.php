@@ -48,8 +48,8 @@
         <form action="{{ route('admin.setting-komentar') }}" method="POST" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Maks. Komentar di Homepage</label>
-                <input type="number" name="komentar_homepage_limit" value="{{ $limit }}" min="1" max="500" class="input-compact w-full bg-slate-50 min-h-[44px]" required>
+                <label for="komentar_homepage_limit" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Maks. Komentar di Homepage</label>
+                <input id="komentar_homepage_limit" type="number" name="komentar_homepage_limit" value="{{ $limit }}" min="1" max="500" class="input-compact w-full bg-slate-50 min-h-[44px]" required>
                 <p class="text-[11px] text-slate-400 mt-1">Berapa banyak komentar terbaru yang ditampilkan pada slider halaman depan.</p>
             </div>
             <div class="pt-1">
@@ -65,7 +65,7 @@
         </h4>
         <ul class="text-xs text-slate-600 space-y-2.5 list-disc ml-5 leading-relaxed">
             <li>Siswa hanya dapat mengirimkan satu komentar/testimoni setiap 7 hari sekali untuk mencegah spam.</li>
-            <li>Semua komentar yang dikirimkan siswa akan otomatis terbit di halaman depan, kecuali jika Admin menghapusnya di sini.</li>
+            <li>Komentar baru menunggu persetujuan admin. Hanya komentar berstatus Disetujui yang tampil di halaman depan.</li>
             <li>Jika terdapat kata-kata yang tidak pantas, klik tombol ikon tempat sampah merah pada baris komentar untuk menghapusnya secara permanen.</li>
         </ul>
     </div>
@@ -87,6 +87,7 @@
                     <th class="py-3 px-4 w-12 text-center">No</th>
                     <th class="py-3 px-4 w-52">Siswa</th>
                     <th class="py-3 px-4">Isi Komentar / Pesan</th>
+                    <th class="py-3 px-4 w-28">Status</th>
                     <th class="py-3 px-4 w-36">Tanggal</th>
                     <th class="py-3 px-4 w-24 text-center">Aksi</th>
                 </tr>
@@ -104,10 +105,21 @@
                     <td class="py-3 px-4 text-slate-700 italic">
                         "{{ $komentar->isi_komentar }}"
                     </td>
+                    <td class="py-3 px-4">
+                        @php $st = $komentar->status ?? 'disetujui'; @endphp
+                        <span class="px-2 py-1 rounded-full text-[11px] font-bold {{ $st === 'disetujui' ? 'bg-emerald-50 text-emerald-700' : ($st === 'ditolak' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ ucfirst($st) }}</span>
+                    </td>
                     <td class="py-3 px-4 text-slate-500 text-xs">
                         {{ \Carbon\Carbon::parse($komentar->created_at)->translatedFormat('d M Y, H:i') }}
                     </td>
                     <td class="py-3 px-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                        @if(($komentar->status ?? 'disetujui') !== 'disetujui')
+                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'disetujui']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-emerald-600 text-white rounded-lg text-[11px] font-bold" aria-label="Setujui komentar">Setujui</button></form>
+                        @endif
+                        @if(($komentar->status ?? 'disetujui') !== 'ditolak')
+                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'ditolak']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-white border border-red-300 text-red-700 rounded-lg text-[11px] font-bold" aria-label="Tolak komentar">Tolak</button></form>
+                        @endif
                         <form action="{{ url('/app/admin/komentar/' . $komentar->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus komentar ini secara permanen?');">
                             @csrf
                             @method('DELETE')
@@ -115,11 +127,12 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </button>
                         </form>
+                        </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="p-12 text-center text-slate-400 italic">Belum ada komentar dari siswa.</td>
+                    <td colspan="6" class="p-12 text-center text-slate-400 italic">Belum ada komentar dari siswa.</td>
                 </tr>
                 @endforelse
             </tbody>

@@ -245,13 +245,17 @@ class SiswaController extends Controller
             }
         }
 
-        Komentar::create([
+        $data = [
             'siswa_id' => $siswa->id,
             'isi_komentar' => $request->isi_komentar,
             'is_anonim' => $request->has('is_anonim') ? true : false,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('komentars', 'status')) {
+            $data['status'] = 'menunggu';
+        }
+        Komentar::create($data);
 
-        return back()->with('success', 'Komentar berhasil dikirim dan akan tampil di halaman utama!');
+        return back()->with('success', 'Komentar berhasil dikirim dan menunggu persetujuan admin sebelum tampil di halaman utama.');
     }
 
     /**

@@ -55,7 +55,7 @@
         "APP_SERVICES_CACHE": "/tmp/bootstrap/cache/services.php",
         "VIEW_COMPILED_PATH": "/tmp/storage/framework/views",
         "DB_CONNECTION": "mysql",
-        "CACHE_STORE": "array",
+        "CACHE_STORE": "database",
         "SESSION_DRIVER": "database",
         "SESSION_LIFETIME": "120",
         "SESSION_EXPIRE_ON_CLOSE": "false",

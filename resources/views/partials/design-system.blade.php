@@ -291,4 +291,7 @@
     .sp-sidebar nav a { display: flex; width: 100%; align-items: center; }
     table td { padding-top: .5rem; padding-bottom: .5rem; }
     .sp-stat p { line-height: 1.3; }
+    /* Aksesibilitas: slate-400 bawaan kontrasnya 2,56:1, gagal WCAG AA */
+    .text-slate-400 { color: #5d6b7a !important; }
+    .text-slate-300 { color: #64748b !important; }
 </style>
