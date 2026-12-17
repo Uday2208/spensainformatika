@@ -169,6 +169,38 @@
         table th, table td { padding-left: .65rem; padding-right: .65rem; }
     }
 
+    /* --- Kolom aksi tabel: lengket kanan, selalu terlihat tanpa geser --- */
+    div.overflow-x-auto > table th.sp-aksi,
+    div.overflow-x-auto > table td.sp-aksi {
+        position: sticky; right: 0; z-index: 4;
+        width: 1%; white-space: nowrap;
+        background: #fff;
+        box-shadow: -6px 0 8px -6px rgba(23,58,99,.35);
+        border-left: 1px solid #e2e8f0;
+    }
+    div.overflow-x-auto > table thead th.sp-aksi { z-index: 6; background: var(--sp-paper); }
+    div.overflow-x-auto > table tbody tr:hover td.sp-aksi { background: #f8fafc; }
+    td.sp-aksi form { margin: 0; }
+    .sp-btn-aksi {
+        display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+        min-height: 44px; min-width: 44px; padding: .5rem .7rem;
+        border: 1.5px solid; border-radius: 8px;
+        font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap;
+        cursor: pointer; transition: background-color .15s ease, color .15s ease;
+    }
+    .sp-btn-aksi svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .sp-btn-aksi-reset { color: #92400e; background: #fffbeb; border-color: #fcd34d; }
+    .sp-btn-aksi-reset:hover { color: #78350f; background: #fef3c7; }
+    .sp-btn-aksi-ubah { color: #1e40af; background: #eff6ff; border-color: #93c5fd; }
+    .sp-btn-aksi-ubah:hover { color: #1e3a8a; background: #dbeafe; }
+    .sp-btn-aksi-hapus { color: #b91c1c; background: #fef2f2; border-color: #fca5a5; }
+    .sp-btn-aksi-hapus:hover { color: #991b1b; background: #fee2e2; }
+    @media (max-width: 767px) {
+        .sp-btn-aksi { padding: .5rem .45rem; font-size: 11px; gap: .25rem; }
+        div.overflow-x-auto > table td.sp-aksi,
+        div.overflow-x-auto > table th.sp-aksi { padding-left: .5rem; padding-right: .5rem; }
+    }
+
     /* --- Modal/dialog: tidak pernah melebihi layar --- */
     .fixed.inset-0 > [class*="max-w-"] {
         max-width: min(100%, calc(100vw - 1.5rem));
