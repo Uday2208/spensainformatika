@@ -131,7 +131,13 @@ class ExportPdfPresensi extends ExportPdfSiswa
         foreach ($setBulan as $b) {
             $n = count($b['tanggal'] ?? []);
             if (!$n) continue;
-            $label = strtoupper($b['label'] ?? '');
+            // Nama bulan selalu Bahasa Indonesia, apa pun locale pemanggil.
+            $label = strtr(strtoupper($b['label'] ?? ''), [
+                'JANUARY' => 'JANUARI', 'FEBRUARY' => 'FEBRUARI', 'MARCH' => 'MARET',
+                'APRIL' => 'APRIL', 'MAY' => 'MEI', 'JUNE' => 'JUNI', 'JULY' => 'JULI',
+                'AUGUST' => 'AGUSTUS', 'SEPTEMBER' => 'SEPTEMBER', 'OCTOBER' => 'OKTOBER',
+                'NOVEMBER' => 'NOVEMBER', 'DECEMBER' => 'DESEMBER',
+            ]);
             $c .= self::teks($label, $xi, $xi + $wTgl * $n, $y - $h1 - 11, $wTgl * $n >= 70 ? 8.5 : 7, true, true, true);
             $xi += $wTgl * $n;
         }
@@ -170,12 +176,22 @@ class ExportPdfPresensi extends ExportPdfSiswa
             foreach ($vals as $i => $val) {
                 $isRekap = $i >= count($vals) - 4;
                 $isTanggal = $i >= 3 && !$isRekap;
+                if ($isTanggal && $val === 'H') {
+                    // Hadir = centang, digambar garis vektor (√ tidak ada di Helvetica WinAnsi).
+                    $cx = ($x[$i] + $x[$i + 1]) / 2;
+                    $c .= "1.1 w " . ($cx - 3) . " " . ($y - 7.5) . " m " . ($cx - 1) . " " . ($y - 10)
+                        . " l " . ($cx + 3.5) . " " . ($y - 3.5) . " l S 0.5 w\n";
+                    continue;
+                }
                 $c .= self::teks($val, $x[$i], $x[$i + 1], $y - 10, $isTanggal ? $fontTgl + 0.5 : 8, $isRekap, $i !== 2, false);
             }
             $y -= $h;
         }
-        $c .= self::teks('H = Hadir, S = Sakit, I = Izin, D = Dispen, A = Alpha, - = tidak ada presensi pada hari itu.',
-            self::MARGIN, $kanan, $y - 14, 8, false, false, false);
+        $lx = self::MARGIN;
+        $c .= "1.1 w " . ($lx + 1) . " " . ($y - 11.5) . " m " . ($lx + 3) . " " . ($y - 14)
+            . " l " . ($lx + 7.5) . " " . ($y - 7.5) . " l S 0.5 w\n";
+        $c .= self::teks('= Hadir, S = Sakit, I = Izin, D = Dispen, A = Alpha, - = tidak ada presensi pada hari itu.',
+            $lx + 11, $kanan, $y - 14, 8, false, false, false);
         return $c;
     }
 
