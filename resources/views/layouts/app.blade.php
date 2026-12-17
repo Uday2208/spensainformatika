@@ -198,6 +198,17 @@
  </div>
  </div>
 
+ @php $waliSaya = \App\Models\WaliKelas::aktifUntuk((int) auth()->id()); @endphp
+ @if($waliSaya)
+ <div>
+ <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Wali Kelas {{ $waliSaya->kelas->nama_kelas ?? '' }}</p>
+ <a href="{{ url('/app/wali-kelas') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/wali-kelas*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#e0a83c] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/></svg>
+                        Kehadiran Kelas Saya
+ </a>
+ </div>
+ @endif
+
  <!-- Laporan -->
  <div>
  <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Laporan Akademik</p>

@@ -44,6 +44,9 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/admin/data-kelas', [AdminController::class, 'dataKelas'])->name('admin.kelas.index');
         Route::post('/admin/data-kelas', [AdminController::class, 'storeKelas'])->name('admin.kelas.store');
         Route::delete('/admin/data-kelas/{id}', [AdminController::class, 'destroyKelas'])->name('admin.kelas.destroy');
+        Route::post('/admin/data-kelas/{id}/wali', [AdminController::class, 'updateWaliKelas'])->name('admin.kelas.wali');
+        Route::post('/admin/hari-libur', [AdminController::class, 'storeHariLibur'])->name('admin.hari-libur.store');
+        Route::delete('/admin/hari-libur/{id}', [AdminController::class, 'destroyHariLibur'])->name('admin.hari-libur.destroy');
 
         // Manajemen Siswa
         Route::get('/admin/data-siswa', [AdminController::class, 'dataSiswa'])->name('admin.siswa.index');
@@ -99,6 +102,8 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::put('/nilai/{id}', [GuruController::class, 'updateNilai']);
         Route::delete('/nilai/{id}', [GuruController::class, 'destroyNilai']);
         Route::delete('/nilai-by-bab', [GuruController::class, 'destroyNilaiByBab'])->name('guru.nilai.destroy-by-bab');
+        Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
+        Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');
         Route::get('/rekap-absensi', [GuruController::class, 'rekapAbsensi']);
         Route::get('/rekap-absensi/export', [GuruController::class, 'exportRekapAbsensi']);
         Route::get('/rekap-absensi/siswa/{id}', [GuruController::class, 'rekapAbsensiSiswa']);

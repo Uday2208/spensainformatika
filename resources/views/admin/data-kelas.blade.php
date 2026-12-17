@@ -58,6 +58,7 @@
                         <tr>
                             <th class="w-10 text-center">ID</th>
                             <th>Nama Kelas</th>
+                            <th>Wali Kelas (menu Wali Kelas guru)</th>
                             <th class="w-24 text-center">Hapus</th>
                         </tr>
                     </thead>
@@ -65,7 +66,24 @@
                         @foreach($kelas as $k)
                         <tr class="hover:bg-slate-50">
                             <td class="text-center text-slate-500 font-mono">{{ $k->id }}</td>
-                            <td class="font-bold text-slate-800">{{ $k->nama_kelas }}</td>
+                            <td class="font-bold text-slate-800">{{ $k->nama_kelas }}<div class="text-xs font-normal text-slate-500">{{ $k->siswas_count }} siswa</div></td>
+                            <td>
+                                @if($waliTabelAda)
+                                <form action="{{ url('/app/admin/data-kelas', $k->id) }}/wali" method="POST" class="flex flex-wrap items-center gap-2">
+                                    @csrf
+                                    <select name="guru_id" class="input-compact bg-slate-50 min-h-[44px]" aria-label="Wali kelas {{ $k->nama_kelas }}">
+                                        <option value="">— Nonaktif / belum ada wali —</option>
+                                        @foreach($gurus as $g)
+                                        <option value="{{ $g->id }}" @selected(($waliAktif[$k->id]->guru_id ?? null) == $g->id)>{{ $g->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3">Aktifkan</button>
+                                    @if(isset($waliAktif[$k->id]))<span class="text-xs font-semibold text-green-700">Aktif: {{ $waliAktif[$k->id]->guru->name ?? '-' }}</span>@endif
+                                </form>
+                                @else
+                                <span class="text-xs text-amber-700">Jalankan Pembaruan Database di Pengaturan dulu.</span>
+                                @endif
+                            </td>
                             <td class="text-center">
                                 <form action="{{ url('/app/admin/data-kelas', $k->id) }}" method="POST" onsubmit="return confirm('Menghapus kelas akan menghapus seluruh data siswa di dalamnya beserta nilai dan absensi mereka! Yakin?');">
                                     @csrf
@@ -83,6 +101,27 @@
             @endif
         </div>
     </div>
+</div>
+
+<!-- Hari libur selain Sabtu-Minggu -->
+<div class="bg-white rounded border border-slate-200 shadow-sm p-4 mt-4">
+    <h3 class="font-bold text-slate-700 text-sm mb-1">Hari Libur Sekolah</h3>
+    <p class="text-xs text-slate-500 mb-3">Sabtu dan Minggu otomatis libur. Tambahkan libur nasional/cuti bersama di sini agar tanggalnya tidak tampil di kehadiran Wali Kelas.</p>
+    <form action="{{ url('/app/admin/hari-libur') }}" method="POST" class="flex flex-wrap gap-2 mb-3">
+        @csrf
+        <input type="date" name="tanggal" required class="input-compact bg-slate-50 min-h-[44px]" aria-label="Tanggal libur">
+        <input type="text" name="keterangan" maxlength="150" placeholder="Keterangan, mis. Libur Natal" class="input-compact bg-slate-50 min-h-[44px] flex-1 min-w-[180px]">
+        <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3">Tambah Libur</button>
+    </form>
+    @forelse($hariLibur as $libur)
+    <div class="flex items-center justify-between border-t border-slate-100 py-2 text-sm">
+        <span>{{ \Carbon\Carbon::parse($libur->tanggal)->locale('id')->translatedFormat('l, d F Y') }}@if($libur->keterangan) — {{ $libur->keterangan }}@endif</span>
+        <form action="{{ url('/app/admin/hari-libur', $libur->id) }}" method="POST" onsubmit="return confirm('Hapus hari libur ini?')">@csrf @method('DELETE')
+            <button type="submit" class="text-red-600 text-xs font-semibold min-h-[44px] px-2">Hapus</button></form>
+    </div>
+    @empty
+    <p class="text-xs text-slate-500">Belum ada hari libur tambahan.</p>
+    @endforelse
 </div>
 
 @endsection
