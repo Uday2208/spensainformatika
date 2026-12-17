@@ -40,7 +40,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"
      x-data="{ 
-         allSiswas: {{ json_encode($siswas->map(fn($s) => ['id' => $s->id, 'name' => $s->user->name ?? 'Tanpa Nama', 'kelas_id' => $s->kelas_id, 'nama_kelas' => $s->kelas->nama_kelas ?? '-', 'nis' => $s->nis])->values()) }},
+         allSiswas: {{ json_encode($siswas->map(fn($s) => ['id' => $s->id, 'name' => $s->user->name ?? 'Tanpa Nama', 'kelas_id' => $s->kelas_id, 'nama_kelas' => $s->kelas->nama_kelas ?? '-', 'nisn' => $s->nisn])->values()) }},
          activeFilterKelasId: '',
          selectedSiswas: [],
          
@@ -62,7 +62,7 @@
                      id: siswa.id,
                      name: siswa.name,
                      nama_kelas: siswa.nama_kelas,
-                     nis: siswa.nis
+                     nisn: siswa.nisn
                  });
              }
          },
@@ -79,7 +79,7 @@
                          id: siswa.id,
                          name: siswa.name,
                          nama_kelas: siswa.nama_kelas,
-                         nis: siswa.nis
+                         nisn: siswa.nisn
                      });
                  }
              });
@@ -149,7 +149,7 @@
                                            @change="toggleSiswa(siswa)" 
                                            class="rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5">
                                     <span class="font-medium text-slate-700" x-text="siswa.name"></span>
-                                    <span class="text-[10px] text-slate-400 ml-auto" x-text="siswa.nis ? 'NIS: ' + siswa.nis : ''"></span>
+                                    <span class="text-[10px] text-slate-400 ml-auto" x-text="siswa.nisn ? 'NISN: ' + siswa.nisn : ''"></span>
                                 </label>
                             </template>
                             <div x-show="currentFilteredSiswas.length === 0" class="p-3 text-center text-slate-400 italic text-xs">

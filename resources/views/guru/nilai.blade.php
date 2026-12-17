@@ -189,7 +189,7 @@
                 <thead>
                     <tr>
                         <th class="w-10 text-center">No</th>
-                        <th>Nomor Induk</th>
+                        <th>NISN</th>
                         <th>Nama Siswa</th>
                         <th>Kelas</th>
                         <th class="w-24 text-center bg-blue-50/50 text-blue-900 font-bold" x-show="useHarian">Harian</th>
@@ -204,7 +204,7 @@
                     @forelse($siswas as $index => $siswa)
                     <tr class="hover:bg-slate-50 siswa-row" data-kelas="{{ $siswa->kelas_id }}" data-siswa="{{ $siswa->id }}" x-data="{ harian: {{ $siswa->rata_harian ?? 80 }}, tugas: 0, quiz: 0, proyek: 0, ulangan: 0 }">
                         <td class="text-center text-slate-500">{{ $index + 1 }}</td>
-                        <td class="font-mono text-slate-600">{{ $siswa->nis }}</td>
+                        <td class="font-mono text-slate-600">{{ $siswa->nisn }}</td>
                         <td class="font-medium text-slate-800">{{ $siswa->user->name ?? '-' }}</td>
                         <td class="text-slate-600">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                         <td class="p-1" x-show="useHarian">
@@ -389,7 +389,7 @@
                 <thead>
                     <tr>
                         <th class="w-10 text-center">No</th>
-                        <th>Nomor Induk</th>
+                        <th>NISN</th>
                         <th>Nama Siswa</th>
                         <th>Kelas</th>
                         <th class="text-center">Total Bab</th>
@@ -406,7 +406,7 @@
                         @endphp
                         <tr class="hover:bg-slate-50 rekap-row" data-kelas="{{ $siswa->kelas_id }}">
                             <td class="text-center text-slate-500">{{ $index + 1 }}</td>
-                            <td class="font-mono text-slate-600">{{ $siswa->nis }}</td>
+                            <td class="font-mono text-slate-600">{{ $siswa->nisn }}</td>
                             <td class="font-medium text-slate-800">{{ $siswa->user->name ?? '-' }}</td>
                             <td class="text-slate-600">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                             <td class="text-center font-medium">{{ $total_bab }}</td>

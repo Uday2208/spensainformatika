@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Siswa extends Model
 {
@@ -12,8 +13,33 @@ class Siswa extends Model
     protected $fillable = [
         'user_id',
         'kelas_id',
+        'nisn',
         'nis',
     ];
+
+    /** Nama kolom NISN di database; 'nis' hanya sebelum migrasi NIS->NISN dijalankan admin. */
+    public static function kolomNisn(): string
+    {
+        static $kolom = null;
+        if ($kolom === null) {
+            try {
+                $kolom = Schema::hasColumn('siswas', 'nisn') ? 'nisn' : 'nis';
+            } catch (\Throwable $e) {
+                $kolom = 'nisn';
+            }
+        }
+        return $kolom;
+    }
+
+    public function getNisnAttribute($value)
+    {
+        return $value ?? ($this->attributes['nis'] ?? null);
+    }
+
+    public function setNisnAttribute($value)
+    {
+        $this->attributes[self::kolomNisn()] = $value;
+    }
 
     public function user()
     {

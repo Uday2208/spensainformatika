@@ -44,9 +44,9 @@
                 <span class="text-sm font-black text-slate-800 block mt-0.5">{{ $user->name }}</span>
             </div>
             <div>
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Kelas & NIS</span>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Kelas & NISN</span>
                 <span class="text-sm font-bold text-slate-700 block mt-0.5">
-                    Kelas {{ $siswa->kelas->nama_kelas ?? '-' }} | NIS: {{ $siswa->nis ?? '-' }}
+                    Kelas {{ $siswa->kelas->nama_kelas ?? '-' }} | NISN: {{ $siswa->nisn ?? '-' }}
                 </span>
             </div>
         </div>
@@ -70,7 +70,7 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Login</label>
             <input type="text" id="siswaUsernameInput" name="username" value="{{ old('username', $user->username) }}" data-username-awal="{{ $user->username }}" required placeholder="buat username tanpa spasi" autocomplete="username" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
             <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-1.5">
-                <strong>Peringatan:</strong> bila username diganti, login berikutnya wajib memakai username baru. Catat username baru agar tidak terkunci dari akun dan ujian. Username standar adalah NIS dan dibuat tanpa spasi.
+                <strong>Peringatan:</strong> bila username diganti, login berikutnya wajib memakai username baru. Catat username baru agar tidak terkunci dari akun dan ujian. Username standar adalah NISN dan dibuat tanpa spasi.
             </p>
         </div>
         

@@ -62,7 +62,7 @@ class LaporanTest extends TestCase
         $bulanLalu = now()->subMonths(2)->format('Y-m');
 
         $this->actingAs($this->guru)->get("/app/rekap-nilai?kelas_id={$kelasId}&bulan={$bulanIni}")
-            ->assertOk()->assertSee('75,5')->assertSee('Nomor Induk')->assertDontSee('Nomer');
+            ->assertOk()->assertSee('75,5')->assertSee('NISN')->assertDontSee('Nomer');
         $this->actingAs($this->guru)->get("/app/rekap-nilai?kelas_id={$kelasId}&bulan={$bulanLalu}")
             ->assertOk()->assertDontSee('75,5');
         $this->actingAs($this->guru)->get("/app/rekap-nilai?kelas_id={$kelasId}&cetak=1")
@@ -72,7 +72,7 @@ class LaporanTest extends TestCase
         $res->assertOk();
         $this->assertStringContainsString(str_replace('/', '-', $this->periode->tahun_ajaran), $res->headers->get('Content-Disposition'));
         $csv = $this->csv($res);
-        foreach (['Nomor Induk', 'Periode', 'KKM', 'Bab 1 - Tugas', 'Bab 1 - Ulangan', 'Bab 1 - Nilai Akhir', '75,50'] as $teks) {
+        foreach (['NISN', 'Periode', 'KKM', 'Bab 1 - Tugas', 'Bab 1 - Ulangan', 'Bab 1 - Nilai Akhir', '75,50'] as $teks) {
             $this->assertStringContainsString($teks, $csv);
         }
     }
@@ -89,7 +89,7 @@ class LaporanTest extends TestCase
 
         $csv = $this->csv($this->actingAs($this->guru)
             ->get("/app/rekap-absensi/export?kelas_id={$kelasId}&bulan=2026-12")->assertOk());
-        foreach (['Nomor Induk', 'Kelas', 'Total Pertemuan', '% Kehadiran', '100,0'] as $teks) {
+        foreach (['NISN', 'Kelas', 'Total Pertemuan', '% Kehadiran', '100,0'] as $teks) {
             $this->assertStringContainsString($teks, $csv);
         }
 
@@ -118,11 +118,11 @@ class LaporanTest extends TestCase
             'nilai_pg' => 80, 'nilai_essay' => 70, 'nilai_akhir' => 76.5, 'status' => 'dinilai',
         ]);
         $user2 = User::create(['name' => 'Siswa Kedua', 'username' => 'siswa2', 'password' => Hash::make('password'), 'role' => 'siswa']);
-        Siswa::create(['user_id' => $user2->id, 'kelas_id' => $this->siswa->kelas_id, 'nis' => '2002']);
+        Siswa::create(['user_id' => $user2->id, 'kelas_id' => $this->siswa->kelas_id, 'nisn' => '2002']);
 
         $csv = $this->csv($this->actingAs($this->guru)
             ->get("/app/hasil-ujian/{$ujian->id}/export?kelas_id={$this->siswa->kelas_id}")->assertOk());
-        foreach (['Nomor Induk', 'Nilai PG', '76,50', 'Siswa Kedua', 'BELUM MENGERJAKAN'] as $teks) {
+        foreach (['NISN', 'Nilai PG', '76,50', 'Siswa Kedua', 'BELUM MENGERJAKAN'] as $teks) {
             $this->assertStringContainsString($teks, $csv);
         }
     }
@@ -135,7 +135,7 @@ class LaporanTest extends TestCase
 
         $csv = $this->csv($this->actingAs($this->admin)
             ->get("/app/admin/export-siswa?kelas_id={$this->siswa->kelas_id}")->assertOk());
-        foreach (['Nomor Induk', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'] as $teks) {
+        foreach (['NISN', 'Username', 'Email', 'Kelas', 'Tingkat', 'Terdaftar'] as $teks) {
             $this->assertStringContainsString($teks, $csv);
         }
     }

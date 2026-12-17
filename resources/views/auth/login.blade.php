@@ -19,7 +19,7 @@
 
  <div class="rounded-md shadow-sm -space-y-px">
  <div>
- <label for="username" class="block text-sm font-bold text-[#10294a] mb-1.5">Username / Nomor Induk</label>
+ <label for="username" class="block text-sm font-bold text-[#10294a] mb-1.5">Username / NISN</label>
  <input id="username" name="username" type="text" required value="{{ old('username') }}" class="block w-full px-3.5 py-3 border border-[#cfc8b8] bg-[#faf8f3] text-[#22303f] rounded-lg text-base sm:text-sm" placeholder="Contoh: 12345" autocomplete="username">
  </div>
  <div>

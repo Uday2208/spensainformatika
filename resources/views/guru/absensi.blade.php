@@ -396,7 +396,7 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-100">
                         <th class="w-10 text-center px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">No</th>
-                        <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">NIS</th>
+                        <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">NISN</th>
                         <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Siswa</th>
                         <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas</th>
                         <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide text-center w-56">Status Kehadiran</th>
@@ -419,7 +419,7 @@
                     <tr class="hover:bg-slate-50 transition-colors siswa-row {{ $adaData ? 'bg-white' : 'bg-slate-50/30' }}"
                         data-kelas="{{ $siswa->kelas_id }}">
                         <td class="text-center text-slate-400 text-sm px-3 py-3">{{ $index + 1 }}</td>
-                        <td class="font-mono text-slate-600 text-xs px-3 py-3">{{ $siswa->nis }}</td>
+                        <td class="font-mono text-slate-600 text-xs px-3 py-3">{{ $siswa->nisn }}</td>
                         <td class="font-semibold text-slate-800 text-sm px-3 py-3">{{ $siswa->user->name ?? '-' }}</td>
                         <td class="text-slate-500 text-xs px-3 py-3">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                         <td class="px-3 py-3">

@@ -41,7 +41,7 @@ class WebFeatureTest extends TestCase
 
     public function test_siswa_pages()
     {
-        $siswa = User::where('username', 'siswa')->first();
+        $siswa = User::where('username', '0100120231')->first();
         
         $response = $this->actingAs($siswa)->get('/app/dashboard-siswa');
         $response->assertStatus(200);
