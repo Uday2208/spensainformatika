@@ -37,6 +37,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/admin/data-guru', [AdminController::class, 'storeGuru'])->name('admin.guru.store');
         Route::put('/admin/data-guru/{id}', [AdminController::class, 'updateGuru'])->name('admin.guru.update');
         Route::delete('/admin/data-guru/{id}', [AdminController::class, 'destroyGuru'])->name('admin.guru.destroy');
+        Route::post('/admin/data-guru/{id}/pulihkan', [AdminController::class, 'restoreGuru'])->name('admin.guru.restore');
         Route::post('/admin/data-guru/{id}/reset-password', [AdminController::class, 'resetPasswordGuru'])->name('admin.guru.reset-password');
         Route::post('/admin/guru/{id}/pengampu', [AdminController::class, 'updateGuruPengampu'])->name('admin.guru.pengampu');
 
@@ -44,6 +45,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/admin/data-kelas', [AdminController::class, 'dataKelas'])->name('admin.kelas.index');
         Route::post('/admin/data-kelas', [AdminController::class, 'storeKelas'])->name('admin.kelas.store');
         Route::delete('/admin/data-kelas/{id}', [AdminController::class, 'destroyKelas'])->name('admin.kelas.destroy');
+        Route::post('/admin/data-kelas/{id}/pulihkan', [AdminController::class, 'restoreKelas'])->name('admin.kelas.restore');
         Route::post('/admin/data-kelas/{id}/wali', [AdminController::class, 'updateWaliKelas'])->name('admin.kelas.wali');
         Route::post('/admin/hari-libur', [AdminController::class, 'storeHariLibur'])->name('admin.hari-libur.store');
         Route::delete('/admin/hari-libur/{id}', [AdminController::class, 'destroyHariLibur'])->name('admin.hari-libur.destroy');
@@ -53,6 +55,7 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/admin/data-siswa', [AdminController::class, 'storeSiswa'])->name('admin.siswa.store');
         Route::put('/admin/data-siswa/{id}', [AdminController::class, 'updateSiswa'])->name('admin.siswa.update');
         Route::delete('/admin/data-siswa/{id}', [AdminController::class, 'destroySiswa'])->name('admin.siswa.destroy');
+        Route::post('/admin/data-siswa/{id}/pulihkan', [AdminController::class, 'restoreSiswa'])->name('admin.siswa.restore');
         Route::post('/admin/data-siswa/{id}/reset-password', [AdminController::class, 'resetPasswordSiswa'])->name('admin.siswa.reset-password');
         Route::post('/admin/import-siswa', [AdminController::class, 'importSiswa'])->name('admin.siswa.import');
         Route::get('/admin/export-siswa', [AdminController::class, 'exportSiswa'])->name('admin.siswa.export');

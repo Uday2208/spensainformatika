@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\ArsipAman;
 
 class Kelas extends Model
 {
-    use HasFactory;
+    use HasFactory, ArsipAman;
+
+    protected $casts = ['deleted_at' => 'datetime'];
 
     protected $fillable = [
         'nama_kelas',

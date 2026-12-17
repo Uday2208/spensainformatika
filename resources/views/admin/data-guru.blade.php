@@ -462,4 +462,19 @@
 
 </div>
 
+@if(!empty($guruArsip) && $guruArsip->count())
+<div class="mt-6 bg-white border border-slate-200 rounded-lg p-4">
+    <h3 class="font-semibold text-slate-800">Guru Terarsip ({{ $guruArsip->count() }})</h3>
+    <p class="text-xs text-slate-500 mb-3">Tugas, jurnal, dan ujian guru tetap utuh. Pulihkan untuk mengaktifkan kembali akunnya.</p>
+    @foreach($guruArsip as $arsip)
+    <div class="flex items-center justify-between py-2 border-t border-slate-100">
+        <span class="text-sm">{{ $arsip->name }}</span>
+        <form method="POST" action="{{ route('admin.guru.restore', $arsip->id) }}">@csrf
+            <button class="text-sm font-medium text-emerald-700 hover:underline">Pulihkan</button>
+        </form>
+    </div>
+    @endforeach
+</div>
+@endif
+
 @endsection

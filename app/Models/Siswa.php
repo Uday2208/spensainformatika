@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
+use App\Models\Concerns\ArsipAman;
 
 class Siswa extends Model
 {
-    use HasFactory;
+    use HasFactory, ArsipAman;
 
     protected $fillable = [
         'user_id',
@@ -20,7 +21,7 @@ class Siswa extends Model
         'tanggal_lahir',
     ];
 
-    protected $casts = ['tanggal_lahir' => 'date'];
+    protected $casts = ['tanggal_lahir' => 'date', 'deleted_at' => 'datetime'];
 
     /** TTL tampil: "Kota, 28 Oktober 2013" (kosong bila belum diisi). */
     public function getTtlAttribute(): string
@@ -55,12 +56,12 @@ class Siswa extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function kelas()
     {
-        return $this->belongsTo(Kelas::class);
+        return $this->belongsTo(Kelas::class)->withTrashed();
     }
 
     public function absensis()

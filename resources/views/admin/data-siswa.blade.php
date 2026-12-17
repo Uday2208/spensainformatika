@@ -411,4 +411,19 @@
 
 </div>
 
+@if(!empty($siswaArsip) && $siswaArsip->count())
+<div class="mt-6 bg-white border border-slate-200 rounded-lg p-4">
+    <h3 class="font-semibold text-slate-800">Siswa Terarsip ({{ $siswaArsip->count() }})</h3>
+    <p class="text-xs text-slate-500 mb-3">Data presensi, nilai, dan hasil ujian tetap utuh. Pulihkan untuk mengaktifkan kembali akunnya.</p>
+    @foreach($siswaArsip as $arsip)
+    <div class="flex items-center justify-between py-2 border-t border-slate-100">
+        <span class="text-sm">{{ $arsip->user?->name ?? $arsip->nisn }} <span class="text-slate-400">({{ $arsip->kelas?->nama_kelas ?? '-' }})</span></span>
+        <form method="POST" action="{{ route('admin.siswa.restore', $arsip->id) }}">@csrf
+            <button class="text-sm font-medium text-emerald-700 hover:underline">Pulihkan</button>
+        </form>
+    </div>
+    @endforeach
+</div>
+@endif
+
 @endsection

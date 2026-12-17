@@ -24,6 +24,7 @@ class SiswaController extends Controller
             // SQL Agregasi Absensi
             $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
             $agregasiAbsensi = $siswa->absensis()
+                ->utamaUntukSiswa()
                 ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('absensis', 'periode_id'),
                     fn ($q) => $q->where('periode_id', $periodeAktifId))
                 ->selectRaw('count(*) as total,
@@ -272,6 +273,17 @@ class SiswaController extends Controller
         // Single optimized aggregation query to get rekap counts
         $rekapQuery = DB::table('absensis')
             ->where('siswa_id', $siswa->id)
+            ->when(\App\Models\Absensi::kolomSumberAda(), function ($q) {
+                $q->where(function ($w) {
+                    $w->where('absensis.sumber', 'wali')
+                        ->orWhereNotExists(function ($sub) {
+                            $sub->selectRaw('1')->from('absensis as w')
+                                ->whereColumn('w.siswa_id', 'absensis.siswa_id')
+                                ->whereColumn('w.tanggal', 'absensis.tanggal')
+                                ->where('w.sumber', 'wali');
+                        });
+                });
+            })
             ->when($filterPeriode, fn ($q) => $q->where('periode_id', $periodeAktifId))
             ->select('status', DB::raw('COUNT(*) as total'))
             ->groupBy('status')
@@ -295,6 +307,7 @@ class SiswaController extends Controller
 
         // Paginated attendance list sorted by date descending (latest first)
         $absensis = $siswa->absensis()
+            ->utamaUntukSiswa()
             ->when($filterPeriode, fn ($q) => $q->where('periode_id', $periodeAktifId))
             ->orderBy('tanggal', 'desc')
             ->paginate(15);

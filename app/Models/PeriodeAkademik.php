@@ -49,4 +49,25 @@ class PeriodeAkademik extends Model
     {
         return static::aktif()?->id;
     }
+
+    /**
+     * Periode menurut tanggal kejadian (Juli-Desember ganjil,
+     * Januari-Juni genap), agar mengedit presensi tanggal lama tidak
+     * memindahkan baris ke periode aktif baru. Bila periode tanggal itu
+     * belum dibuat admin, pakai periode aktif.
+     */
+    public static function untukTanggal($tanggal): ?int
+    {
+        if (!Schema::hasTable('periode_akademiks')) {
+            return null;
+        }
+        $tgl = \Carbon\Carbon::parse($tanggal);
+        if ($tgl->month >= 7) {
+            [$tahun, $semester] = [$tgl->year . '/' . ($tgl->year + 1), 'ganjil'];
+        } else {
+            [$tahun, $semester] = [($tgl->year - 1) . '/' . $tgl->year, 'genap'];
+        }
+        $periode = static::where('tahun_ajaran', $tahun)->where('semester', $semester)->first();
+        return $periode?->id ?? static::aktifId();
+    }
 }

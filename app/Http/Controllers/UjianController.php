@@ -943,6 +943,7 @@ class UjianController extends Controller
     /** Export CSV hasil ujian, termasuk siswa target yang belum mengerjakan. */
     public function exportHasil(Request $request, $id)
     {
+        \App\Support\Audit::catat('export_hasil_ujian', 'ujians', $id, 'Export hasil ujian');
         $ujian = Ujian::with('kelasList')->findOrFail($id);
         $this->assertPemilik($ujian);
         $selectedKelas = $request->input('kelas_id');

@@ -18,6 +18,7 @@ use App\Models\WaliKelas;
 use App\Models\HariLibur;
 use App\Services\FileStorageService;
 use App\Services\NisnService;
+use App\Support\Audit;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -38,11 +39,12 @@ class AdminController extends Controller
 
         // Statistik presensi hari ini
         $today = now()->toDateString();
-        $hadirHariIni = Absensi::where('tanggal', $today)->where('status', 'hadir')->count();
-        $sakitHariIni = Absensi::where('tanggal', $today)->where('status', 'sakit')->count();
-        $izinHariIni  = Absensi::where('tanggal', $today)->where('status', 'izin')->count();
-        $alphaHariIni = Absensi::where('tanggal', $today)->where('status', 'alpha')->count();
-        $sudahDiabsen = Absensi::where('tanggal', $today)->exists();
+        $presensiHariIni = fn () => Absensi::utamaUntukSiswa()->where('tanggal', $today);
+        $hadirHariIni = $presensiHariIni()->where('status', 'hadir')->count();
+        $sakitHariIni = $presensiHariIni()->where('status', 'sakit')->count();
+        $izinHariIni  = $presensiHariIni()->where('status', 'izin')->count();
+        $alphaHariIni = $presensiHariIni()->where('status', 'alpha')->count();
+        $sudahDiabsen = $presensiHariIni()->exists();
 
         // Ujian aktif
         $ujianAktif = 0;
@@ -52,7 +54,7 @@ class AdminController extends Controller
 
         // Data grafik kehadiran 7 hari terakhir
         $startDate = now()->subDays(6)->toDateString();
-        $agregasi7Hari = Absensi::whereBetween('tanggal', [$startDate, $today])
+        $agregasi7Hari = Absensi::utamaUntukSiswa()->whereBetween('tanggal', [$startDate, $today])
             ->selectRaw('tanggal, count(*) as total, sum(case when status = "hadir" then 1 else 0 end) as hadir')
             ->groupBy('tanggal')
             ->get()
@@ -102,7 +104,8 @@ class AdminController extends Controller
         $gurus = $query->latest()->paginate(20)->withQueryString();
         $allKelas = Kelas::orderBy('nama_kelas', 'asc')->get();
 
-        return view('admin.data-guru', compact('gurus', 'search', 'allKelas'));
+        $guruArsip = User::onlyTrashed()->where('role', 'guru')->orderBy('name')->get();
+        return view('admin.data-guru', compact('gurus', 'search', 'allKelas', 'guruArsip'));
     }
 
     public function storeGuru(Request $request)
@@ -169,9 +172,18 @@ class AdminController extends Controller
     public function destroyGuru($id)
     {
         $guru = User::where('role', 'guru')->findOrFail($id);
-        $guru->delete();
+        $guru->delete(); // arsip (soft delete), bukan hapus permanen
+        Audit::catat('arsip_guru', 'users', $guru->id, "Mengarsipkan guru {$guru->name}");
 
-        return back()->with('success', 'Akun guru berhasil dihapus!');
+        return back()->with('success', 'Akun guru diarsipkan. Data tugas, jurnal, dan ujian guru tetap utuh dan akun bisa dipulihkan.');
+    }
+
+    public function restoreGuru($id)
+    {
+        $guru = User::onlyTrashed()->where('role', 'guru')->findOrFail($id);
+        $guru->restore();
+        Audit::catat('pulihkan_guru', 'users', $guru->id, "Memulihkan guru {$guru->name}");
+        return back()->with('success', "Akun guru {$guru->name} dipulihkan.");
     }
 
     public function resetPasswordGuru($id)
@@ -182,6 +194,7 @@ class AdminController extends Controller
             'password' => Hash::make($defaultPassword),
         ]);
 
+        Audit::catat('reset_password_guru', 'users', $guru->id, "Reset password guru {$guru->name}");
         return back()->with('success', "Password guru {$guru->name} berhasil direset ke: {$defaultPassword}");
     }
 
@@ -198,7 +211,8 @@ class AdminController extends Controller
             : collect();
         $hariLibur = Schema::hasTable('hari_liburs')
             ? HariLibur::orderByDesc('tanggal')->limit(60)->get() : collect();
-        return view('admin.data-kelas', compact('kelas', 'gurus', 'waliAktif', 'waliTabelAda', 'hariLibur'));
+        $kelasArsip = Kelas::onlyTrashed()->orderBy('nama_kelas')->get();
+        return view('admin.data-kelas', compact('kelas', 'gurus', 'waliAktif', 'waliTabelAda', 'hariLibur', 'kelasArsip'));
     }
 
     /** Admin menetapkan/menonaktifkan wali kelas (satu kelas satu wali per periode). */
@@ -255,11 +269,22 @@ class AdminController extends Controller
     {
         $kelas = Kelas::findOrFail($id);
         $namaKelas = $kelas->nama_kelas;
+        $jumlahSiswa = $kelas->siswas()->count();
+        if ($jumlahSiswa > 0) {
+            return back()->withErrors(['kelas' => "Kelas $namaKelas masih berisi $jumlahSiswa siswa aktif. Pindahkan atau arsipkan siswa terlebih dahulu; kelas tidak dihapus agar data siswa, presensi, dan nilai tidak hilang."]);
+        }
+        $kelas->delete(); // arsip (soft delete)
+        Audit::catat('arsip_kelas', 'kelas', $kelas->id, "Mengarsipkan kelas $namaKelas");
 
-        // Cascade: menghapus siswa, absensi, nilai, dll yang terkait
-        $kelas->delete();
+        return back()->with('success', "Kelas $namaKelas diarsipkan dan bisa dipulihkan.");
+    }
 
-        return back()->with('success', "Kelas $namaKelas beserta seluruh data siswa di dalamnya berhasil dihapus!");
+    public function restoreKelas($id)
+    {
+        $kelas = Kelas::onlyTrashed()->findOrFail($id);
+        $kelas->restore();
+        Audit::catat('pulihkan_kelas', 'kelas', $kelas->id, "Memulihkan kelas {$kelas->nama_kelas}");
+        return back()->with('success', "Kelas {$kelas->nama_kelas} dipulihkan.");
     }
 
     // ==========================================
@@ -272,9 +297,10 @@ class AdminController extends Controller
         $search = $request->search;
         $selectedKelas = $kelas_id ? Kelas::find($kelas_id) : null;
 
+        $siswaArsip = Siswa::onlyTrashed()->with('user', 'kelas')->get();
         if (!$kelas_id && !$search) {
             $siswas = collect();
-            return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas'));
+            return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas', 'siswaArsip'));
         }
 
         // Urut alfabet A-Z berdasarkan nama siswa (users.name)
@@ -299,8 +325,8 @@ class AdminController extends Controller
         
         // Tampilkan seluruh siswa satu kelas dalam satu halaman penuh (misal 32 siswa)
         $siswas = $query->get();
-        
-        return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas'));
+
+        return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas', 'siswaArsip'));
     }
 
     public function storeSiswa(Request $request)
@@ -386,14 +412,27 @@ class AdminController extends Controller
         $siswa = Siswa::with('user')->findOrFail($id);
         $nama  = $siswa->user->name ?? $siswa->nisn;
 
-        // Menghapus user akan otomatis menghapus siswa karena foreign key cascade
+        // Arsip (soft delete): presensi, nilai, jawaban, dan hasil ujian
+        // tetap utuh; akun tidak bisa login selama terarsip.
+        $siswa->delete();
         if ($siswa->user) {
             $siswa->user->delete();
-        } else {
-            $siswa->delete();
         }
+        Audit::catat('arsip_siswa', 'siswas', $siswa->id, "Mengarsipkan siswa $nama");
 
-        return back()->with('success', "Data siswa $nama berhasil dihapus!");
+        return back()->with('success', "Data siswa $nama diarsipkan. Presensi, nilai, dan hasil ujian tetap utuh dan bisa dipulihkan.");
+    }
+
+    public function restoreSiswa($id)
+    {
+        $siswa = Siswa::onlyTrashed()->with('user')->findOrFail($id);
+        $nama = $siswa->user?->name ?? $siswa->nisn;
+        $siswa->restore();
+        if ($siswa->user) {
+            $siswa->user->restore();
+        }
+        Audit::catat('pulihkan_siswa', 'siswas', $siswa->id, "Memulihkan siswa $nama");
+        return back()->with('success', "Data siswa $nama dipulihkan.");
     }
 
     public function resetPasswordSiswa($id)
@@ -405,6 +444,7 @@ class AdminController extends Controller
                 'username' => $siswa->nisn,
             ]);
             NisnService::tandaiPasswordSelesai($siswa->user->id);
+            Audit::catat('reset_password_siswa', 'siswas', $siswa->id, "Reset password siswa {$siswa->user->name}");
             return back()->with('success', "Username dan Password siswa {$siswa->user->name} berhasil di-reset ke NISN: {$siswa->nisn}");
         }
         return back()->withErrors(['Akun user untuk siswa ini tidak ditemukan.']);
@@ -529,6 +569,7 @@ class AdminController extends Controller
      */
     public function exportSiswa(Request $request)
     {
+        Audit::catat('export_siswa', 'kelas', $request->kelas_id, 'Export daftar siswa PDF');
         $kelas_id = $request->kelas_id;
         if (!$kelas_id) return back()->withErrors(['Kelas harus dipilih untuk export!']);
 
@@ -601,7 +642,8 @@ class AdminController extends Controller
         $ujian_arsip_kolom_ada = Schema::hasTable('ujians') && Schema::hasColumn('ujians', 'archived_at');
         $mode_essay_kolom_ada = Schema::hasTable('soals') && Schema::hasColumn('soals', 'mode_essay');
         $rubrik_essay_kolom_ada = Schema::hasTable('soals') && Schema::hasColumn('soals', 'poin_wajib');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $tahap2_ada = Schema::hasTable('audit_logs') && Schema::hasColumn('absensis', 'sumber') && Schema::hasColumn('siswas', 'deleted_at');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
 
@@ -629,6 +671,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_260000_arsip_ujian.php',
             'database/migrations/2026_12_17_270000_mode_essay_pada_soal.php',
             'database/migrations/2026_12_17_280000_rubrik_kunci_essay_pada_soal.php',
+            'database/migrations/2026_12_17_290000_pisah_presensi_soft_delete_audit_log.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
@@ -652,6 +695,7 @@ class AdminController extends Controller
         // Password = NISN: satu bcrypt per siswa, ratusan siswa sekaligus
         // membuat request timeout (504). Proses sebagian dalam anggaran
         // waktu; sisanya dilanjutkan klik berikutnya sampai habis.
+        Audit::catat('pembaruan_database', null, null, 'Menjalankan Pembaruan Database');
         $hasil = NisnService::prosesPasswordNisnBertahap(20.0);
         if ($hasil['sisa'] > 0) {
             return $kembali->with('success', "Pembaruan database berjalan bertahap: {$hasil['diproses']} password siswa disamakan dengan NISN pada klik ini, masih tersisa {$hasil['sisa']} siswa. Tekan tombol Jalankan Pembaruan Database lagi untuk melanjutkan sampai selesai.");
@@ -680,6 +724,7 @@ class AdminController extends Controller
             );
         });
 
+        Audit::catat('ubah_periode_aktif', 'periode_akademiks', null, 'Periode aktif ' . $request->tahun_ajaran . ' ' . $request->semester);
         return back()->with('success', 'Periode aktif: ' . $request->tahun_ajaran . ' semester ' . $request->semester . '. Presensi, nilai, jurnal, dan ujian baru masuk periode ini.');
     }
 
