@@ -155,8 +155,16 @@ class SiswaController extends Controller
 
         $request->validate([
             'username' => 'required|string|unique:users,username,' . $user->id,
-            'password' => 'nullable|string|min:4',
+            'current_password' => 'required_with:password|nullable|string|current_password',
+            'password' => 'nullable|string|min:8|confirmed',
+            'password_confirmation' => 'required_with:password|nullable|string',
             'avatar'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+        ], [
+            'current_password.required_with' => 'Kata sandi lama wajib diisi untuk mengganti kata sandi.',
+            'current_password.current_password' => 'Kata sandi lama yang Anda masukkan salah.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak sama.',
+            'password_confirmation.required_with' => 'Konfirmasi kata sandi baru wajib diisi.',
         ]);
 
         $dataToUpdate = [
