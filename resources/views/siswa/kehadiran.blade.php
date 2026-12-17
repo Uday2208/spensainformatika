@@ -94,7 +94,6 @@
                     <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200">
                         <th class="py-3 px-4 w-12 text-center">No</th>
                         <th class="py-3 px-4 min-w-[140px]">Tanggal</th>
-                        <th class="py-3 px-4 min-w-[120px]">Pertemuan</th>
                         <th class="py-3 px-4 min-w-[100px] text-center">Status</th>
                         <th class="py-3 px-4 min-w-[180px]">Keterangan</th>
                     </tr>
@@ -102,8 +101,6 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($absensis as $index => $absen)
                     @php
-                        $tglKey = \Carbon\Carbon::parse($absen->tanggal)->format('Y-m-d');
-                        $ph = $phMap[$tglKey] ?? null;
                         $st = strtolower(trim($absen->status));
                     @endphp
                     <tr class="hover:bg-slate-50/80 transition-colors">
@@ -112,15 +109,6 @@
                         </td>
                         <td class="py-3.5 px-4 font-bold text-slate-800">
                             {{ \Carbon\Carbon::parse($absen->tanggal)->locale('id')->translatedFormat('l, d F Y') }}
-                        </td>
-                        <td class="py-3.5 px-4 font-medium text-slate-600">
-                            @if($ph && $ph->pertemuan)
-                                <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono text-[11px] font-semibold border border-slate-200">
-                                    Ke-{{ $ph->pertemuan }}
-                                </span>
-                            @else
-                                <span class="text-slate-400 font-mono">-</span>
-                            @endif
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             @if($st === 'hadir')
@@ -150,12 +138,12 @@
                             @endif
                         </td>
                         <td class="py-3.5 px-4 text-slate-600 font-medium">
-                            {{ $ph->catatan ?? $absen->catatan ?? $absen->keterangan ?? '-' }}
+                            {{ $absen->catatan ?? $absen->keterangan ?? '-' }}
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 font-medium">
+                        <td colspan="4" class="py-8 px-4 text-center text-slate-400 font-medium">
                             Belum ada catatan presensi/kehadiran.
                         </td>
                     </tr>

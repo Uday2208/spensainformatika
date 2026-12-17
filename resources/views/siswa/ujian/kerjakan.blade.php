@@ -74,7 +74,6 @@
             <div class="flex items-center gap-2 mb-3">
                 <span class="w-7 h-7 bg-blue-100 text-blue-800 border border-blue-200 rounded-full text-xs font-black flex items-center justify-center">{{ $index + 1 }}</span>
                 <span class="text-xs bg-slate-100 border border-slate-200 text-slate-500 font-bold px-2 py-0.5 rounded uppercase">{{ $soal->tipe }}</span>
-                <span class="text-xs text-slate-400 font-medium">Bobot: {{ $soal->bobot }}</span>
             </div>
 
             <!-- Pertanyaan -->
