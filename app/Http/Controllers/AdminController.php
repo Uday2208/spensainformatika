@@ -22,8 +22,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
-use App\Support\Laporan;
-use App\Models\JurnalMengajar;
 
 class AdminController extends Controller
 {
@@ -503,60 +501,6 @@ class AdminController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
-    }
-
-    /** Laporan admin sederhana: kehadiran per kelas + guru belum presensi/jurnal hari ini. */
-    public function laporan(Request $request)
-    {
-        $periode_id = $request->input('periode_id') === 'semua'
-            ? null
-            : ($request->input('periode_id') ? (int) $request->input('periode_id') : PeriodeAkademik::aktifId());
-        [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
-        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
-        $periodeLabel = Laporan::labelPeriode($periode_id);
-        $cetak = $request->boolean('cetak');
-        $today = now()->toDateString();
-
-        // Kehadiran per kelas pada periode/rentang terpilih.
-        $cnt = fn ($status) => function ($q) use ($status, $periode_id, $rentangMulai, $rentangSelesai) {
-            $q->join('siswas', 'absensis.siswa_id', '=', 'siswas.id')
-                ->where('absensis.status', $status)
-                ->whereColumn('siswas.kelas_id', 'kelas.id');
-            if ($periode_id) $q->where('absensis.periode_id', $periode_id);
-            Laporan::terapkanRentang($q, 'absensis.tanggal', $rentangMulai, $rentangSelesai);
-        };
-        $kelasList = Kelas::orderBy('nama_kelas')
-            ->withCount('siswas')
-            ->select('kelas.*')
-            ->selectSub(fn ($q) => $cnt('hadir')($q->from('absensis')->selectRaw('count(*)')), 'hadir_count')
-            ->selectSub(fn ($q) => $cnt('sakit')($q->from('absensis')->selectRaw('count(*)')), 'sakit_count')
-            ->selectSub(fn ($q) => $cnt('izin')($q->from('absensis')->selectRaw('count(*)')), 'izin_count')
-            ->selectSub(fn ($q) => $cnt('dispen')($q->from('absensis')->selectRaw('count(*)')), 'dispen_count')
-            ->selectSub(fn ($q) => $cnt('alpha')($q->from('absensis')->selectRaw('count(*)')), 'alpha_count')
-            ->get();
-
-        // Guru yang kelas ampuannya belum presensi / belum jurnal hari ini.
-        $kelasSudahPresensi = Absensi::where('tanggal', $today)
-            ->join('siswas', 'absensis.siswa_id', '=', 'siswas.id')
-            ->distinct()->pluck('siswas.kelas_id')->map(fn ($i) => (int) $i)->all();
-        $kelasSudahJurnal = Schema::hasTable('jurnal_mengajars')
-            ? JurnalMengajar::where('tanggal', $today)->distinct()->pluck('kelas_id')->map(fn ($i) => (int) $i)->all()
-            : [];
-
-        $guruBelum = User::where('role', 'guru')->with('kelasMengajar')->orderBy('name')->get()
-            ->map(function ($guru) use ($kelasSudahPresensi, $kelasSudahJurnal) {
-                $guru->kelas_belum_presensi = $guru->kelasMengajar
-                    ->reject(fn ($k) => in_array((int) $k->id, $kelasSudahPresensi, true))->values();
-                $guru->kelas_belum_jurnal = $guru->kelasMengajar
-                    ->reject(fn ($k) => in_array((int) $k->id, $kelasSudahJurnal, true))->values();
-                return $guru;
-            })
-            ->filter(fn ($g) => $g->kelas_belum_presensi->isNotEmpty() || $g->kelas_belum_jurnal->isNotEmpty())
-            ->values();
-
-        return view('admin.laporan', compact(
-            'kelasList', 'guruBelum', 'daftar_periode', 'periode_id', 'periodeLabel', 'rentangLabel', 'cetak'
-        ));
     }
 
     // ==========================================
