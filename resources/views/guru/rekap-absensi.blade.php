@@ -104,11 +104,11 @@
             </div>
         </div>
 
-        <!-- Total Hadir -->
+        <!-- Total Hari Presensi -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-green-600">Total Hadir (H)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-green-600">Total Hari Presensi</span>
             <div class="flex items-baseline justify-between mt-1">
-                <span class="text-xl font-extrabold text-green-700">{{ $stats['total_hadir'] }}</span>
+                <span class="text-xl font-extrabold text-green-700">{{ $stats['total_hadir'] }} <span class="text-xs font-bold">hari</span></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
             </div>
         </div>

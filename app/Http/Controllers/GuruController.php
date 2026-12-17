@@ -962,9 +962,16 @@ class GuruController extends Controller
         $grandTotal = $totalHadir + $totalSakit + $totalIzin + $totalDispen + $totalAlpha;
         $avgKehadiran = $grandTotal > 0 ? round(($totalHadir / $grandTotal) * 100, 1) : 0;
 
+        // Total Hadir hanya menampilkan total hari yang ada presensinya
+        // (tanggal unik), bukan jumlah siswa yang hadir di semua hari.
+        $totalHariPresensi = collect($detailPresensi)
+            ->flatMap(fn ($d) => array_keys($d['per_tanggal']))
+            ->unique()
+            ->count();
+
         $stats = [
             'total_siswa' => $allSiswas->count(),
-            'total_hadir' => $totalHadir,
+            'total_hadir' => $totalHariPresensi,
             'total_sakit' => $totalSakit,
             'total_izin' => $totalIzin,
             'total_dispen' => $totalDispen,
