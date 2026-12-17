@@ -44,10 +44,10 @@
 </div>
 
 <!-- Tab Pemilih Rombel / Kelas -->
-@if(isset($kelasList) && $kelasList->count() > 0)
+@if(!empty($kelas_id) && isset($kelasList) && $kelasList->count() > 0)
 <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4">
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1 flex items-center gap-1">
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1 flex items-center gap-1 shrink-0">
             <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
             Pilih Kelas:
         </span>
@@ -59,7 +59,7 @@
             $isActive = (isset($kelas_id) && $kelas_id == $k->id);
         @endphp
         <a href="{{ route('guru.ujian.koreksi', $ujian->id) }}?kelas_id={{ $k->id }}" 
-           class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 {{ $isActive ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-600/30' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+           class="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 {{ $isActive ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-600/30' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
             <span>Kelas {{ $k->nama_kelas }}</span>
             @if($totalMhs > 0)
                 @if($needGrade > 0)
