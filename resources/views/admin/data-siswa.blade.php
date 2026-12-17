@@ -70,7 +70,7 @@
 
 <div x-data="{ 
     editModalOpen: false, 
-    editData: { id: '', nisn: '', name: '', kelas_id: '' },
+    editData: { id: '', nisn: '', name: '', kelas_id: '', jenis_kelamin: '', tempat_lahir: '', tanggal_lahir: '' },
     createModalOpen: false,
     importModalOpen: false,
     nisnModalOpen: false,
@@ -227,7 +227,7 @@
                                 </form>
                                 {{-- Edit Siswa --}}
                                 <button type="button" 
-                                    @click="editData = { id: '{{ $siswa->id }}', nisn: '{{ $siswa->nisn }}', name: {{ json_encode($siswa->user->name ?? '') }}, kelas_id: '{{ $siswa->kelas_id }}' }; editModalOpen = true" 
+                                    @click="editData = { id: '{{ $siswa->id }}', nisn: '{{ $siswa->nisn }}', name: {{ json_encode($siswa->user->name ?? '') }}, kelas_id: '{{ $siswa->kelas_id }}', jenis_kelamin: '{{ $siswa->jenis_kelamin ?? '' }}', tempat_lahir: {{ json_encode($siswa->tempat_lahir ?? '') }}, tanggal_lahir: '{{ $siswa->tanggal_lahir ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->format('Y-m-d') : '' }}' }; editModalOpen = true" 
                                     class="btn-compact p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors" title="Ubah Data Siswa">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 </button>
@@ -319,6 +319,23 @@
                     </select>
                 </div>
                 
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                        <option value="">-- Pilih Jenis Kelamin --</option>
+                        <option value="L">Laki-laki (L)</option>
+                        <option value="P">Perempuan (P)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
+                    <input type="text" name="tempat_lahir" placeholder="Contoh: Sumedang" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                </div>
+                
                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-[11px]">
                      <strong>Info:</strong> Akun login siswa otomatis dibuat dengan username & password default menggunakan <strong>NISN</strong>.
                 </div>
@@ -364,6 +381,23 @@
                             <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
                         @endforeach
                     </select>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                    <select name="jenis_kelamin" x-model="editData.jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                        <option value="">-- Pilih Jenis Kelamin --</option>
+                        <option value="L">Laki-laki (L)</option>
+                        <option value="P">Perempuan (P)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
+                    <input type="text" name="tempat_lahir" x-model="editData.tempat_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir" x-model="editData.tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div class="flex justify-end gap-2 pt-2">
