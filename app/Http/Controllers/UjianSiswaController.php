@@ -24,14 +24,21 @@ class UjianSiswaController extends Controller
             return redirect('/app/dashboard-siswa')->withErrors(['Data siswa tidak ditemukan.']);
         }
 
+        // Hanya ujian periode aktif yang ditampilkan ke siswa
+        // (ujians.periode_id sudah ada; guard bila migrasi belum jalan).
+        $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
+        $filterPeriode = $periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('ujians', 'periode_id');
+
         // Ujian aktif untuk kelas siswa ini
         $ujianAktif = Ujian::whereHas('kelasList', fn($q) => $q->where('kelas.id', $siswa->kelas_id))
             ->where('status', 'aktif')
+            ->when($filterPeriode, fn ($q) => $q->where('periode_id', $periodeAktifId))
             ->with('kelasList')
             ->first();
 
         // Ujian yang sudah dikerjakan siswa (selesai/dinilai)
         $riwayat = HasilUjian::where('siswa_id', $siswa->id)
+            ->when($filterPeriode, fn ($q) => $q->whereHas('ujian', fn ($u) => $u->where('periode_id', $periodeAktifId)))
             ->with(['ujian' => fn($q) => $q->select('id', 'judul', 'bab', 'tanggal', 'status')])
             ->whereIn('status', ['selesai', 'dinilai'])
             ->orderBy('created_at', 'desc')
