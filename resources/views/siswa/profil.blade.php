@@ -117,6 +117,12 @@
     </form>
 </div>
 
+<div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
+    <h2 class="text-base sm:text-lg font-black text-slate-800">Kesan &amp; Masukan</h2>
+    <p class="text-xs text-slate-500 mt-1">Sampaikan kesan dan masukan pembelajaran Informatika kepada guru.</p>
+    <a href="{{ url('/app/kesan-masukan') }}" class="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[#173a63] px-5 py-2.5 text-xs font-extrabold text-white transition-all hover:opacity-90">Buka Kesan &amp; Masukan</a>
+</div>
+
 <script>
 let compressedSiswaAvatarBlob = null;
 

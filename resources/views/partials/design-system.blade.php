@@ -274,6 +274,8 @@
     @media (min-width: 1024px) { .sp-sidebar { width: 260px; flex-shrink: 0; } }
     @media (max-width: 1023px) {
         .sp-sidebar { padding-bottom: env(safe-area-inset-bottom); }
+        /* Siswa di HP memakai menu bawah; sidebar pinggir disembunyikan */
+        .sp-sidebar-siswa, .sp-overlay-siswa, .sp-hamburger-siswa { display: none !important; }
     }
     header { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
 
