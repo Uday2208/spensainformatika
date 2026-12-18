@@ -1,0 +1,363 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Bab;
+use App\Models\Kelas;
+use App\Models\NilaiFormatif;
+use App\Models\NilaiSumatifAkhir;
+use App\Models\NilaiSumatifLingkup;
+use App\Models\PeriodeAkademik;
+use App\Models\Siswa;
+use App\Models\TujuanPembelajaran;
+use App\Support\Audit;
+use App\Support\ExportPdfDaftarNilai;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Daftar Nilai format contoh sekolah (keputusan Wahyu 18 Des 2026):
+ * Formatif per TP dalam Lingkup Materi (master babs), Sumatif
+ * Lingkup Materi, Sumatif Akhir Semester. Tanpa rumus nilai akhir:
+ * ketiganya ditampilkan apa adanya. Nilai lama di tabel nilais tidak
+ * dihapus; input baru memakai struktur ini.
+ */
+class DaftarNilaiController extends Controller
+{
+    protected function kelasGuru()
+    {
+        return auth()->user()->kelasMengajar()->orderBy('nama_kelas')->get();
+    }
+
+    protected function assertKelasAmpuan($kelasId): void
+    {
+        if (!$this->kelasGuru()->contains('id', (int) $kelasId)) {
+            abort(403, 'Kelas ini bukan kelas ampuan Anda.');
+        }
+    }
+
+    protected function periodeId(Request $request): ?int
+    {
+        return $request->filled('periode_id')
+            ? (int) $request->input('periode_id')
+            : PeriodeAkademik::aktifId();
+    }
+
+    protected function perluPembaruan()
+    {
+        return back()->withErrors(['pembaruan' => 'Database belum diperbarui. Jalankan Pembaruan Database di Pengaturan admin terlebih dahulu.']);
+    }
+
+    /** Data tabel daftar nilai satu kelas + periode. */
+    protected function dataTabel(int $kelasId, ?int $periodeId): array
+    {
+        $kelas = Kelas::findOrFail($kelasId);
+        $periode = $periodeId ? PeriodeAkademik::find($periodeId) : null;
+        $babs = Bab::orderBy('id')->get();
+        $tps = TujuanPembelajaran::where('periode_id', $periodeId)
+            ->orderBy('urutan')->orderBy('id')->get()->groupBy('bab_id');
+        $siswas = Siswa::with('user')->where('kelas_id', $kelasId)->get()
+            ->sortBy(fn ($s) => mb_strtolower($s->user->name ?? ''))->values();
+        $siswaIds = $siswas->pluck('id')->all();
+
+        $formatif = [];
+        foreach (NilaiFormatif::whereIn('siswa_id', $siswaIds)->where('periode_id', $periodeId)->get() as $n) {
+            $formatif[$n->siswa_id][$n->tujuan_pembelajaran_id] = $n->nilai;
+        }
+        $sumatif = [];
+        foreach (NilaiSumatifLingkup::whereIn('siswa_id', $siswaIds)->where('periode_id', $periodeId)->get() as $n) {
+            $sumatif[$n->siswa_id][$n->bab_id] = $n->nilai;
+        }
+        $sas = NilaiSumatifAkhir::whereIn('siswa_id', $siswaIds)
+            ->where('periode_id', $periodeId)->pluck('nilai', 'siswa_id')->all();
+
+        return compact('kelas', 'periode', 'babs', 'tps', 'siswas', 'formatif', 'sumatif', 'sas');
+    }
+
+    public function index(Request $request)
+    {
+        $kelasGuru = $this->kelasGuru();
+        $daftarPeriode = PeriodeAkademik::orderByDesc('id')->get();
+        $periodeId = $this->periodeId($request);
+        $kelasId = $request->filled('kelas_id')
+            ? (int) $request->input('kelas_id')
+            : (int) ($kelasGuru->first()?->id ?? 0);
+        if ($kelasId) {
+            $this->assertKelasAmpuan($kelasId);
+        }
+
+        if (!TujuanPembelajaran::tabelAda()) {
+            return view('guru.daftar-nilai', [
+                'perluPembaruan' => true,
+                'kelasGuru' => $kelasGuru,
+                'daftarPeriode' => $daftarPeriode,
+                'kelasId' => $kelasId,
+                'periodeId' => $periodeId,
+            ]);
+        }
+
+        $data = $kelasId
+            ? $this->dataTabel($kelasId, $periodeId)
+            : ['kelas' => null, 'periode' => null, 'babs' => Bab::orderBy('id')->get(),
+               'tps' => collect(), 'siswas' => collect(), 'formatif' => [], 'sumatif' => [], 'sas' => []];
+
+        return view('guru.daftar-nilai', array_merge($data, [
+            'perluPembaruan' => false,
+            'kelasGuru' => $kelasGuru,
+            'daftarPeriode' => $daftarPeriode,
+            'kelasId' => $kelasId,
+            'periodeId' => $periodeId,
+        ]));
+    }
+
+    public function storeTp(Request $request)
+    {
+        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        $validated = $request->validate([
+            'bab_id' => ['required', 'integer', 'exists:babs,id'],
+            'nama' => ['required', 'string', 'max:255'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'periode_id' => ['nullable', 'integer'],
+            'kelas_id' => ['nullable', 'integer'],
+        ]);
+        $periodeId = $validated['periode_id'] ?? PeriodeAkademik::aktifId();
+        $urutan = $validated['urutan'] ?? ((int) TujuanPembelajaran::where('bab_id', $validated['bab_id'])
+            ->where('periode_id', $periodeId)->max('urutan') + 1);
+
+        $tp = TujuanPembelajaran::create([
+            'bab_id' => $validated['bab_id'],
+            'periode_id' => $periodeId,
+            'guru_id' => auth()->id(),
+            'nama' => trim($validated['nama']),
+            'urutan' => $urutan,
+        ]);
+        Audit::catat('tambah_tp', 'tujuan_pembelajaran', $tp->id, 'TP ' . $tp->nama);
+
+        return redirect()->route('guru.daftar-nilai', array_filter([
+            'kelas_id' => $validated['kelas_id'] ?? null,
+            'periode_id' => $periodeId,
+        ]))->with('success', 'TP berhasil ditambahkan.');
+    }
+
+    public function updateTp(Request $request, $id)
+    {
+        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        $tp = TujuanPembelajaran::findOrFail($id);
+        if ((int) $tp->guru_id !== (int) auth()->id()) {
+            abort(403, 'TP ini dibuat guru lain.');
+        }
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'kelas_id' => ['nullable', 'integer'],
+        ]);
+        $tp->update([
+            'nama' => trim($validated['nama']),
+            'urutan' => $validated['urutan'] ?? $tp->urutan,
+        ]);
+        Audit::catat('ubah_tp', 'tujuan_pembelajaran', $tp->id, 'TP ' . $tp->nama);
+
+        return redirect()->route('guru.daftar-nilai', array_filter([
+            'kelas_id' => $validated['kelas_id'] ?? null,
+            'periode_id' => $tp->periode_id,
+        ]))->with('success', 'TP berhasil diubah.');
+    }
+
+    public function destroyTp(Request $request, $id)
+    {
+        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        $tp = TujuanPembelajaran::findOrFail($id);
+        if ((int) $tp->guru_id !== (int) auth()->id()) {
+            abort(403, 'TP ini dibuat guru lain.');
+        }
+        $periodeId = $tp->periode_id;
+        Audit::catat('hapus_tp', 'tujuan_pembelajaran', $tp->id, 'TP ' . $tp->nama);
+        $tp->delete(); // nilai formatif TP ini ikut terhapus (cascade)
+
+        return redirect()->route('guru.daftar-nilai', array_filter([
+            'kelas_id' => $request->input('kelas_id'),
+            'periode_id' => $periodeId,
+        ]))->with('success', 'TP berhasil dihapus.');
+    }
+
+    /** Simpan massal nilai formatif + sumatif LM + SAS satu kelas. */
+    public function storeNilai(Request $request)
+    {
+        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        $request->validate([
+            'kelas_id' => ['required', 'integer'],
+            'periode_id' => ['nullable', 'integer'],
+            'formatif' => ['nullable', 'array'],
+            'sumatif' => ['nullable', 'array'],
+            'sas' => ['nullable', 'array'],
+        ]);
+        $kelasId = (int) $request->input('kelas_id');
+        $this->assertKelasAmpuan($kelasId);
+        $periodeId = $this->periodeId($request);
+
+        $siswaKelas = Siswa::where('kelas_id', $kelasId)->pluck('id')
+            ->map(fn ($i) => (int) $i)->all();
+        $tpPeriode = TujuanPembelajaran::where('periode_id', $periodeId)->pluck('id')
+            ->map(fn ($i) => (int) $i)->all();
+        $babIds = Bab::pluck('id')->map(fn ($i) => (int) $i)->all();
+
+        // Validasi semua nilai 0-100 di server sebelum menyimpan apa pun.
+        $cek = function ($nilai, string $label) {
+            if ($nilai === null || $nilai === '') return null;
+            if (!is_numeric($nilai) || (float) $nilai < 0 || (float) $nilai > 100) {
+                throw ValidationException::withMessages([
+                    'nilai' => "Nilai $label harus angka 0 sampai 100.",
+                ]);
+            }
+            return (float) $nilai;
+        };
+
+        $formatifInput = $request->input('formatif', []);
+        $sumatifInput = $request->input('sumatif', []);
+        $sasInput = $request->input('sas', []);
+
+        $siswaDisebut = array_unique(array_merge(
+            array_map('intval', array_keys(is_array($formatifInput) ? $formatifInput : [])),
+            array_map('intval', array_keys(is_array($sumatifInput) ? $sumatifInput : [])),
+            array_map('intval', array_keys(is_array($sasInput) ? $sasInput : []))
+        ));
+        if (array_diff($siswaDisebut, $siswaKelas)) {
+            abort(403, 'Ada siswa di luar kelas ampuan Anda.');
+        }
+
+        $bersihFormatif = [];
+        foreach ((array) $formatifInput as $siswaId => $perTp) {
+            foreach ((array) $perTp as $tpId => $nilai) {
+                if (!in_array((int) $tpId, $tpPeriode, true)) {
+                    abort(403, 'Ada TP di luar periode ini.');
+                }
+                $bersihFormatif[(int) $siswaId][(int) $tpId] = $cek($nilai, 'formatif');
+            }
+        }
+        $bersihSumatif = [];
+        foreach ((array) $sumatifInput as $siswaId => $perBab) {
+            foreach ((array) $perBab as $babId => $nilai) {
+                if (!in_array((int) $babId, $babIds, true)) {
+                    abort(403, 'Ada lingkup materi tidak dikenal.');
+                }
+                $bersihSumatif[(int) $siswaId][(int) $babId] = $cek($nilai, 'sumatif lingkup materi');
+            }
+        }
+        $bersihSas = [];
+        foreach ((array) $sasInput as $siswaId => $nilai) {
+            $bersihSas[(int) $siswaId] = $cek($nilai, 'sumatif akhir semester');
+        }
+
+        $now = now();
+        DB::transaction(function () use ($bersihFormatif, $bersihSumatif, $bersihSas, $periodeId, $now) {
+            foreach ($bersihFormatif as $siswaId => $perTp) {
+                foreach ($perTp as $tpId => $nilai) {
+                    if ($nilai === null) {
+                        NilaiFormatif::where('siswa_id', $siswaId)
+                            ->where('tujuan_pembelajaran_id', $tpId)
+                            ->where('periode_id', $periodeId)->delete();
+                    } else {
+                        NilaiFormatif::upsert([[
+                            'siswa_id' => $siswaId,
+                            'tujuan_pembelajaran_id' => $tpId,
+                            'periode_id' => $periodeId,
+                            'guru_id' => auth()->id(),
+                            'nilai' => $nilai,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]], ['siswa_id', 'tujuan_pembelajaran_id', 'periode_id'], ['guru_id', 'nilai', 'updated_at']);
+                    }
+                }
+            }
+            foreach ($bersihSumatif as $siswaId => $perBab) {
+                foreach ($perBab as $babId => $nilai) {
+                    if ($nilai === null) {
+                        NilaiSumatifLingkup::where('siswa_id', $siswaId)
+                            ->where('bab_id', $babId)
+                            ->where('periode_id', $periodeId)->delete();
+                    } else {
+                        NilaiSumatifLingkup::upsert([[
+                            'siswa_id' => $siswaId,
+                            'bab_id' => $babId,
+                            'periode_id' => $periodeId,
+                            'guru_id' => auth()->id(),
+                            'nilai' => $nilai,
+                            'sumber' => 'manual',
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]], ['siswa_id', 'bab_id', 'periode_id'], ['guru_id', 'nilai', 'sumber', 'updated_at']);
+                    }
+                }
+            }
+            foreach ($bersihSas as $siswaId => $nilai) {
+                if ($nilai === null) {
+                    NilaiSumatifAkhir::where('siswa_id', $siswaId)
+                        ->where('periode_id', $periodeId)->delete();
+                } else {
+                    NilaiSumatifAkhir::upsert([[
+                        'siswa_id' => $siswaId,
+                        'periode_id' => $periodeId,
+                        'guru_id' => auth()->id(),
+                        'nilai' => $nilai,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]], ['siswa_id', 'periode_id'], ['guru_id', 'nilai', 'updated_at']);
+                }
+            }
+        });
+
+        Audit::catat('simpan_daftar_nilai', 'kelas', $kelasId,
+            'Daftar nilai kelas ' . $kelasId . ' periode ' . ($periodeId ?? '-'));
+
+        return redirect()->route('guru.daftar-nilai', [
+            'kelas_id' => $kelasId,
+            'periode_id' => $periodeId,
+        ])->with('success', 'Daftar nilai berhasil disimpan.');
+    }
+
+    public function exportPdf(Request $request)
+    {
+        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        $kelasId = (int) $request->input('kelas_id');
+        $this->assertKelasAmpuan($kelasId);
+        $periodeId = $this->periodeId($request);
+        $data = $this->dataTabel($kelasId, $periodeId);
+
+        $lingkups = [];
+        foreach ($data['babs'] as $bab) {
+            $tps = [];
+            foreach (($data['tps'][$bab->id] ?? collect()) as $tp) {
+                $tps[] = ['id' => $tp->id, 'label' => 'TP' . $tp->urutan];
+            }
+            $lingkups[] = ['id' => $bab->id, 'nama' => $bab->nama, 'tps' => $tps];
+        }
+        $rows = [];
+        foreach ($data['siswas'] as $i => $siswa) {
+            $rows[] = [
+                'no' => $i + 1,
+                'nisn' => (string) ($siswa->nisn ?? ''),
+                'nama' => (string) ($siswa->user->name ?? ''),
+                'formatif' => $data['formatif'][$siswa->id] ?? [],
+                'sumatif' => $data['sumatif'][$siswa->id] ?? [],
+                'sas' => $data['sas'][$siswa->id] ?? null,
+            ];
+        }
+
+        Audit::catat('export_daftar_nilai', 'kelas', $kelasId,
+            'Export PDF daftar nilai kelas ' . $kelasId . ' periode ' . ($periodeId ?? '-'));
+
+        $pdf = ExportPdfDaftarNilai::buatDaftarNilai(
+            $data['kelas']->nama_kelas,
+            $data['periode']?->label() ?? '-',
+            auth()->user()->name,
+            $lingkups,
+            $rows
+        );
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="daftar-nilai-' . $data['kelas']->nama_kelas . '.pdf"',
+        ]);
+    }
+}

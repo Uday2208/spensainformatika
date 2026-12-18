@@ -628,7 +628,9 @@ class AdminController extends Controller
         $tahap2_ada = Schema::hasTable('audit_logs') && Schema::hasColumn('absensis', 'sumber') && Schema::hasColumn('siswas', 'deleted_at');
         $moderasi_komentar_ada = Schema::hasTable('komentars') && Schema::hasColumn('komentars', 'status');
         $anak_bermasalah_ada = Schema::hasTable('anak_bermasalahs');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $daftar_nilai_ada = Schema::hasTable('tujuan_pembelajarans') && Schema::hasTable('nilai_formatifs')
+            && Schema::hasTable('nilai_sumatif_lingkups') && Schema::hasTable('nilai_sumatif_akhirs');
+        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
 
@@ -659,6 +661,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_17_290000_pisah_presensi_soft_delete_audit_log.php',
             'database/migrations/2026_12_17_300000_moderasi_komentar.php',
             'database/migrations/2026_12_18_000000_anak_bermasalah_manual.php',
+            'database/migrations/2026_12_18_010000_nilai_formatif_sumatif_sas.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
