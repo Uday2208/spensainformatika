@@ -199,12 +199,12 @@
                                         {{-- Reset Password Form --}}
                                         <form action="{{ url('/app/admin/data-guru/' . $guru->id . '/reset-password') }}" 
                                               method="POST" 
-                                              onsubmit="return confirm('Apakah Anda yakin ingin mereset password guru {{ addslashes($guru->name) }} ke default (guru123)?');" 
+                                              onsubmit="return confirm('Reset password guru {{ addslashes($guru->name) }}? Password baru acak sekali pakai akan tampil sekali di layar ini untuk disampaikan ke guru; guru wajib menggantinya saat login dan perangkat lain dikeluarkan.');" 
                                               class="inline-block">
                                             @csrf
                                             <button type="submit" 
                                                     class="sp-btn-aksi sp-btn-aksi-reset"
-                                                    title="Reset Password Guru (Default: guru123)">
+                                                    title="Reset Password Guru (acak sekali pakai, wajib ganti)">
                                                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
                                                 </svg>
@@ -442,7 +442,7 @@
                 </div>
 
                 <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-800 text-xs">
-                    ℹ <strong>Catatan:</strong> Untuk mengubah kata sandi guru, gunakan tombol <strong>Reset Password</strong> pada tabel.
+                    ℹ <strong>Catatan:</strong> Guru mengganti kata sandinya sendiri lewat menu akun &rarr; <strong>Ganti Password</strong>. Tombol <strong>Reset Password</strong> pada tabel hanya bila guru lupa: password baru acak sekali pakai tampil sekali untuk disampaikan ke guru.
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">

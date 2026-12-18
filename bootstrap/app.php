@@ -11,10 +11,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(at: '*');
+        // Percaya proxy hanya di Vercel, dan hanya peer langsungnya
+        // (REMOTE_ADDR = edge Vercel). Dengan begitu X-Forwarded-For
+        // palsu dari klien tidak dipercaya: IP klien yang dipakai
+        // adalah entri yang ditambahkan edge Vercel, bukan kiriman
+        // klien. Di luar Vercel (lokal) tidak ada proxy yang dipercaya.
+        $diVercel = getenv('VERCEL') || isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL']);
+        if ($diVercel && !empty($_SERVER['REMOTE_ADDR'])) {
+            $middleware->trustProxies(at: $_SERVER['REMOTE_ADDR']);
+        }
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'wajib-ganti-password' => \App\Http\Middleware\WajibGantiPassword::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

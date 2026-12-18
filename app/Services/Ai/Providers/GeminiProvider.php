@@ -18,7 +18,10 @@ class GeminiProvider implements AiProviderInterface
 
     public function __construct(?string $apiKey = null, ?string $model = null, ?int $timeout = null, ?int $maxRetries = null)
     {
-        $this->apiKey = $apiKey ?? (string) config('services.ai.gemini.api_key', '');
+        // Satu sumber kebenaran API key Gemini (audit butir 19):
+        // hanya setting terenkripsi yang diisi admin di Pengaturan.
+        // Environment GEMINI_API_KEY tidak lagi dipakai/ditimpa diam-diam.
+        $this->apiKey = $apiKey ?? '';
         if ($this->apiKey === '') {
             try {
                 $tersimpan = Setting::where('key', 'gemini_api_key')->value('value');

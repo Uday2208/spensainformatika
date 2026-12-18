@@ -18,6 +18,8 @@ use App\Models\WaliKelas;
 use App\Services\FileStorageService;
 use App\Services\NisnService;
 use App\Support\Audit;
+use App\Support\SesiPengguna;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -122,6 +124,9 @@ class AdminController extends Controller
             'username' => $request->username,
             'password' => Hash::make($request->password),
             'role'     => 'guru',
+            // Password awal diketahui admin: guru wajib menggantinya
+            // saat login pertama (bila kolomnya sudah termigrasi).
+            'must_change_password' => Schema::hasColumn('users', 'must_change_password'),
         ]);
 
         if ($request->has('kelas_ids')) {
@@ -188,13 +193,19 @@ class AdminController extends Controller
     public function resetPasswordGuru($id)
     {
         $guru = User::where('role', 'guru')->findOrFail($id);
-        $defaultPassword = 'guru123';
-        $guru->update([
-            'password' => Hash::make($defaultPassword),
-        ]);
+        // Password acak sekali pakai (audit butir 2): tidak ada lagi
+        // password default yang tertulis di repo. Guru wajib mengganti
+        // saat login berikutnya; session lama ditendang (butir 5).
+        $passwordSekaliPakai = Str::password(14, letters: true, numbers: true, symbols: false);
+        $data = ['password' => Hash::make($passwordSekaliPakai)];
+        if (Schema::hasColumn('users', 'must_change_password')) {
+            $data['must_change_password'] = true;
+        }
+        $guru->update($data);
+        SesiPengguna::tendangSemua($guru);
 
-        Audit::catat('reset_password_guru', 'users', $guru->id, "Reset password guru {$guru->name}");
-        return back()->with('success', "Password guru {$guru->name} berhasil direset ke: {$defaultPassword}");
+        Audit::catat('reset_password_guru', 'users', $guru->id, "Reset password guru {$guru->name} (acak sekali pakai, wajib ganti)");
+        return back()->with('success', "Password guru {$guru->name} direset. Password sekali pakai: {$passwordSekaliPakai} — sampaikan langsung ke guru yang bersangkutan; guru wajib menggantinya saat login dan perangkat lain sudah dikeluarkan.");
     }
 
     // ==========================================
@@ -578,7 +589,8 @@ class AdminController extends Controller
     public function pengaturan()
     {
         $settings = Setting::pluck('value', 'key')->toArray();
-        $ai_key_terisi = !empty($settings['gemini_api_key'] ?? null) || !empty(config('services.ai.gemini.api_key'));
+        // Satu sumber API key: hanya setting terenkripsi di Pengaturan ini.
+        $ai_key_terisi = !empty($settings['gemini_api_key'] ?? null);
         unset($settings['gemini_api_key']);
         // Database produksi bisa tertinggal satu migrasi dari kode yang ter-deploy.
         // Halaman ini tidak boleh crash karenanya: tampilkan peringatan ramah
@@ -635,7 +647,8 @@ class AdminController extends Controller
             && Schema::hasTable('latihan_sheet_progres')
             && Schema::hasTable('latihan_sheet_soal_gurus')
             && Schema::hasColumn('latihan_sheet_soal_gurus', 'bawaan_kode');
-        $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || !$latihan_sheet_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $wajib_ganti_password_ada = Schema::hasColumn('users', 'must_change_password');
+        $pembaruan_perlu = !$wajib_ganti_password_ada || !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || !$latihan_sheet_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
 
@@ -672,6 +685,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_18_040000_latihan_sheet_soal_tanpa_kelas_tujuan.php',
             'database/migrations/2026_12_18_050000_latihan_sheet_soal_bawaan_per_guru.php',
             'database/migrations/2026_12_18_060000_latihan_sheet_tabel_fleksibel.php',
+            'database/migrations/2026_12_18_070000_wajib_ganti_password_guru_admin.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
@@ -748,7 +762,7 @@ class AdminController extends Controller
                 ['key' => 'app_logo'],
                 ['value' => $logoFileName]
             );
-            \Illuminate\Support\Facades\Cache::forget('app_settings');
+            Setting::lupakanCachePublik();
         }
 
         if ($request->filled('app_name')) {
@@ -765,7 +779,7 @@ class AdminController extends Controller
             );
         }
 
-        \Illuminate\Support\Facades\Cache::forget('app_settings');
+        Setting::lupakanCachePublik();
 
         return back()->with('success', 'Pengaturan aplikasi berhasil diperbarui!');
     }
@@ -780,6 +794,8 @@ class AdminController extends Controller
             ['key' => 'kkm_nilai'],
             ['value' => $request->kkm_nilai]
         );
+        Setting::lupakanCachePublik();
+        Audit::catat('ubah_setting_kkm', 'settings', null, 'KKM diubah menjadi ' . $request->kkm_nilai);
 
         return back()->with('success', 'Nilai KKM berhasil diperbarui!');
     }
@@ -794,6 +810,8 @@ class AdminController extends Controller
             ['key' => 'komentar_homepage_limit'],
             ['value' => $request->komentar_homepage_limit]
         );
+        Setting::lupakanCachePublik();
+        Audit::catat('ubah_setting_komentar', 'settings', null, 'Batas komentar beranda diubah menjadi ' . $request->komentar_homepage_limit);
 
         return back()->with('success', 'Pengaturan komentar berhasil diperbarui!');
     }
@@ -803,6 +821,8 @@ class AdminController extends Controller
         $request->validate(['gemini_api_key' => 'nullable|string|max:255']);
         if ($request->boolean('hapus_gemini_api_key')) {
             Setting::where('key', 'gemini_api_key')->delete();
+            Setting::lupakanCachePublik();
+            Audit::catat('hapus_api_key_gemini', 'settings', null, 'API key Gemini dihapus dari Pengaturan');
             return back()->with('success', 'API key Gemini dihapus. Koreksi essay AI nonaktif sampai key baru diisi.');
         }
         if (!$request->filled('gemini_api_key')) {
@@ -810,7 +830,9 @@ class AdminController extends Controller
         }
         Setting::updateOrCreate(['key' => 'gemini_api_key'],
             ['value' => \Illuminate\Support\Facades\Crypt::encryptString(trim($request->gemini_api_key))]);
-        return back()->with('success', 'API key Gemini tersimpan terenkripsi. Koreksi essay AI siap dipakai.');
+        Setting::lupakanCachePublik();
+        Audit::catat('ubah_api_key_gemini', 'settings', null, 'API key Gemini diganti di Pengaturan (nilai tidak dicatat)');
+        return back()->with('success', 'API key Gemini tersimpan terenkripsi dan langsung berlaku. Koreksi essay AI siap dipakai.');
     }
 
     // ==========================================
@@ -841,43 +863,32 @@ class AdminController extends Controller
         return back()->with('success', 'Komentar ' . $status . '.');
     }
 
-    /** Unduh backup logis seluruh tabel penting (JSON terkompresi). */
-    public function unduhBackupDatabase()
+    /**
+     * Unduh backup database terenkripsi (audit butir 4): hanya POST,
+     * wajib konfirmasi password admin, route di-throttle, dan file
+     * yang diunduh terenkripsi APP_KEY (.json.gz.enc).
+     */
+    public function unduhBackupDatabase(Request $request)
     {
-        $nama = 'backup-spensainformatika-' . now()->format('Ymd-His') . '.json.gz';
-        // Tulis ke file sementara dulu, jangan stream ke php://output:
-        // di Vercel PHP stream gzip menghasilkan ERR_INVALID_RESPONSE di browser.
+        $request->validate([
+            'password' => ['required', 'current_password'],
+        ], [
+            'password.current_password' => 'Password admin salah. Backup tidak dibuat.',
+        ]);
+
+        $nama = 'backup-spensainformatika-' . now()->format('Ymd-His') . '.json.gz.enc';
         $tmp = tempnam(sys_get_temp_dir(), 'backup-spensa-');
         try {
-            $gz = gzopen($tmp, 'wb9');
-            if ($gz === false) {
-                throw new \RuntimeException('Tidak bisa membuat file backup sementara.');
-            }
-            $kecuali = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens'];
-            $tabel = DB::connection()->getDriverName() === 'sqlite'
-                ? collect(DB::select("SELECT name FROM sqlite_master WHERE type='table'"))->pluck('name')
-                : collect(DB::select('SHOW TABLES'))->map(fn ($r) => array_values((array) $r)[0]);
-            $tabel = $tabel
-                ->reject(fn ($t) => in_array($t, $kecuali, true))->values();
-            gzwrite($gz, json_encode(['dibuat_pada' => now()->toIso8601String(), 'tabel' => $tabel->all()], JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
-            foreach ($tabel as $t) {
-                DB::table($t)->orderBy(DB::raw('1'))->chunk(500, function ($rows) use ($gz, $t) {
-                    foreach ($rows as $row) {
-                        gzwrite($gz, json_encode(['tabel' => $t, 'baris' => $row], JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
-                    }
-                });
-            }
-            gzclose($gz);
+            \App\Support\BackupTerenkripsi::tulisGzip($tmp);
+            $tmpEnc = \App\Support\BackupTerenkripsi::enkripsiFile($tmp);
+            @unlink($tmp);
         } catch (\Throwable $e) {
-            if (isset($gz) && $gz) {
-                gzclose($gz);
-            }
             @unlink($tmp);
             report($e);
-            return back()->withErrors(['backup' => 'Backup gagal dibuat: ' . $e->getMessage()]);
+            return back()->withErrors(['backup' => 'Backup gagal dibuat. Coba lagi; bila tetap gagal hubungi pengelola teknis.']);
         }
-        Audit::catat('unduh_backup_database', null, null, 'Admin mengunduh backup database');
-        return response()->download($tmp, $nama, ['Content-Type' => 'application/gzip'])
+        Audit::catat('unduh_backup_database', null, null, 'Admin mengunduh backup database terenkripsi (konfirmasi password)');
+        return response()->download($tmpEnc, $nama, ['Content-Type' => 'application/octet-stream'])
             ->deleteFileAfterSend(true);
     }
 

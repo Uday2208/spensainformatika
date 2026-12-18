@@ -28,10 +28,16 @@ class ModerasiBackupAksesibilitasTest extends TestCase
     }
     public function test_backup_admin_dan_aksesibilitas_layout(): void
     {
-        $unduh = $this->actingAs($this->admin)->get('/app/admin/backup-database');
+        // Backup kini POST + konfirmasi password + terenkripsi.
+        $this->actingAs($this->admin)->get('/app/admin/backup-database')->assertStatus(405);
+        $this->actingAs($this->admin)->post('/app/admin/backup-database', ['password' => 'salah'])
+            ->assertSessionHasErrors('password');
+        $unduh = $this->actingAs($this->admin)->post('/app/admin/backup-database', ['password' => 'rahasia-uji']);
         $unduh->assertOk()->assertDownload();
         $path = $unduh->baseResponse->getFile()->getPathname();
-        $isi = gzdecode(file_get_contents($path));
+        $mentah = file_get_contents($path);
+        $this->assertStringNotContainsString('"tabel"', $mentah);
+        $isi = gzdecode(base64_decode(\Illuminate\Support\Facades\Crypt::decryptString(trim($mentah))));
         $this->assertStringContainsString('"tabel"', $isi);
         $this->assertSame((string) filesize($path), $unduh->headers->get('Content-Length'));
         $this->actingAs($this->admin)->get('/app/admin/kelola-komentar')->assertOk()

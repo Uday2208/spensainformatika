@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rules\Password;
+use App\Support\Audit;
+use App\Support\SesiPengguna;
 
 class AuthController extends Controller
 {
@@ -54,8 +59,48 @@ class AuthController extends Controller
         return redirect('/');
     }
 
+    /** Halaman ganti password sendiri (guru & admin). */
+    public function showGantiPassword()
+    {
+        abort_unless(in_array(Auth::user()->role, ['guru', 'admin'], true), 403);
+        return view('auth.ganti-password', [
+            'wajib' => !empty(Auth::user()->must_change_password),
+        ]);
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $user = Auth::user();
+        abort_unless(in_array($user->role, ['guru', 'admin'], true), 403);
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8), 'different:current_password'],
+        ], [
+            'current_password.current_password' => 'Password saat ini salah.',
+            'password.different' => 'Password baru harus berbeda dari password saat ini.',
+        ]);
+
+        $data = ['password' => Hash::make($request->password)];
+        if (Schema::hasColumn('users', 'must_change_password')) {
+            $data['must_change_password'] = false;
+        }
+        $user->update($data);
+
+        // Tendang session perangkat lain + cabut remember token;
+        // session ini dipertahankan lalu diperbarui id-nya.
+        SesiPengguna::tendangSemua($user, $request->session()->getId());
+        $request->session()->regenerate();
+        Audit::catat('ganti_password_sendiri', 'users', $user->id, "Ganti password sendiri ({$user->role})");
+
+        return $this->redirectBasedOnRole($user)
+            ->with('success', 'Password berhasil diganti. Perangkat lain sudah dikeluarkan dan harus login ulang.');
+    }
+
     private function redirectBasedOnRole($user)
     {
+        if (in_array($user->role, ['guru', 'admin'], true) && !empty($user->must_change_password)) {
+            return redirect()->route('ganti-password');
+        }
         if ($user->role === 'admin') {
             return redirect('/app/dashboard-admin');
         } elseif ($user->role === 'guru') {
