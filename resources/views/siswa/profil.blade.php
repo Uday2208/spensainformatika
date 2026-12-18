@@ -67,8 +67,10 @@
         <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Foto Profil Siswa</label>
             <div class="flex items-center gap-4">
-                <div class="w-20 h-20 rounded-2xl border-2 border-blue-500 overflow-hidden bg-slate-100 flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <img src="{{ $user->avatar_url }}" class="w-full h-full object-cover" alt="{{ $user->name }}">
+                @php $inisialProfil = collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn($k) => mb_strtoupper(mb_substr($k,0,1)))->implode(''); @endphp
+                <div class="relative w-20 h-20 rounded-2xl border-2 border-blue-500 overflow-hidden bg-[#173a63] text-white text-2xl font-extrabold flex items-center justify-center flex-shrink-0 shadow-xs" aria-hidden="true">
+                    {{ $inisialProfil }}
+                    @if(!empty($user->avatar))<img src="{{ $user->avatar_url }}" class="absolute inset-0 w-full h-full object-cover" alt="" onerror="this.remove()">@endif
                 </div>
                 <div class="flex-1">
                     <input type="file" id="siswaAvatarInput" name="avatar" accept=".jpg,.jpeg,.png,.webp" onchange="compressSiswaAvatar(this)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-2xl p-1 bg-slate-50 cursor-pointer">

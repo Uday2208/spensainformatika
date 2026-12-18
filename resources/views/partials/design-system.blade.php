@@ -236,7 +236,7 @@
 
     /* --- Grid padat runtuh rapi di layar kecil --- */
     @media (max-width: 479px) {
-        [class~="grid-cols-4"], [class~="grid-cols-5"], [class~="grid-cols-6"] {
+        [class~="grid-cols-4"]:not(.sp-bottom-nav), [class~="grid-cols-5"]:not(.sp-bottom-nav), [class~="grid-cols-6"]:not(.sp-bottom-nav) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         [class~="grid-cols-3"]:not([class*="sm:grid-cols"]):not([class*="md:grid-cols"]) {
@@ -263,6 +263,11 @@
         main .text-4xl { font-size: 1.85rem; }
         main .text-5xl { font-size: 2.2rem; }
     }
+
+    /* Nav bawah selalu 5 kolom sebaris, tidak ikut runtuh grid padat */
+    .sp-bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .sp-bottom-nav a { min-width: 0; }
+    .sp-bottom-nav span { white-space: nowrap; }
 
     /* --- Sidebar & header aplikasi --- */
     .sp-sidebar { width: min(85vw, 270px); }
