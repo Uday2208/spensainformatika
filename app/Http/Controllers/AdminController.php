@@ -671,6 +671,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_18_030000_latihan_sheet_soal_guru.php',
             'database/migrations/2026_12_18_040000_latihan_sheet_soal_tanpa_kelas_tujuan.php',
             'database/migrations/2026_12_18_050000_latihan_sheet_soal_bawaan_per_guru.php',
+            'database/migrations/2026_12_18_060000_latihan_sheet_tabel_fleksibel.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.

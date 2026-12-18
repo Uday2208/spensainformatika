@@ -187,12 +187,22 @@ class LatihanSheetRumus
         [$awal, $akhir] = explode(':', $rentang);
         preg_match('/^([A-Z]+)(\d+)$/', $awal, $a);
         preg_match('/^([A-Z]+)(\d+)$/', $akhir, $b);
-        if (!$a || !$b || $a[1] !== $b[1]) throw new \RuntimeException('rentang tidak valid');
+        if (!$a || !$b) throw new \RuntimeException('rentang tidak valid');
+        // Rentang persegi: tegak (B2:B5), mendatar (B2:D2), atau blok (B2:D5).
+        $kolomKe = fn (string $huruf) => array_reduce(str_split($huruf),
+            fn ($n, $c) => $n * 26 + (ord($c) - 64), 0);
+        $hurufKe = function (int $n) {
+            $h = '';
+            while ($n > 0) { $n--; $h = chr(65 + $n % 26) . $h; $n = intdiv($n, 26); }
+            return $h;
+        };
         $nilai = [];
-        for ($r = (int) $a[2]; $r <= (int) $b[2]; $r++) {
-            $sel = $a[1] . $r;
-            if (array_key_exists($sel, $this->petaSel) && is_numeric($this->petaSel[$sel])) {
-                $nilai[] = (float) $this->petaSel[$sel];
+        for ($k = $kolomKe($a[1]); $k <= $kolomKe($b[1]); $k++) {
+            for ($r = (int) $a[2]; $r <= (int) $b[2]; $r++) {
+                $sel = $hurufKe($k) . $r;
+                if (array_key_exists($sel, $this->petaSel) && is_numeric($this->petaSel[$sel])) {
+                    $nilai[] = (float) $this->petaSel[$sel];
+                }
             }
         }
         return $nilai;

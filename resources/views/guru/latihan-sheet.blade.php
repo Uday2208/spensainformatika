@@ -125,8 +125,14 @@
                         <div class="mt-2 text-sm text-[#33475c] grid gap-2">
                             <p>{{ $sg->cerita }}</p>
                             <p><strong>Tugas:</strong> {{ $sg->tugas }}</p>
+                            @if($sg->tabel())
+                            <p><strong>Tabel {{ count($sg->tabel()['kolom']) }} kolom × {{ count($sg->tabel()['baris']) }} baris.</strong>
+                                Kolom target: {{ collect($sg->tabel()['kolom'])->where('target', true)->pluck('judul')->implode(', ') }}.
+                                Jawaban semua sel target dihitung sistem dari rumus contoh.</p>
+                            @else
                             <p><strong>Data:</strong> @foreach(json_decode($sg->data_json, true) ?: [] as $b){{ $b[0] }} = {{ $b[1] }}@if(!$loop->last); @endif @endforeach</p>
                             <p><strong>{{ $sg->label_target }} (jawaban benar):</strong> {{ $sg->hasil }}</p>
+                            @endif
                             @if($sg->pembahasan)<p><strong>Pembahasan:</strong> {{ $sg->pembahasan }}</p>@endif
                         </div>
                     </details>
@@ -212,6 +218,59 @@
                     <textarea name="cerita" required rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2" placeholder="Koperasi sekolah mencatat penjualan tiga hari ini.">{{ old('cerita', $e->cerita ?? '') }}</textarea></label>
                 <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Tugas Siswa</span>
                     <textarea name="tugas" required rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2" placeholder="Gunakan fungsi SUM untuk menghitung total penjualan.">{{ old('tugas', $e->tugas ?? '') }}</textarea></label>
+                @php
+                    $tabelEdit = $e ? $e->tabel() : null;
+                    $modeTabelAwal = old('mode_tabel', $tabelEdit ? 1 : 0);
+                    if (old('mode_tabel') && old('kolom_judul')) {
+                        $kolomAwal = [];
+                        foreach (old('kolom_judul') as $i => $j) {
+                            $kolomAwal[] = ['judul' => $j, 'target' => !empty(old('kolom_target')[$i]),
+                                'fungsi' => old('kolom_fungsi')[$i] ?? '', 'rumus' => old('kolom_rumus')[$i] ?? ''];
+                        }
+                        $barisAwal = old('sel_data', []);
+                    } elseif ($tabelEdit) {
+                        $kolomAwal = $tabelEdit['kolom'];
+                        $barisAwal = $tabelEdit['baris'];
+                    } else {
+                        $kolomAwal = [
+                            ['judul' => 'Nama', 'target' => false, 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'MTK', 'target' => false, 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'B Inggris', 'target' => false, 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'B Indonesia', 'target' => false, 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'Jumlah Nilai', 'target' => true, 'fungsi' => 'SUM', 'rumus' => '=SUM(B2:D2)'],
+                            ['judul' => 'Nilai Rata-rata', 'target' => true, 'fungsi' => 'AVERAGE', 'rumus' => '=AVERAGE(B2:D2)'],
+                        ];
+                        $barisAwal = [
+                            ['Rini', 75, 65, 80, null, null],
+                            ['Hasan', 90, 75, 85, null, null],
+                            ['Endah', 95, 60, 88, null, null],
+                            ['Richi', 50, 55, 67, null, null],
+                            ['Sindy', 70, 60, 65, null, null],
+                        ];
+                    }
+                @endphp
+                <div class="sm:col-span-2 border-y-2 border-[#d9a441] bg-[#faf8f3] px-4 py-3">
+                    <label class="flex min-h-[52px] cursor-pointer items-center gap-3 font-bold text-[#173a63]">
+                        <input type="checkbox" id="mode-tabel" name="mode_tabel" value="1"
+                            class="h-6 w-6 shrink-0 accent-[#173a63]" @checked($modeTabelAwal)>
+                        Soal tabel banyak kolom (kolom &amp; baris bisa disesuaikan)
+                    </label>
+                    <p class="text-sm text-[#5d6b7a]">Centang bila soal berbentuk tabel seperti Nama, MTK, B Inggris, B Indonesia, Jumlah Nilai, Nilai Rata-rata. Tandai kolom target jawaban siswa, boleh lebih dari satu. Tulis rumus contoh tiap kolom target untuk baris data pertama; jawaban semua sel dihitung sistem dan diperiksa lewat Uji Soal.</p>
+                </div>
+                <div id="editor-tabel" class="sm:col-span-2 {{ $modeTabelAwal ? '' : 'hidden' }}">
+                    <div class="overflow-x-auto border border-[#d8d2c4] bg-white">
+                        <table class="border-collapse text-sm" aria-label="Editor tabel soal">
+                            <thead><tr id="kepala-tabel" class="bg-[#173a63]"></tr></thead>
+                            <tbody id="badan-tabel"></tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <button type="button" id="tambah-kolom" class="min-h-[48px] rounded-md border-2 border-[#173a63] px-4 font-bold text-[#173a63] bg-white">+ Tambah Kolom</button>
+                        <button type="button" id="tambah-baris-tabel" class="min-h-[48px] rounded-md border-2 border-[#173a63] px-4 font-bold text-[#173a63] bg-white">+ Tambah Baris</button>
+                    </div>
+                    <p class="mt-2 text-xs text-[#5d6b7a]">Sel kuning diisi siswa dengan rumus. Rumus contoh ditulis untuk baris data pertama (baris 2), misalnya Jumlah Nilai =SUM(B2:D2) dan Nilai Rata-rata =AVERAGE(B2:D2); baris berikutnya dihitung sistem dengan menggeser alamat selnya.</p>
+                </div>
+                <div id="bidang-lama" class="sm:col-span-2 grid gap-3 sm:grid-cols-2 {{ $modeTabelAwal ? 'hidden' : '' }}">
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Kolom A</span>
                     <select name="header_a" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
                         @foreach(array_unique(array_merge(['Keterangan','Hari','Barang','Nama Siswa','Mata Pelajaran','Bulan','Kelas'], [$e->header_a ?? 'Keterangan'])) as $ha)
@@ -264,6 +323,7 @@
                     </select></label>
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Rumus Contoh untuk Uji</span>
                     <input name="rumus_uji" value="{{ old('rumus_uji') }}" maxlength="200" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3 font-mono" placeholder="=SUM(B2:B4)"></label>
+                </div>
                 <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Petunjuk (opsional, satu baris satu petunjuk)</span>
                     <textarea name="petunjuk" rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2">{{ old('petunjuk', $petunjukEdit) }}</textarea></label>
                 <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Pembahasan (opsional, tampil setelah siswa benar)</span>
@@ -350,4 +410,88 @@
   });
 })();
 </script>
+
+<script>
+(function(){
+  var mode=document.getElementById('mode-tabel'); if(!mode) return;
+  var editor=document.getElementById('editor-tabel');
+  var lama=document.getElementById('bidang-lama');
+  var kepala=document.getElementById('kepala-tabel');
+  var badan=document.getElementById('badan-tabel');
+  var kolom=@json($kolomAwal);
+  var baris=@json($barisAwal);
+  var fungsiPilihan=['','SUM','AVERAGE','MAX','MIN','COUNT','COUNTIF','IF'];
+  function huruf(i){return String.fromCharCode(65+i);}
+  function esc(v){return String(v===null||v===undefined?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function baca(){
+    kolom=Array.prototype.map.call(kepala.children,function(th,i){
+      return {judul:th.querySelector('.k-judul').value,
+        target:th.querySelector('.k-target').checked,
+        fungsi:th.querySelector('.k-fungsi').value,
+        rumus:th.querySelector('.k-rumus').value};
+    });
+    baris=Array.prototype.map.call(badan.children,function(tr){
+      return Array.prototype.map.call(tr.querySelectorAll('.sel-data'),function(inp){return inp.value;});
+    });
+  }
+  function render(){
+    kepala.innerHTML='<th class="border border-[#d8d2c4] px-2 py-2 w-10"></th>'+kolom.map(function(k,i){
+      var opsi=fungsiPilihan.map(function(f){
+        return '<option value="'+f+'"'+(k.fungsi===f?' selected':'')+'>'+(f||'Tanpa fungsi wajib')+'</option>';
+      }).join('');
+      return '<th class="border border-[#d8d2c4] p-2 align-top min-w-[150px] text-left">'
+        +'<span class="block text-[11px] font-bold uppercase tracking-wide text-blue-200">Kolom '+huruf(i)+'</span>'
+        +'<input name="kolom_judul[]" value="'+esc(k.judul)+'" maxlength="80" aria-label="Judul kolom '+huruf(i)+'" class="k-judul mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 font-bold text-[#173a63]">'
+        +'<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-bold text-white">'
+        +'<input type="checkbox" class="k-target h-5 w-5 accent-[#d9a441]" '+(k.target?'checked':'')+'> Kolom target</label>'
+        +'<input type="hidden" name="kolom_target[]" class="k-target-nilai" value="'+(k.target?'1':'0')+'">'
+        +'<select name="kolom_fungsi[]" aria-label="Fungsi wajib kolom '+huruf(i)+'" class="k-fungsi mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 text-[#173a63] '+(k.target?'':'hidden')+'">'+opsi+'</select>'
+        +'<input name="kolom_rumus[]" value="'+esc(k.rumus)+'" maxlength="200" placeholder="Rumus contoh, mis. =SUM(B2:D2)" aria-label="Rumus contoh kolom '+huruf(i)+'" class="k-rumus mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 font-mono text-[#173a63] '+(k.target?'':'hidden')+'">'
+        +'<button type="button" class="hapus-kolom mt-2 min-h-[40px] rounded-sm border border-white px-3 text-sm font-bold text-white" data-i="'+i+'">Hapus Kolom</button>'
+        +'</th>';
+    }).join('')+'<th class="border border-[#d8d2c4] px-2 py-2"></th>';
+    badan.innerHTML=baris.map(function(r,bi){
+      return '<tr><td class="border border-[#e3ddd0] bg-[#faf8f3] px-2 py-1 text-center text-xs font-bold text-[#5d6b7a]">'+(bi+2)+'</td>'
+        +kolom.map(function(k,ki){
+          if(k.target) return '<td class="border-2 border-[#d9a441] bg-[#fdf6e0] px-2 py-2 text-center text-xs font-bold text-[#8a5708]">diisi siswa'
+            +'<input type="hidden" class="sel-data" name="sel_data['+bi+']['+ki+']" value=""></td>';
+          return '<td class="border border-[#e3ddd0] p-1"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" aria-label="Data baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[44px] w-full min-w-[90px] rounded-sm border border-[#d8d2c4] px-2"></td>';
+        }).join('')
+        +'<td class="border border-[#e3ddd0] p-1"><button type="button" class="hapus-baris-tabel min-h-[40px] rounded-sm border-2 border-red-700 px-3 text-sm font-bold text-red-700 bg-white" data-i="'+bi+'">Hapus</button></td></tr>';
+    }).join('');
+    kepala.querySelectorAll('.k-target').forEach(function(cb){
+      cb.addEventListener('change',function(){ baca(); render(); });
+    });
+    kepala.querySelectorAll('.hapus-kolom').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(kolom.length<=2) return; baca();
+        var i=+btn.dataset.i; kolom.splice(i,1);
+        baris=baris.map(function(r){ r.splice(i,1); return r; }); render();
+      });
+    });
+    badan.querySelectorAll('.hapus-baris-tabel').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(baris.length<=1) return; baca(); baris.splice(+btn.dataset.i,1); render();
+      });
+    });
+  }
+  function terapkanMode(){
+    editor.classList.toggle('hidden',!mode.checked);
+    lama.classList.toggle('hidden',mode.checked);
+    lama.querySelectorAll('input,select,textarea').forEach(function(el){ el.disabled=mode.checked; });
+  }
+  mode.addEventListener('change',terapkanMode);
+  document.getElementById('tambah-kolom').addEventListener('click',function(){
+    if(kolom.length>=8) return; baca();
+    kolom.push({judul:'Kolom Baru',target:false,fungsi:'',rumus:''});
+    baris=baris.map(function(r){ r.push(''); return r; }); render();
+  });
+  document.getElementById('tambah-baris-tabel').addEventListener('click',function(){
+    if(baris.length>=15) return; baca();
+    baris.push(kolom.map(function(){return '';})); render();
+  });
+  render(); terapkanMode();
+})();
+</script>
+
 @endsection
