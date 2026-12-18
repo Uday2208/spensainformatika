@@ -11,7 +11,50 @@ class LatihanSheetSoal
 {
     public static function semua(?int $kelasId = null): array
     {
-        return array_merge(self::bawaan(), self::soalGuru($kelasId));
+        return array_merge(self::bawaanUntukKelas($kelasId), self::soalGuru($kelasId));
+    }
+
+    /** Penyesuaian soal bawaan oleh guru tertentu: kode => baris override terbit. */
+    public static function penyesuaianBawaan(array $guruIds): array
+    {
+        if (!$guruIds || !\App\Models\LatihanSheetSoalGuru::tabelAda()
+            || !\App\Models\LatihanSheetSoalGuru::kolomBawaanAda()) return [];
+        $hasil = [];
+        foreach (\App\Models\LatihanSheetSoalGuru::whereIn('guru_id', $guruIds)
+            ->whereNotNull('bawaan_kode')->where('terbit', true)->orderBy('id')->get() as $x) {
+            $hasil[$x->bawaan_kode] = $x;
+        }
+        return $hasil;
+    }
+
+    /** Soal bawaan sebagaimana dilihat satu guru (edit/hapusnya sendiri). */
+    public static function bawaanUntukGuru(?int $guruId): array
+    {
+        return self::terapkanPenyesuaian($guruId ? [$guruId] : []);
+    }
+
+    /** Soal bawaan untuk siswa kelas ini: mengikuti guru pengampu kelas. */
+    public static function bawaanUntukKelas(?int $kelasId): array
+    {
+        if (!$kelasId) return self::bawaan();
+        try {
+            $guruIds = \Illuminate\Support\Facades\DB::table('guru_kelas')
+                ->where('kelas_id', $kelasId)->pluck('user_id')->all();
+        } catch (\Throwable $e) { $guruIds = []; }
+        return self::terapkanPenyesuaian($guruIds);
+    }
+
+    protected static function terapkanPenyesuaian(array $guruIds): array
+    {
+        $penyesuaian = self::penyesuaianBawaan($guruIds);
+        if (!$penyesuaian) return self::bawaan();
+        $hasil = [];
+        foreach (self::bawaan() as $soal) {
+            $x = $penyesuaian[$soal['kode']] ?? null;
+            if ($x && $x->dihapus) continue;
+            $hasil[] = $x ? $x->keArray() : $soal;
+        }
+        return $hasil;
     }
 
     /**
@@ -26,7 +69,9 @@ class LatihanSheetSoal
         if (!$kelasId || !\App\Models\LatihanSheetSoalGuru::tabelAda()) return [];
         $pilihan = \App\Models\LatihanSheetSoalKelas::where('kelas_id', $kelasId)
             ->pluck('aktif', 'soal_kode')->all();
-        return \App\Models\LatihanSheetSoalGuru::where('terbit', true)
+        $q = \App\Models\LatihanSheetSoalGuru::where('terbit', true);
+        if (\App\Models\LatihanSheetSoalGuru::kolomBawaanAda()) $q->whereNull('bawaan_kode');
+        return $q
             ->orderBy('id')->get()
             ->filter(function ($x) use ($kelasId, $pilihan) {
                 if (array_key_exists($x->kode(), $pilihan)) {
