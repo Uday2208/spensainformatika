@@ -69,6 +69,26 @@
         <section class="mt-6 border border-[#e3ddd0] bg-white rounded-md px-4 py-4" aria-labelledby="soal-guru">
             <h2 id="soal-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Buat Soal Latihan Baru</h2>
             <p class="text-sm text-[#5d6b7a] mt-1">Untuk {{ $kelas->nama_kelas }}. Pilih kelompok sesuai pertemuan, tulis narasi dan data tabel, tentukan jawaban benar dan fungsi wajib. Tekan <strong>Uji Soal</strong> dulu: rumus contoh Anda harus menghasilkan jawaban benar. Sel target otomatis di kolom B setelah baris data terakhir.</p>
+            <div class="mt-4">
+                <h3 class="font-bold text-[#173a63]">Soal Buatan Saya untuk {{ $kelas->nama_kelas }} ({{ $soalGurus->count() }})</h3>
+                @if($soalGurus->isEmpty())
+                <p class="text-sm text-[#5d6b7a] mt-1">Belum ada soal buatan Anda untuk kelas ini. Buat soal baru dengan formulir di bawah.</p>
+                @else
+                <p class="text-sm text-[#5d6b7a] mt-1">Soal yang salah bisa dihapus dengan tombol <strong>Hapus Soal</strong>. Progres siswa untuk soal itu ikut terhapus. Soal bawaan sistem tidak bisa dihapus.</p>
+                <div class="mt-3 divide-y divide-[#e3ddd0] border border-[#e3ddd0] rounded-md">
+                    @foreach($soalGurus as $sg)
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                        <div><p class="font-semibold text-[#173a63]">{{ $sg->judul }}</p>
+                        <p class="text-xs text-[#5d6b7a]">{{ $sg->kelompok }} · {{ $sg->terbit ? 'Terbit' : 'Draft' }}@if($sg->fungsi) · wajib {{ $sg->fungsi }}@endif</p></div>
+                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-baru/' . $sg->id) }}" onsubmit="return confirm('Hapus soal &quot;{{ addslashes($sg->judul) }}&quot;? Progres siswa untuk soal ini ikut terhapus dan tidak bisa dikembalikan.')">
+                            @csrf @method('DELETE')
+                            <button class="min-h-[48px] rounded-md bg-red-700 px-5 font-bold text-white">Hapus Soal</button>
+                        </form>
+                    </div>
+                    @endforeach
+                </div>
+                @endif
+            </div>
             @if(session('uji_gagal'))
             <div class="mt-3 border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 rounded-md text-sm font-semibold">{{ session('uji_gagal') }}</div>
             @endif
@@ -146,20 +166,6 @@
                     <button name="aksi" value="terbit" class="min-h-[52px] rounded-md px-5 font-bold text-white bg-[#173a63]">Terbitkan Soal</button>
                 </div>
             </form>
-            @if($soalGurus->isNotEmpty())
-            <div class="mt-5 divide-y divide-[#e3ddd0] border border-[#e3ddd0] rounded-md">
-                @foreach($soalGurus as $sg)
-                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                    <div><p class="font-semibold text-[#173a63]">{{ $sg->judul }}</p>
-                    <p class="text-xs text-[#5d6b7a]">{{ $sg->kelompok }} · {{ $sg->terbit ? 'Terbit' : 'Draft' }}@if($sg->fungsi) · wajib {{ $sg->fungsi }}@endif</p></div>
-                    <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-baru/' . $sg->id) }}" onsubmit="return confirm('Hapus soal ini?')">
-                        @csrf @method('DELETE')
-                        <button class="min-h-[44px] rounded-md border-2 border-red-700 px-4 font-bold text-red-700 bg-white">Hapus</button>
-                    </form>
-                </div>
-                @endforeach
-            </div>
-            @endif
         </section>
 
         {{-- Sakelar per kelompok --}}

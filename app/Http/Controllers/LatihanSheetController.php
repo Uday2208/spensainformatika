@@ -270,11 +270,20 @@ class LatihanSheetController extends Controller
 
     public function guruHapusSoal(int $id)
     {
+        // Hanya soal buatan guru sendiri; soal bawaan sistem tidak ada di tabel ini.
         $soal = LatihanSheetSoalGuru::where('id', $id)->where('guru_id', auth()->id())->firstOrFail();
         $kelasId = $soal->kelas_id;
+        $this->assertKelasAmpuan($kelasId);
+        $kode = $soal->kode();
+        $judul = $soal->judul;
+        // Progres siswa dan pengaturan aktif soal ini ikut dibersihkan.
+        LatihanSheetProgres::where('soal_kode', $kode)->delete();
+        LatihanSheetSoalKelas::where('kelas_id', $kelasId)->where('soal_kode', $kode)->delete();
         $soal->delete();
+        Audit::catat('latihan_sheet_hapus_soal', 'latihan_sheet_soal_gurus', $id,
+            'Soal guru "' . $judul . '" kelas ' . $kelasId . ' dihapus');
         return redirect()->to(url('/app/latihan-sheet-guru?kelas_id=' . $kelasId))
-            ->with('success', 'Soal guru dihapus. Progres siswa untuk soal itu tidak ditampilkan lagi.');
+            ->with('success', 'Soal "' . $judul . '" dihapus, termasuk progres siswa untuk soal itu.');
     }
 
     // ================= SISWA =================
