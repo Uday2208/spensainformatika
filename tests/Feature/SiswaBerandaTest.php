@@ -66,6 +66,20 @@ class SiswaBerandaTest extends TestCase
     {
         $guru = User::where('username', 'guru')->firstOrFail();
         $this->actingAs($guru)->get('/app/dashboard-guru')
-            ->assertOk()->assertDontSee('Menu bawah siswa');
+            ->assertOk()->assertDontSee('Menu bawah siswa')
+            ->assertDontSee('sp-sidebar sp-sidebar-siswa')->assertDontSee('lg:hidden sp-hamburger-siswa');
+    }
+
+    public function test_sidebar_siswa_disembunyikan_di_hp_dan_kesan_di_profil(): void
+    {
+        $user = User::where('role', 'siswa')->firstOrFail();
+        $this->actingAs($user)->get('/app/dashboard-siswa')
+            ->assertOk()
+            ->assertSee('sp-sidebar sp-sidebar-siswa')->assertSee('lg:hidden sp-hamburger-siswa')
+            ->assertSee('lg:hidden sp-overlay-siswa')
+            ->assertSee('.sp-sidebar-siswa, .sp-overlay-siswa, .sp-hamburger-siswa { display: none !important; }', false);
+        $this->actingAs($user)->get('/app/profil-saya')
+            ->assertOk()->assertSee('Kesan &amp; Masukan', false)
+            ->assertSee('/app/kesan-masukan');
     }
 }

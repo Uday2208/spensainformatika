@@ -45,11 +45,11 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="sidebarOpen = false" 
-         class="fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
+         class="fixed inset-0 bg-black/50 z-40 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-overlay-siswa' : '' }}"></div>
 
  <!-- Sidebar -->
  <div id="sidebar-utama" aria-label="Sidebar navigasi" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
-         class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col sp-shadow">
+         class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar {{ auth()->user()->role === 'siswa' ? 'sp-sidebar-siswa' : '' }} text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col sp-shadow">
         
  <!-- Sidebar Header -->
  <div class="flex items-center justify-between h-[60px] px-6 bg-[#10294a] border-b border-white/10">
@@ -289,7 +289,7 @@
  <!-- Header Atas Navbar -->
  <header class="h-[60px] bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 flex-shrink-0 shadow-sm z-30 relative">
  <div class="flex items-center gap-2 sm:gap-4 min-w-0">
- <button @click="sidebarOpen = true" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+ <button @click="sidebarOpen = true" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-hamburger-siswa' : '' }} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
  </button>
  <h1 class="text-base sm:text-lg font-bold text-slate-800 tracking-tight truncate min-w-0">@yield('page_title', 'Dashboard')</h1>
