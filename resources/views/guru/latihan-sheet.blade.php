@@ -38,36 +38,54 @@
             $guruPaket = $soalGurus->where('kelompok', $judulTerpilih)->values();
         @endphp
         <section aria-labelledby="daftar-kelompok-guru">
-            <h2 id="daftar-kelompok-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Kelompok Latihan</h2>
-            <p class="text-sm text-[#5d6b7a] mt-1">Pilih kelompok sesuai pertemuan, semua soalnya langsung tampil di bawah. Aktifkan paket untuk kelas yang sedang belajar materi itu; menu siswa aktif otomatis.</p>
+            <h2 id="daftar-kelompok-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Filter Kelompok Soal</h2>
+            <p class="text-sm text-[#5d6b7a] mt-1">Pilih kelompok sesuai pertemuan, semua soal kelompok itu langsung tampil di bawah. Kelas dipilih lewat popup saat paket diaktifkan; menu siswa aktif otomatis.</p>
             <form method="GET" action="{{ url('/app/latihan-sheet-guru') }}" class="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Pilih kelompok latihan">
                 @foreach(\App\Support\LatihanSheetSoal::kelompok() as $slug => $judulKelompok)
                 @php $aktifDi = $kelasGuru->filter(fn ($k) => in_array($slug, $paketAktif[$k->id] ?? [], true)); @endphp
                 <label class="cursor-pointer">
                     <input type="radio" name="kelompok" value="{{ $slug }}" class="peer sr-only" @checked($slug === $kelompokTerpilih) onchange="this.form.submit()">
-                    <span class="inline-flex min-h-[48px] items-center rounded-full border-2 px-4 font-bold peer-checked:border-[#173a63] peer-checked:bg-[#173a63] peer-checked:text-white border-[#d8d2c4] bg-white text-[#5d6b7a]">
+                    <span class="inline-flex min-h-[48px] items-center rounded-sm border-2 px-4 font-bold peer-checked:border-[#173a63] peer-checked:bg-[#173a63] peer-checked:text-white border-[#d8d2c4] bg-white text-[#5d6b7a]">
                         {{ $judulKelompok }}@if($aktifDi->isNotEmpty())<span class="ml-2 inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" title="Aktif di {{ $aktifDi->pluck('nama_kelas')->implode(', ') }}"></span>@endif
                     </span>
                 </label>
                 @endforeach
             </form>
 
-            <p class="mt-5 text-xs font-bold uppercase tracking-wide text-[#8a5708]">Aktifkan paket {{ $judulTerpilih }} untuk kelas</p>
-            <div class="mt-2 flex flex-wrap gap-2">
-                @foreach($kelasGuru as $k)
-                @php $paketAktifKelas = in_array($kelompokTerpilih, $paketAktif[$k->id] ?? [], true); @endphp
-                <form method="POST" action="{{ url('/app/latihan-sheet-guru/kelompok') }}">
-                    @csrf
-                    <input type="hidden" name="kelas_id" value="{{ $k->id }}">
-                    <input type="hidden" name="kelompok" value="{{ $kelompokTerpilih }}">
-                    <input type="hidden" name="aktif" value="{{ $paketAktifKelas ? 0 : 1 }}">
-                    <button type="submit" aria-pressed="{{ $paketAktifKelas ? 'true' : 'false' }}"
-                        class="min-h-[48px] rounded-md border-2 px-4 font-bold {{ $paketAktifKelas ? 'border-[#173a63] bg-[#173a63] text-white' : 'border-[#d8d2c4] bg-white text-[#5d6b7a]' }}">
-                        {{ $k->nama_kelas }} · {{ $paketAktifKelas ? 'Aktif' : 'Nonaktif' }}
-                    </button>
-                </form>
-                @endforeach
+            {{-- Kelas tidak ditampilkan di halaman: hanya popup centang saat paket diaktifkan (Wahyu 18 Des 2026), anti-slop identitas sekolah --}}
+            @php $paketAktifDi = $kelasGuru->filter(fn ($k) => in_array($kelompokTerpilih, $paketAktif[$k->id] ?? [], true)); @endphp
+            <div class="mt-5 flex flex-wrap items-center gap-3 border-y-2 border-[#d9a441] bg-white px-4 py-3">
+                <p class="text-sm text-[#33475c]">Paket <strong class="text-[#173a63]">{{ $judulTerpilih }}</strong>
+                    {{ $paketAktifDi->isEmpty() ? 'belum aktif di kelas mana pun.' : 'aktif di ' . $paketAktifDi->pluck('nama_kelas')->implode(', ') . '.' }}</p>
+                <button type="button" onclick="document.getElementById('popup-kelas-paket').showModal()"
+                    class="ml-auto min-h-[48px] rounded-sm bg-[#173a63] px-5 font-bold text-white">Aktifkan Paket untuk Kelas</button>
             </div>
+            <dialog id="popup-kelas-paket" aria-labelledby="popup-kelas-paket-judul"
+                class="w-[calc(100%-2rem)] max-w-md rounded-sm border border-[#d8d2c4] bg-[#faf8f3] p-0 text-[#33475c] backdrop:bg-black/50">
+                <form method="POST" action="{{ url('/app/latihan-sheet-guru/kelompok-kelas') }}">
+                    @csrf
+                    <input type="hidden" name="kelompok" value="{{ $kelompokTerpilih }}">
+                    <div class="bg-[#173a63] px-5 py-4 border-b-4 border-[#d9a441]">
+                        <h3 id="popup-kelas-paket-judul" class="sp-serif text-lg font-semibold text-white">Aktifkan Paket {{ $judulTerpilih }}</h3>
+                        <p class="text-sm text-blue-100 mt-1">Centang kelas yang sedang belajar materi ini. Menu Latihan tampil otomatis di HP siswa kelas tercentang.</p>
+                    </div>
+                    <div class="max-h-[50vh] overflow-y-auto divide-y divide-[#e3ddd0] px-5">
+                        @foreach($kelasGuru as $k)
+                        <label class="flex min-h-[52px] cursor-pointer items-center gap-3 py-2 font-semibold text-[#173a63]">
+                            <input type="checkbox" name="kelas_ids[]" value="{{ $k->id }}"
+                                class="h-6 w-6 shrink-0 accent-[#173a63]"
+                                @checked(in_array($kelompokTerpilih, $paketAktif[$k->id] ?? [], true))>
+                            {{ $k->nama_kelas }}
+                        </label>
+                        @endforeach
+                    </div>
+                    <div class="flex gap-2 border-t border-[#e3ddd0] px-5 py-4">
+                        <button type="button" onclick="document.getElementById('popup-kelas-paket').close()"
+                            class="min-h-[48px] flex-1 rounded-sm border-2 border-[#173a63] bg-white px-4 font-bold text-[#173a63]">Batal</button>
+                        <button type="submit" class="min-h-[48px] flex-1 rounded-sm bg-[#173a63] px-4 font-bold text-white">Simpan</button>
+                    </div>
+                </form>
+            </dialog>
 
             <p class="mt-5 text-xs font-bold uppercase tracking-wide text-[#8a5708]">Soal {{ $judulTerpilih }} ({{ $bawaanPaket->count() + $guruPaket->count() }})</p>
             <div class="mt-2 divide-y divide-[#e3ddd0] border border-[#e3ddd0] rounded-md bg-white">
@@ -113,22 +131,36 @@
                         </div>
                     </details>
                     @if($sg->terbit)
-                    <p class="mt-3 text-xs font-bold uppercase tracking-wide text-[#8a5708]">Pilih kelas untuk soal ini</p>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach($kelasGuru as $k)
-                        @php $soalAktifKelas = in_array($k->id, $kelasSoalGuru[$sg->kode()] ?? [], true); @endphp
-                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal') }}">
-                            @csrf
-                            <input type="hidden" name="kelas_id" value="{{ $k->id }}">
-                            <input type="hidden" name="soal_kode" value="{{ $sg->kode() }}">
-                            <input type="hidden" name="aktif" value="{{ $soalAktifKelas ? 0 : 1 }}">
-                            <button type="submit" aria-pressed="{{ $soalAktifKelas ? 'true' : 'false' }}"
-                                class="min-h-[48px] rounded-md border-2 px-4 font-bold {{ $soalAktifKelas ? 'border-[#173a63] bg-[#173a63] text-white' : 'border-[#d8d2c4] bg-white text-[#5d6b7a]' }}">
-                                {{ $soalAktifKelas ? 'Aktif' : 'Aktifkan' }} untuk {{ $k->nama_kelas }}
-                            </button>
-                        </form>
-                        @endforeach
+                    <div class="mt-3">
+                        <button type="button" onclick="document.getElementById('popup-kelas-soal-{{ $sg->id }}').showModal()"
+                            class="min-h-[48px] rounded-sm border-2 border-[#173a63] bg-white px-5 font-bold text-[#173a63]">Pilih Kelas untuk Soal Ini</button>
                     </div>
+                    <dialog id="popup-kelas-soal-{{ $sg->id }}" aria-labelledby="popup-kelas-soal-{{ $sg->id }}-judul"
+                        class="w-[calc(100%-2rem)] max-w-md rounded-sm border border-[#d8d2c4] bg-[#faf8f3] p-0 text-[#33475c] backdrop:bg-black/50">
+                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-kelas') }}">
+                            @csrf
+                            <input type="hidden" name="soal_kode" value="{{ $sg->kode() }}">
+                            <div class="bg-[#173a63] px-5 py-4 border-b-4 border-[#d9a441]">
+                                <h3 id="popup-kelas-soal-{{ $sg->id }}-judul" class="sp-serif text-lg font-semibold text-white">Pilih Kelas</h3>
+                                <p class="text-sm text-blue-100 mt-1">Centang kelas untuk soal &quot;{{ $sg->judul }}&quot;. Paketnya juga harus aktif agar tampil di HP siswa.</p>
+                            </div>
+                            <div class="max-h-[50vh] overflow-y-auto divide-y divide-[#e3ddd0] px-5">
+                                @foreach($kelasGuru as $k)
+                                <label class="flex min-h-[52px] cursor-pointer items-center gap-3 py-2 font-semibold text-[#173a63]">
+                                    <input type="checkbox" name="kelas_ids[]" value="{{ $k->id }}"
+                                        class="h-6 w-6 shrink-0 accent-[#173a63]"
+                                        @checked(in_array($k->id, $kelasSoalGuru[$sg->kode()] ?? [], true))>
+                                    {{ $k->nama_kelas }}
+                                </label>
+                                @endforeach
+                            </div>
+                            <div class="flex gap-2 border-t border-[#e3ddd0] px-5 py-4">
+                                <button type="button" onclick="document.getElementById('popup-kelas-soal-{{ $sg->id }}').close()"
+                                    class="min-h-[48px] flex-1 rounded-sm border-2 border-[#173a63] bg-white px-4 font-bold text-[#173a63]">Batal</button>
+                                <button type="submit" class="min-h-[48px] flex-1 rounded-sm bg-[#173a63] px-4 font-bold text-white">Simpan</button>
+                            </div>
+                        </form>
+                    </dialog>
                     @endif
                     <div class="mt-2 flex flex-wrap gap-2">
                         <a href="{{ url('/app/latihan-sheet-guru?kelompok=' . $kelompokTerpilih . '&edit=' . $sg->id) }}#buat-soal"

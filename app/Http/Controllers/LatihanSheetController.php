@@ -234,6 +234,99 @@ class LatihanSheetController extends Controller
     }
 
 
+    /**
+     * Simpan centang kelas pada popup aktivasi paket (Wahyu 18 Des 2026):
+     * daftar kelas tidak tampil di halaman, hanya popup saat paket
+     * diaktifkan; bisa mencentang lebih dari satu kelas sekaligus.
+     */
+    public function guruSimpanKelompokKelas(Request $request)
+    {
+        if (!LatihanSheetPengaturan::tabelAda()) {
+            return $this->perluPembaruan();
+        }
+        $request->validate([
+            'kelompok' => 'required|string|max:64',
+            'kelas_ids' => 'nullable|array',
+            'kelas_ids.*' => 'integer',
+        ]);
+        $slug = $request->input('kelompok');
+        if (!array_key_exists($slug, LatihanSheetSoal::kelompok())) {
+            abort(404, 'Kelompok tidak ditemukan.');
+        }
+        $tercentang = array_map('intval', $request->input('kelas_ids', []));
+        foreach ($tercentang as $kelasId) {
+            $this->assertKelasAmpuan($kelasId);
+        }
+        $namaAktif = [];
+        foreach ($this->kelasGuru() as $k) {
+            // Kelas lama bermenu aktif tanpa baris paket: materialisasi dulu
+            // agar paket lain tidak ikut mati.
+            $adaBaris = LatihanSheetKelompokKelas::where('kelas_id', $k->id)->exists();
+            if (!$adaBaris && LatihanSheetPengaturan::where('kelas_id', $k->id)->value('aktif')) {
+                foreach (array_keys(LatihanSheetSoal::kelompok()) as $slugPaket) {
+                    LatihanSheetKelompokKelas::create(['kelas_id' => $k->id, 'kelompok' => $slugPaket, 'aktif' => true]);
+                }
+            }
+            $aktif = in_array((int) $k->id, $tercentang, true);
+            LatihanSheetKelompokKelas::updateOrCreate(
+                ['kelas_id' => $k->id, 'kelompok' => $slug],
+                ['aktif' => $aktif]
+            );
+            // Menu siswa aktif otomatis mengikuti paket yang tercentang.
+            LatihanSheetPengaturan::updateOrCreate(
+                ['kelas_id' => $k->id],
+                ['guru_id' => auth()->id(), 'aktif' => LatihanSheetPengaturan::menuAktif($k->id)]
+            );
+            if ($aktif) $namaAktif[] = $k->nama_kelas;
+        }
+        Audit::catat('latihan_sheet_paket_popup', 'latihan_sheet_kelompok_kelas', null,
+            'Paket ' . $slug . ' aktif untuk kelas: ' . ($namaAktif ? implode(', ', $namaAktif) : '(tidak ada)'));
+        return redirect()->to(url('/app/latihan-sheet-guru?kelompok=' . $slug))
+            ->with('success', $namaAktif
+                ? 'Paket ' . LatihanSheetSoal::kelompok()[$slug] . ' aktif untuk ' . implode(', ', $namaAktif) . '. Menu Latihan tampil otomatis di HP siswa kelas itu.'
+                : 'Paket ' . LatihanSheetSoal::kelompok()[$slug] . ' tidak aktif di kelas mana pun.');
+    }
+
+    /** Simpan centang kelas pada popup pemilihan kelas untuk satu soal guru. */
+    public function guruSimpanSoalKelas(Request $request)
+    {
+        if (!LatihanSheetPengaturan::tabelAda()) {
+            return $this->perluPembaruan();
+        }
+        $request->validate([
+            'soal_kode' => 'required|string|max:64',
+            'kelas_ids' => 'nullable|array',
+            'kelas_ids.*' => 'integer',
+        ]);
+        $kode = $request->input('soal_kode');
+        $soalGuru = null;
+        if (preg_match('/^guru-(\d+)$/', $kode, $m)) {
+            $soalGuru = LatihanSheetSoalGuru::where('id', (int) $m[1])
+                ->where('guru_id', auth()->id())->where('terbit', true)->first();
+        }
+        if (!$soalGuru) {
+            abort(404, 'Soal tidak ditemukan.');
+        }
+        $tercentang = array_map('intval', $request->input('kelas_ids', []));
+        foreach ($tercentang as $kelasId) {
+            $this->assertKelasAmpuan($kelasId);
+        }
+        $namaAktif = [];
+        foreach ($this->kelasGuru() as $k) {
+            $aktif = in_array((int) $k->id, $tercentang, true);
+            LatihanSheetSoalKelas::updateOrCreate(
+                ['kelas_id' => $k->id, 'soal_kode' => $kode],
+                ['aktif' => $aktif]
+            );
+            if ($aktif) $namaAktif[] = $k->nama_kelas;
+        }
+        return redirect()->to(url('/app/latihan-sheet-guru?kelompok=' . LatihanSheetSoal::slugKelompok($soalGuru->kelompok)))
+            ->with('success', $namaAktif
+                ? 'Soal "' . $soalGuru->judul . '" dipilih untuk ' . implode(', ', $namaAktif) . '. Pastikan paketnya juga aktif agar tampil di HP siswa.'
+                : 'Soal "' . $soalGuru->judul . '" belum dipilih untuk kelas mana pun.');
+    }
+
+
     // ---- Soal input manual guru ----
     protected function parseDataTabel(string $teks): array
     {

@@ -227,7 +227,7 @@ class LatihanSheetTest extends TestCase
         // Pembuat memilih kelas setelah soal dibuat: baru tampil untuk siswa.
         $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
             ->assertOk()->assertSee('belum dipilih untuk kelas mana pun')
-            ->assertSee('Pilih kelas untuk soal ini');
+            ->assertSee('Pilih Kelas untuk Soal Ini')->assertSee('<dialog id="popup-kelas-soal-', false);
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal', [
             'kelas_id' => $this->siswa->kelas_id, 'soal_kode' => $kode, 'aktif' => 1,
         ])->assertRedirect()->assertSessionHas('success');
@@ -321,5 +321,45 @@ class LatihanSheetTest extends TestCase
             ->assertOk()->assertDontSee('Penjualan Kantin Hari Ini');
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-kantin')
             ->assertOk()->assertSee('belum diaktifkan guru');
+    }
+
+    public function test_filter_kelompok_dan_popup_centang_kelas_paket(): void
+    {
+        // Filter kelompok tampil, grid tombol kelas tidak ada di halaman;
+        // kelas hanya di popup centang (Wahyu 18 Des 2026).
+        $kelasKedua = Kelas::create(['nama_kelas' => 'VII Uji Popup', 'tingkat' => 7]);
+        $this->guru->kelasMengajar()->syncWithoutDetaching([$kelasKedua->id]);
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertSee('Filter Kelompok Soal')
+            ->assertSee('type="radio" name="kelompok" value="latihan-sum"', false)
+            ->assertSee('Aktifkan Paket untuk Kelas')
+            ->assertSee('<dialog id="popup-kelas-paket"', false)
+            ->assertSee('type="checkbox" name="kelas_ids[]"', false)
+            ->assertDontSee('· Nonaktif')->assertDontSee('Aktifkan paket Latihan SUM untuk kelas');
+
+        // Centang dua kelas sekaligus: paket aktif di keduanya, menu siswa tampil.
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok-kelas', [
+            'kelompok' => 'latihan-sum',
+            'kelas_ids' => [$this->siswa->kelas_id, $kelasKedua->id],
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertContains('latihan-sum', LatihanSheetPengaturan::kelompokAktif($this->siswa->kelas_id));
+        $this->assertContains('latihan-sum', LatihanSheetPengaturan::kelompokAktif($kelasKedua->id));
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')->assertOk()->assertSee('Latihan SUM');
+
+        // Kelas bukan ampuan ditolak.
+        $kelasBukanAmpuan = Kelas::whereNotIn('id', [$this->siswa->kelas_id, $kelasKedua->id])->first();
+        if ($kelasBukanAmpuan) {
+            $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok-kelas', [
+                'kelompok' => 'latihan-sum', 'kelas_ids' => [$kelasBukanAmpuan->id],
+            ])->assertForbidden();
+        }
+
+        // Hilangkan semua centang: paket nonaktif, menu siswa hilang (halaman ramah).
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok-kelas', [
+            'kelompok' => 'latihan-sum', 'kelas_ids' => [],
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertNotContains('latihan-sum', LatihanSheetPengaturan::kelompokAktif($this->siswa->kelas_id));
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')
+            ->assertOk()->assertSee('Latihan Sheet belum diaktifkan guru untuk kelasmu.');
     }
 }
