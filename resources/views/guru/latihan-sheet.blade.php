@@ -93,7 +93,8 @@
                                 <details>
                                     <summary class="cursor-pointer min-h-[44px]">
                                         <span class="font-semibold text-[#173a63]">{{ $sg->judul }}</span>
-                                        <span class="block text-xs text-[#5d6b7a]">Buatan saya · {{ $sg->kelas->nama_kelas ?? '' }} · {{ $sg->terbit ? 'Terbit' : 'Draft' }}@if($sg->fungsi) · wajib {{ $sg->fungsi }}@endif · ketuk untuk melihat isi soal</span>
+                                        @php $kelasAktifSoal = $kelasGuru->filter(fn ($k) => in_array($k->id, $kelasSoalGuru[$sg->kode()] ?? [], true)); @endphp
+                                        <span class="block text-xs text-[#5d6b7a]">Buatan saya · {{ $sg->terbit ? ($kelasAktifSoal->isEmpty() ? 'Terbit, belum dipilih untuk kelas mana pun' : 'Terbit, aktif di ' . $kelasAktifSoal->pluck('nama_kelas')->implode(', ')) : 'Draft' }}@if($sg->fungsi) · wajib {{ $sg->fungsi }}@endif · ketuk untuk melihat isi soal</span>
                                     </summary>
                                     <div class="mt-2 text-sm text-[#33475c] grid gap-2">
                                         <p>{{ $sg->cerita }}</p>
@@ -103,6 +104,24 @@
                                         @if($sg->pembahasan)<p><strong>Pembahasan:</strong> {{ $sg->pembahasan }}</p>@endif
                                     </div>
                                 </details>
+                                @if($sg->terbit)
+                                <p class="mt-3 text-xs font-bold uppercase tracking-wide text-[#8a5708]">Pilih kelas untuk soal ini</p>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @foreach($kelasGuru as $k)
+                                    @php $soalAktifKelas = in_array($k->id, $kelasSoalGuru[$sg->kode()] ?? [], true); @endphp
+                                    <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal') }}">
+                                        @csrf
+                                        <input type="hidden" name="kelas_id" value="{{ $k->id }}">
+                                        <input type="hidden" name="soal_kode" value="{{ $sg->kode() }}">
+                                        <input type="hidden" name="aktif" value="{{ $soalAktifKelas ? 0 : 1 }}">
+                                        <button type="submit" aria-pressed="{{ $soalAktifKelas ? 'true' : 'false' }}"
+                                            class="min-h-[48px] rounded-md border-2 px-4 font-bold {{ $soalAktifKelas ? 'border-[#173a63] bg-[#173a63] text-white' : 'border-[#d8d2c4] bg-white text-[#5d6b7a]' }}">
+                                            {{ $soalAktifKelas ? 'Aktif' : 'Aktifkan' }} untuk {{ $k->nama_kelas }}
+                                        </button>
+                                    </form>
+                                    @endforeach
+                                </div>
+                                @endif
                                 <div class="mt-2 flex flex-wrap gap-2">
                                     <a href="{{ url('/app/latihan-sheet-guru?edit=' . $sg->id) }}#buat-soal"
                                        class="inline-flex items-center min-h-[48px] rounded-md border-2 border-[#173a63] px-5 font-bold text-[#173a63] bg-white">Edit Soal</a>
@@ -138,19 +157,13 @@
                 </span>
             </summary>
             <div class="border-t border-[#e3ddd0] px-4 py-4">
-            <p class="text-sm text-[#5d6b7a]">Pilih kelas tujuan dan kelompok sesuai pertemuan, tulis narasi dan data tabel, tentukan jawaban benar dan fungsi wajib. Tekan <strong>Uji Soal</strong> dulu: rumus contoh Anda harus menghasilkan jawaban benar. Sel target otomatis di kolom B setelah baris data terakhir.</p>
+            <p class="text-sm text-[#5d6b7a]">Pilih kelompok sesuai pertemuan, tulis narasi dan data tabel, tentukan jawaban benar dan fungsi wajib. Soal dibuat tanpa kelas tujuan; setelah terbit, pilih kelasnya pada soal itu di dalam paketnya. Tekan <strong>Uji Soal</strong> dulu: rumus contoh Anda harus menghasilkan jawaban benar. Sel target otomatis di kolom B setelah baris data terakhir.</p>
             @if(session('uji_gagal'))
             <div class="mt-3 border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 rounded-md text-sm font-semibold">{{ session('uji_gagal') }}</div>
             @endif
             <form method="POST" action="{{ $e ? url('/app/latihan-sheet-guru/soal-baru/' . $e->id) : url('/app/latihan-sheet-guru/soal-baru') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
                 @csrf
-                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Kelas Tujuan</span>
-                    <select name="kelas_id" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
-                        @foreach($kelasGuru as $k)
-                        <option value="{{ $k->id }}" @selected((int) old('kelas_id', $e->kelas_id ?? $kelasGuru->first()->id) === $k->id)>{{ $k->nama_kelas }}</option>
-                        @endforeach
-                    </select></label>
-                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Kelompok</span>
+                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Kelompok</span>
                     <select name="kelompok" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
                         @foreach(\App\Support\LatihanSheetSoal::kelompok() as $judulKelompok)
                         <option value="{{ $judulKelompok }}" @selected(old('kelompok', $e->kelompok ?? '') === $judulKelompok)>{{ $judulKelompok }}</option>
@@ -237,7 +250,7 @@
             <div class="mt-3 grid gap-3">
             @foreach($kelasGuru as $k)
             @php
-                $soalsKelas = collect($soalsBawaan)->merge($soalGurus->where('kelas_id', $k->id)->where('terbit', true)->map(fn ($x) => $x->keArray()))->values();
+                $soalsKelas = $soalsPerKelas[$k->id] ?? collect($soalsBawaan);
                 $siswasKelas = $siswasPerKelas[$k->id] ?? [];
             @endphp
             <details class="border border-[#e3ddd0] bg-white rounded-md overflow-hidden">

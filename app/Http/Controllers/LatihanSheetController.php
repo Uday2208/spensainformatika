@@ -53,9 +53,33 @@ class LatihanSheetController extends Controller
         foreach ($kelasGuru as $k) {
             $paketAktif[$k->id] = LatihanSheetPengaturan::kelompokAktif($k->id);
         }
+        // Soal guru dibuat tanpa kelas tujuan (Wahyu 18 Des 2026): kelas
+        // dipilih setelahnya saat mengaktifkan soal di paketnya.
         $soalGurus = LatihanSheetSoalGuru::where('guru_id', auth()->id())
-            ->whereIn('kelas_id', $kelasGuru->pluck('id'))
             ->with('kelas')->orderByDesc('id')->get();
+        // Kelas yang sudah dipilih untuk tiap soal guru (aktif per soal).
+        $kelasSoalGuru = [];
+        foreach (LatihanSheetSoalKelas::whereIn('kelas_id', $kelasGuru->pluck('id'))
+            ->where('aktif', true)->get() as $sk) {
+            $kelasSoalGuru[$sk->soal_kode][] = (int) $sk->kelas_id;
+        }
+        foreach ($soalGurus as $sg) {
+            // Soal lama yang masih ber-kelas_id dan belum punya baris pilihan
+            // dianggap sudah dipilih untuk kelas lamanya.
+            if ($sg->kelas_id && !isset($kelasSoalGuru[$sg->kode()])
+                && !LatihanSheetSoalKelas::where('kelas_id', $sg->kelas_id)
+                    ->where('soal_kode', $sg->kode())->exists()) {
+                $kelasSoalGuru[$sg->kode()][] = (int) $sg->kelas_id;
+            }
+        }
+        $soalsPerKelas = [];
+        foreach ($kelasGuru as $k) {
+            $soalsPerKelas[$k->id] = collect(LatihanSheetSoal::bawaan())
+                ->merge($soalGurus->filter(fn ($x) => $x->terbit
+                    && in_array($k->id, $kelasSoalGuru[$x->kode()] ?? [], true))
+                    ->map(fn ($x) => $x->keArray()))
+                ->values();
+        }
         $soalEdit = $request->filled('edit')
             ? $soalGurus->firstWhere('id', (int) $request->input('edit')) : null;
 
@@ -76,6 +100,8 @@ class LatihanSheetController extends Controller
             'paketAktif' => $paketAktif,
             'soalsBawaan' => LatihanSheetSoal::bawaan(),
             'soalGurus' => $soalGurus,
+            'kelasSoalGuru' => $kelasSoalGuru,
+            'soalsPerKelas' => $soalsPerKelas,
             'soalEdit' => $soalEdit,
             'siswasPerKelas' => $siswasPerKelas, 'progres' => $progres,
         ]);
@@ -93,14 +119,27 @@ class LatihanSheetController extends Controller
         ]);
         $kelasId = (int) $request->input('kelas_id');
         $this->assertKelasAmpuan($kelasId);
-        if (!LatihanSheetSoal::cari($request->input('soal_kode'), $kelasId)) {
+        $kode = $request->input('soal_kode');
+        $bawaan = collect(LatihanSheetSoal::bawaan())->firstWhere('kode', $kode);
+        $soalGuru = null;
+        if (!$bawaan && preg_match('/^guru-(\d+)$/', $kode, $m)) {
+            // Memilih kelas untuk soal guru: hanya pembuatnya, hanya soal terbit.
+            $soalGuru = LatihanSheetSoalGuru::where('id', (int) $m[1])
+                ->where('guru_id', auth()->id())->where('terbit', true)->first();
+        }
+        if (!$bawaan && !$soalGuru) {
             abort(404, 'Soal tidak ditemukan.');
         }
         LatihanSheetSoalKelas::updateOrCreate(
-            ['kelas_id' => $kelasId, 'soal_kode' => $request->input('soal_kode')],
+            ['kelas_id' => $kelasId, 'soal_kode' => $kode],
             ['aktif' => $request->boolean('aktif')]
         );
-        return back()->with('success', 'Pengaturan soal diperbarui.');
+        $namaKelas = Kelas::where('id', $kelasId)->value('nama_kelas');
+        return back()->with('success', $soalGuru
+            ? ($request->boolean('aktif')
+                ? 'Soal "' . $soalGuru->judul . '" aktif untuk ' . $namaKelas . '. Pastikan paketnya juga aktif agar tampil di HP siswa.'
+                : 'Soal "' . $soalGuru->judul . '" nonaktif untuk ' . $namaKelas . '.')
+            : 'Pengaturan soal diperbarui.');
     }
 
     public function guruToggleKelompok(Request $request)
@@ -167,7 +206,6 @@ class LatihanSheetController extends Controller
     protected function validasiSoalGuru(Request $request): array
     {
         $v = $request->validate([
-            'kelas_id' => 'required|integer',
             'kelompok' => 'required|string|max:64',
             'judul' => 'required|string|max:160',
             'cerita' => 'required|string|max:2000',
@@ -188,7 +226,6 @@ class LatihanSheetController extends Controller
             'rumus_uji' => 'nullable|string|max:200',
             'aksi' => 'required|in:uji,draft,terbit',
         ]);
-        $this->assertKelasAmpuan((int) $v['kelas_id']);
         if (!in_array($v['kelompok'], array_values(LatihanSheetSoal::kelompok()), true)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['kelompok' => 'Kelompok tidak dikenal.']);
         }
@@ -252,21 +289,37 @@ class LatihanSheetController extends Controller
         }
         $soal = $id ? LatihanSheetSoalGuru::where('id', $id)->where('guru_id', auth()->id())->firstOrFail()
                     : new LatihanSheetSoalGuru(['guru_id' => auth()->id()]);
+        // Soal lama ber-kelas_id: pilihan kelasnya dipertahankan sebagai
+        // baris aktif per soal sebelum kelas_id dikosongkan.
+        if ($id && $soal->kelas_id
+            && !LatihanSheetSoalKelas::where('kelas_id', $soal->kelas_id)
+                ->where('soal_kode', $soal->kode())->exists()) {
+            LatihanSheetSoalKelas::create([
+                'kelas_id' => $soal->kelas_id, 'soal_kode' => $soal->kode(), 'aktif' => true,
+            ]);
+        }
         $petunjuk = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $v['petunjuk'] ?? ''))));
         $soal->fill([
-            'kelas_id' => (int) $v['kelas_id'], 'kelompok' => $v['kelompok'], 'judul' => $v['judul'],
+            'kelas_id' => null, 'kelompok' => $v['kelompok'], 'judul' => $v['judul'],
             'cerita' => $v['cerita'], 'tugas' => $v['tugas'],
             'header_a' => $v['header_a'] ?: 'Keterangan', 'header_b' => $v['header_b'] ?: 'Nilai',
             'data_json' => json_encode($v['data']), 'label_target' => $v['label_target'],
             'hasil' => $v['hasil'], 'fungsi' => $v['fungsi'] ?? null,
             'petunjuk_json' => json_encode($petunjuk), 'pembahasan' => $v['pembahasan'] ?? null,
             'terbit' => $v['aksi'] === 'terbit',
-        ])->save();
+        ]);
+        try {
+            $soal->save();
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Kolom kelas_id belum nullable: migrasi belum dijalankan admin.
+            return back()->withInput()->withErrors(['pembaruan' =>
+                'Database belum diperbarui untuk soal tanpa kelas tujuan. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan, lalu coba lagi.']);
+        }
         Audit::catat('latihan_sheet_soal_guru', 'latihan_sheet_soal_gurus', $soal->id,
             'Soal guru "' . $soal->judul . '" ' . ($soal->terbit ? 'diterbitkan' : 'disimpan draft'));
         return redirect()->to(url('/app/latihan-sheet-guru'))
             ->with('success', $soal->terbit
-                ? 'Soal "' . $soal->judul . '" terbit. Aktifkan paketnya untuk kelas itu agar tampil di HP siswa.'
+                ? 'Soal "' . $soal->judul . '" terbit. Sekarang pilih kelasnya: buka paket ' . $soal->kelompok . ', lalu tekan tombol Aktifkan untuk kelas pada soal ini, dan pastikan paketnya aktif untuk kelas itu.'
                 : 'Soal "' . $soal->judul . '" tersimpan sebagai draft, belum tampil untuk siswa.');
     }
 
@@ -274,16 +327,14 @@ class LatihanSheetController extends Controller
     {
         // Hanya soal buatan guru sendiri; soal bawaan sistem tidak ada di tabel ini.
         $soal = LatihanSheetSoalGuru::where('id', $id)->where('guru_id', auth()->id())->firstOrFail();
-        $kelasId = $soal->kelas_id;
-        $this->assertKelasAmpuan($kelasId);
         $kode = $soal->kode();
         $judul = $soal->judul;
         // Progres siswa dan pengaturan aktif soal ini ikut dibersihkan.
         LatihanSheetProgres::where('soal_kode', $kode)->delete();
-        LatihanSheetSoalKelas::where('kelas_id', $kelasId)->where('soal_kode', $kode)->delete();
+        LatihanSheetSoalKelas::where('soal_kode', $kode)->delete();
         $soal->delete();
         Audit::catat('latihan_sheet_hapus_soal', 'latihan_sheet_soal_gurus', $id,
-            'Soal guru "' . $judul . '" kelas ' . $kelasId . ' dihapus');
+            'Soal guru "' . $judul . '" dihapus');
         return redirect()->to(url('/app/latihan-sheet-guru'))
             ->with('success', 'Soal "' . $judul . '" dihapus, termasuk progres siswa untuk soal itu.');
     }

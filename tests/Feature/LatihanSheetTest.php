@@ -179,14 +179,16 @@ class LatihanSheetTest extends TestCase
             ->assertDontSee('Menu Latihan untuk')->assertDontSee('Nonaktifkan Menu')
             ->assertDontSee('Aktifkan Menu')->assertSee('Lihat Soal')
             ->assertSee('id="buat-soal"', false)->assertSee('Ketuk untuk input soal baru')
-            ->assertSee('name="kelas_id"', false)
+            // Tanpa Kelas Tujuan di formulir soal (Wahyu 18 Des 2026);
+            // name="kelas_id" yang tersisa hanya tombol aktif paket per kelas.
+            ->assertDontSee('Kelas Tujuan')
             ->assertSee('name="kelompok"', false)->assertSee('name="fungsi"', false)
             ->assertSee('name="header_a"', false)->assertSee('name="header_b"', false)
             ->assertSee('name="label_target"', false)->assertSee('name="jenis_jawaban"', false)
             ->assertSee('name="data_keterangan[]"', false)->assertSee('name="data_nilai[]"', false)
             ->assertSee('Tambah Baris Data')->assertDontSee('name="data_tabel"', false);
         $payload = [
-            'kelas_id' => $this->siswa->kelas_id, 'kelompok' => 'Latihan SUM',
+            'kelompok' => 'Latihan SUM',
             'judul' => 'Total Penjualan Koperasi', 'cerita' => 'Koperasi mencatat penjualan tiga hari.',
             'tugas' => 'Gunakan SUM untuk total penjualan.', 'header_a' => 'Hari', 'header_b' => 'Penjualan (Rp)',
             'data_keterangan' => ['Senin', 'Selasa', 'Rabu', ''],
@@ -207,7 +209,27 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
             $payload + ['rumus_uji' => '=SUM(B2:B4)', 'aksi' => 'terbit'])
             ->assertRedirect()->assertSessionHas('success');
-        $kode = 'guru-' . \App\Models\LatihanSheetSoalGuru::firstOrFail()->id;
+        $soalGuru = \App\Models\LatihanSheetSoalGuru::firstOrFail();
+        $kode = 'guru-' . $soalGuru->id;
+        // Soal dibuat tanpa kelas tujuan: belum tampil untuk siswa mana pun.
+        $this->assertNull($soalGuru->kelas_id);
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
+            ->assertOk()->assertDontSee('Total Penjualan Koperasi');
+        $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")
+            ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
+        // Guru lain tidak bisa memilihkan kelas untuk soal guru ini.
+        $guruLainAwal = User::factory()->create(['role' => 'guru']);
+        $guruLainAwal->kelasMengajar()->syncWithoutDetaching([$this->siswa->kelas_id]);
+        $this->actingAs($guruLainAwal)->post('/app/latihan-sheet-guru/soal', [
+            'kelas_id' => $this->siswa->kelas_id, 'soal_kode' => $kode, 'aktif' => 1,
+        ])->assertNotFound();
+        // Pembuat memilih kelas setelah soal dibuat: baru tampil untuk siswa.
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru')
+            ->assertOk()->assertSee('belum dipilih untuk kelas mana pun')
+            ->assertSee('Pilih kelas untuk soal ini');
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal', [
+            'kelas_id' => $this->siswa->kelas_id, 'soal_kode' => $kode, 'aktif' => 1,
+        ])->assertRedirect()->assertSessionHas('success');
         // Siswa melihat di kelompok SUM dan mengerjakan; statis ditolak, SUM benar diterima.
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
             ->assertOk()->assertSee('Total Penjualan Koperasi');
