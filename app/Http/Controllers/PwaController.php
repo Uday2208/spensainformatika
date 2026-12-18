@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Support\PwaIkon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -45,7 +46,10 @@ class PwaController extends Controller
             return response('', 304, ['ETag' => $etag]);
         }
 
-        $png = $this->buatIkonPng($size, $logo);
+        // Runtime tanpa GD memakai ikon logo resmi yang tertanam.
+        $png = function_exists('imagecreatetruecolor')
+            ? $this->buatIkonPng($size, $logo)
+            : (PwaIkon::png($size) ?? $this->buatIkonPng($size, $logo));
 
         return response($png, 200, [
             'Content-Type' => 'image/png',
