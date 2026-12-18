@@ -79,7 +79,7 @@
  </div>
 
  <!-- Sidebar Navigation -->
- <nav aria-label="Menu utama" class="flex-1 overflow-y-auto overscroll-contain touch-pan-y py-4 px-3 space-y-6 sidebar-scroll pb-24">
+ <nav aria-label="Menu utama" class="flex-1 overflow-y-auto overscroll-contain py-4 px-3 space-y-6 sidebar-scroll pb-24">
             
             @if(auth()->user()->role == 'admin')
  <!-- Menu Admin -->
@@ -375,7 +375,7 @@
  </header>
 
  <!-- Main Scrollable Content -->
- <main id="konten" class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain touch-pan-y px-3 py-4 sm:p-6 lg:p-8 scroll-smooth">
+ <main id="konten" class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4 sm:p-6 lg:p-8 scroll-smooth">
  <div class="max-w-7xl mx-auto {{ auth()->user()->role === 'siswa' ? 'pb-24 lg:pb-16' : 'pb-16' }}">
                 @yield('content')
  </div>
