@@ -177,7 +177,8 @@ class LatihanSheetTest extends TestCase
             // Revisi Wahyu: tanpa filter kelas + sakelar menu, paket bisa diklik,
             // formulir soal dilipat dalam details.
             ->assertDontSee('Menu Latihan untuk')->assertDontSee('Nonaktifkan Menu')
-            ->assertDontSee('Aktifkan Menu')->assertSee('Lihat Soal')
+            ->assertDontSee('Aktifkan Menu')->assertSee('type="radio" name="kelompok"', false)
+            ->assertSee('Rumus Pertamaku')->assertDontSee('edit_bawaan=sum-uang-jajan', false)
             ->assertSee('id="buat-soal"', false)->assertSee('Ketuk untuk input soal baru')
             // Tanpa Kelas Tujuan di formulir soal (Wahyu 18 Des 2026);
             // name="kelas_id" yang tersisa hanya tombol aktif paket per kelas.
@@ -224,7 +225,7 @@ class LatihanSheetTest extends TestCase
             'kelas_id' => $this->siswa->kelas_id, 'soal_kode' => $kode, 'aktif' => 1,
         ])->assertNotFound();
         // Pembuat memilih kelas setelah soal dibuat: baru tampil untuk siswa.
-        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru')
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
             ->assertOk()->assertSee('belum dipilih untuk kelas mana pun')
             ->assertSee('Pilih kelas untuk soal ini');
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal', [
@@ -254,8 +255,8 @@ class LatihanSheetTest extends TestCase
             ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
         // Edit soal buatan guru dari dalam paketnya.
         $soalId = \App\Models\LatihanSheetSoalGuru::firstOrFail()->id;
-        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru')
-            ->assertOk()->assertSee('Edit Soal')->assertSee('Hapus Soal')
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertSee('>Edit</a>', false)->assertSee('>Hapus</button>', false)
             ->assertSee('Total Penjualan Koperasi')->assertSee('Buatan saya');
         $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?edit=' . $soalId)
             ->assertOk()->assertSee('Edit Soal: Total Penjualan Koperasi');
@@ -275,5 +276,50 @@ class LatihanSheetTest extends TestCase
         $this->assertDatabaseCount('latihan_sheet_soal_gurus', 0);
         $this->assertDatabaseMissing('latihan_sheet_progres', ['soal_kode' => $kode]);
         $this->assertDatabaseMissing('latihan_sheet_soal_kelas', ['soal_kode' => $kode]);
+    }
+
+    public function test_radio_kelompok_dan_edit_hapus_soal_bawaan_hanya_untuk_guru_itu(): void
+    {
+        $this->aktifkanMenu();
+        // Radio kelompok: soal kelompok terpilih tampil, kelompok lain tidak.
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertSee('type="radio" name="kelompok" value="latihan-sum"', false)
+            ->assertSee('Total Uang Jajan Seminggu')->assertDontSee('edit_bawaan=average-nilai', false)
+            ->assertSee('edit_bawaan=sum-uang-jajan', false)->assertSee('soal-bawaan/sum-uang-jajan', false);
+        // Edit soal bawaan: formulir terisi, simpan penyesuaian guru ini.
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum&edit_bawaan=sum-uang-jajan')
+            ->assertOk()->assertSee('Edit Soal: Total Uang Jajan Seminggu')
+            ->assertSee('name="bawaan_kode" value="sum-uang-jajan"', false);
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru', [
+            'bawaan_kode' => 'sum-uang-jajan', 'kelompok' => 'Latihan SUM',
+            'judul' => 'Total Uang Jajan Versi Saya', 'cerita' => 'Rani mencatat uang jajan.',
+            'tugas' => 'Gunakan SUM.', 'header_a' => 'Hari', 'header_b' => 'Jumlah',
+            'data_keterangan' => ['Senin', 'Selasa'], 'data_nilai' => ['5000', '7000'],
+            'jenis_jawaban' => 'angka', 'label_target' => 'Total', 'hasil' => '12000',
+            'fungsi' => 'SUM', 'rumus_uji' => '=SUM(B2:B3)', 'aksi' => 'terbit',
+        ])->assertRedirect()->assertSessionHas('success');
+        // Guru ini dan siswanya melihat versi penyesuaian.
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertSee('Total Uang Jajan Versi Saya');
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-uang-jajan')
+            ->assertOk()->assertSee('Total Uang Jajan Versi Saya');
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/sum-uang-jajan/cek',
+            ['rumus' => '=SUM(B2:B3)'])->assertOk()->assertJson(['benar' => true]);
+        // Guru lain tetap melihat soal bawaan asli.
+        $guruLain = User::factory()->create(['role' => 'guru']);
+        $guruLain->kelasMengajar()->syncWithoutDetaching([$this->siswa->kelas_id]);
+        $this->actingAs($guruLain)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertSee('Total Uang Jajan Seminggu')->assertDontSee('Versi Saya');
+        // Hapus soal bawaan hanya untuk guru ini.
+        $this->actingAs($this->guru)->delete('/app/latihan-sheet-guru/soal-bawaan/sum-kantin')
+            ->assertRedirect()->assertSessionHas('success');
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertDontSee('edit_bawaan=sum-kantin', false);
+        $this->actingAs($guruLain)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
+            ->assertOk()->assertSee('Penjualan Kantin Hari Ini');
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
+            ->assertOk()->assertDontSee('Penjualan Kantin Hari Ini');
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-kantin')
+            ->assertOk()->assertSee('belum diaktifkan guru');
     }
 }
