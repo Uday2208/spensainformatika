@@ -64,6 +64,74 @@
         </section>
 
 
+
+        {{-- Soal input manual guru --}}
+        <section class="mt-6 border border-[#e3ddd0] bg-white rounded-md px-4 py-4" aria-labelledby="soal-guru">
+            <h2 id="soal-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Buat Soal Sendiri untuk {{ $kelas->nama_kelas }}</h2>
+            <p class="text-sm text-[#5d6b7a] mt-1">Pilih kelompok sesuai pertemuan, tulis narasi dan data tabel, tentukan jawaban benar dan fungsi wajib. Tekan <strong>Uji Soal</strong> dulu: rumus contoh Anda harus menghasilkan jawaban benar. Sel target otomatis di kolom B setelah baris data terakhir.</p>
+            @if(session('uji_gagal'))
+            <div class="mt-3 border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 rounded-md text-sm font-semibold">{{ session('uji_gagal') }}</div>
+            @endif
+            <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-baru') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
+                @csrf
+                <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Kelompok</span>
+                    <select name="kelompok" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
+                        @foreach(\App\Support\LatihanSheetSoal::kelompok() as $judulKelompok)
+                        <option value="{{ $judulKelompok }}" @selected(old('kelompok') === $judulKelompok)>{{ $judulKelompok }}</option>
+                        @endforeach
+                    </select></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Soal</span>
+                    <input name="judul" value="{{ old('judul') }}" required maxlength="160" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="Total Penjualan Koperasi"></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Narasi Soal</span>
+                    <textarea name="cerita" required rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2" placeholder="Koperasi sekolah mencatat penjualan tiga hari ini.">{{ old('cerita') }}</textarea></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Tugas Siswa</span>
+                    <textarea name="tugas" required rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2" placeholder="Gunakan fungsi SUM untuk menghitung total penjualan.">{{ old('tugas') }}</textarea></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Kolom A</span>
+                    <input name="header_a" value="{{ old('header_a', 'Keterangan') }}" maxlength="80" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3"></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Kolom B</span>
+                    <input name="header_b" value="{{ old('header_b', 'Nilai') }}" maxlength="80" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3"></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Data Tabel (satu baris: Keterangan | nilai)</span>
+                    <textarea name="data_tabel" required rows="4" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2 font-mono text-sm" placeholder="Senin | 50000&#10;Selasa | 75000&#10;Rabu | 60000">{{ old('data_tabel') }}</textarea></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Label Sel Target</span>
+                    <input name="label_target" value="{{ old('label_target', 'Total') }}" required maxlength="80" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3"></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Jawaban Benar</span>
+                    <input name="hasil" value="{{ old('hasil') }}" required maxlength="120" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="185000"></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Fungsi Wajib</span>
+                    <select name="fungsi" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
+                        <option value="">Tanpa fungsi wajib (alamat sel)</option>
+                        @foreach(['SUM','AVERAGE','MAX','MIN','COUNT','COUNTIF','IF'] as $f)
+                        <option value="{{ $f }}" @selected(old('fungsi') === $f)>{{ $f }}</option>
+                        @endforeach
+                    </select></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Rumus Contoh untuk Uji</span>
+                    <input name="rumus_uji" value="{{ old('rumus_uji') }}" maxlength="200" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3 font-mono" placeholder="=SUM(B2:B4)"></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Petunjuk (opsional, satu baris satu petunjuk)</span>
+                    <textarea name="petunjuk" rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2">{{ old('petunjuk') }}</textarea></label>
+                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Pembahasan (opsional, tampil setelah siswa benar)</span>
+                    <textarea name="pembahasan" rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2">{{ old('pembahasan') }}</textarea></label>
+                <div class="sm:col-span-2 flex flex-wrap gap-3">
+                    <button name="aksi" value="uji" class="min-h-[52px] rounded-md border-2 border-[#173a63] px-5 font-bold text-[#173a63] bg-white">Uji Soal</button>
+                    <button name="aksi" value="draft" class="min-h-[52px] rounded-md border-2 border-[#8a5708] px-5 font-bold text-[#8a5708] bg-white">Simpan Draft</button>
+                    <button name="aksi" value="terbit" class="min-h-[52px] rounded-md px-5 font-bold text-white bg-[#173a63]">Terbitkan Soal</button>
+                </div>
+            </form>
+            @if($soalGurus->isNotEmpty())
+            <div class="mt-5 divide-y divide-[#e3ddd0] border border-[#e3ddd0] rounded-md">
+                @foreach($soalGurus as $sg)
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <div><p class="font-semibold text-[#173a63]">{{ $sg->judul }}</p>
+                    <p class="text-xs text-[#5d6b7a]">{{ $sg->kelompok }} · {{ $sg->terbit ? 'Terbit' : 'Draft' }}@if($sg->fungsi) · wajib {{ $sg->fungsi }}@endif</p></div>
+                    <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-baru/' . $sg->id) }}" onsubmit="return confirm('Hapus soal ini?')">
+                        @csrf @method('DELETE')
+                        <button class="min-h-[44px] rounded-md border-2 border-red-700 px-4 font-bold text-red-700 bg-white">Hapus</button>
+                    </form>
+                </div>
+                @endforeach
+            </div>
+            @endif
+        </section>
+
         {{-- Sakelar per kelompok --}}
         <section class="mt-6" aria-labelledby="daftar-kelompok-guru">
             <h2 id="daftar-kelompok-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Kelompok Latihan</h2>

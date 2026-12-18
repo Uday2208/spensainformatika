@@ -17,7 +17,8 @@ class LatihanSheetPengaturan extends Model
             return Schema::hasTable('latihan_sheet_pengaturans')
                 && Schema::hasTable('latihan_sheet_soal_kelas')
                 && Schema::hasTable('latihan_sheet_kelompok_kelas')
-                && Schema::hasTable('latihan_sheet_progres');
+                && Schema::hasTable('latihan_sheet_progres')
+                && Schema::hasTable('latihan_sheet_soal_gurus');
         } catch (\Throwable $e) {
             return false;
         }
@@ -45,7 +46,7 @@ class LatihanSheetPengaturan extends Model
     /** Kode soal yang aktif untuk kelas (bawaan semua aktif). */
     public static function soalAktifKode(int $kelasId): array
     {
-        $semua = array_column(LatihanSheetSoal::semua(), 'kode');
+        $semua = array_column(LatihanSheetSoal::semua($kelasId), 'kode');
         if (!self::tabelAda()) {
             return $semua;
         }
@@ -53,7 +54,7 @@ class LatihanSheetPengaturan extends Model
             ->where('aktif', false)->pluck('soal_kode')->all();
         $kelompokNonaktif = self::kelompokNonaktif($kelasId);
         $hasil = [];
-        foreach (LatihanSheetSoal::semua() as $soal) {
+        foreach (LatihanSheetSoal::semua($kelasId) as $soal) {
             if (in_array($soal['kode'], $nonaktif, true)) continue;
             if (in_array(LatihanSheetSoal::slugKelompok($soal['kelompok']), $kelompokNonaktif, true)) continue;
             $hasil[] = $soal['kode'];

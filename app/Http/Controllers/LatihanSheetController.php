@@ -7,6 +7,7 @@ use App\Models\LatihanSheetPengaturan;
 use App\Models\LatihanSheetProgres;
 use App\Models\LatihanSheetKelompokKelas;
 use App\Models\LatihanSheetSoalKelas;
+use App\Models\LatihanSheetSoalGuru;
 use App\Models\Siswa;
 use App\Support\Audit;
 use App\Support\LatihanSheetRumus;
@@ -53,7 +54,8 @@ class LatihanSheetController extends Controller
         $kelas = $kelasId ? Kelas::find($kelasId) : null;
         $menuAktif = $kelasId ? LatihanSheetPengaturan::menuAktif($kelasId) : false;
         $soalAktif = $kelasId ? LatihanSheetPengaturan::soalAktifKode($kelasId) : [];
-        $soals = LatihanSheetSoal::semua();
+        $soals = LatihanSheetSoal::semua($kelasId);
+        $soalGurus = $kelasId ? LatihanSheetSoalGuru::where('guru_id', auth()->id())->where('kelas_id', $kelasId)->orderByDesc('id')->get() : collect();
 
         $siswas = collect();
         $progres = [];
@@ -69,6 +71,7 @@ class LatihanSheetController extends Controller
             'perluPembaruan' => false,
             'kelasGuru' => $kelasGuru, 'kelas' => $kelas, 'kelasId' => $kelasId,
             'menuAktif' => $menuAktif, 'soalAktif' => $soalAktif, 'soals' => $soals,
+            'soalGurus' => $soalGurus,
             'kelompokNonaktif' => $kelasId ? LatihanSheetPengaturan::kelompokNonaktif($kelasId) : [],
             'siswas' => $siswas, 'progres' => $progres,
         ]);
@@ -106,7 +109,7 @@ class LatihanSheetController extends Controller
         ]);
         $kelasId = (int) $request->input('kelas_id');
         $this->assertKelasAmpuan($kelasId);
-        if (!LatihanSheetSoal::cari($request->input('soal_kode'))) {
+        if (!LatihanSheetSoal::cari($request->input('soal_kode'), $kelasId)) {
             abort(404, 'Soal tidak ditemukan.');
         }
         LatihanSheetSoalKelas::updateOrCreate(
@@ -136,6 +139,118 @@ class LatihanSheetController extends Controller
             ['aktif' => $request->boolean('aktif')]
         );
         return back()->with('success', 'Pengaturan kelompok diperbarui.');
+    }
+
+
+    // ---- Soal input manual guru ----
+    protected function parseDataTabel(string $teks): array
+    {
+        $data = [];
+        foreach (preg_split('/\r\n|\r|\n/', trim($teks)) as $baris) {
+            $baris = trim($baris);
+            if ($baris === '') continue;
+            $bagian = array_map('trim', explode('|', $baris, 2));
+            if (count($bagian) !== 2 || $bagian[0] === '' || $bagian[1] === '') {
+                throw \Illuminate\Validation\ValidationException::withMessages(['data_tabel' => 'Format data tabel: satu baris "Keterangan | nilai". Contoh: Senin | 5000']);
+            }
+            $nilai = str_replace(['.', ','], ['', '.'], $bagian[1]);
+            $data[] = [$bagian[0], is_numeric($nilai) ? (float) $nilai : $bagian[1]];
+        }
+        if (count($data) < 1 || count($data) > 12) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['data_tabel' => 'Data tabel wajib 1 sampai 12 baris.']);
+        }
+        return $data;
+    }
+
+    protected function validasiSoalGuru(Request $request): array
+    {
+        $v = $request->validate([
+            'kelas_id' => 'required|integer',
+            'kelompok' => 'required|string|max:64',
+            'judul' => 'required|string|max:160',
+            'cerita' => 'required|string|max:2000',
+            'tugas' => 'required|string|max:2000',
+            'header_a' => 'nullable|string|max:80',
+            'header_b' => 'nullable|string|max:80',
+            'data_tabel' => 'required|string|max:3000',
+            'label_target' => 'required|string|max:80',
+            'hasil' => 'required|string|max:120',
+            'fungsi' => 'nullable|in:SUM,AVERAGE,MAX,MIN,COUNT,COUNTIF,IF',
+            'petunjuk' => 'nullable|string|max:2000',
+            'pembahasan' => 'nullable|string|max:2000',
+            'rumus_uji' => 'nullable|string|max:200',
+            'aksi' => 'required|in:uji,draft,terbit',
+        ]);
+        $this->assertKelasAmpuan((int) $v['kelas_id']);
+        if (!in_array($v['kelompok'], array_values(LatihanSheetSoal::kelompok()), true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['kelompok' => 'Kelompok tidak dikenal.']);
+        }
+        $v['data'] = $this->parseDataTabel($v['data_tabel']);
+        return $v;
+    }
+
+    /** Uji kunci: rumus contoh guru harus memakai fungsi wajib dan hasilnya cocok. */
+    protected function ujiKunci(array $v): array
+    {
+        $rumus = trim($v['rumus_uji'] ?? '');
+        if ($rumus === '' || !str_starts_with($rumus, '=')) {
+            return [false, 'Isi rumus contoh diawali tanda =, misalnya =SUM(B2:B5), lalu tekan Uji Soal.'];
+        }
+        if (!LatihanSheetRumus::memakaiFungsi($rumus, $v['fungsi'] ?? null)) {
+            return [false, $v['fungsi'] ? 'Rumus contoh wajib memakai fungsi ' . $v['fungsi'] . '.' : 'Rumus contoh wajib memakai alamat sel, bukan angka hasil akhir.'];
+        }
+        $peta = [];
+        foreach ($v['data'] as $i => $b) $peta['B' . ($i + 2)] = $b[1];
+        $hasil = LatihanSheetRumus::nilai($rumus, $peta);
+        if ($hasil === null) return [false, 'Rumus contoh belum bisa dihitung. Periksa kurung dan alamat selnya.'];
+        $kunci = trim(str_replace(['.', ','], ['', '.'], $v['hasil']));
+        $cocok = is_numeric($kunci) && is_numeric($hasil)
+            ? abs((float) $hasil - (float) $kunci) < 0.01
+            : mb_strtolower(trim((string) $hasil)) === mb_strtolower(trim($v['hasil']));
+        return $cocok
+            ? [true, 'Uji lulus: rumus contoh menghasilkan ' . $this->formatHasil($hasil) . ', cocok dengan jawaban benar. Soal siap diterbitkan.']
+            : [false, 'Uji gagal: rumus contoh menghasilkan ' . $this->formatHasil($hasil) . ', sedangkan jawaban benar yang diinput "' . $v['hasil'] . '". Perbaiki data, rumus, atau kuncinya.'];
+    }
+
+    public function guruSimpanSoal(Request $request, ?int $id = null)
+    {
+        if (!LatihanSheetPengaturan::tabelAda()) return $this->perluPembaruan();
+        $v = $this->validasiSoalGuru($request);
+        if ($v['aksi'] === 'uji') {
+            [$lulus, $pesan] = $this->ujiKunci($v);
+            return back()->withInput()->with($lulus ? 'success' : 'uji_gagal', $pesan);
+        }
+        if ($v['aksi'] === 'terbit') {
+            [$lulus, $pesan] = $this->ujiKunci($v);
+            if (!$lulus) return back()->withInput()->with('uji_gagal', 'Soal belum diterbitkan. ' . $pesan);
+        }
+        $soal = $id ? LatihanSheetSoalGuru::where('id', $id)->where('guru_id', auth()->id())->firstOrFail()
+                    : new LatihanSheetSoalGuru(['guru_id' => auth()->id()]);
+        $petunjuk = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $v['petunjuk'] ?? ''))));
+        $soal->fill([
+            'kelas_id' => (int) $v['kelas_id'], 'kelompok' => $v['kelompok'], 'judul' => $v['judul'],
+            'cerita' => $v['cerita'], 'tugas' => $v['tugas'],
+            'header_a' => $v['header_a'] ?: 'Keterangan', 'header_b' => $v['header_b'] ?: 'Nilai',
+            'data_json' => json_encode($v['data']), 'label_target' => $v['label_target'],
+            'hasil' => $v['hasil'], 'fungsi' => $v['fungsi'] ?? null,
+            'petunjuk_json' => json_encode($petunjuk), 'pembahasan' => $v['pembahasan'] ?? null,
+            'terbit' => $v['aksi'] === 'terbit',
+        ])->save();
+        Audit::catat('latihan_sheet_soal_guru', 'latihan_sheet_soal_gurus', $soal->id,
+            'Soal guru "' . $soal->judul . '" ' . ($soal->terbit ? 'diterbitkan' : 'disimpan draft'));
+        return redirect()->to(url('/app/latihan-sheet-guru?kelas_id=' . $v['kelas_id']))
+            ->with('success', $soal->terbit
+                ? 'Soal "' . $soal->judul . '" terbit untuk kelas ini. Aktifkan menu/kelompoknya agar tampil di HP siswa.'
+                : 'Soal "' . $soal->judul . '" tersimpan sebagai draft, belum tampil untuk siswa.');
+    }
+
+    public function guruHapusSoal(int $id)
+    {
+        $soal = LatihanSheetSoalGuru::where('id', $id)->where('guru_id', auth()->id())->firstOrFail();
+        $kelasId = $soal->kelas_id;
+        $soal->delete();
+        return redirect()->to(url('/app/latihan-sheet-guru?kelas_id=' . $kelasId))
+            ->with('success', 'Soal guru dihapus. Progres siswa untuk soal itu tidak ditampilkan lagi.');
     }
 
     // ================= SISWA =================
@@ -169,7 +284,7 @@ class LatihanSheetController extends Controller
         $kelompoks = [];
         foreach (LatihanSheetSoal::kelompok() as $slug => $judul) {
             $soalKelompok = array_values(array_filter(
-                LatihanSheetSoal::semua(),
+                LatihanSheetSoal::semua((int) $siswa->kelas_id),
                 fn ($x) => LatihanSheetSoal::slugKelompok($x['kelompok']) === $slug
                     && in_array($x['kode'], $aktif, true)
             ));
@@ -198,7 +313,7 @@ class LatihanSheetController extends Controller
         }
         $aktif = LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id);
         $soals = array_values(array_filter(
-            LatihanSheetSoal::semua(),
+            LatihanSheetSoal::semua((int) $siswa->kelas_id),
             fn ($x) => LatihanSheetSoal::slugKelompok($x['kelompok']) === $slug
                 && in_array($x['kode'], $aktif, true)
         ));
@@ -221,7 +336,7 @@ class LatihanSheetController extends Controller
         }
         $siswa = $this->siswaSaya();
         $this->assertMenuAktif($siswa);
-        $soal = LatihanSheetSoal::cari($kode);
+        $soal = LatihanSheetSoal::cari($kode, (int) $siswa->kelas_id);
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
             abort(404, 'Soal tidak tersedia untuk kelasmu.');
         }
@@ -241,7 +356,7 @@ class LatihanSheetController extends Controller
         }
         $siswa = $this->siswaSaya();
         $this->assertMenuAktif($siswa);
-        $soal = LatihanSheetSoal::cari($kode);
+        $soal = LatihanSheetSoal::cari($kode, (int) $siswa->kelas_id);
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
             abort(404, 'Soal tidak tersedia untuk kelasmu.');
         }
@@ -298,7 +413,7 @@ class LatihanSheetController extends Controller
         }
         $siswa = $this->siswaSaya();
         $this->assertMenuAktif($siswa);
-        $soal = LatihanSheetSoal::cari($kode);
+        $soal = LatihanSheetSoal::cari($kode, (int) $siswa->kelas_id);
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
             abort(404, 'Soal tidak tersedia untuk kelasmu.');
         }
