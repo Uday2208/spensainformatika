@@ -17,7 +17,7 @@
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
     <h2 class="font-bold text-slate-800 text-base">Catatan Anak Bermasalah</h2>
     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-        Diisi manual oleh guru/wali kelas. Tambahkan siswa dari kelas ampuan atau kelas wali Anda,
+        Diisi manual oleh wali kelas. Tambahkan siswa dari kelas wali Anda,
         tulis masalahnya, lalu pantau tindak lanjut dan statusnya.
     </p>
 </div>

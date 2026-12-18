@@ -12,8 +12,8 @@ use Tests\TestCase;
 
 /**
  * Pemisahan menu Presensi Kelas + Laporan Presensi dan menu Anak
- * Bermasalah INPUT MANUAL guru/wali (keputusan Wahyu 18 Des 2026,
- * koreksi: bukan deteksi otomatis kriteria).
+ * Bermasalah INPUT MANUAL khusus wali kelas (keputusan Wahyu 18 Des 2026;
+ * bukan deteksi otomatis, guru mapel bukan wali ditolak 403).
  */
 class AnakBermasalahMenuTest extends TestCase
 {
@@ -30,6 +30,10 @@ class AnakBermasalahMenuTest extends TestCase
         $this->guru = User::where('role', 'guru')->firstOrFail();
         $this->siswa = Siswa::firstOrFail();
         $this->guru->kelasMengajar()->syncWithoutDetaching([$this->siswa->kelas_id]);
+        WaliKelas::updateOrCreate(
+            ['kelas_id' => $this->siswa->kelas_id, 'periode_id' => PeriodeAkademik::aktifId()],
+            ['guru_id' => $this->guru->id, 'is_aktif' => true]
+        );
     }
 
     public function test_menu_presensi_terpisah_dan_anak_bermasalah_tampil(): void
@@ -40,7 +44,7 @@ class AnakBermasalahMenuTest extends TestCase
         $this->actingAs($this->guru)->get('/app/rekap-absensi')
             ->assertOk()->assertSee('Laporan Presensi');
         $this->actingAs($this->guru)->get('/app/anak-bermasalah')
-            ->assertOk()->assertSee('Tambah Catatan')->assertSee('Diisi manual oleh guru/wali kelas');
+            ->assertOk()->assertSee('Tambah Catatan')->assertSee('Diisi manual oleh wali kelas');
     }
 
     public function test_guru_tambah_edit_hapus_catatan_manual(): void
@@ -54,7 +58,7 @@ class AnakBermasalahMenuTest extends TestCase
         ])->assertRedirect('/app/anak-bermasalah')->assertSessionHas('success');
 
         $catatan = AnakBermasalah::firstOrFail();
-        $this->assertSame('mapel', $catatan->peran);
+        $this->assertSame('wali', $catatan->peran);
         $this->assertSame((int) $this->siswa->kelas_id, (int) $catatan->kelas_id);
 
         $this->actingAs($this->guru)->get('/app/anak-bermasalah')
@@ -91,15 +95,17 @@ class AnakBermasalahMenuTest extends TestCase
             'name' => 'Guru Lain', 'username' => 'guru-lain-uji',
             'password' => bcrypt('rahasia-uji'), 'role' => 'guru',
         ]);
-        // Guru lain bukan ampuan/wali: tidak bisa menambah, melihat, mengubah.
+        $guruLain->kelasMengajar()->syncWithoutDetaching([$this->siswa->kelas_id]);
+        // Guru mapel ampuan tetapi bukan wali: menu tidak tampil, akses 403.
         $this->actingAs($guruLain)->post('/app/anak-bermasalah', [
             'siswa_id' => $this->siswa->id,
             'tanggal' => now()->format('Y-m-d'),
             'masalah' => 'Catatan guru lain',
             'status' => 'aktif',
         ])->assertForbidden();
-        $this->actingAs($guruLain)->get('/app/anak-bermasalah')
-            ->assertOk()->assertDontSee('Perlu dipanggil orang tua');
+        $this->actingAs($guruLain)->get('/app/anak-bermasalah')->assertForbidden();
+        $this->actingAs($guruLain)->get('/app/absensi')
+            ->assertOk()->assertDontSee('Anak Bermasalah');
         $catatan = AnakBermasalah::firstOrFail();
         $this->actingAs($guruLain)->put('/app/anak-bermasalah/' . $catatan->id, [
             'tanggal' => now()->format('Y-m-d'), 'masalah' => 'Diubah guru lain', 'status' => 'selesai',
