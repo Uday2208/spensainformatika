@@ -27,10 +27,6 @@
                 
  <div class="p-6 flex flex-col flex-grow justify-between">
  <div>
- <div class="text-xs font-semibold text-slate-400 mb-2 flex items-center">
- <svg class="w-3.5 h-3.5 mr-1 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                            {{ $artikel->created_at->translatedFormat('d M Y') }}
- </div>
  <h3 class="sp-serif text-xl font-bold text-[#10294a] mb-2 group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4 line-clamp-2 leading-snug">
                             {{ $artikel->judul }}
  </h3>

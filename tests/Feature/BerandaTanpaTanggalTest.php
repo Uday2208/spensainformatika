@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Artikel;
+use App\Models\Komentar;
+use App\Models\Siswa;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class BerandaTanpaTanggalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
+    public function test_beranda_tanpa_tanggal_dan_semua_komentar_disetujui_berjalan(): void
+    {
+        $this->artisan('db:seed');
+        $siswa = Siswa::firstOrFail();
+        $artikel = Artikel::create(['judul' => 'Kabar Uji', 'konten' => 'Isi kabar uji.']);
+        $artikel->forceFill(['created_at' => '2026-08-07 10:00:00'])->save();
+        Artikel::create(['judul' => 'Kabar Kedua', 'konten' => 'Isi kedua.']);
+
+        for ($i = 1; $i <= 8; $i++) {
+            Komentar::create([
+                'siswa_id' => $siswa->id,
+                'isi_komentar' => "Kesan siswa nomor {$i}",
+                'is_anonim' => true,
+                'status' => 'disetujui',
+            ]);
+        }
+        Komentar::create([
+            'siswa_id' => $siswa->id,
+            'isi_komentar' => 'Kesan belum disetujui',
+            'is_anonim' => true,
+            'status' => 'menunggu',
+        ]);
+
+        $respons = $this->get('/')->assertOk();
+        $respons->assertDontSee('07 August 2026')
+            ->assertDontSee('AUG 2026')
+            ->assertDontSee('Kesan belum disetujui')
+            ->assertSee('sp-voices-track', false)
+            ->assertSee('prefers-reduced-motion', false)
+            ->assertSee('animation-play-state:paused', false);
+        for ($i = 1; $i <= 8; $i++) {
+            $respons->assertSee("Kesan siswa nomor {$i}");
+        }
+
+        $this->get('/artikel')->assertOk()->assertDontSee('07 Aug 2026');
+    }
+}

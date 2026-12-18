@@ -34,7 +34,7 @@
  </div>
 </section>
 
-{{-- Artikel: satu unggulan besar, sisanya daftar baris bertanggal --}}
+{{-- Artikel: satu unggulan besar, sisanya daftar baris tanpa tanggal tampil --}}
 <section id="artikel" class="py-10 md:py-14">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         @if(isset($artikels) && $artikels->count() > 0)
@@ -51,10 +51,7 @@
  <span>{{ strtoupper(substr($unggulan->judul, 0, 1)) }}</span>
  </div>
                     @endif
- <p class="mt-5 text-xs font-bold uppercase tracking-widest text-[#8a5708]">
-                        {{ $unggulan->created_at->translatedFormat('l, d F Y') }}
- </p>
- <h2 class="sp-serif text-3xl sm:text-4xl font-bold text-[#10294a] leading-tight mt-2 group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4">
+ <h2 class="sp-serif text-3xl sm:text-4xl font-bold text-[#10294a] leading-tight mt-5 group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4">
                         {{ $unggulan->judul }}
  </h2>
  <p class="mt-3 text-[#5d6b7a] leading-relaxed max-w-2xl">
@@ -69,10 +66,6 @@
                         @forelse($lainnya as $artikel)
  <li>
  <a href="{{ route('artikel.show', $artikel->slug) }}" class="group flex gap-5 py-5">
- <div class="shrink-0 w-14 text-center border-r border-[#e3ddd0] pr-4">
- <div class="sp-serif text-2xl font-bold text-[#173a63] leading-none">{{ $artikel->created_at->format('d') }}</div>
- <div class="text-[11px] font-bold uppercase tracking-widest text-[#5d6b7a] mt-1">{{ $artikel->created_at->translatedFormat('M Y') }}</div>
- </div>
  <div class="min-w-0">
  <h3 class="font-bold text-[#10294a] leading-snug group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4">
                                         {{ $artikel->judul }}
@@ -98,7 +91,7 @@
  </div>
 </section>
 
-{{-- Kesan siswa: kutipan statis, tanpa marquee --}}
+{{-- Kesan siswa: berjalan pelan, berhenti saat disentuh/diarahkan/fokus --}}
 @if(isset($komentars) && $komentars->count() > 0)
 <section class="border-t border-[#e3ddd0] bg-white">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -106,21 +99,39 @@
  <h2 class="sp-serif text-2xl font-bold text-[#10294a]">Suara dari kelas kita</h2>
  <p class="sp-section-label hidden sm:block">Kesan siswa</p>
  </div>
- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8 mt-8">
-            @foreach($komentars->take(6) as $komentar)
+ <div class="sp-voices mt-8" tabindex="0" role="region" aria-label="Kesan siswa, berjalan pelan. Sentuh atau arahkan untuk berhenti membaca.">
+  <div class="sp-voices-track" style="animation-duration: {{ max(36, $komentars->count() * 7) }}s">
+   @foreach([false, true] as $salinan)
+   <div class="sp-voices-set" @if($salinan) aria-hidden="true" @endif>
+            @foreach($komentars as $komentar)
  <figure class="border-l-2 border-[#c07a12] pl-5">
  <blockquote class="text-[#22303f] leading-relaxed">
                     &ldquo;{{ $komentar->isi_komentar }}&rdquo;
  </blockquote>
  <figcaption class="mt-3 text-sm">
  <span class="font-bold text-[#10294a]">{{ $komentar->is_anonim ? 'Siswa anonim' : ($komentar->siswa->user->name ?? 'Anonim') }}</span>
- <span class="text-[#5d6b7a]"> &middot; {{ \Carbon\Carbon::parse($komentar->created_at)->diffForHumans() }}</span>
  </figcaption>
  </figure>
             @endforeach
+   </div>
+   @endforeach
+  </div>
  </div>
  </div>
 </section>
+<style>
+.sp-voices{height:26rem;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 2.5rem,#000 calc(100% - 2.5rem),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 2.5rem,#000 calc(100% - 2.5rem),transparent)}
+.sp-voices-track{display:flex;flex-direction:column;animation:sp-voices-scroll linear infinite;will-change:transform}
+.sp-voices-set{display:grid;grid-template-columns:1fr;gap:2rem;padding-bottom:2rem}
+@media(min-width:768px){.sp-voices-set{grid-template-columns:repeat(2,1fr);column-gap:2.5rem}}
+@media(min-width:1024px){.sp-voices-set{grid-template-columns:repeat(3,1fr)}}
+.sp-voices:hover .sp-voices-track,.sp-voices:focus-within .sp-voices-track,.sp-voices:active .sp-voices-track,.sp-voices.sp-voices-paused .sp-voices-track{animation-play-state:paused}
+@keyframes sp-voices-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.sp-voices{height:auto;max-height:26rem;overflow-y:auto;mask-image:none;-webkit-mask-image:none}.sp-voices-track{animation:none !important}.sp-voices-set[aria-hidden="true"]{display:none}}
+</style>
+<script>
+(function(){var box=document.currentScript.previousElementSibling.querySelector('.sp-voices');if(!box)return;['touchstart','pointerdown'].forEach(function(e){box.addEventListener(e,function(){box.classList.add('sp-voices-paused')},{passive:true})});['touchend','pointerup','pointercancel'].forEach(function(e){box.addEventListener(e,function(){setTimeout(function(){box.classList.remove('sp-voices-paused')},2500)},{passive:true})})})();
+</script>
 @endif
 
 @endsection
