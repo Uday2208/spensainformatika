@@ -97,8 +97,7 @@
  <p class="text-slate-300 text-sm mt-1 max-w-md">Portal pembelajaran Informatika: kabar kelas, materi, tugas, dan ujian dalam satu tempat.</p>
  </div>
  <div class="text-sm text-slate-300 sm:text-right">
- <a href="{{ url('/login') }}" class="font-semibold text-white hover:underline">Masuk Sistem</a>
- <p class="mt-2">&copy; {{ date('Y') }} {{ $app_settings['app_name'] ?? 'SPENSA' }}. Hak cipta dilindungi.</p>
+ <p>&copy; {{ date('Y') }} {{ $app_settings['app_name'] ?? 'SPENSA' }}. Hak cipta dilindungi.</p>
  </div>
  </div>
  </footer>

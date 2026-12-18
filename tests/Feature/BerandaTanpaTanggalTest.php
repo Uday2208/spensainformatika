@@ -47,7 +47,10 @@ class BerandaTanpaTanggalTest extends TestCase
             ->assertDontSee('Kesan belum disetujui')
             ->assertSee('sp-voices-track', false)
             ->assertSee('prefers-reduced-motion', false)
-            ->assertSee('animation-play-state:paused', false);
+            ->assertSee('animation-play-state:paused', false)
+            ->assertSee("classList.toggle('sp-voices-paused')", false)
+            ->assertDontSee('.sp-voices:hover', false)
+            ->assertDontSee('font-semibold text-white hover:underline">Masuk Sistem', false);
         for ($i = 1; $i <= 8; $i++) {
             $respons->assertSee("Kesan siswa nomor {$i}");
         }

@@ -99,7 +99,7 @@
  <h2 class="sp-serif text-2xl font-bold text-[#10294a]">Suara dari kelas kita</h2>
  <p class="sp-section-label hidden sm:block">Kesan siswa</p>
  </div>
- <div class="sp-voices mt-8" tabindex="0" role="region" aria-label="Kesan siswa, berjalan pelan. Sentuh atau arahkan untuk berhenti membaca.">
+ <div class="sp-voices mt-8" tabindex="0" role="region" aria-label="Kesan siswa, berjalan pelan. Ketuk untuk berhenti, ketuk lagi untuk berjalan lagi.">
   <div class="sp-voices-track" style="animation-duration: {{ max(36, $komentars->count() * 7) }}s">
    @foreach([false, true] as $salinan)
    <div class="sp-voices-set" @if($salinan) aria-hidden="true" @endif>
@@ -125,12 +125,12 @@
 .sp-voices-set{display:grid;grid-template-columns:1fr;gap:2rem;padding-bottom:2rem}
 @media(min-width:768px){.sp-voices-set{grid-template-columns:repeat(2,1fr);column-gap:2.5rem}}
 @media(min-width:1024px){.sp-voices-set{grid-template-columns:repeat(3,1fr)}}
-.sp-voices:hover .sp-voices-track,.sp-voices:focus-within .sp-voices-track,.sp-voices:active .sp-voices-track,.sp-voices.sp-voices-paused .sp-voices-track{animation-play-state:paused}
+.sp-voices{cursor:pointer}.sp-voices.sp-voices-paused .sp-voices-track{animation-play-state:paused}
 @keyframes sp-voices-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){.sp-voices{height:auto;max-height:26rem;overflow-y:auto;mask-image:none;-webkit-mask-image:none}.sp-voices-track{animation:none !important}.sp-voices-set[aria-hidden="true"]{display:none}}
 </style>
 <script>
-(function(){var box=document.currentScript.previousElementSibling.querySelector('.sp-voices');if(!box)return;['touchstart','pointerdown'].forEach(function(e){box.addEventListener(e,function(){box.classList.add('sp-voices-paused')},{passive:true})});['touchend','pointerup','pointercancel'].forEach(function(e){box.addEventListener(e,function(){setTimeout(function(){box.classList.remove('sp-voices-paused')},2500)},{passive:true})})})();
+(function(){var box=document.querySelector('.sp-voices');if(!box)return;function toggle(){box.classList.toggle('sp-voices-paused')}box.addEventListener('click',toggle);box.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})})();
 </script>
 @endif
 
