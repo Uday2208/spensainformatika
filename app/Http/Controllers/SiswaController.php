@@ -16,17 +16,19 @@ class SiswaController extends Controller
 {
     public function dashboard()
     {
-        // Load the student data along with their attendance and grades
         $siswa = Auth::user()->siswa()->with(['kelas'])->first();
-        
-        if ($siswa) {
+        $periodeAktif = \App\Models\PeriodeAkademik::aktif();
+        $periodeAktifId = $periodeAktif?->id;
+        $totalAbsen = $hadir = $sakit = $izin = $dispen = $alpha = 0;
+        $ujianAktifList = collect();
+        $tugasTerbaru = collect();
 
-            // SQL Agregasi Absensi
-            $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
+        if ($siswa) {
+            // Kehadiran bulan berjalan saja, ringkas untuk Beranda Hari Ini.
             $agregasiAbsensi = $siswa->absensis()
                 ->utamaUntukSiswa()
-                ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('absensis', 'periode_id'),
-                    fn ($q) => $q->where('periode_id', $periodeAktifId))
+                ->whereYear('tanggal', now()->year)
+                ->whereMonth('tanggal', now()->month)
                 ->selectRaw('count(*) as total,
                              sum(case when status = "hadir" then 1 else 0 end) as hadir,
                              sum(case when status = "sakit" then 1 else 0 end) as sakit,
@@ -34,37 +36,52 @@ class SiswaController extends Controller
                              sum(case when status = "dispen" then 1 else 0 end) as dispen,
                              sum(case when status = "alpha" then 1 else 0 end) as alpha')
                 ->first();
-                
-            $totalAbsen = (int)($agregasiAbsensi->total ?? 0);
-            $hadir = (int)($agregasiAbsensi->hadir ?? 0);
-            $sakit = (int)($agregasiAbsensi->sakit ?? 0);
-            $izin = (int)($agregasiAbsensi->izin ?? 0);
-            $dispen = (int)($agregasiAbsensi->dispen ?? 0);
-            $alpha = (int)($agregasiAbsensi->alpha ?? 0);
-        } else {
-            $totalAbsen = $hadir = $sakit = $izin = $dispen = $alpha = 0;
+            $totalAbsen = (int) ($agregasiAbsensi->total ?? 0);
+            $hadir = (int) ($agregasiAbsensi->hadir ?? 0);
+            $sakit = (int) ($agregasiAbsensi->sakit ?? 0);
+            $izin = (int) ($agregasiAbsensi->izin ?? 0);
+            $dispen = (int) ($agregasiAbsensi->dispen ?? 0);
+            $alpha = (int) ($agregasiAbsensi->alpha ?? 0);
+
+            if ($siswa->kelas_id) {
+                $ujianAktifList = \App\Models\Ujian::where('status', 'aktif')
+                    ->withCount('soals')
+                    ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('ujians', 'periode_id'),
+                        fn ($q) => $q->where('periode_id', $periodeAktifId))
+                    ->whereHas('kelasList', fn ($q) => $q->where('kelas_id', $siswa->kelas_id))
+                    ->whereDoesntHave('hasilUjians', fn ($q) => $q->where('siswa_id', $siswa->id)
+                        ->whereIn('status', ['selesai', 'dinilai']))
+                    ->latest('tanggal')->get();
+
+                $tugasTerbaru = Tugas::query()
+                    ->where(function ($q) use ($siswa) {
+                        $q->where(function ($qKelas) use ($siswa) {
+                            $qKelas->where('tipe_target', 'kelas')
+                                ->where(fn ($sub) => $sub
+                                    ->whereHas('kelases', fn ($qk) => $qk->where('kelas.id', $siswa->kelas_id))
+                                    ->orWhere('kelas_id', $siswa->kelas_id));
+                        })->orWhere(function ($qIndividu) use ($siswa) {
+                            $qIndividu->where('tipe_target', 'individu')
+                                ->where(fn ($sub) => $sub
+                                    ->whereHas('siswas', fn ($qs) => $qs->where('siswas.id', $siswa->id))
+                                    ->orWhere('siswa_id', $siswa->id));
+                        });
+                    })
+                    ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('tugas', 'periode_id'),
+                        fn ($q) => $q->where('tugas.periode_id', $periodeAktifId))
+                    ->latest()->take(3)->get();
+            }
         }
 
         $persentaseHadir = $totalAbsen > 0 ? (($hadir + $dispen) / $totalAbsen) * 100 : 0;
-
-        // Cek apakah ada jadwal ujian harian yang sedang aktif untuk kelas siswa
-        $ujianAktifCount = 0;
-        if ($siswa && $siswa->kelas_id) {
-            $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
-            $ujianAktifCount = \App\Models\Ujian::where('status', 'aktif')
-                ->when($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('ujians', 'periode_id'),
-                    fn ($q) => $q->where('periode_id', $periodeAktifId))
-                ->whereHas('kelasList', function($q) use ($siswa) {
-                    $q->where('kelas_id', $siswa->kelas_id);
-                })
-                ->whereDoesntHave('hasilUjians', function($q) use ($siswa) {
-                    $q->where('siswa_id', $siswa->id)->whereIn('status', ['selesai', 'dinilai']);
-                })
-                ->count();
-        }
+        $ujianAktifCount = $ujianAktifList->count();
+        // Pengumuman memakai artikel sekolah yang sudah ada; tanpa data, bagian ini tidak ditampilkan.
+        $pengumuman = \Illuminate\Support\Facades\Schema::hasTable('artikels')
+            ? \App\Models\Artikel::latest()->first()
+            : null;
 
         return view('siswa.dashboard', compact(
-            'siswa',
+            'siswa', 'periodeAktif', 'pengumuman', 'ujianAktifList', 'tugasTerbaru',
             'totalAbsen', 'hadir', 'sakit', 'izin', 'dispen', 'alpha',
             'persentaseHadir', 'ujianAktifCount'
         ));
