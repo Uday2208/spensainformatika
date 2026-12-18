@@ -11,6 +11,7 @@ use App\Http\Controllers\UjianSiswaController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\AiKoreksiController;
 use App\Http\Controllers\DaftarNilaiController;
+use App\Http\Controllers\LatihanSheetController;
 
 // Public Routes
 Route::get('/', [PublicController::class, 'index']);
@@ -115,6 +116,11 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/daftar-nilai/tp', [DaftarNilaiController::class, 'storeTp'])->name('guru.daftar-nilai.tp.store');
         Route::put('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'updateTp'])->name('guru.daftar-nilai.tp.update');
         Route::delete('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'destroyTp'])->name('guru.daftar-nilai.tp.destroy');
+        // Latihan Sheet kelas 7: guru mengatur aktif/nonaktif per kelas & soal.
+        Route::get('/latihan-sheet-guru', [LatihanSheetController::class, 'guruIndex'])->name('guru.latihan-sheet');
+        Route::post('/latihan-sheet-guru/menu', [LatihanSheetController::class, 'guruToggleMenu'])->name('guru.latihan-sheet.menu');
+        Route::post('/latihan-sheet-guru/soal', [LatihanSheetController::class, 'guruToggleSoal'])->name('guru.latihan-sheet.soal');
+        Route::post('/latihan-sheet-guru/kelompok', [LatihanSheetController::class, 'guruToggleKelompok'])->name('guru.latihan-sheet.kelompok');
         Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
         Route::post('/wali-kelas/presensi', [GuruController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
         Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');
@@ -196,6 +202,12 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/tugas-siswa', [SiswaController::class, 'tugas'])->name('siswa.tugas');
         Route::get('/materi-siswa', [SiswaController::class, 'tugas'])->name('siswa.materi');
         Route::get('/kesan-masukan', [SiswaController::class, 'kesanMasukan'])->name('siswa.kesan-masukan');
+        // Latihan Sheet kelas 7 (menu tampil bila diaktifkan guru kelasnya).
+        Route::get('/latihan-sheet', [LatihanSheetController::class, 'siswaIndex'])->name('siswa.latihan-sheet');
+        Route::get('/latihan-sheet/kelompok/{slug}', [LatihanSheetController::class, 'siswaKelompok'])->name('siswa.latihan-sheet.kelompok');
+        Route::get('/latihan-sheet/{kode}', [LatihanSheetController::class, 'siswaSoal'])->name('siswa.latihan-sheet.soal');
+        Route::post('/latihan-sheet/{kode}/cek', [LatihanSheetController::class, 'siswaCek'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.cek');
+        Route::post('/latihan-sheet/{kode}/petunjuk', [LatihanSheetController::class, 'siswaPetunjuk'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.petunjuk');
         Route::get('/profil-saya', [SiswaController::class, 'profilSaya'])->name('siswa.profil');
         Route::put('/profil', [SiswaController::class, 'updateProfil'])->name('siswa.profil.update');
         Route::post('/komentar', [SiswaController::class, 'storeKomentar'])->name('siswa.komentar.store');

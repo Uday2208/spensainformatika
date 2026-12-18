@@ -1,0 +1,44 @@
+@extends('layouts.app')
+@section('title', 'Latihan Sheet')
+@section('page_title', 'Latihan Sheet')
+@section('content')
+
+<div class="max-w-3xl mx-auto bg-[#faf8f3] border border-[#e3ddd0] rounded-md overflow-hidden">
+    <div class="bg-[#173a63] text-white px-5 py-5 sm:px-7 border-b-4 border-[#d9a441]">
+        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
+        <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">Latihan Sheet</h1>
+        <p class="text-blue-100 text-sm mt-1">Pilih kelompok latihan, lalu kerjakan soalnya langkah demi langkah dari HP.</p>
+    </div>
+
+    @if(!empty($perluPembaruan))
+    <div class="px-5 sm:px-7 py-6">
+        <p class="text-sm text-[#5d6b7a]">Latihan Sheet sedang disiapkan. Beri tahu gurumu bila halaman ini terus muncul.</p>
+    </div>
+    @else
+    <div class="px-5 sm:px-7">
+        @forelse($kelompoks as $kelompok)
+        <a href="{{ url('/app/latihan-sheet/kelompok/' . $kelompok['slug']) }}"
+           class="flex min-h-[72px] items-center justify-between gap-4 py-4 border-b border-[#e3ddd0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a5708]">
+            <span>
+                <span class="sp-serif block text-xl font-semibold text-[#173a63]">{{ $kelompok['judul'] }}</span>
+                <span class="mt-1 block text-sm text-[#5d6b7a]">
+                    {{ $kelompok['total'] }} soal · {{ $kelompok['selesai'] }} selesai
+                </span>
+                <span class="mt-2 block h-2 w-44 max-w-full rounded bg-[#e3ddd0]" aria-hidden="true">
+                    <span class="block h-2 rounded bg-[#d9a441]"
+                          style="width: {{ $kelompok['total'] ? round($kelompok['selesai'] / $kelompok['total'] * 100) : 0 }}%"></span>
+                </span>
+            </span>
+            @if($kelompok['selesai'] === $kelompok['total'])
+            <span class="shrink-0 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">Selesai</span>
+            @else
+            <span class="shrink-0 text-2xl text-[#173a63]" aria-hidden="true">›</span>
+            @endif
+        </a>
+        @empty
+        <p class="text-sm text-[#5d6b7a] py-6">Belum ada kelompok latihan yang diaktifkan guru untuk kelasmu.</p>
+        @endforelse
+    </div>
+    @endif
+</div>
+@endsection
