@@ -172,7 +172,12 @@ class LatihanSheetController extends Controller
             'tugas' => 'required|string|max:2000',
             'header_a' => 'nullable|string|max:80',
             'header_b' => 'nullable|string|max:80',
-            'data_tabel' => 'required|string|max:3000',
+            'data_tabel' => 'nullable|string|max:3000',
+            'data_keterangan' => 'nullable|array|max:12',
+            'data_keterangan.*' => 'nullable|string|max:80',
+            'data_nilai' => 'nullable|array|max:12',
+            'data_nilai.*' => 'nullable|string|max:40',
+            'jenis_jawaban' => 'nullable|in:angka,teks',
             'label_target' => 'required|string|max:80',
             'hasil' => 'required|string|max:120',
             'fungsi' => 'nullable|in:SUM,AVERAGE,MAX,MIN,COUNT,COUNTIF,IF',
@@ -185,7 +190,26 @@ class LatihanSheetController extends Controller
         if (!in_array($v['kelompok'], array_values(LatihanSheetSoal::kelompok()), true)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['kelompok' => 'Kelompok tidak dikenal.']);
         }
-        $v['data'] = $this->parseDataTabel($v['data_tabel']);
+        if (!empty($v['data_keterangan']) && is_array($v['data_keterangan'])) {
+            $baris = [];
+            foreach ($v['data_keterangan'] as $i => $ket) {
+                $ket = trim((string) $ket); $nil = trim((string) ($v['data_nilai'][$i] ?? ''));
+                if ($ket === '' && $nil === '') continue;
+                if ($ket === '' || $nil === '') {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['data_keterangan' => 'Setiap baris data wajib berisi keterangan dan nilai.']);
+                }
+                $baris[] = $ket . ' | ' . $nil;
+            }
+            $v['data'] = $this->parseDataTabel(implode("\n", $baris));
+        } else {
+            $v['data'] = $this->parseDataTabel($v['data_tabel'] ?? '');
+        }
+        if (($v['jenis_jawaban'] ?? 'angka') === 'angka') {
+            $kunci = str_replace(['.', ','], ['', '.'], trim($v['hasil']));
+            if (!is_numeric($kunci)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['hasil' => 'Jenis jawaban Angka: jawaban benar wajib berupa angka. Pilih jenis Teks bila jawabannya kata.']);
+            }
+        }
         return $v;
     }
 

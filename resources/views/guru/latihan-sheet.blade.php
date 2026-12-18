@@ -67,8 +67,8 @@
 
         {{-- Soal input manual guru --}}
         <section class="mt-6 border border-[#e3ddd0] bg-white rounded-md px-4 py-4" aria-labelledby="soal-guru">
-            <h2 id="soal-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Buat Soal Sendiri untuk {{ $kelas->nama_kelas }}</h2>
-            <p class="text-sm text-[#5d6b7a] mt-1">Pilih kelompok sesuai pertemuan, tulis narasi dan data tabel, tentukan jawaban benar dan fungsi wajib. Tekan <strong>Uji Soal</strong> dulu: rumus contoh Anda harus menghasilkan jawaban benar. Sel target otomatis di kolom B setelah baris data terakhir.</p>
+            <h2 id="soal-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Buat Soal Latihan Baru</h2>
+            <p class="text-sm text-[#5d6b7a] mt-1">Untuk {{ $kelas->nama_kelas }}. Pilih kelompok sesuai pertemuan, tulis narasi dan data tabel, tentukan jawaban benar dan fungsi wajib. Tekan <strong>Uji Soal</strong> dulu: rumus contoh Anda harus menghasilkan jawaban benar. Sel target otomatis di kolom B setelah baris data terakhir.</p>
             @if(session('uji_gagal'))
             <div class="mt-3 border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 rounded-md text-sm font-semibold">{{ session('uji_gagal') }}</div>
             @endif
@@ -88,13 +88,43 @@
                 <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Tugas Siswa</span>
                     <textarea name="tugas" required rows="2" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2" placeholder="Gunakan fungsi SUM untuk menghitung total penjualan.">{{ old('tugas') }}</textarea></label>
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Kolom A</span>
-                    <input name="header_a" value="{{ old('header_a', 'Keterangan') }}" maxlength="80" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3"></label>
+                    <select name="header_a" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
+                        @foreach(['Keterangan','Hari','Barang','Nama Siswa','Mata Pelajaran','Bulan','Kelas'] as $ha)
+                        <option value="{{ $ha }}" @selected(old('header_a', 'Keterangan') === $ha)>{{ $ha }}</option>
+                        @endforeach
+                    </select></label>
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Kolom B</span>
-                    <input name="header_b" value="{{ old('header_b', 'Nilai') }}" maxlength="80" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3"></label>
-                <label class="block sm:col-span-2"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Data Tabel (satu baris: Keterangan | nilai)</span>
-                    <textarea name="data_tabel" required rows="4" class="mt-1 w-full rounded-md border border-[#d8d2c4] px-3 py-2 font-mono text-sm" placeholder="Senin | 50000&#10;Selasa | 75000&#10;Rabu | 60000">{{ old('data_tabel') }}</textarea></label>
+                    <select name="header_b" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
+                        @foreach(['Nilai','Harga (Rp)','Jumlah','Penjualan (Rp)','Skor','Banyaknya'] as $hb)
+                        <option value="{{ $hb }}" @selected(old('header_b', 'Nilai') === $hb)>{{ $hb }}</option>
+                        @endforeach
+                    </select></label>
+                <div class="sm:col-span-2">
+                    <span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Data Tabel</span>
+                    <p class="text-xs text-[#5d6b7a] mt-1">Isi keterangan dan nilainya per baris. Baris kosong diabaikan.</p>
+                    <div id="baris-data" class="mt-2 grid gap-2">
+                        @php $oldKet = old('data_keterangan', ['','','']); $oldNil = old('data_nilai', ['','','']); @endphp
+                        @foreach($oldKet as $i => $ket)
+                        <div class="baris-data-item grid grid-cols-[1fr_1fr_auto] gap-2">
+                            <input name="data_keterangan[]" value="{{ $ket }}" maxlength="80" class="min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="Keterangan, mis. Senin" aria-label="Keterangan baris {{ $i + 1 }}">
+                            <input name="data_nilai[]" value="{{ $oldNil[$i] ?? '' }}" maxlength="40" class="min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="Nilai, mis. 50000" aria-label="Nilai baris {{ $i + 1 }}">
+                            <button type="button" class="hapus-baris min-h-[48px] rounded-md border-2 border-red-700 px-3 font-bold text-red-700 bg-white">Hapus</button>
+                        </div>
+                        @endforeach
+                    </div>
+                    <button type="button" id="tambah-baris" class="mt-2 min-h-[48px] rounded-md border-2 border-[#173a63] px-4 font-bold text-[#173a63] bg-white">+ Tambah Baris Data</button>
+                </div>
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Label Sel Target</span>
-                    <input name="label_target" value="{{ old('label_target', 'Total') }}" required maxlength="80" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3"></label>
+                    <select name="label_target" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
+                        @foreach(['Total','Rata-rata','Nilai Tertinggi','Nilai Terendah','Jumlah Data','Hasil','Keterangan'] as $lt)
+                        <option value="{{ $lt }}" @selected(old('label_target', 'Total') === $lt)>{{ $lt }}</option>
+                        @endforeach
+                    </select></label>
+                <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Jenis Jawaban</span>
+                    <select name="jenis_jawaban" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3">
+                        <option value="angka" @selected(old('jenis_jawaban', 'angka') === 'angka')>Angka</option>
+                        <option value="teks" @selected(old('jenis_jawaban') === 'teks')>Teks (mis. Lulus / Remedial)</option>
+                    </select></label>
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Jawaban Benar</span>
                     <input name="hasil" value="{{ old('hasil') }}" required maxlength="120" class="mt-1 w-full min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="185000"></label>
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Fungsi Wajib</span>
@@ -227,4 +257,17 @@
     </div>
     @endif
 </div>
+<script>
+(function(){
+  var wadah=document.getElementById('baris-data'); if(!wadah) return;
+  function ikat(btn){btn.addEventListener('click',function(){var item=btn.closest('.baris-data-item'); if(wadah.children.length>1) item.remove();});}
+  wadah.querySelectorAll('.hapus-baris').forEach(ikat);
+  document.getElementById('tambah-baris').addEventListener('click',function(){
+    if(wadah.children.length>=12) return;
+    var div=document.createElement('div'); div.className='baris-data-item grid grid-cols-[1fr_1fr_auto] gap-2';
+    div.innerHTML='<input name="data_keterangan[]" maxlength="80" class="min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="Keterangan"><input name="data_nilai[]" maxlength="40" class="min-h-[48px] rounded-md border border-[#d8d2c4] px-3" placeholder="Nilai"><button type="button" class="hapus-baris min-h-[48px] rounded-md border-2 border-red-700 px-3 font-bold text-red-700 bg-white">Hapus</button>';
+    wadah.appendChild(div); ikat(div.querySelector('.hapus-baris'));
+  });
+})();
+</script>
 @endsection

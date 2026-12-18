@@ -159,11 +159,22 @@ class LatihanSheetTest extends TestCase
     public function test_guru_input_soal_manual_uji_dan_siswa_mengerjakan(): void
     {
         $this->aktifkanMenu();
+        // Judul formulir baru + input pilihan dropdown + baris data terstruktur.
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelas_id=' . $this->siswa->kelas_id)
+            ->assertOk()->assertSee('Buat Soal Latihan Baru')
+            ->assertDontSee('Buat Soal Sendiri')
+            ->assertSee('name="kelompok"', false)->assertSee('name="fungsi"', false)
+            ->assertSee('name="header_a"', false)->assertSee('name="header_b"', false)
+            ->assertSee('name="label_target"', false)->assertSee('name="jenis_jawaban"', false)
+            ->assertSee('name="data_keterangan[]"', false)->assertSee('name="data_nilai[]"', false)
+            ->assertSee('Tambah Baris Data')->assertDontSee('name="data_tabel"', false);
         $payload = [
             'kelas_id' => $this->siswa->kelas_id, 'kelompok' => 'Latihan SUM',
             'judul' => 'Total Penjualan Koperasi', 'cerita' => 'Koperasi mencatat penjualan tiga hari.',
             'tugas' => 'Gunakan SUM untuk total penjualan.', 'header_a' => 'Hari', 'header_b' => 'Penjualan (Rp)',
-            'data_tabel' => "Senin | 50000\nSelasa | 75000\nRabu | 60000",
+            'data_keterangan' => ['Senin', 'Selasa', 'Rabu', ''],
+            'data_nilai' => ['50000', '75000', '60000', ''],
+            'jenis_jawaban' => 'angka',
             'label_target' => 'Total', 'hasil' => '185000', 'fungsi' => 'SUM',
             'petunjuk' => "Data ada di B2 sampai B4.", 'pembahasan' => '=SUM(B2:B4) = 185.000.',
         ];
