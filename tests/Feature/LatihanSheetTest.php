@@ -213,5 +213,20 @@ class LatihanSheetTest extends TestCase
         ])->assertRedirect();
         $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")
             ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
+        // Hapus soal buatan guru: tombol jelas di daftar Soal Buatan Saya.
+        $soalId = \App\Models\LatihanSheetSoalGuru::firstOrFail()->id;
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelas_id=' . $this->siswa->kelas_id)
+            ->assertOk()->assertSee('Soal Buatan Saya')->assertSee('Hapus Soal')
+            ->assertSee('Total Penjualan Koperasi');
+        // Guru lain tidak bisa menghapus soal guru ini.
+        $guruLain = User::factory()->create(['role' => 'guru']);
+        $this->actingAs($guruLain)->delete("/app/latihan-sheet-guru/soal-baru/$soalId")->assertNotFound();
+        $this->assertDatabaseCount('latihan_sheet_soal_gurus', 1);
+        // Pembuat menghapus: soal, progres siswa, dan pengaturan soal ikut hilang.
+        $this->actingAs($this->guru)->delete("/app/latihan-sheet-guru/soal-baru/$soalId")
+            ->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseCount('latihan_sheet_soal_gurus', 0);
+        $this->assertDatabaseMissing('latihan_sheet_progres', ['soal_kode' => $kode]);
+        $this->assertDatabaseMissing('latihan_sheet_soal_kelas', ['soal_kode' => $kode]);
     }
 }
