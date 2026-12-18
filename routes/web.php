@@ -12,6 +12,12 @@ use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\AiKoreksiController;
 use App\Http\Controllers\DaftarNilaiController;
 use App\Http\Controllers\LatihanSheetController;
+use App\Http\Controllers\PwaController;
+
+// PWA Spensa Informatika (ikon logo SMP 1 Sumedang, layar penuh)
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa/icon-{size}.png', [PwaController::class, 'icon'])->where('size', '192|512')->name('pwa.icon');
+Route::get('/pwa/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 
 // Public Routes
 Route::get('/', [PublicController::class, 'index']);

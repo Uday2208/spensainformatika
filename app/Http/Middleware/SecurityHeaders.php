@@ -39,6 +39,8 @@ class SecurityHeaders
                 "base-uri 'self'",
                 "form-action 'self'",
                 "frame-ancestors 'self'",
+                "worker-src 'self'",
+                "manifest-src 'self'",
             ]));
             if ($request->secure()) {
                 $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
