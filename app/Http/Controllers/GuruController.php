@@ -20,6 +20,7 @@ use App\Models\HasilUjian;
 use App\Models\PeriodeAkademik;
 use App\Models\Bab;
 use App\Models\WaliKelas;
+use App\Models\AnakBermasalah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
@@ -1075,6 +1076,115 @@ class GuruController extends Controller
         $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, 'Periode: ' . Laporan::labelPeriode($periode_id) . ' | Guru: ' . auth()->user()->name, $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+    }
+
+
+    /**
+     * Menu Anak Bermasalah: catatan MANUAL guru/wali (keputusan Wahyu
+     * 18 Des 2026), bukan deteksi otomatis. Guru menambah siswa dari
+     * kelas ampuannya, wali dari kelas walinya; isi masalah/catatan,
+     * tanggal, tindak lanjut, status aktif/selesai. Daftar per kelas.
+     */
+    public function anakBermasalah(Request $request)
+    {
+        $kelasAmpuan = $this->getKelasGuru();
+        $wali = WaliKelas::aktifUntuk((int) auth()->id());
+        $kelasIds = $kelasAmpuan->pluck('id')->map(fn ($i) => (int) $i)->all();
+        if ($wali) $kelasIds[] = (int) $wali->kelas_id;
+        $kelasIds = array_values(array_unique($kelasIds));
+
+        $tabelAda = Schema::hasTable('anak_bermasalahs');
+        $catatan = collect();
+        if ($tabelAda && $kelasIds) {
+            $catatan = AnakBermasalah::with(['siswa.user', 'kelas', 'guru'])
+                ->whereIn('kelas_id', $kelasIds)
+                ->orderByRaw("CASE WHEN status = 'aktif' THEN 0 ELSE 1 END")
+                ->orderByDesc('tanggal')->orderByDesc('id')->get();
+        }
+
+        // Pilihan siswa untuk form tambah: kelas ampuan + kelas wali.
+        $daftarKelas = $kelasAmpuan->keyBy('id');
+        if ($wali && $wali->kelas) $daftarKelas->put($wali->kelas->id, $wali->kelas);
+        $siswaPerKelas = Siswa::with('user')->whereIn('kelas_id', $kelasIds)
+            ->join('users', 'users.id', '=', 'siswas.user_id')
+            ->select('siswas.*')->orderByRaw('LOWER(users.name) ASC')->get()
+            ->groupBy('kelas_id');
+
+        $grup = [];
+        foreach ($daftarKelas->sortBy('nama_kelas') as $kelas) {
+            $grup[] = [
+                'kelas' => $kelas,
+                'peran' => ($wali && (int) $wali->kelas_id === (int) $kelas->id) ? 'Wali Kelas' : 'Informatika',
+                'catatan' => $catatan->where('kelas_id', $kelas->id)->values(),
+                'siswas' => $siswaPerKelas->get($kelas->id, collect()),
+            ];
+        }
+
+        return view('guru.anak-bermasalah', compact('grup', 'tabelAda', 'wali'));
+    }
+
+    /** Peran pencatat untuk siswa: wali bila kelas walinya, selain itu mapel bila ampuan; 403 bila bukan keduanya. */
+    protected function peranUntukSiswa(Siswa $siswa): string
+    {
+        $wali = WaliKelas::aktifUntuk((int) auth()->id());
+        if ($wali && (int) $wali->kelas_id === (int) $siswa->kelas_id) return 'wali';
+        if (in_array((int) $siswa->kelas_id, $this->kelasIdsGuru(), true)) return 'mapel';
+        abort(403, 'Siswa ini bukan dari kelas ampuan atau kelas wali Anda.');
+    }
+
+    public function storeAnakBermasalah(Request $request)
+    {
+        if (!Schema::hasTable('anak_bermasalahs')) {
+            return back()->withErrors(['anak' => 'Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
+        }
+        $data = $request->validate([
+            'siswa_id' => 'required|integer',
+            'tanggal' => 'required|date',
+            'masalah' => 'required|string|max:2000',
+            'tindak_lanjut' => 'nullable|string|max:2000',
+            'status' => 'required|in:aktif,selesai',
+        ]);
+        $siswa = Siswa::findOrFail($data['siswa_id']);
+        $peran = $this->peranUntukSiswa($siswa);
+        AnakBermasalah::create($data + [
+            'kelas_id' => $siswa->kelas_id,
+            'guru_id' => auth()->id(),
+            'peran' => $peran,
+            'periode_id' => PeriodeAkademik::aktifId(),
+        ]);
+        return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil ditambahkan.');
+    }
+
+    /** Hanya pencatat atau wali kelas siswa yang boleh mengubah/menghapus. */
+    protected function assertBolehUbahCatatan(AnakBermasalah $catatan): void
+    {
+        if ((int) $catatan->guru_id === (int) auth()->id()) return;
+        $wali = WaliKelas::aktifUntuk((int) auth()->id());
+        if ($wali && (int) $wali->kelas_id === (int) $catatan->kelas_id) return;
+        abort(403, 'Catatan ini milik guru lain.');
+    }
+
+    public function updateAnakBermasalah(Request $request, $id)
+    {
+        $catatan = AnakBermasalah::findOrFail($id);
+        $this->assertBolehUbahCatatan($catatan);
+        $data = $request->validate([
+            'tanggal' => 'required|date',
+            'masalah' => 'required|string|max:2000',
+            'tindak_lanjut' => 'nullable|string|max:2000',
+            'status' => 'required|in:aktif,selesai',
+        ]);
+        $catatan->update($data);
+        return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil diubah.');
+    }
+
+    public function destroyAnakBermasalah($id)
+    {
+        $catatan = AnakBermasalah::findOrFail($id);
+        $this->assertBolehUbahCatatan($catatan);
+        $catatan->delete();
+        Audit::catat('hapus_anak_bermasalah', 'anak_bermasalahs', $catatan->id, 'Menghapus catatan anak bermasalah');
+        return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil dihapus.');
     }
 
     public function rekapAbsensi(Request $request)

@@ -25,4 +25,9 @@ class Nilai extends Model
     {
         return $this->belongsTo(Siswa::class);
     }
+
+    public function remedials()
+    {
+        return $this->hasMany(Remedial::class);
+    }
 }

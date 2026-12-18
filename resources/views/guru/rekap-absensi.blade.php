@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Rekap Kehadiran')
-@section('page_title', 'Rekap Kehadiran Siswa')
+@section('title', 'Laporan Presensi')
+@section('page_title', 'Laporan Presensi')
 @section('content')
 
 @include('partials.kop-cetak', [
