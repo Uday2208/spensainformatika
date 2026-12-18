@@ -452,4 +452,45 @@ class LatihanSheetTest extends TestCase
             ->assertOk()->assertSee('Soal tabel banyak kolom')
             ->assertSee('editor-tabel', false)->assertSee('Jumlah dan Rata-rata Nilai');
     }
+
+    public function test_soal_tabel_isian_siswa_dan_perhitungan_drag(): void
+    {
+        $payload = [
+            'kelompok' => 'Latihan SUM', 'judul' => 'Isi Nilai Lalu Jumlahkan',
+            'cerita' => 'Nilai MTK dan B Inggris dua siswa diberikan guru di kelas.',
+            'tugas' => 'Ketik nilai pada sel isian, lalu jumlahkan dengan SUM.',
+            'mode_tabel' => 1,
+            'kolom_judul' => ['Nama', 'MTK', 'B Inggris', 'Jumlah'],
+            'kolom_jenis' => ['data', 'isian', 'isian', 'hitung'],
+            'kolom_fungsi' => ['', '', '', 'SUM'],
+            'kolom_rumus' => ['', '', '', '=SUM(B2:C2)'],
+            'sel_data' => [['Ani', '987', '13', ''], ['Budi', '40', '60', '']],
+            'petunjuk' => 'Isi dulu nilainya, lalu =SUM(B2:C2).',
+            'pembahasan' => 'Jumlah Ani 1000, Budi 100.',
+        ];
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('success');
+        $soal = \App\Models\LatihanSheetSoalGuru::where('judul', 'Isi Nilai Lalu Jumlahkan')->firstOrFail();
+        $this->aktifkanPaket(['latihan-sum']);
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-kelas', [
+            'soal_kode' => $soal->kode(), 'kelas_ids' => [$this->siswa->kelas_id],
+        ])->assertRedirect()->assertSessionHas('success');
+
+        // Kunci isian tidak bocor ke halaman siswa; drag + tombol salin ada.
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/' . $soal->kode())
+            ->assertOk()->assertSee('data-jenis="isian"', false)
+            ->assertSee('pegangan-drag', false)->assertSee('Salin Rumus ke Bawah')
+            ->assertDontSee('987');
+
+        $jawaban = ['B2' => '987', 'C2' => '13', 'D2' => '=SUM(B2:C2)',
+            'B3' => '40', 'C3' => '60', 'D3' => '=SUM(B3:C3)'];
+        $salah = $jawaban; $salah['B3'] = '41';
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
+            ['rumus_sel' => $salah])->assertOk()->assertJson(['benar' => false])
+            ->assertJsonPath('hasil_sel.B3.benar', false)
+            ->assertJsonPath('hasil_sel.D3.benar', true);
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
+            ['rumus_sel' => $jawaban])->assertOk()->assertJson(['benar' => true]);
+    }
 }

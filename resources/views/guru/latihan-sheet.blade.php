@@ -127,7 +127,7 @@
                             <p><strong>Tugas:</strong> {{ $sg->tugas }}</p>
                             @if($sg->tabel())
                             <p><strong>Tabel {{ count($sg->tabel()['kolom']) }} kolom × {{ count($sg->tabel()['baris']) }} baris.</strong>
-                                Kolom target: {{ collect($sg->tabel()['kolom'])->where('target', true)->pluck('judul')->implode(', ') }}.
+                                Perhitungan: {{ collect($sg->tabel()['kolom'])->filter(fn ($k) => \App\Support\LatihanSheetSoal::jenisKolom($k) === 'hitung')->pluck('judul')->implode(', ') }}.
                                 Jawaban semua sel target dihitung sistem dari rumus contoh.</p>
                             @else
                             <p><strong>Data:</strong> @foreach(json_decode($sg->data_json, true) ?: [] as $b){{ $b[0] }} = {{ $b[1] }}@if(!$loop->last); @endif @endforeach</p>
@@ -224,7 +224,7 @@
                     if (old('mode_tabel') && old('kolom_judul')) {
                         $kolomAwal = [];
                         foreach (old('kolom_judul') as $i => $j) {
-                            $kolomAwal[] = ['judul' => $j, 'target' => !empty(old('kolom_target')[$i]),
+                            $kolomAwal[] = ['judul' => $j, 'jenis' => old('kolom_jenis')[$i] ?? (!empty(old('kolom_target')[$i]) ? 'hitung' : 'data'),
                                 'fungsi' => old('kolom_fungsi')[$i] ?? '', 'rumus' => old('kolom_rumus')[$i] ?? ''];
                         }
                         $barisAwal = old('sel_data', []);
@@ -233,12 +233,12 @@
                         $barisAwal = $tabelEdit['baris'];
                     } else {
                         $kolomAwal = [
-                            ['judul' => 'Nama', 'target' => false, 'fungsi' => '', 'rumus' => ''],
-                            ['judul' => 'MTK', 'target' => false, 'fungsi' => '', 'rumus' => ''],
-                            ['judul' => 'B Inggris', 'target' => false, 'fungsi' => '', 'rumus' => ''],
-                            ['judul' => 'B Indonesia', 'target' => false, 'fungsi' => '', 'rumus' => ''],
-                            ['judul' => 'Jumlah Nilai', 'target' => true, 'fungsi' => 'SUM', 'rumus' => '=SUM(B2:D2)'],
-                            ['judul' => 'Nilai Rata-rata', 'target' => true, 'fungsi' => 'AVERAGE', 'rumus' => '=AVERAGE(B2:D2)'],
+                            ['judul' => 'Nama', 'jenis' => 'data', 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'MTK', 'jenis' => 'isian', 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'B Inggris', 'jenis' => 'isian', 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'B Indonesia', 'jenis' => 'isian', 'fungsi' => '', 'rumus' => ''],
+                            ['judul' => 'Jumlah Nilai', 'jenis' => 'hitung', 'fungsi' => 'SUM', 'rumus' => '=SUM(B2:D2)'],
+                            ['judul' => 'Nilai Rata-rata', 'jenis' => 'hitung', 'fungsi' => 'AVERAGE', 'rumus' => '=AVERAGE(B2:D2)'],
                         ];
                         $barisAwal = [
                             ['Rini', 75, 65, 80, null, null],
@@ -255,7 +255,7 @@
                             class="h-6 w-6 shrink-0 accent-[#173a63]" @checked($modeTabelAwal)>
                         Soal tabel banyak kolom (kolom &amp; baris bisa disesuaikan)
                     </label>
-                    <p class="text-sm text-[#5d6b7a]">Centang bila soal berbentuk tabel seperti Nama, MTK, B Inggris, B Indonesia, Jumlah Nilai, Nilai Rata-rata. Tandai kolom target jawaban siswa, boleh lebih dari satu. Tulis rumus contoh tiap kolom target untuk baris data pertama; jawaban semua sel dihitung sistem dan diperiksa lewat Uji Soal.</p>
+                    <p class="text-sm text-[#5d6b7a]">Untuk soal tabel. Tiap kolom pilih jenisnya: <strong>Data</strong> terisi guru, <strong>Isian Siswa</strong> diketik siswa (isi kuncinya), <strong>Perhitungan</strong> rumus siswa. Tabel bisa digeser ke samping.</p>
                 </div>
                 <div id="editor-tabel" class="sm:col-span-2 {{ $modeTabelAwal ? '' : 'hidden' }}">
                     <div class="overflow-x-auto border border-[#d8d2c4] bg-white">
@@ -268,7 +268,7 @@
                         <button type="button" id="tambah-kolom" class="min-h-[48px] rounded-md border-2 border-[#173a63] px-4 font-bold text-[#173a63] bg-white">+ Tambah Kolom</button>
                         <button type="button" id="tambah-baris-tabel" class="min-h-[48px] rounded-md border-2 border-[#173a63] px-4 font-bold text-[#173a63] bg-white">+ Tambah Baris</button>
                     </div>
-                    <p class="mt-2 text-xs text-[#5d6b7a]">Sel kuning diisi siswa dengan rumus. Rumus contoh ditulis untuk baris data pertama (baris 2), misalnya Jumlah Nilai =SUM(B2:D2) dan Nilai Rata-rata =AVERAGE(B2:D2); baris berikutnya dihitung sistem dengan menggeser alamat selnya.</p>
+                    <p class="mt-2 text-xs text-[#5d6b7a]">Rumus contoh kolom Perhitungan ditulis untuk baris pertama, mis. =SUM(B2:D2). Tekan Uji Soal untuk memeriksa.</p>
                 </div>
                 <div id="bidang-lama" class="sm:col-span-2 grid gap-3 sm:grid-cols-2 {{ $modeTabelAwal ? 'hidden' : '' }}">
                 <label class="block"><span class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Judul Kolom A</span>
@@ -426,7 +426,7 @@
   function baca(){
     kolom=Array.prototype.map.call(kepala.children,function(th,i){
       return {judul:th.querySelector('.k-judul').value,
-        target:th.querySelector('.k-target').checked,
+        jenis:th.querySelector('.k-jenis').value,
         fungsi:th.querySelector('.k-fungsi').value,
         rumus:th.querySelector('.k-rumus').value};
     });
@@ -442,25 +442,27 @@
       return '<th class="border border-[#d8d2c4] p-2 align-top min-w-[150px] text-left">'
         +'<span class="block text-[11px] font-bold uppercase tracking-wide text-blue-200">Kolom '+huruf(i)+'</span>'
         +'<input name="kolom_judul[]" value="'+esc(k.judul)+'" maxlength="80" aria-label="Judul kolom '+huruf(i)+'" class="k-judul mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 font-bold text-[#173a63]">'
-        +'<label class="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-bold text-white">'
-        +'<input type="checkbox" class="k-target h-5 w-5 accent-[#d9a441]" '+(k.target?'checked':'')+'> Kolom target</label>'
-        +'<input type="hidden" name="kolom_target[]" class="k-target-nilai" value="'+(k.target?'1':'0')+'">'
-        +'<select name="kolom_fungsi[]" aria-label="Fungsi wajib kolom '+huruf(i)+'" class="k-fungsi mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 text-[#173a63] '+(k.target?'':'hidden')+'">'+opsi+'</select>'
-        +'<input name="kolom_rumus[]" value="'+esc(k.rumus)+'" maxlength="200" placeholder="Rumus contoh, mis. =SUM(B2:D2)" aria-label="Rumus contoh kolom '+huruf(i)+'" class="k-rumus mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 font-mono text-[#173a63] '+(k.target?'':'hidden')+'">'
+        +'<select name="kolom_jenis[]" aria-label="Jenis kolom '+huruf(i)+'" class="k-jenis mt-2 min-h-[48px] w-full rounded-sm border-2 border-[#d9a441] bg-white px-2 font-bold text-[#173a63]">'
+        +'<option value="data"'+((k.jenis||(k.target?'hitung':'data'))==='data'?' selected':'')+'>Data (terisi guru)</option>'
+        +'<option value="isian"'+(k.jenis==='isian'?' selected':'')+'>Isian Siswa</option>'
+        +'<option value="hitung"'+((k.jenis||(k.target?'hitung':'data'))==='hitung'?' selected':'')+'>Perhitungan (rumus)</option></select>'
+        +'<select name="kolom_fungsi[]" aria-label="Fungsi wajib kolom '+huruf(i)+'" class="k-fungsi mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 text-[#173a63] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'+opsi+'</select>'
+        +'<input name="kolom_rumus[]" value="'+esc(k.rumus)+'" maxlength="200" placeholder="Rumus contoh, mis. =SUM(B2:D2)" aria-label="Rumus contoh kolom '+huruf(i)+'" class="k-rumus mt-1 min-h-[44px] w-full rounded-sm border border-[#d8d2c4] bg-white px-2 font-mono text-[#173a63] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'
         +'<button type="button" class="hapus-kolom mt-2 min-h-[40px] rounded-sm border border-white px-3 text-sm font-bold text-white" data-i="'+i+'">Hapus Kolom</button>'
         +'</th>';
     }).join('')+'<th class="border border-[#d8d2c4] px-2 py-2"></th>';
     badan.innerHTML=baris.map(function(r,bi){
       return '<tr><td class="border border-[#e3ddd0] bg-[#faf8f3] px-2 py-1 text-center text-xs font-bold text-[#5d6b7a]">'+(bi+2)+'</td>'
         +kolom.map(function(k,ki){
-          if(k.target) return '<td class="border-2 border-[#d9a441] bg-[#fdf6e0] px-2 py-2 text-center text-xs font-bold text-[#8a5708]">diisi siswa'
+          var jenis=k.jenis||(k.target?'hitung':'data');
+          if(jenis==='hitung') return '<td class="border-2 border-[#d9a441] bg-[#fdf6e0] px-2 py-2 text-center text-xs font-bold text-[#8a5708]">rumus siswa'
             +'<input type="hidden" class="sel-data" name="sel_data['+bi+']['+ki+']" value=""></td>';
-          return '<td class="border border-[#e3ddd0] p-1"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" aria-label="Data baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[44px] w-full min-w-[90px] rounded-sm border border-[#d8d2c4] px-2"></td>';
+          return '<td class="border border-[#e3ddd0] p-1 '+(jenis==='isian'?'bg-blue-50':'')+'"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" placeholder="'+(jenis==='isian'?'Kunci isian':'Data')+'" aria-label="'+(jenis==='isian'?'Kunci isian':'Data')+' baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[48px] w-full min-w-[90px] rounded-sm border border-[#d8d2c4] px-2"></td>';
         }).join('')
         +'<td class="border border-[#e3ddd0] p-1"><button type="button" class="hapus-baris-tabel min-h-[40px] rounded-sm border-2 border-red-700 px-3 text-sm font-bold text-red-700 bg-white" data-i="'+bi+'">Hapus</button></td></tr>';
     }).join('');
-    kepala.querySelectorAll('.k-target').forEach(function(cb){
-      cb.addEventListener('change',function(){ baca(); render(); });
+    kepala.querySelectorAll('.k-jenis').forEach(function(sel){
+      sel.addEventListener('change',function(){ baca(); render(); });
     });
     kepala.querySelectorAll('.hapus-kolom').forEach(function(btn){
       btn.addEventListener('click',function(){
@@ -483,7 +485,7 @@
   mode.addEventListener('change',terapkanMode);
   document.getElementById('tambah-kolom').addEventListener('click',function(){
     if(kolom.length>=8) return; baca();
-    kolom.push({judul:'Kolom Baru',target:false,fungsi:'',rumus:''});
+    kolom.push({judul:'Kolom Baru',jenis:'data',fungsi:'',rumus:''});
     baris=baris.map(function(r){ r.push(''); return r; }); render();
   });
   document.getElementById('tambah-baris-tabel').addEventListener('click',function(){
