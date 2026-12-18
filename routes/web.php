@@ -10,6 +10,7 @@ use App\Http\Controllers\UjianController;
 use App\Http\Controllers\UjianSiswaController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\AiKoreksiController;
+use App\Http\Controllers\DaftarNilaiController;
 
 // Public Routes
 Route::get('/', [PublicController::class, 'index']);
@@ -106,6 +107,14 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::put('/nilai/{id}', [GuruController::class, 'updateNilai']);
         Route::delete('/nilai/{id}', [GuruController::class, 'destroyNilai']);
         Route::delete('/nilai-by-bab', [GuruController::class, 'destroyNilaiByBab'])->name('guru.nilai.destroy-by-bab');
+        // Daftar Nilai: Formatif TP + Sumatif LM + SAS (struktur baru,
+        // data nilai lama di /app/nilai tidak dihapus).
+        Route::get('/daftar-nilai', [DaftarNilaiController::class, 'index'])->name('guru.daftar-nilai');
+        Route::post('/daftar-nilai', [DaftarNilaiController::class, 'storeNilai'])->name('guru.daftar-nilai.store');
+        Route::get('/daftar-nilai/export', [DaftarNilaiController::class, 'exportPdf'])->name('guru.daftar-nilai.export');
+        Route::post('/daftar-nilai/tp', [DaftarNilaiController::class, 'storeTp'])->name('guru.daftar-nilai.tp.store');
+        Route::put('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'updateTp'])->name('guru.daftar-nilai.tp.update');
+        Route::delete('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'destroyTp'])->name('guru.daftar-nilai.tp.destroy');
         Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
         Route::post('/wali-kelas/presensi', [GuruController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
         Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');

@@ -16,6 +16,8 @@ use App\Models\Setting;
 use App\Models\Nilai;
 use App\Models\Bab;
 use App\Models\PeriodeAkademik;
+use App\Models\NilaiSumatifLingkup;
+use App\Support\Audit;
 use App\Support\Laporan;
 
 class UjianController extends Controller
@@ -774,10 +776,38 @@ class UjianController extends Controller
                 );
             }
 
+            // Struktur Daftar Nilai baru: ujian lingkup materi masuk
+            // Sumatif Lingkup Materi (bila tabelnya sudah dimigrasi).
+            $babId = $ujian->bab_id ?? Bab::resolve($ujian->bab)?->id;
+            if ($babId && Schema::hasTable('nilai_sumatif_lingkups')) {
+                $sumatifData = [];
+                foreach ($hasilList as $hasil) {
+                    $sumatifData[] = [
+                        'siswa_id' => $hasil->siswa_id,
+                        'bab_id' => $babId,
+                        'periode_id' => $ujian->periode_id ?? PeriodeAkademik::aktifId(),
+                        'guru_id' => auth()->id(),
+                        'nilai' => $hasil->nilai_akhir,
+                        'sumber' => 'ujian',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+                if (!empty($sumatifData)) {
+                    NilaiSumatifLingkup::upsert(
+                        $sumatifData,
+                        ['siswa_id', 'bab_id', 'periode_id'],
+                        ['guru_id', 'nilai', 'sumber', 'updated_at']
+                    );
+                }
+            }
+
             $savedCount = count($upsertData);
 
             DB::commit();
-            return back()->with('success', "Nilai ujian telah difinalisasi! $savedCount nilai ulangan berhasil disimpan ke rekap nilai.");
+            Audit::catat('finalisasi_ujian', 'ujian', $ujian->id,
+                "Finalisasi ujian {$ujian->id}: $savedCount nilai ke sumatif lingkup materi");
+            return back()->with('success', "Nilai ujian telah difinalisasi! $savedCount nilai berhasil disimpan ke Sumatif Lingkup Materi di Daftar Nilai.");
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['Terjadi kesalahan saat finalisasi: ' . $e->getMessage()]);
