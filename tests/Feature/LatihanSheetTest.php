@@ -11,9 +11,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Latihan Sheet kelas 7 (keputusan Wahyu 18 Des 2026): guru aktif/
- * nonaktif menu per kelas dan per soal, siswa belajar dari HP,
- * progres tersimpan, bukan nilai rapor.
+ * Latihan Sheet kelas 7 (keputusan Wahyu 18 Des 2026): guru memilih
+ * paket per kelas (menu siswa aktif otomatis, tanpa sakelar menu),
+ * siswa belajar dari HP, progres tersimpan, bukan nilai rapor.
  */
 class LatihanSheetTest extends TestCase
 {
@@ -34,11 +34,19 @@ class LatihanSheetTest extends TestCase
         $this->guru->kelasMengajar()->syncWithoutDetaching([$this->siswa->kelas_id]);
     }
 
+    private function aktifkanPaket(array $slugs): void
+    {
+        foreach ($slugs as $slug) {
+            $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok', [
+                'kelas_id' => $this->siswa->kelas_id, 'kelompok' => $slug, 'aktif' => 1,
+            ])->assertRedirect()->assertSessionHas('success');
+        }
+    }
+
     private function aktifkanMenu(): void
     {
-        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/menu', [
-            'kelas_id' => $this->siswa->kelas_id, 'aktif' => 1,
-        ])->assertRedirect()->assertSessionHas('success');
+        // Menu siswa aktif otomatis dari paket yang dipilih guru.
+        $this->aktifkanPaket(array_keys(\App\Support\LatihanSheetSoal::kelompok()));
     }
 
     public function test_menu_nonaktif_siswa_ditolak_dan_menu_hilang(): void
@@ -113,7 +121,7 @@ class LatihanSheetTest extends TestCase
         ])->assertOk()->assertJson(['benar' => true]);
 
         // Guru melihat progres.
-        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelas_id=' . $this->siswa->kelas_id)
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru')
             ->assertOk()->assertSee('Progres Siswa')->assertSee($this->userSiswa->name);
     }
 
@@ -143,15 +151,18 @@ class LatihanSheetTest extends TestCase
         // Guru lain yang tidak mengampu kelas ini ditolak mengubah pengaturan.
         $kelasLain = Kelas::where('id', '!=', $this->siswa->kelas_id)->first();
         if ($kelasLain) {
-            $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/menu', [
-                'kelas_id' => $kelasLain->id, 'aktif' => 1,
+            $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok', [
+                'kelas_id' => $kelasLain->id, 'kelompok' => 'latihan-sum', 'aktif' => 1,
             ])->assertForbidden();
         }
 
-        // Nonaktifkan menu lagi: halaman ramah, bukan error.
-        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/menu', [
-            'kelas_id' => $this->siswa->kelas_id, 'aktif' => 0,
-        ])->assertRedirect();
+        // Nonaktifkan semua paket: menu siswa hilang, halaman ramah bukan error.
+        foreach (array_keys(\App\Support\LatihanSheetSoal::kelompok()) as $slug) {
+            $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok', [
+                'kelas_id' => $this->siswa->kelas_id, 'kelompok' => $slug, 'aktif' => 0,
+            ])->assertRedirect();
+        }
+        $this->assertFalse(LatihanSheetPengaturan::menuAktif($this->siswa->kelas_id));
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')
             ->assertOk()->assertSee('Latihan Sheet belum diaktifkan guru untuk kelasmu.');
     }
@@ -160,9 +171,15 @@ class LatihanSheetTest extends TestCase
     {
         $this->aktifkanMenu();
         // Judul formulir baru + input pilihan dropdown + baris data terstruktur.
-        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelas_id=' . $this->siswa->kelas_id)
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru')
             ->assertOk()->assertSee('Buat Soal Latihan Baru')
             ->assertDontSee('Buat Soal Sendiri')
+            // Revisi Wahyu: tanpa filter kelas + sakelar menu, paket bisa diklik,
+            // formulir soal dilipat dalam details.
+            ->assertDontSee('Menu Latihan untuk')->assertDontSee('Nonaktifkan Menu')
+            ->assertDontSee('Aktifkan Menu')->assertSee('Lihat Soal')
+            ->assertSee('id="buat-soal"', false)->assertSee('Ketuk untuk input soal baru')
+            ->assertSee('name="kelas_id"', false)
             ->assertSee('name="kelompok"', false)->assertSee('name="fungsi"', false)
             ->assertSee('name="header_a"', false)->assertSee('name="header_b"', false)
             ->assertSee('name="label_target"', false)->assertSee('name="jenis_jawaban"', false)
@@ -213,11 +230,19 @@ class LatihanSheetTest extends TestCase
         ])->assertRedirect();
         $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")
             ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
-        // Hapus soal buatan guru: tombol jelas di daftar Soal Buatan Saya.
+        // Edit soal buatan guru dari dalam paketnya.
         $soalId = \App\Models\LatihanSheetSoalGuru::firstOrFail()->id;
-        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelas_id=' . $this->siswa->kelas_id)
-            ->assertOk()->assertSee('Soal Buatan Saya')->assertSee('Hapus Soal')
-            ->assertSee('Total Penjualan Koperasi');
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru')
+            ->assertOk()->assertSee('Edit Soal')->assertSee('Hapus Soal')
+            ->assertSee('Total Penjualan Koperasi')->assertSee('Buatan saya');
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?edit=' . $soalId)
+            ->assertOk()->assertSee('Edit Soal: Total Penjualan Koperasi');
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru/' . $soalId,
+            array_merge($payload, ['judul' => 'Total Penjualan Koperasi Diperbaiki',
+                'rumus_uji' => '=SUM(B2:B4)', 'aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseHas('latihan_sheet_soal_gurus',
+            ['id' => $soalId, 'judul' => 'Total Penjualan Koperasi Diperbaiki', 'terbit' => 1]);
         // Guru lain tidak bisa menghapus soal guru ini.
         $guruLain = User::factory()->create(['role' => 'guru']);
         $this->actingAs($guruLain)->delete("/app/latihan-sheet-guru/soal-baru/$soalId")->assertNotFound();

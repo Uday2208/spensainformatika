@@ -118,7 +118,6 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::delete('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'destroyTp'])->name('guru.daftar-nilai.tp.destroy');
         // Latihan Sheet kelas 7: guru mengatur aktif/nonaktif per kelas & soal.
         Route::get('/latihan-sheet-guru', [LatihanSheetController::class, 'guruIndex'])->name('guru.latihan-sheet');
-        Route::post('/latihan-sheet-guru/menu', [LatihanSheetController::class, 'guruToggleMenu'])->name('guru.latihan-sheet.menu');
         Route::post('/latihan-sheet-guru/soal', [LatihanSheetController::class, 'guruToggleSoal'])->name('guru.latihan-sheet.soal');
         Route::post('/latihan-sheet-guru/kelompok', [LatihanSheetController::class, 'guruToggleKelompok'])->name('guru.latihan-sheet.kelompok');
         Route::post('/latihan-sheet-guru/soal-baru', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-baru');

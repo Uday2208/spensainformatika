@@ -8,6 +8,7 @@ class LatihanSheetSoalGuru extends Model
     protected $fillable = ['guru_id','kelas_id','kelompok','judul','cerita','tugas','header_a','header_b','data_json','label_target','hasil','fungsi','petunjuk_json','pembahasan','terbit'];
     protected $casts = ['terbit' => 'boolean'];
     public static function tabelAda(): bool { try { return Schema::hasTable('latihan_sheet_soal_gurus'); } catch (\Throwable $e) { return false; } }
+    public function kelas() { return $this->belongsTo(Kelas::class); }
     public function kode(): string { return 'guru-' . $this->id; }
     public function keArray(): array {
         $data = json_decode($this->data_json, true) ?: [];
