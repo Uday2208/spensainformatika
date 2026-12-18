@@ -29,7 +29,11 @@ class Audit
                 'ip' => request()?->ip(),
             ]);
         } catch (\Throwable $e) {
-            // Audit tidak boleh menggagalkan aksi utama.
+            // Audit tidak boleh menggagalkan aksi utama, tetapi
+            // kegagalannya tidak boleh diam-diam (audit butir 23).
+            \Illuminate\Support\Facades\Log::warning('Audit log gagal dicatat', [
+                'aksi' => $aksi, 'error' => $e->getMessage(),
+            ]);
         }
     }
 }

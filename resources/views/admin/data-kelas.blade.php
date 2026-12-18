@@ -29,8 +29,8 @@
             <form action="{{ url('/app/admin/data-kelas') }}" method="POST" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kelas</label>
-                    <input type="text" name="nama_kelas" required placeholder="Contoh: VII A" class="input-compact w-full bg-slate-50">
+                    <label for="f-nama-kelas" class="block text-xs font-semibold text-slate-600 mb-1">Nama Kelas</label>
+                    <input id="f-nama-kelas" type="text" name="nama_kelas" required placeholder="Contoh: VII A" class="input-compact w-full bg-slate-50">
                 </div>
                 
                 <div class="pt-2">

@@ -95,7 +95,7 @@
 
         <a href="{{ route('guru.hasil.export', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Export CSV</a>
         @if($selectedKelas)
-        <a href="{{ route('guru.hasil.show', $ujian->id) }}?kelas_id={{ $selectedKelas }}&cetak=1" target="_blank" class="no-print bg-slate-800 hover:bg-slate-900 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Cetak Resmi</a>
+        <a href="{{ route('guru.hasil.show', $ujian->id) }}?kelas_id={{ $selectedKelas }}&cetak=1" target="_blank" rel="noopener noreferrer" class="no-print bg-slate-800 hover:bg-slate-900 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Cetak Resmi</a>
         @endif
         <a href="{{ route('guru.hasil.index') }}{{ $ujian->isArchived() ? '?arsip=1' : '' }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all border border-slate-200/80">
             ← Kembali

@@ -106,7 +106,7 @@
         <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-4 pb-4 border-b border-slate-100 gap-4">
             <div class="flex flex-col md:flex-row items-start md:items-end space-y-3 md:space-y-0 md:space-x-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Materi / Bab</label>
+                    <label for="inputBabUtama" class="block text-xs font-semibold text-slate-500 mb-1">Materi / Bab</label>
                     <div class="flex items-center space-x-2">
                         <input type="text" name="bab" id="inputBabUtama" list="daftarBabList" required placeholder="Contoh: Bab 1 - Aljabar" class="input-compact bg-slate-50 w-full md:w-48" onchange="enableSertakanUlanganAndFetch(); checkBabExistsWarning();" oninput="clearTimeout(window._babDebounce); checkBabExistsWarning(); if(this.value.trim() !== '') { window._babDebounce = setTimeout(function(){ enableSertakanUlanganAndFetch(); }, 700); }">
                         <button type="button" onclick="loadExistingGrades()" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs whitespace-nowrap" title="Muat nilai sebelumnya jika bab sudah ada">Muat Data</button>
@@ -119,8 +119,8 @@
                     </datalist>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Kelas</label>
-                    <select name="kelas_id" onchange="if(this.value){ window.location.href='{{ url()->current() }}?kelas_id=' + this.value; } else { window.location.href='{{ url()->current() }}'; }" class="input-compact bg-slate-50 w-full md:w-32 cursor-pointer">
+                    <label for="f-kelas-id" class="block text-xs font-semibold text-slate-500 mb-1">Pilih Kelas</label>
+                    <select id="f-kelas-id" name="kelas_id" onchange="if(this.value){ window.location.href='{{ url()->current() }}?kelas_id=' + this.value; } else { window.location.href='{{ url()->current() }}'; }" class="input-compact bg-slate-50 w-full md:w-32 cursor-pointer">
                         <option value="">-- Pilih --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>
@@ -165,10 +165,10 @@
                         <input type="hidden" name="p_proyek" value="0" :disabled="useProyek">
                     </div>
                     <div class="flex flex-col items-center bg-amber-100/60 p-1 rounded border border-amber-200" x-show="sertakanUlangan" style="display: none;">
-                        <label class="flex items-center gap-1 cursor-pointer mb-1" title="Bobot Persentase Nilai Ulangan / Ujian">
+                        <label for="f-p-ulangan" class="flex items-center gap-1 cursor-pointer mb-1" title="Bobot Persentase Nilai Ulangan / Ujian">
                             <span class="text-[10px] font-black text-amber-900">Ulangan (%)</span>
                         </label>
-                        <input type="number" name="p_ulangan" x-model.number="pUlangan" min="0" max="100" class="input-compact w-16 text-center text-xs font-bold text-amber-900 bg-white border border-amber-300">
+                        <input id="f-p-ulangan" type="number" name="p_ulangan" x-model.number="pUlangan" min="0" max="100" class="input-compact w-16 text-center text-xs font-bold text-amber-900 bg-white border border-amber-300">
                     </div>
                 </div>
 
@@ -469,8 +469,8 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Materi / Bab</label>
-                    <input type="text" name="bab" x-model="editData.bab" required class="input-compact w-full bg-slate-50 font-semibold text-slate-800">
+                    <label for="f-bab" class="block text-xs font-semibold text-slate-600 mb-1">Materi / Bab</label>
+                    <input id="f-bab" type="text" name="bab" x-model="editData.bab" required class="input-compact w-full bg-slate-50 font-semibold text-slate-800">
                 </div>
 
                 <!-- Checkbox Ulangan in edit modal -->
@@ -483,24 +483,24 @@
                 
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-xs font-semibold text-blue-800 mb-1">Harian</label>
-                        <input type="number" name="harian" x-model.number="editData.harian" min="0" max="100" class="input-compact w-full bg-blue-50/60 text-center font-bold text-blue-900 border-blue-200" placeholder="80">
+                        <label for="f-harian" class="block text-xs font-semibold text-blue-800 mb-1">Harian</label>
+                        <input id="f-harian" type="number" name="harian" x-model.number="editData.harian" min="0" max="100" class="input-compact w-full bg-blue-50/60 text-center font-bold text-blue-900 border-blue-200" placeholder="80">
                     </div>
                     <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Tugas</label>
-                        <input type="number" name="tugas" x-model.number="editData.tugas" min="0" max="100" required class="input-compact w-full bg-white text-center font-bold">
+                        <label for="f-tugas" class="block text-xs font-semibold text-slate-600 mb-1">Nilai Tugas</label>
+                        <input id="f-tugas" type="number" name="tugas" x-model.number="editData.tugas" min="0" max="100" required class="input-compact w-full bg-white text-center font-bold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Quiz</label>
-                        <input type="number" name="quiz" x-model.number="editData.quiz" min="0" max="100" required class="input-compact w-full bg-white text-center font-bold">
+                        <label for="f-quiz" class="block text-xs font-semibold text-slate-600 mb-1">Nilai Quiz</label>
+                        <input id="f-quiz" type="number" name="quiz" x-model.number="editData.quiz" min="0" max="100" required class="input-compact w-full bg-white text-center font-bold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Proyek</label>
-                        <input type="number" name="proyek" x-model.number="editData.proyek" min="0" max="100" required class="input-compact w-full bg-white text-center font-bold">
+                        <label for="f-proyek" class="block text-xs font-semibold text-slate-600 mb-1">Nilai Proyek</label>
+                        <input id="f-proyek" type="number" name="proyek" x-model.number="editData.proyek" min="0" max="100" required class="input-compact w-full bg-white text-center font-bold">
                     </div>
                     <div class="col-span-2">
-                        <label class="block text-xs font-semibold text-amber-800 mb-1">Nilai Ulangan</label>
-                        <input type="number" name="ulangan" x-model.number="editData.ulangan" min="0" max="100" class="input-compact w-full bg-amber-50 text-center font-bold text-amber-900 border-amber-300" placeholder="Opsional">
+                        <label for="f-ulangan" class="block text-xs font-semibold text-amber-800 mb-1">Nilai Ulangan</label>
+                        <input id="f-ulangan" type="number" name="ulangan" x-model.number="editData.ulangan" min="0" max="100" class="input-compact w-full bg-amber-50 text-center font-bold text-amber-900 border-amber-300" placeholder="Opsional">
                     </div>
                 </div>
 
@@ -526,8 +526,8 @@
             <form action="{{ url('/app/setting-kkm') }}" method="POST">
                 @csrf
                 <div class="mb-4">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Batas Nilai KKM</label>
-                    <input type="number" name="kkm" value="{{ $kkm }}" min="0" max="100" required class="input-compact w-full text-lg p-2 font-bold text-center">
+                    <label for="f-kkm" class="block text-sm font-semibold text-slate-700 mb-2">Batas Nilai KKM</label>
+                    <input id="f-kkm" type="number" name="kkm" value="{{ $kkm }}" min="0" max="100" required class="input-compact w-full text-lg p-2 font-bold text-center">
                 </div>
                 
                 <div class="flex justify-end gap-2">

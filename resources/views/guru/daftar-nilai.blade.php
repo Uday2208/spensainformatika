@@ -34,6 +34,7 @@
     <p class="text-xs leading-relaxed mt-1">
         @if($pn['historis'] ?? false)Anda mengedit periode bukan aktif ({{ $pn['periode_label'] }}). @endif
         {{ $pn['ubah'] ?? 0 }} nilai lama akan diubah, {{ $pn['hapus'] ?? 0 }} nilai akan dihapus (sel dikosongkan), dan {{ $pn['baru'] ?? 0 }} nilai baru akan ditambahkan.
+        @if(($pn['milik_guru_lain'] ?? 0) > 0)<strong>{{ $pn['milik_guru_lain'] }} sel berada pada TP buatan guru lain</strong> dan akan ikut berubah. @endif
     </p>
     <form method="POST" action="{{ route('guru.daftar-nilai.store') }}" class="mt-3">
         @csrf

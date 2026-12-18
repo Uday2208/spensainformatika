@@ -25,8 +25,8 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <form action="{{ url('/app/rekap-jurnal') }}" method="GET" class="flex flex-col sm:flex-row items-end gap-3 w-full md:max-w-md">
             <div class="flex-1 w-full">
-                <label class="block text-xs font-semibold text-slate-500 mb-1">Filter Berdasarkan Kelas</label>
-                <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer mb-2" onchange="this.form.submit()">
+                <label for="f-periode-id" class="block text-xs font-semibold text-slate-500 mb-1">Filter Berdasarkan Kelas</label>
+                <select id="f-periode-id" name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer mb-2" onchange="this.form.submit()">
                     <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
                     @foreach($daftar_periode ?? [] as $per)
                         <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
@@ -51,7 +51,7 @@
                 <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                 Export CSV
             </a>
-            <a href="{{ url('/app/rekap-jurnal') }}?{{ http_build_query(array_filter(['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai'), 'cetak' => 1])) }}" target="_blank" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs px-3 py-1.5 rounded-lg">
+            <a href="{{ url('/app/rekap-jurnal') }}?{{ http_build_query(array_filter(['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai'), 'cetak' => 1])) }}" target="_blank" rel="noopener noreferrer" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs px-3 py-1.5 rounded-lg">
                 <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                 Cetak Resmi
             </a>

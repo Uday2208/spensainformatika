@@ -269,12 +269,12 @@
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
-                        <input type="date" name="tanggal" value="{{ old('tanggal', $ujian->tanggal ? \Carbon\Carbon::parse($ujian->tanggal)->format('Y-m-d') : date('Y-m-d')) }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-blue-500">
+                        <label for="f-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
+                        <input id="f-tanggal" type="date" name="tanggal" value="{{ old('tanggal', $ujian->tanggal ? \Carbon\Carbon::parse($ujian->tanggal)->format('Y-m-d') : date('Y-m-d')) }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Pengerjaan (Menit)</label>
-                        <input type="number" name="durasi" required min="5" max="180" value="{{ old('durasi', $ujian->durasi ?: 60) }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-center focus:ring-2 focus:ring-blue-500">
+                        <label for="f-durasi" class="block text-xs font-bold text-slate-700 mb-1">Durasi Pengerjaan (Menit)</label>
+                        <input id="f-durasi" type="number" name="durasi" required min="5" max="180" value="{{ old('durasi', $ujian->durasi ?: 60) }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-center focus:ring-2 focus:ring-blue-500">
                     </div>
                 </div>
 
@@ -295,10 +295,10 @@
 
                 <!-- Token Options -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Pengaturan Token Ujian</label>
+                    <label for="f-token-option" class="block text-xs font-bold text-slate-700 mb-1.5">Pengaturan Token Ujian</label>
                     <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <label class="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
-                            <input type="radio" name="token_option" value="keep" x-model="tokenOption" class="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <input id="f-token-option" type="radio" name="token_option" value="keep" x-model="tokenOption" class="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500">
                             <span>Tetap gunakan Token saat ini: <strong class="text-blue-700 font-mono font-bold">{{ $ujian->token ?: 'Belum Ada' }}</strong></span>
                         </label>
 
@@ -321,8 +321,8 @@
 
                 <!-- Status Select -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Status Ujian</label>
-                    <select name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer focus:ring-2 focus:ring-blue-500">
+                    <label for="f-status" class="block text-xs font-bold text-slate-700 mb-1">Status Ujian</label>
+                    <select id="f-status" name="status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer focus:ring-2 focus:ring-blue-500">
                         <option value="draft" {{ $ujian->isDraft() ? 'selected' : '' }} {{ !$ujian->isDraft() ? 'disabled' : '' }}> Draft (Belum bisa diakses siswa)</option>
                         <option value="aktif" {{ $ujian->isAktif() ? 'selected' : '' }} {{ $ujian->isSelesai() ? 'disabled' : '' }}> Aktif (Kelas terpilih & token valid bisa akses)</option>
                         <option value="selesai" {{ $ujian->isSelesai() ? 'selected' : '' }} {{ !$ujian->isSelesai() ? 'disabled' : '' }}>⏹ Selesai (Ujian diakhiri)</option>
@@ -349,30 +349,30 @@
                 
                 <div class="mb-3 grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Soal</label>
-                        <select name="tipe" x-model="soalTipe" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+                        <label for="f-tipe" class="block text-xs font-bold text-slate-700 mb-1">Tipe Soal</label>
+                        <select id="f-tipe" name="tipe" x-model="soalTipe" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
                             <option value="pg">Pilihan Ganda (PG)</option>
                             <option value="essay">Uraian / Essay</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Bobot Soal</label>
-                        <input type="number" name="bobot" required min="1" max="100" value="5" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-center font-black">
+                        <label for="f-bobot" class="block text-xs font-bold text-slate-700 mb-1">Bobot Soal</label>
+                        <input id="f-bobot" type="number" name="bobot" required min="1" max="100" value="5" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-center font-black">
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Soal</label>
-                    <textarea name="pertanyaan" required rows="3" placeholder="Ketikkan isi pertanyaan disini..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                    <label for="f-pertanyaan" class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Soal</label>
+                    <textarea id="f-pertanyaan" name="pertanyaan" required rows="3" placeholder="Ketikkan isi pertanyaan disini..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                 </div>
 
 
                 <!-- Mode pengerjaan essay -->
                 <div x-show="soalTipe === 'essay'" class="mb-3 border-t border-slate-100 pt-3">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
+                    <label for="f-mode-essay" class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
                     <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
-                            <input type="radio" name="mode_essay" value="otomatis" x-model="soalModeEssay" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <input id="f-mode-essay" type="radio" name="mode_essay" value="otomatis" x-model="soalModeEssay" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
                             <span><strong>Otomatis</strong> — siswa mengetik jawaban di textbox sistem, dikoreksi di sistem.</span>
                         </label>
                         <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
@@ -385,38 +385,38 @@
 
                     <div x-show="soalModeEssay === 'otomatis'" class="mt-3 space-y-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
-                            <textarea name="poin_wajib" rows="3" ::required="soalTipe === 'essay' && soalModeEssay === 'otomatis'" placeholder="Satu poin per baris. Contoh:&#10;Komputer terdiri dari perangkat keras dan lunak&#10;Perangkat keras adalah bagian fisik yang bisa disentuh" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                            <label for="f-poin-wajib" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
+                            <textarea id="f-poin-wajib" name="poin_wajib" rows="3" ::required="soalTipe === 'essay' && soalModeEssay === 'otomatis'" placeholder="Satu poin per baris. Contoh:&#10;Komputer terdiri dari perangkat keras dan lunak&#10;Perangkat keras adalah bagian fisik yang bisa disentuh" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                             <p class="text-[11px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama. Jawaban siswa dengan kalimat sendiri tetap dapat nilai bila maknanya benar.</p>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Poin Pendukung (opsional)</label>
-                            <textarea name="poin_pendukung" rows="2" placeholder="Satu poin per baris, contoh atau rincian tambahan." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                            <label for="f-poin-pendukung" class="block text-xs font-bold text-slate-700 mb-1">Poin Pendukung (opsional)</label>
+                            <textarea id="f-poin-pendukung" name="poin_pendukung" rows="2" placeholder="Satu poin per baris, contoh atau rincian tambahan." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                         </div>
                     </div>
                 <!-- Fields for PG only -->
                 <div x-show="soalTipe === 'pg'" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
-                            <input type="text" name="opsi_a" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-a" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
+                            <input id="f-opsi-a" type="text" name="opsi_a" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
-                            <input type="text" name="opsi_b" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-b" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
+                            <input id="f-opsi-b" type="text" name="opsi_b" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
-                            <input type="text" name="opsi_c" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-c" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
+                            <input id="f-opsi-c" type="text" name="opsi_c" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
-                            <input type="text" name="opsi_d" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-d" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
+                            <input id="f-opsi-d" type="text" name="opsi_d" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                     </div>
                     <div class="w-1/2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Jawaban Benar</label>
-                        <select name="jawaban_benar" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+                        <label for="f-jawaban-benar" class="block text-xs font-bold text-slate-700 mb-1">Jawaban Benar</label>
+                        <select id="f-jawaban-benar" name="jawaban_benar" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
                             <option value="a">Opsi A</option>
                             <option value="b">Opsi B</option>
                             <option value="c">Opsi C</option>
@@ -447,23 +447,23 @@
                         <input type="text" x-model="editSoalData.tipe" readonly class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-center uppercase cursor-not-allowed">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Bobot Soal</label>
-                        <input type="number" name="bobot" x-model.number="editSoalData.bobot" required min="1" max="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-black text-center">
+                        <label for="f-bobot-2" class="block text-xs font-bold text-slate-700 mb-1">Bobot Soal</label>
+                        <input id="f-bobot-2" type="number" name="bobot" x-model.number="editSoalData.bobot" required min="1" max="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-black text-center">
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Soal</label>
-                    <textarea name="pertanyaan" x-model="editSoalData.pertanyaan" required rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                    <label for="f-pertanyaan-2" class="block text-xs font-bold text-slate-700 mb-1">Pertanyaan / Soal</label>
+                    <textarea id="f-pertanyaan-2" name="pertanyaan" x-model="editSoalData.pertanyaan" required rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                 </div>
 
 
                 <!-- Mode pengerjaan essay -->
                 <div x-show="editSoalData.tipe === 'essay'" class="mb-3 border-t border-slate-100 pt-3">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
+                    <label for="f-mode-essay-2" class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
                     <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
-                            <input type="radio" name="mode_essay" value="otomatis" x-model="editSoalData.mode_essay" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
+                            <input id="f-mode-essay-2" type="radio" name="mode_essay" value="otomatis" x-model="editSoalData.mode_essay" class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 focus:ring-blue-500">
                             <span><strong>Otomatis</strong> — siswa mengetik jawaban di textbox sistem, dikoreksi di sistem.</span>
                         </label>
                         <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
@@ -476,38 +476,38 @@
 
                     <div x-show="editSoalData.mode_essay === 'otomatis'" class="mt-3 space-y-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
-                            <textarea name="poin_wajib" x-model="editSoalData.poin_wajib" rows="3" ::required="editSoalData.tipe === 'essay' && editSoalData.mode_essay === 'otomatis'" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                            <label for="f-poin-wajib-2" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
+                            <textarea id="f-poin-wajib-2" name="poin_wajib" x-model="editSoalData.poin_wajib" rows="3" ::required="editSoalData.tipe === 'essay' && editSoalData.mode_essay === 'otomatis'" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                             <p class="text-[11px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama.</p>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Poin Pendukung (opsional)</label>
-                            <textarea name="poin_pendukung" x-model="editSoalData.poin_pendukung" rows="2" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                            <label for="f-poin-pendukung-2" class="block text-xs font-bold text-slate-700 mb-1">Poin Pendukung (opsional)</label>
+                            <textarea id="f-poin-pendukung-2" name="poin_pendukung" x-model="editSoalData.poin_pendukung" rows="2" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                         </div>
                     </div>
                 <!-- Fields for PG only -->
                 <div x-show="editSoalData.tipe === 'pg'" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
-                            <input type="text" name="opsi_a" x-model="editSoalData.opsi_a" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-a-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
+                            <input id="f-opsi-a-2" type="text" name="opsi_a" x-model="editSoalData.opsi_a" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
-                            <input type="text" name="opsi_b" x-model="editSoalData.opsi_b" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-b-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
+                            <input id="f-opsi-b-2" type="text" name="opsi_b" x-model="editSoalData.opsi_b" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
-                            <input type="text" name="opsi_c" x-model="editSoalData.opsi_c" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-c-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
+                            <input id="f-opsi-c-2" type="text" name="opsi_c" x-model="editSoalData.opsi_c" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
-                            <input type="text" name="opsi_d" x-model="editSoalData.opsi_d" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <label for="f-opsi-d-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
+                            <input id="f-opsi-d-2" type="text" name="opsi_d" x-model="editSoalData.opsi_d" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                     </div>
                     <div class="w-1/2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Jawaban Benar</label>
-                        <select name="jawaban_benar" x-model="editSoalData.jawaban_benar" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+                        <label for="f-jawaban-benar-2" class="block text-xs font-bold text-slate-700 mb-1">Jawaban Benar</label>
+                        <select id="f-jawaban-benar-2" name="jawaban_benar" x-model="editSoalData.jawaban_benar" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
                             <option value="a">Opsi A</option>
                             <option value="b">Opsi B</option>
                             <option value="c">Opsi C</option>

@@ -15,8 +15,8 @@
  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
  @vite(['resources/css/app.css', 'resources/js/app.js'])
- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh" crossorigin="anonymous"></script>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     @include('partials.design-system')
  <style>
         /* Custom compact styling */
@@ -127,6 +127,10 @@
  <a href="{{ url('/app/admin/pengaturan') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/admin/pengaturan*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#e0a83c] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         Pengaturan Web
+ </a>
+ <a href="{{ url('/app/admin/audit-log') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/admin/audit-log*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#e0a83c] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Audit Log
  </a>
  </div>
  </div>
@@ -605,6 +609,29 @@
     pindai();
     new MutationObserver(pindai).observe(document.body, { childList: true, subtree: true });
 })();
+</script>
+<script>
+// Pengunci fokus modal (audit butir 41): Tab berputar di dalam dialog
+// yang sedang tampil (aria-modal), Escape menutup lewat tombol tutup
+// pertama bila ada.
+document.addEventListener('keydown', function (e) {
+    var dialog = Array.prototype.slice.call(document.querySelectorAll('[aria-modal="true"]'))
+        .filter(function (d) { return d.offsetParent !== null; }).pop();
+    if (!dialog) return;
+    if (e.key === 'Escape') {
+        var tutup = dialog.querySelector('[aria-label="Tutup"], [aria-label="Tutup menu"]');
+        if (tutup) tutup.click();
+        return;
+    }
+    if (e.key !== 'Tab') return;
+    var fokus = Array.prototype.slice.call(dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(function (el) { return el.offsetParent !== null; });
+    if (!fokus.length) return;
+    var pertama = fokus[0], terakhir = fokus[fokus.length - 1];
+    if (e.shiftKey && document.activeElement === pertama) { e.preventDefault(); terakhir.focus(); }
+    else if (!e.shiftKey && document.activeElement === terakhir) { e.preventDefault(); pertama.focus(); }
+});
 </script>
 </body>
 </html>

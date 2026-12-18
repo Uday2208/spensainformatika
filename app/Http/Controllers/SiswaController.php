@@ -117,7 +117,7 @@ class SiswaController extends Controller
             });
 
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $request->search);
             $query->where(function($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
                   ->orWhere('deskripsi', 'like', "%{$search}%");
@@ -183,14 +183,18 @@ class SiswaController extends Controller
     {
         $user = Auth::user();
 
+        // Ganti username wajib verifikasi password saat ini (butir 38),
+        // sama seperti ganti password; ganti foto saja tidak wajib.
+        $gantiUsername = $request->input('username') !== $user->username;
         $request->validate([
-            'username' => 'required|string|unique:users,username,' . $user->id,
-            'current_password' => 'required_with:password|nullable|string|current_password',
+            'username' => 'required|string|max:50|unique:users,username,' . $user->id,
+            'current_password' => [($gantiUsername || $request->filled('password')) ? 'required' : 'nullable',
+                'string', 'current_password'],
             'password' => 'nullable|string|min:8|confirmed',
             'password_confirmation' => 'required_with:password|nullable|string',
-            'avatar'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'avatar'   => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ], [
-            'current_password.required_with' => 'Kata sandi lama wajib diisi untuk mengganti kata sandi.',
+            'current_password.required' => 'Kata sandi saat ini wajib diisi untuk mengganti username atau kata sandi.',
             'current_password.current_password' => 'Kata sandi lama yang Anda masukkan salah.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak sama.',

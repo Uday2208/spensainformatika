@@ -17,8 +17,11 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (!Auth::check() || !in_array(Auth::user()->role, $roles)) {
-            return redirect('/');
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+        if (!in_array(Auth::user()->role, $roles, true)) {
+            abort(403, 'Halaman ini bukan untuk peran akun Anda.');
         }
         return $next($request);
     }

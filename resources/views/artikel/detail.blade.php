@@ -54,7 +54,7 @@
                             <div class="w-full h-[240px] sm:h-[450px] relative">
                                 @foreach($artikel->gambar as $index => $img)
                                 <div x-show="activeSlide === {{ $index }}" x-transition.opacity.duration.500ms class="absolute inset-0">
-                                    <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover">
+                                    <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover" alt="{{ $artikel->judul }}">
                                 </div>
                                 @endforeach
                             </div>

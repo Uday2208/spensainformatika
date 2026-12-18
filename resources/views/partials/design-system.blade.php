@@ -183,7 +183,8 @@
     td.sp-aksi form { margin: 0; }
     .sp-btn-aksi {
         display: inline-flex; align-items: center; justify-content: center;
-        width: 36px; height: 36px; min-height: 36px; min-width: 36px; padding: 0;
+        /* Target sentuh 44px (audit butir 41), sebelumnya 36px. */
+        width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0;
         border: 1.5px solid; border-radius: 8px; line-height: 1;
         cursor: pointer; transition: background-color .15s ease, color .15s ease;
     }
@@ -301,4 +302,6 @@
     /* Aksesibilitas: slate-400 bawaan kontrasnya 2,56:1, gagal WCAG AA */
     .text-slate-400 { color: #5d6b7a !important; }
     .text-slate-300 { color: #64748b !important; }
+    .text-gray-400 { color: #5d6b7a !important; }
+    .text-blue-200 { color: #c3d5ea !important; }
 </style>

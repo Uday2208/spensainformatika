@@ -67,35 +67,75 @@ class AiKoreksiController extends Controller
                 ], 422);
             }
 
+            // Dedup koreksi AI (audit butir 33): jawaban yang skornya
+            // sudah diterima tidak dikoreksi ulang; hasil review yang
+            // baru dibuat (<10 menit, mis. klik ganda/retry) dipakai
+            // lagi agar kuota AI tidak boros.
+            $terakhir = AiKoreksiEssay::where('jawaban_siswa_id', $jawabanSiswa->id)
+                ->latest('id')->first();
+            if ($terakhir && $terakhir->status === 'approved') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Skor AI jawaban ini sudah diterima guru. Gunakan koreksi manual bila nilai perlu diubah.',
+                ], 422);
+            }
+            if ($terakhir && $terakhir->status === 'review'
+                && $terakhir->created_at && $terakhir->created_at->gt(now()->subMinutes(10))) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Koreksi AI untuk jawaban ini baru saja dibuat; hasil yang sama ditampilkan lagi.',
+                    'data' => $this->dataKoreksi($terakhir),
+                ]);
+            }
+
             $aiKoreksi = $this->aiService->gradeJawaban($jawabanSiswa, Auth::id());
+            \App\Support\Audit::catat('koreksi_ai', 'ai_koreksi_essays', $aiKoreksi->id,
+                'Koreksi AI jawaban ' . $jawabanSiswa->id . ' ujian ' . $jawabanSiswa->ujian_id
+                . ' (tanpa nama/NISN siswa)');
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Koreksi AI berhasil diperoleh.',
-                'data' => [
-                    'id' => $aiKoreksi->id,
-                    'jawaban_siswa_id' => $aiKoreksi->jawaban_siswa_id,
-                    'score' => $aiKoreksi->score,
-                    'max_score' => $aiKoreksi->max_score,
-                    'score_percentage' => (float) $aiKoreksi->score_percentage,
-                    'reason' => $aiKoreksi->reason,
-                    'strengths' => $aiKoreksi->strengths ?? [],
-                    'weaknesses' => $aiKoreksi->weaknesses ?? [],
-                    'feedback' => $aiKoreksi->feedback,
-                    'confidence' => (float) $aiKoreksi->confidence,
-                    'confidence_percent' => round(((float) $aiKoreksi->confidence) * 100),
-                    'status' => $aiKoreksi->status,
-                    'model' => $aiKoreksi->model,
-                    'created_at' => $aiKoreksi->created_at->format('d M Y H:i'),
-                ],
+                'data' => $this->dataKoreksi($aiKoreksi),
             ]);
 
         } catch (Exception $e) {
+            // Pesan domain yang memang untuk guru diteruskan; detail
+            // teknis lain hanya ke log (audit butir 24).
+            $pesanDomain = ['Fitur AI', 'Jawaban ini bukan', 'Siswa tidak mengisi',
+                'Kunci jawaban essay', 'API key', 'Model ', 'Google Gemini',
+                'OpenAI', 'Autentikasi OpenAI', 'Respons ', 'Permintaan ke'];
+            $untukGuru = collect($pesanDomain)->contains(
+                fn ($awalan) => str_starts_with($e->getMessage(), $awalan));
+            if (!$untukGuru) {
+                \Illuminate\Support\Facades\Log::error('Koreksi AI gagal', ['error' => $e->getMessage()]);
+            }
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $untukGuru ? $e->getMessage()
+                    : 'Koreksi AI gagal. Coba lagi beberapa saat lagi atau koreksi manual.',
             ], 422);
         }
+    }
+
+    private function dataKoreksi(AiKoreksiEssay $aiKoreksi): array
+    {
+        return [
+            'id' => $aiKoreksi->id,
+            'jawaban_siswa_id' => $aiKoreksi->jawaban_siswa_id,
+            'score' => $aiKoreksi->score,
+            'max_score' => $aiKoreksi->max_score,
+            'score_percentage' => (float) $aiKoreksi->score_percentage,
+            'reason' => $aiKoreksi->reason,
+            'strengths' => $aiKoreksi->strengths ?? [],
+            'weaknesses' => $aiKoreksi->weaknesses ?? [],
+            'feedback' => $aiKoreksi->feedback,
+            'confidence' => (float) $aiKoreksi->confidence,
+            'confidence_percent' => round(((float) $aiKoreksi->confidence) * 100),
+            'status' => $aiKoreksi->status,
+            'model' => $aiKoreksi->model,
+            'created_at' => $aiKoreksi->created_at->format('d M Y H:i'),
+        ];
     }
 
     /**
@@ -132,6 +172,19 @@ class AiKoreksiController extends Controller
 
         DB::beginTransaction();
         try {
+            // Kunci baris koreksi (audit butir 33): terima berulang /
+            // bersamaan tidak menerapkan skor dua kali, dan hasil yang
+            // gagal/ditolak tidak bisa diterima.
+            $aiKoreksi = AiKoreksiEssay::whereKey($aiKoreksi->id)->lockForUpdate()->firstOrFail();
+            if (!in_array($aiKoreksi->status, ['review', 'pending'], true)) {
+                DB::rollBack();
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $aiKoreksi->status === 'approved'
+                        ? 'Skor AI ini sudah diterima sebelumnya.'
+                        : 'Hasil koreksi AI ini tidak bisa diterima (status: ' . $aiKoreksi->status . '). Jalankan koreksi AI lagi.',
+                ], 422);
+            }
             // Tandai AI Koreksi sebagai approved oleh guru
             $aiKoreksi->update([
                 'status' => 'approved',
@@ -199,6 +252,8 @@ class AiKoreksiController extends Controller
             }
 
             DB::commit();
+            \App\Support\Audit::catat('terima_skor_ai', 'ai_koreksi_essays', $aiKoreksi->id,
+                'Menerima skor AI ' . $acceptedScore . ' untuk jawaban ' . $jawabanSiswa->id);
 
             return response()->json([
                 'status' => 'success',
@@ -216,9 +271,10 @@ class AiKoreksiController extends Controller
 
         } catch (Exception $e) {
             DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Gagal menerima skor AI', ['error' => $e->getMessage()]);
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal menerima skor AI: ' . $e->getMessage(),
+                'message' => 'Skor AI gagal diterapkan. Coba lagi; bila tetap gagal hubungi admin.',
             ], 500);
         }
     }

@@ -1,0 +1,69 @@
+@extends('layouts.app')
+@section('title', 'Audit Log')
+@section('page_title', 'Audit Log')
+@section('content')
+
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
+    <h2 class="font-bold text-slate-800 text-base">Catatan Aktivitas Penting</h2>
+    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+        Login, perubahan data, nilai, presensi, export, backup, dan pemakaian AI tercatat di sini:
+        siapa, kapan, dan dari alamat IP mana. Catatan hanya bisa dilihat admin dan tidak bisa diubah dari halaman ini.
+    </p>
+    <form method="GET" action="{{ route('admin.audit-log') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="aksi">Jenis Aktivitas</label>
+            <select id="aksi" name="aksi" class="input-compact w-full min-h-[44px]">
+                <option value="">Semua aktivitas</option>
+                @foreach($daftarAksi as $aksi)
+                <option value="{{ $aksi }}" @selected($aksiTerpilih === $aksi)>{{ $aksi }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="cari">Cari Nama / Keterangan</label>
+            <input id="cari" type="search" name="cari" value="{{ $cari }}" class="input-compact w-full min-h-[44px]" placeholder="mis. nama guru">
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="btn-compact bg-[#173a63] hover:bg-[#10294a] text-white font-bold px-5 min-h-[44px] rounded-xl text-sm">Tampilkan</button>
+        </div>
+    </form>
+</div>
+
+@if(!$tabelAda)
+<div class="bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-2xl text-sm font-semibold">
+    Tabel audit belum ada di database. Jalankan Pembaruan Database di menu Pengaturan Web terlebih dahulu.
+</div>
+@elseif($logs->isEmpty())
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center text-sm text-slate-500">
+    Belum ada catatan aktivitas yang cocok.
+</div>
+@else
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-[#faf8f3] text-left text-xs uppercase tracking-wide text-slate-500">
+                    <th class="px-4 py-3">Waktu</th>
+                    <th class="px-4 py-3">Pengguna</th>
+                    <th class="px-4 py-3">Aktivitas</th>
+                    <th class="px-4 py-3">Keterangan</th>
+                    <th class="px-4 py-3">IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($logs as $log)
+                <tr class="border-t border-slate-100 align-top">
+                    <td class="px-4 py-3 whitespace-nowrap">{{ $log->created_at?->translatedFormat('d M Y H:i') }}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-700">{{ $log->user_name ?? '—' }}</td>
+                    <td class="px-4 py-3"><span class="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">{{ $log->aksi }}</span></td>
+                    <td class="px-4 py-3 text-slate-600">{{ $log->keterangan ?? '—' }}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-slate-500">{{ $log->ip ?? '—' }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="p-4">{{ $logs->links() }}</div>
+</div>
+@endif
+@endsection

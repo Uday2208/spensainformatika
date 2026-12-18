@@ -42,6 +42,20 @@ class UjianController extends Controller
         }
     }
 
+    /**
+     * Ujian lama tanpa pemilik (audit butir 21): guru kelas target yang
+     * pertama mengubah/mengaktifkan/mengakhiri menjadi pemiliknya,
+     * sesudah itu guru lain tidak bisa lagi menimpanya. Tercatat audit.
+     */
+    protected function klaimBilaTanpaPemilik(Ujian $ujian): void
+    {
+        if (!$ujian->guru_id) {
+            $ujian->update(['guru_id' => auth()->id()]);
+            Audit::catat('klaim_ujian_tanpa_pemilik', 'ujians', $ujian->id,
+                'Ujian lama tanpa pemilik kini milik guru ini');
+        }
+    }
+
     protected function scopeMilik($query)
     {
         $kelasIds = $this->kelasIdsGuru();
@@ -120,6 +134,7 @@ class UjianController extends Controller
             'durasi' => 60,
         ]);
 
+        Audit::catat('tambah_ujian', 'ujians', $ujian->id, 'Membuat ujian ' . $ujian->judul);
         return redirect('/app/ujian/' . $ujian->id)->with('success', 'Ujian berhasil dibuat! Silakan tambahkan soal terlebih dahulu, lalu atur Tanggal, Durasi, Token, dan Kelas di Setting Ujian.');
     }
 
@@ -162,6 +177,7 @@ class UjianController extends Controller
         ]);
 
         $ujian->kelasList()->sync($request->kelas_ids);
+        Audit::catat('ubah_ujian', 'ujians', $ujian->id, 'Mengubah ujian ' . $ujian->judul);
 
         return back()->with('success', 'Ujian berhasil diperbarui!');
     }
@@ -175,7 +191,9 @@ class UjianController extends Controller
             return back()->withErrors(['Hanya ujian draft yang bisa dihapus. Ujian selesai gunakan Arsipkan agar soal, jawaban, dan nilai tetap tersimpan.']);
         }
 
+        $judulUjian = $ujian->judul;
         $ujian->delete();
+        Audit::catat('hapus_ujian', 'ujians', $id, 'Menghapus ujian draft ' . $judulUjian);
         return redirect('/app/ujian')->with('success', 'Ujian berhasil dihapus!');
     }
 
@@ -195,7 +213,9 @@ class UjianController extends Controller
             return back()->with('success', 'Ujian ini sudah berada di arsip.');
         }
 
+        $this->klaimBilaTanpaPemilik($ujian);
         $ujian->update(['archived_at' => now()]);
+        Audit::catat('arsip_ujian', 'ujians', $ujian->id, 'Mengarsipkan ujian ' . $ujian->judul);
 
         return redirect('/app/ujian')->with('success', 'Ujian selesai berhasil diarsipkan. Soal, jawaban, hasil, dan nilai tetap tersimpan.');
     }
@@ -212,7 +232,9 @@ class UjianController extends Controller
             return back()->with('success', 'Ujian ini tidak berada di arsip.');
         }
 
+        $this->klaimBilaTanpaPemilik($ujian);
         $ujian->update(['archived_at' => null]);
+        Audit::catat('pulihkan_arsip_ujian', 'ujians', $ujian->id, 'Memulihkan ujian ' . $ujian->judul . ' dari arsip');
 
         return redirect('/app/ujian?status=selesai')->with('success', 'Ujian berhasil dipulihkan dari arsip.');
     }
@@ -378,6 +400,7 @@ class UjianController extends Controller
     {
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
+        $this->klaimBilaTanpaPemilik($ujian);
 
         if (!$ujian->isDraft()) {
             return back()->withErrors(['Ujian sudah aktif atau selesai.']);
@@ -400,6 +423,7 @@ class UjianController extends Controller
         }
 
         $ujian->update(['status' => 'aktif']);
+        Audit::catat('aktifkan_ujian', 'ujians', $ujian->id, 'Mengaktifkan ujian ' . $ujian->judul);
 
         return back()->with('success', 'Ujian berhasil diaktifkan! Token: ' . $ujian->token);
     }
@@ -408,6 +432,7 @@ class UjianController extends Controller
     {
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
+        $this->klaimBilaTanpaPemilik($ujian);
 
         if ($ujian->isArchived()) {
             return back()->withErrors(['Ujian yang diarsipkan tidak bisa diubah. Pulihkan dari arsip terlebih dahulu.']);
@@ -517,6 +542,7 @@ class UjianController extends Controller
     {
         $ujianAwal = Ujian::findOrFail($id);
         $this->assertPemilik($ujianAwal);
+        $this->klaimBilaTanpaPemilik($ujianAwal);
 
         if (!$ujianAwal->isAktif()) {
             return back()->withErrors(['Hanya ujian aktif yang bisa diakhiri.']);
@@ -587,7 +613,8 @@ class UjianController extends Controller
             return back()->withErrors(['Hanya ujian aktif yang bisa diakhiri.']);
         }
 
-        return back()->with('success', 'Ujian berhasil diakhiri! ' . $jumlahAutoSubmit . ' siswa di-auto-submit.');
+        Audit::catat('akhiri_ujian', 'ujians', $id, "Mengakhiri ujian, $jumlahAutoSubmit siswa auto-submit");
+            return back()->with('success', 'Ujian berhasil diakhiri! ' . $jumlahAutoSubmit . ' siswa di-auto-submit.');
     }
 
     // ==================== MONITORING ====================
@@ -743,6 +770,8 @@ class UjianController extends Controller
             }
 
             DB::commit();
+            Audit::catat('koreksi_essay_manual', 'ujians', $ujian->id,
+                'Koreksi essay manual ' . count($request->nilai_essay) . ' siswa');
             $redirectUrl = route('guru.ujian.koreksi', $ujian->id);
             if ($request->filled('kelas_id')) {
                 $redirectUrl .= '?kelas_id=' . $request->kelas_id;
@@ -750,7 +779,8 @@ class UjianController extends Controller
             return redirect($redirectUrl)->with('success', 'Nilai essay untuk kelas ini berhasil disimpan!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['Terjadi kesalahan: ' . $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Gagal koreksi essay manual', ['error' => $e->getMessage()]);
+            return back()->withErrors(['Nilai essay gagal disimpan. Coba lagi; bila tetap gagal hubungi admin.']);
         }
     }
 
@@ -916,7 +946,8 @@ class UjianController extends Controller
             return back()->with('success', "Nilai ujian telah difinalisasi! $savedCount nilai berhasil disimpan ke Sumatif Lingkup Materi di Daftar Nilai.");
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['Terjadi kesalahan saat finalisasi: ' . $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Gagal finalisasi ujian', ['error' => $e->getMessage()]);
+            return back()->withErrors(['Finalisasi gagal dan tidak ada nilai yang diubah. Coba lagi; bila tetap gagal hubungi admin.']);
         }
     }
 
@@ -1116,10 +1147,10 @@ class UjianController extends Controller
         $callback = function () use ($siswas, $hasilMap, $ujian, $kkm, $periodeLabel, $columns) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, $columns, ';');
+            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
             foreach ($siswas as $index => $siswa) {
                 $h = $hasilMap->get($siswa->id);
-                fputcsv($file, [
+                fputcsv($file, \App\Support\CsvAman::baris([
                     $index + 1,
                     $siswa->nisn,
                     $siswa->user->name ?? '-',
@@ -1135,7 +1166,7 @@ class UjianController extends Controller
                     $h ? ucfirst($h->status) : 'Belum mengerjakan',
                     $h && $h->started_at ? $h->started_at->translatedFormat('d F Y H:i') : '-',
                     $h && $h->finished_at ? $h->finished_at->translatedFormat('d F Y H:i') : '-',
-                ], ';');
+                ]), ';');
             }
             fclose($file);
         };

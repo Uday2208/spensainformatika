@@ -134,15 +134,17 @@ class UjianSiswaController extends Controller
         $existingSession = session($deviceKey);
 
         if ($existing && $existing->status === 'mengerjakan') {
-            // Resume – perbarui session
+            // Resume memakai token ujian = ambil alih sesi secara sadar;
+            // perangkat lama sesudah ini ditolak (butir 27).
             session([$deviceKey => $siswa->id]);
+            $this->terbitkanSesi($existing);
             return redirect()->route('siswa.ujian.kerjakan', $ujian->id);
         }
 
         // Buat record hasil ujian baru
         DB::beginTransaction();
         try {
-            HasilUjian::create([
+            $hasilBaru = HasilUjian::create([
                 'siswa_id'    => $siswa->id,
                 'ujian_id'    => $ujian->id,
                 'status'      => 'mengerjakan',
@@ -159,11 +161,43 @@ class UjianSiswaController extends Controller
 
             DB::commit();
             session([$deviceKey => $siswa->id]);
+            $this->terbitkanSesi($hasilBaru);
             return redirect()->route('siswa.ujian.kerjakan', $ujian->id);
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['Gagal memulai ujian. Silakan coba lagi.']);
         }
+    }
+
+    /**
+     * Satu sesi aktif (audit butir 27): token sesi acak per hasil ujian.
+     * Masuk memakai token ujian menerbitkan token sesi baru (mengambil
+     * alih); perangkat lama sesudah itu ditolak di kerjakan/autosave/
+     * submit/log. Sebelum migrasi sesi_aktif jalan, perilaku lama.
+     */
+    private function kolomSesiAda(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('hasil_ujians', 'sesi_aktif');
+    }
+
+    private function terbitkanSesi(HasilUjian $hasil): void
+    {
+        if (!$this->kolomSesiAda()) return;
+        $token = \Illuminate\Support\Str::random(48);
+        $hasil->forceFill(['sesi_aktif' => hash('sha256', $token)])->save();
+        session(['ujian_sesi_' . $hasil->ujian_id => $token]);
+    }
+
+    private function sesiSayaAktif(HasilUjian $hasil): bool
+    {
+        if (!$this->kolomSesiAda() || !$hasil->sesi_aktif) return true;
+        $token = session('ujian_sesi_' . $hasil->ujian_id);
+        return is_string($token) && hash_equals($hasil->sesi_aktif, hash('sha256', $token));
+    }
+
+    private function pesanSesiLain(): string
+    {
+        return 'Ujian ini sedang dibuka di perangkat lain. Tutup perangkat itu, atau masuk lagi memakai token ujian dari guru untuk melanjutkan di perangkat ini.';
     }
 
     /** Batas akhir pengerjaan menurut server (started_at + durasi + toleransi jaringan 60 detik). */
@@ -221,6 +255,10 @@ class UjianSiswaController extends Controller
             return redirect()->route('siswa.ujian.hasil', $id);
         }
 
+        if (!$this->sesiSayaAktif($hasil)) {
+            return redirect()->route('siswa.ujian.index')->withErrors([$this->pesanSesiLain()]);
+        }
+
         // Deadline durasi server: halaman tidak dibuka lagi setelah waktu
         // habis. Jawaban yang sudah tersimpan langsung dikumpulkan dan
         // dinilai (payload baru tidak diterima), siswa tidak menggantung.
@@ -233,6 +271,13 @@ class UjianSiswaController extends Controller
         $jawabanTersimpan = JawabanSiswa::where('siswa_id', $siswa->id)
             ->where('ujian_id', $id)
             ->pluck('jawaban', 'soal_id');
+        // Cap waktu jawaban server terbaru: jawaban lokal browser yang
+        // lebih lama dari ini tidak boleh menimpa (butir 27).
+        $terbaruServer = JawabanSiswa::where('siswa_id', $siswa->id)
+            ->where('ujian_id', $id)->max('updated_at');
+        $jawabanServerTs = $terbaruServer
+            ? \Illuminate\Support\Carbon::parse($terbaruServer)->getTimestamp() * 1000
+            : 0;
 
         // Hitung sisa waktu berdasarkan server time
         $startedAt = $hasil->started_at;
@@ -241,7 +286,7 @@ class UjianSiswaController extends Controller
         $sisaDetik = max(0, $durasiDetik - $terpakai);
 
         return response()
-            ->view('siswa.ujian.kerjakan', compact('ujian', 'hasil', 'jawabanTersimpan', 'sisaDetik'))
+            ->view('siswa.ujian.kerjakan', compact('ujian', 'hasil', 'jawabanTersimpan', 'sisaDetik', 'jawabanServerTs'))
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0')
             ->header('Pragma', 'no-cache')
             ->header('Expires', 'Sun, 02 Jan 1990 00:00:00 GMT');
@@ -262,7 +307,10 @@ class UjianSiswaController extends Controller
         }
 
         $jawabanPayload = $request->input('jawaban', []);
-        
+
+        if (is_array($jawabanPayload) && count($jawabanPayload) > 200) {
+            return response()->json(['error' => 'Payload jawaban terlalu besar'], 413);
+        }
         if (!is_array($jawabanPayload) || empty($jawabanPayload)) {
             return response()->json(['success' => true]);
         }
@@ -282,6 +330,11 @@ class UjianSiswaController extends Controller
             if ($hasil->status !== 'mengerjakan') {
                 DB::rollBack();
                 return response()->json(['error' => 'Ujian sudah selesai'], 409);
+            }
+
+            if (!$this->sesiSayaAktif($hasil)) {
+                DB::rollBack();
+                return response()->json(['error' => $this->pesanSesiLain(), 'sesi_lain' => true], 409);
             }
 
             if ($this->lewatBatasWaktu($hasil, Ujian::find($id))) {
@@ -363,9 +416,17 @@ class UjianSiswaController extends Controller
                 return $this->submitResponse($request, true, 'Ujian sudah dikumpulkan sebelumnya.', $id);
             }
 
+            if (!$this->sesiSayaAktif($hasil)) {
+                DB::rollBack();
+                return $this->submitResponse($request, false, $this->pesanSesiLain());
+            }
+
             // Lewat batas waktu server: payload baru diabaikan, yang dinilai
             // hanya jawaban yang sudah tersimpan sebelum waktu habis.
             $jawabanPayload = $this->lewatBatasWaktu($hasil, $ujian) ? [] : $request->input('jawaban', []);
+            if (is_array($jawabanPayload) && count($jawabanPayload) > 200) {
+                $jawabanPayload = array_slice($jawabanPayload, 0, 200, true);
+            }
             if (is_array($jawabanPayload) && !empty($jawabanPayload)) {
                 $soalIds = $ujian->soals->reject(fn ($soal) => $soal->isEssayManual())->pluck('id')->toArray();
                 $now = now();
@@ -445,8 +506,11 @@ class UjianSiswaController extends Controller
 
             $hasil->update($updateData);
 
-            // Hapus session device
-            session()->forget('ujian_device_' . $id);
+            // Hapus session device + token sesi aktif
+            session()->forget(['ujian_device_' . $id, 'ujian_sesi_' . $id]);
+            if ($this->kolomSesiAda()) {
+                $hasil->forceFill(['sesi_aktif' => null])->save();
+            }
 
             LogUjian::create([
                 'siswa_id'   => $siswa->id,
@@ -460,7 +524,8 @@ class UjianSiswaController extends Controller
             return $this->submitResponse($request, true, 'Ujian berhasil dikumpulkan!', $id);
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->submitResponse($request, false, 'Gagal menyimpan: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Gagal submit ujian', ['error' => $e->getMessage()]);
+            return $this->submitResponse($request, false, 'Jawaban gagal dikumpulkan. Periksa koneksi lalu tekan Kumpulkan lagi.');
         }
     }
 
@@ -521,12 +586,15 @@ class UjianSiswaController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        $ujianId = $request->input('ujian_id');
-        $event   = $request->input('event');
-
-        if (!$ujianId || !$event) {
-            return response()->json(['error' => 'Data tidak lengkap'], 400);
-        }
+        // Validasi ketat (audit butir 39): hanya event yang dikenal
+        // dari halaman kerjakan, detail dibatasi.
+        $valid = $request->validate([
+            'ujian_id' => 'required|integer',
+            'event' => 'required|string|in:tab_switch,blur,minimize',
+            'detail' => 'nullable|string|max:255',
+        ]);
+        $ujianId = $valid['ujian_id'];
+        $event = $valid['event'];
 
         // Verifikasi siswa sedang mengerjakan ujian ini
         $hasil = HasilUjian::where('siswa_id', $siswa->id)
@@ -538,11 +606,25 @@ class UjianSiswaController extends Controller
             return response()->json(['error' => 'Tidak ada sesi aktif'], 400);
         }
 
+        if (!$this->sesiSayaAktif($hasil)) {
+            return response()->json(['error' => $this->pesanSesiLain()], 409);
+        }
+
+        // Dedup: event sama dalam 5 detik dihitung sekali, agar
+        // blur+visibilitychange beruntun tidak menggelembungkan hitungan.
+        $terakhir = LogUjian::where('siswa_id', $siswa->id)
+            ->where('ujian_id', $ujianId)->where('event', $event)
+            ->latest('created_at')->first();
+        if ($terakhir && $terakhir->created_at
+            && $terakhir->created_at->gt(now()->subSeconds(5))) {
+            return response()->json(['success' => true, 'switch_count' => (int) $hasil->tab_switch_count, 'duplikat' => true]);
+        }
+
         LogUjian::create([
             'siswa_id'   => $siswa->id,
             'ujian_id'   => $ujianId,
             'event'      => $event,
-            'detail'     => $request->input('detail', ''),
+            'detail'     => $valid['detail'] ?? '',
             'created_at' => now(),
         ]);
 

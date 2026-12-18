@@ -333,8 +333,25 @@ class DaftarNilaiController extends Controller
             }
             foreach ($bersihSas as $siswaId => $nilai) $hitung($lamaSas[$siswaId] ?? null, $nilai);
 
+            // Objek bersama antar-guru (audit butir 21): sel formatif
+            // pada TP buatan guru lain yang diisi/diubah/dihapus harus
+            // diperingatkan dulu, walau selnya masih kosong.
+            $tpGuruLain = TujuanPembelajaran::where('periode_id', $periodeId)
+                ->where('guru_id', '!=', auth()->id())->pluck('id')
+                ->map(fn ($i) => (int) $i)->all();
+            $milikGuruLain = 0;
+            foreach ($bersihFormatif as $siswaId => $perTp) {
+                foreach ($perTp as $tpId => $nilai) {
+                    if (!in_array($tpId, $tpGuruLain, true)) continue;
+                    $lama = $lamaFormatif[$siswaId][$tpId] ?? null;
+                    if ($lama === null && $nilai !== null) $milikGuruLain++;
+                    elseif ($lama !== null && $nilai === null) $milikGuruLain++;
+                    elseif ($lama !== null && $nilai !== null && abs($lama - $nilai) > 0.001) $milikGuruLain++;
+                }
+            }
+
             $historis = $periodeId !== null && (int) $periodeId !== (int) PeriodeAkademik::aktifId();
-            if ($ubah + $hapus > 0 || ($historis && $baru + $ubah + $hapus > 0)) {
+            if ($ubah + $hapus > 0 || $milikGuruLain > 0 || ($historis && $baru + $ubah + $hapus > 0)) {
                 session()->put('daftar_nilai_pending', [
                     'kelas_id' => $kelasId,
                     'periode_id' => $periodeId,
@@ -350,6 +367,7 @@ class DaftarNilaiController extends Controller
                     'ubah' => $ubah,
                     'hapus' => $hapus,
                     'baru' => $baru,
+                    'milik_guru_lain' => $milikGuruLain,
                     'historis' => $historis,
                     'periode_label' => PeriodeAkademik::find($periodeId)?->label() ?? '-',
                 ]);

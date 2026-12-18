@@ -42,8 +42,8 @@
                 @csrf
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Isi Pesan Masukan</label>
-                    <textarea name="isi_komentar" 
+                    <label for="f-isi-komentar" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Isi Pesan Masukan</label>
+                    <textarea id="f-isi-komentar" name="isi_komentar" 
                               required 
                               maxlength="300" 
                               rows="5" 

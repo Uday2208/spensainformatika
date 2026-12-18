@@ -39,6 +39,47 @@ class LatihanSheetController extends Controller
         }
     }
 
+    /**
+     * Peringatan tabrakan paket antar-guru sekelas (audit butir 29):
+     * paket per kelas dipakai bersama; bila pengaturan terakhir kelas
+     * itu dibuat guru lain, perubahan tidak langsung diterapkan —
+     * guru melihat peringatan dan menekan konfirmasi dulu.
+     * Mengembalikan redirect peringatan, atau null bila boleh lanjut.
+     */
+    protected function peringatanTabrakanPaket(Request $request, array $kelasIds, string $urlTujuan, array $dataKirim)
+    {
+        if ($request->boolean('konfirmasi_tabrakan')) {
+            return null;
+        }
+        $pengaturanLain = LatihanSheetPengaturan::whereIn('kelas_id', $kelasIds)
+            ->whereNotNull('guru_id')->where('guru_id', '!=', auth()->id())
+            ->with('guru')->get();
+        if ($pengaturanLain->isEmpty()) {
+            return null;
+        }
+        $namaKelas = Kelas::whereIn('id', $pengaturanLain->pluck('kelas_id'))
+            ->pluck('nama_kelas')->implode(', ');
+        $namaGuru = $pengaturanLain->map(fn ($p) => $p->guru?->name)->filter()->unique()->implode(', ');
+        session()->put('latihan_tabrakan_pending', [
+            'url' => $urlTujuan, 'data' => $dataKirim,
+            'kedaluwarsa' => now()->addMinutes(15)->timestamp,
+        ]);
+        return back()->with('peringatan_tabrakan_latihan',
+            "Pengaturan paket kelas $namaKelas terakhir diubah oleh guru lain"
+            . ($namaGuru ? " ($namaGuru)" : '')
+            . '. Perubahan Anda akan menimpa pengaturan bersama itu untuk siswa kelas tersebut.');
+    }
+
+    /** Data kiriman dari konfirmasi tabrakan yang masih berlaku. */
+    protected function dataKonfirmasiTabrakan(Request $request): ?array
+    {
+        if (!$request->boolean('konfirmasi_tabrakan')) return null;
+        $pending = session('latihan_tabrakan_pending');
+        if (!is_array($pending) || ($pending['kedaluwarsa'] ?? 0) < now()->timestamp) return null;
+        session()->forget('latihan_tabrakan_pending');
+        return $pending['data'] ?? null;
+    }
+
     // ================= GURU =================
 
     public function guruIndex(Request $request)
@@ -49,10 +90,8 @@ class LatihanSheetController extends Controller
         $kelasGuru = $this->kelasGuru();
         // Paket aktif per kelas: menu siswa aktif otomatis dari pilihan paket,
         // tanpa filter kelas dan tanpa sakelar menu terpisah (Wahyu 18 Des 2026).
-        $paketAktif = [];
-        foreach ($kelasGuru as $k) {
-            $paketAktif[$k->id] = LatihanSheetPengaturan::kelompokAktif($k->id);
-        }
+        $paketAktif = LatihanSheetPengaturan::kelompokAktifBanyak(
+            $kelasGuru->pluck('id')->map(fn ($i) => (int) $i)->all());
         // Soal guru dibuat tanpa kelas tujuan (Wahyu 18 Des 2026): kelas
         // dipilih setelahnya saat mengaktifkan soal di paketnya.
         $soalGurusQuery = LatihanSheetSoalGuru::where('guru_id', auth()->id());
@@ -65,12 +104,14 @@ class LatihanSheetController extends Controller
             ->where('aktif', true)->get() as $sk) {
             $kelasSoalGuru[$sk->soal_kode][] = (int) $sk->kelas_id;
         }
+        $pilihanAda = LatihanSheetSoalKelas::whereIn('kelas_id', $kelasGuru->pluck('id'))
+            ->get(['kelas_id', 'soal_kode'])
+            ->map(fn ($sk) => $sk->kelas_id . '|' . $sk->soal_kode)->flip();
         foreach ($soalGurus as $sg) {
             // Soal lama yang masih ber-kelas_id dan belum punya baris pilihan
             // dianggap sudah dipilih untuk kelas lamanya.
             if ($sg->kelas_id && !isset($kelasSoalGuru[$sg->kode()])
-                && !LatihanSheetSoalKelas::where('kelas_id', $sg->kelas_id)
-                    ->where('soal_kode', $sg->kode())->exists()) {
+                && !isset($pilihanAda[$sg->kelas_id . '|' . $sg->kode()])) {
                 $kelasSoalGuru[$sg->kode()][] = (int) $sg->kelas_id;
             }
         }
@@ -181,10 +222,19 @@ class LatihanSheetController extends Controller
         if (!$bawaan && !$soalGuru) {
             abort(404, 'Soal tidak ditemukan.');
         }
+        if ($bawaan) {
+            // Soal bawaan dipakai bersama sekelas (butir 29).
+            $peringatan = $this->peringatanTabrakanPaket($request, [$kelasId],
+                url('/app/latihan-sheet-guru/soal'),
+                ['kelas_id' => $kelasId, 'soal_kode' => $kode, 'aktif' => $request->boolean('aktif') ? 1 : 0]);
+            if ($peringatan) return $peringatan;
+        }
         LatihanSheetSoalKelas::updateOrCreate(
             ['kelas_id' => $kelasId, 'soal_kode' => $kode],
             ['aktif' => $request->boolean('aktif')]
         );
+        Audit::catat('latihan_sheet_soal_kelas', 'latihan_sheet_soal_kelas', $kelasId,
+            'Soal ' . $kode . ' kelas ' . $kelasId . ' ' . ($request->boolean('aktif') ? 'diaktifkan' : 'dinonaktifkan'));
         $namaKelas = Kelas::where('id', $kelasId)->value('nama_kelas');
         return back()->with('success', $soalGuru
             ? ($request->boolean('aktif')
@@ -208,6 +258,11 @@ class LatihanSheetController extends Controller
         if (!array_key_exists($request->input('kelompok'), LatihanSheetSoal::kelompok())) {
             abort(404, 'Kelompok tidak ditemukan.');
         }
+        $peringatan = $this->peringatanTabrakanPaket($request, [$kelasId],
+            url('/app/latihan-sheet-guru/kelompok'),
+            ['kelas_id' => $kelasId, 'kelompok' => $request->input('kelompok'),
+             'aktif' => $request->boolean('aktif') ? 1 : 0]);
+        if ($peringatan) return $peringatan;
         // Kelas lama bermenu aktif tanpa baris paket: materialisasi dulu
         // agar paket lain tidak ikut mati saat satu paket diubah.
         $adaBaris = LatihanSheetKelompokKelas::where('kelas_id', $kelasId)->exists();
@@ -253,9 +308,28 @@ class LatihanSheetController extends Controller
         if (!array_key_exists($slug, LatihanSheetSoal::kelompok())) {
             abort(404, 'Kelompok tidak ditemukan.');
         }
+        $dataPending = $this->dataKonfirmasiTabrakan($request);
+        if ($dataPending !== null && ($dataPending['kelompok'] ?? null) === $slug) {
+            $request->merge(['kelas_ids' => $dataPending['kelas_ids'] ?? []]);
+        }
         $tercentang = array_map('intval', $request->input('kelas_ids', []));
         foreach ($tercentang as $kelasId) {
             $this->assertKelasAmpuan($kelasId);
+        }
+        // Hanya kelas yang status paket ini berubah yang berpotensi
+        // menimpa pengaturan guru lain.
+        $kelasBerubah = [];
+        foreach ($this->kelasGuru() as $k) {
+            $aktifSekarang = in_array($slug, LatihanSheetPengaturan::kelompokAktif($k->id), true);
+            if ($aktifSekarang !== in_array((int) $k->id, $tercentang, true)) {
+                $kelasBerubah[] = (int) $k->id;
+            }
+        }
+        if ($kelasBerubah) {
+            $peringatan = $this->peringatanTabrakanPaket($request, $kelasBerubah,
+                url('/app/latihan-sheet-guru/kelompok-kelas'),
+                ['kelompok' => $slug, 'kelas_ids' => $tercentang]);
+            if ($peringatan) return $peringatan;
         }
         $namaAktif = [];
         foreach ($this->kelasGuru() as $k) {

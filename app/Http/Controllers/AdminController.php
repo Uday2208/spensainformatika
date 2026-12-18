@@ -40,12 +40,18 @@ class AdminController extends Controller
 
         // Statistik presensi hari ini
         $today = now()->toDateString();
-        $presensiHariIni = fn () => Absensi::utamaUntukSiswa()->where('tanggal', $today);
-        $hadirHariIni = $presensiHariIni()->where('status', 'hadir')->count();
-        $sakitHariIni = $presensiHariIni()->where('status', 'sakit')->count();
-        $izinHariIni  = $presensiHariIni()->where('status', 'izin')->count();
-        $alphaHariIni = $presensiHariIni()->where('status', 'alpha')->count();
-        $sudahDiabsen = $presensiHariIni()->exists();
+        $agregasiHariIni = Absensi::utamaUntukSiswa()->where('tanggal', $today)
+            ->selectRaw('count(*) as total,
+                sum(case when status = "hadir" then 1 else 0 end) as hadir,
+                sum(case when status = "sakit" then 1 else 0 end) as sakit,
+                sum(case when status = "izin" then 1 else 0 end) as izin,
+                sum(case when status = "alpha" then 1 else 0 end) as alpha')
+            ->first();
+        $hadirHariIni = (int) ($agregasiHariIni->hadir ?? 0);
+        $sakitHariIni = (int) ($agregasiHariIni->sakit ?? 0);
+        $izinHariIni  = (int) ($agregasiHariIni->izin ?? 0);
+        $alphaHariIni = (int) ($agregasiHariIni->alpha ?? 0);
+        $sudahDiabsen = (int) ($agregasiHariIni->total ?? 0) > 0;
 
         // Ujian aktif
         $ujianAktif = 0;
@@ -96,9 +102,10 @@ class AdminController extends Controller
         $query  = User::where('role', 'guru')->with('kelasMengajar');
 
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%$search%")
-                  ->orWhere('username', 'like', "%$search%");
+            $aman = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $query->where(function ($q) use ($aman) {
+                $q->where('name', 'like', "%{$aman}%")
+                  ->orWhere('username', 'like', "%{$aman}%");
             });
         }
 
@@ -133,6 +140,7 @@ class AdminController extends Controller
             $guru->kelasMengajar()->sync($request->kelas_ids);
         }
 
+        Audit::catat('tambah_guru', 'users', $guru->id, "Menambah guru {$guru->name}");
         return back()->with('success', 'Akun guru berhasil ditambahkan!');
     }
 
@@ -156,6 +164,7 @@ class AdminController extends Controller
             $guru->kelasMengajar()->sync($request->kelas_ids);
         }
 
+        Audit::catat('ubah_guru', 'users', $guru->id, "Mengubah data guru {$guru->name}");
         return back()->with('success', 'Data guru berhasil diperbarui!');
     }
 
@@ -169,6 +178,8 @@ class AdminController extends Controller
         ]);
 
         $guru->kelasMengajar()->sync($request->input('kelas_ids', []));
+        Audit::catat('ubah_pengampu_guru', 'users', $guru->id,
+            "Penugasan kelas {$guru->name}: " . count($request->input('kelas_ids', [])) . ' kelas');
 
         return back()->with('success', "Penugasan kelas untuk {$guru->name} berhasil diperbarui!");
     }
@@ -234,6 +245,7 @@ class AdminController extends Controller
         $pid = PeriodeAkademik::aktifId();
         if (!$request->filled('guru_id')) {
             WaliKelas::where('kelas_id', $kelas->id)->update(['is_aktif' => false]);
+            Audit::catat('nonaktif_wali_kelas', 'kelas', $kelas->id, "Wali kelas {$kelas->nama_kelas} dinonaktifkan");
             return back()->with('success', "Menu Wali Kelas {$kelas->nama_kelas} dinonaktifkan.");
         }
         $guru = User::where('id', $request->guru_id)->where('role', 'guru')->first();
@@ -242,6 +254,7 @@ class AdminController extends Controller
             ['kelas_id' => $kelas->id, 'periode_id' => $pid],
             ['guru_id' => $guru->id, 'is_aktif' => true]
         );
+        Audit::catat('aktif_wali_kelas', 'kelas', $kelas->id, "{$guru->name} wali kelas {$kelas->nama_kelas}");
         return back()->with('success', "{$guru->name} diaktifkan sebagai Wali Kelas {$kelas->nama_kelas}. Menu Wali Kelas kini muncul di akun guru tersebut.");
     }
 
@@ -251,10 +264,11 @@ class AdminController extends Controller
             'nama_kelas' => 'required|string|max:255',
         ]);
 
-        Kelas::create([
+        $kelasBaru = Kelas::create([
             'nama_kelas' => $request->nama_kelas,
             'tingkat'    => 'VII',
         ]);
+        Audit::catat('tambah_kelas', 'kelas', $kelasBaru->id, "Menambah kelas {$kelasBaru->nama_kelas}");
 
         return back()->with('success', 'Data kelas berhasil ditambahkan!');
     }
@@ -309,10 +323,11 @@ class AdminController extends Controller
         }
         
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where(\App\Models\Siswa::kolomNisn(), 'like', "%{$search}%")
-                  ->orWhereHas('user', function($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%");
+            $aman = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $query->where(function ($q) use ($aman) {
+                $q->where(\App\Models\Siswa::kolomNisn(), 'like', "%{$aman}%")
+                  ->orWhereHas('user', function($uq) use ($aman) {
+                      $uq->where('name', 'like', "%{$aman}%");
                   });
             });
         }
@@ -354,10 +369,12 @@ class AdminController extends Controller
             ]);
 
             DB::commit();
+            Audit::catat('tambah_siswa', 'siswas', null, 'Menambah siswa ' . $request->name);
             return back()->with('success', 'Data siswa berhasil ditambahkan!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['Gagal menambahkan siswa: ' . $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Gagal menambahkan siswa', ['error' => $e->getMessage()]);
+            return back()->withErrors(['Siswa gagal ditambahkan. Periksa NISN dan kelas, lalu coba lagi.']);
         }
     }
 
@@ -384,20 +401,35 @@ class AdminController extends Controller
                 'tanggal_lahir' => $request->tanggal_lahir,
             ]);
 
+            // Kredensial hanya direset bila admin mencentang eksplisit
+            // (audit butir 37); mengedit nama/kelas/NISN tidak lagi
+            // mengubah username+password siswa diam-diam.
+            $resetKredensial = $request->boolean('reset_kredensial');
             if ($siswa->user) {
-                $siswa->user->update([
-                    'name'     => $request->name,
-                    'username' => $request->nisn,
-                    'password' => Hash::make($request->nisn),
-                ]);
-                NisnService::tandaiPasswordSelesai($siswa->user->id);
+                $dataUser = ['name' => $request->name];
+                if ($resetKredensial) {
+                    $dataUser['username'] = $request->nisn;
+                    $dataUser['password'] = Hash::make($request->nisn);
+                }
+                $siswa->user->update($dataUser);
+                if ($resetKredensial) {
+                    NisnService::tandaiPasswordSelesai($siswa->user->id);
+                }
             }
 
             DB::commit();
-            return back()->with('success', 'Data siswa berhasil diperbarui!');
+            Audit::catat('ubah_siswa', 'siswas', $siswa->id,
+                'Mengubah siswa ' . $request->name . ($resetKredensial ? ' + reset kredensial ke NISN' : ''));
+            $pesan = 'Data siswa berhasil diperbarui!';
+            if (!$resetKredensial && $siswa->user && $siswa->user->username !== $request->nisn) {
+                $pesan .= ' Username login siswa tetap "' . $siswa->user->username
+                    . '" (tidak ikut berubah). Centang "Reset username & password ke NISN" bila memang ingin direset.';
+            }
+            return back()->with('success', $pesan);
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['Gagal memperbarui siswa: ' . $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Gagal memperbarui siswa', ['error' => $e->getMessage()]);
+            return back()->withErrors(['Data siswa gagal diperbarui. Periksa NISN dan kelas, lalu coba lagi.']);
         }
     }
 
@@ -465,7 +497,10 @@ class AdminController extends Controller
     {
         $request->validate([
             'kelas_id' => 'required|exists:kelas,id',
-            'file'     => 'required|mimes:csv,txt'
+            // Batas import (audit butir 37): maks 1 MB, divalidasi per baris di bawah.
+            'file'     => 'required|file|mimes:csv,txt|max:1024'
+        ], [
+            'file.max' => 'File import maksimal 1 MB. Bagi file menjadi beberapa bagian bila lebih besar.',
         ]);
 
         $file = $request->file('file');
@@ -475,16 +510,44 @@ class AdminController extends Controller
         
         $rows = [];
         $nisList = [];
+        $barisTidakValid = [];
+        $nomorBaris = 1;
         while (($data = fgetcsv($handle, 1000, ";")) !== FALSE) {
+            $nomorBaris++;
+            if ($nomorBaris > 1001) {
+                fclose($handle);
+                return back()->withErrors(['Import dibatasi maksimal 1000 baris siswa per file. Bagi file menjadi beberapa bagian.']);
+            }
             $nis = trim($data[0] ?? '');
             $nama = trim($data[1] ?? '');
-            
-            if ($nis && $nama) {
-                $rows[] = ['nisn' => $nis, 'nama' => $nama];
-                $nisList[] = $nis;
+            if ($nis === '' && $nama === '') {
+                continue;
             }
+            if (!preg_match('/^\d{10}$/', $nis) || $nama === '' || mb_strlen($nama) > 255) {
+                $barisTidakValid[] = $nomorBaris;
+                continue;
+            }
+            if (in_array($nis, $nisList, true)) {
+                continue; // NISN ganda di dalam file: ambil yang pertama.
+            }
+            $rows[] = ['nisn' => $nis, 'nama' => $nama];
+            $nisList[] = $nis;
         }
         fclose($handle);
+        if ($barisTidakValid) {
+            return back()->withErrors([
+                'Import dibatalkan, tidak ada data yang diubah. Baris tidak valid (NISN harus 10 digit angka dan nama wajib terisi): '
+                . implode(', ', array_slice($barisTidakValid, 0, 20))
+                . (count($barisTidakValid) > 20 ? ' dan ' . (count($barisTidakValid) - 20) . ' baris lain' : '') . '.',
+            ]);
+        }
+        if (!$rows) {
+            return back()->withErrors(['File tidak berisi baris siswa yang valid. Format: nisn;nama, baris pertama header.']);
+        }
+        // Username yang sudah dipakai akun lain tidak boleh ditimpa.
+        $usernameDipakai = User::whereIn('username', $nisList)->pluck('username')->all();
+        $rows = array_values(array_filter($rows, fn ($r) => !in_array($r['nisn'], $usernameDipakai, true)));
+        $nisList = array_column($rows, 'nisn');
 
         $existingNis = Siswa::whereIn(\App\Models\Siswa::kolomNisn(), $nisList)->pluck(\App\Models\Siswa::kolomNisn())->toArray();
         $count = 0;
@@ -548,9 +611,11 @@ class AdminController extends Controller
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['Gagal mengimpor data: ' . $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Gagal import siswa', ['error' => $e->getMessage()]);
+            return back()->withErrors(['Import gagal dan dibatalkan seluruhnya. Periksa file lalu coba lagi.']);
         }
 
+        Audit::catat('import_siswa', 'kelas', $request->kelas_id, "Import $count siswa ke kelas {$request->kelas_id}");
         return back()->with('success', "$count data siswa berhasil diimpor!");
     }
 
@@ -563,11 +628,11 @@ class AdminController extends Controller
      */
     public function exportSiswa(Request $request)
     {
-        Audit::catat('export_siswa', 'kelas', $request->kelas_id, 'Export daftar siswa PDF');
         $kelas_id = $request->kelas_id;
         if (!$kelas_id) return back()->withErrors(['Kelas harus dipilih untuk export!']);
 
         $kelas = Kelas::findOrFail($kelas_id);
+        Audit::catat('export_siswa', 'kelas', $kelas_id, 'Export daftar siswa PDF');
         // Urut alfabet A-Z berdasarkan nama siswa, sama seperti tabel Data Siswa
         $siswas = Siswa::where('siswas.kelas_id', $kelas_id)->with('user')
             ->join('users', 'users.id', '=', 'siswas.user_id')
@@ -780,6 +845,7 @@ class AdminController extends Controller
         }
 
         Setting::lupakanCachePublik();
+        Audit::catat('ubah_pengaturan_web', 'settings', null, 'Mengubah pengaturan aplikasi/logo');
 
         return back()->with('success', 'Pengaturan aplikasi berhasil diperbarui!');
     }
@@ -850,6 +916,7 @@ class AdminController extends Controller
     public function destroyKomentar($id)
     {
         Komentar::findOrFail($id)->delete();
+        Audit::catat('hapus_komentar', 'komentars', $id, 'Menghapus komentar siswa');
         return back()->with('success', 'Komentar siswa berhasil dihapus!');
     }
 
@@ -893,6 +960,38 @@ class AdminController extends Controller
     }
 
     // ==========================================
+    // AUDIT LOG (butir 23)
+    // ==========================================
+    public function auditLog(Request $request)
+    {
+        $tabelAda = Schema::hasTable('audit_logs');
+        $logs = collect();
+        $daftarAksi = collect();
+        if ($tabelAda) {
+            $query = \App\Models\AuditLog::query()->latest('id');
+            if ($request->filled('aksi')) {
+                $query->where('aksi', $request->input('aksi'));
+            }
+            if ($request->filled('cari')) {
+                $cari = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $request->input('cari'));
+                $query->where(function ($q) use ($cari) {
+                    $q->where('user_name', 'like', "%{$cari}%")
+                        ->orWhere('keterangan', 'like', "%{$cari}%")
+                        ->orWhere('aksi', 'like', "%{$cari}%");
+                });
+            }
+            $logs = $query->paginate(50)->withQueryString();
+            $daftarAksi = \App\Models\AuditLog::query()->distinct()->orderBy('aksi')->pluck('aksi');
+        }
+        return view('admin.audit-log', [
+            'logs' => $logs, 'tabelAda' => $tabelAda,
+            'daftarAksi' => $daftarAksi,
+            'aksiTerpilih' => $request->input('aksi'),
+            'cari' => $request->input('cari'),
+        ]);
+    }
+
+    // ==========================================
     // MANAJEMEN ARTIKEL WEB
     // ==========================================
     public function artikel()
@@ -905,8 +1004,10 @@ class AdminController extends Controller
     {
         $request->validate([
             'judul' => 'required|string|max:255',
-            'konten' => 'required',
-            'gambar.*' => 'image|mimes:jpeg,png,jpg,gif|max:5120'
+            'konten' => 'required|string|max:20000',
+            // Batas gambar Base64 di database (audit butir 16).
+            'gambar' => 'nullable|array|max:5',
+            'gambar.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         $gambarPaths = [];
@@ -916,11 +1017,12 @@ class AdminController extends Controller
             }
         }
 
-        Artikel::create([
+        $artikelBaru = Artikel::create([
             'judul' => $request->judul,
             'konten' => $request->konten,
             'gambar' => !empty($gambarPaths) ? $gambarPaths : null
         ]);
+        Audit::catat('tambah_artikel', 'artikels', $artikelBaru->id, 'Menerbitkan artikel ' . $artikelBaru->judul);
 
         return back()->with('success', 'Artikel berhasil diterbitkan!');
     }
@@ -929,8 +1031,10 @@ class AdminController extends Controller
     {
         $request->validate([
             'judul' => 'required|string|max:255',
-            'konten' => 'required',
-            'gambar.*' => 'image|mimes:jpeg,png,jpg,gif|max:5120'
+            'konten' => 'required|string|max:20000',
+            // Batas gambar Base64 di database (audit butir 16).
+            'gambar' => 'nullable|array|max:5',
+            'gambar.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         $artikel = Artikel::findOrFail($id);
@@ -953,6 +1057,7 @@ class AdminController extends Controller
             'konten' => $request->konten,
             'gambar' => !empty($gambarPaths) ? $gambarPaths : null
         ]);
+        Audit::catat('ubah_artikel', 'artikels', $artikel->id, 'Mengubah artikel ' . $artikel->judul);
 
         return back()->with('success', 'Artikel berhasil diperbarui!');
     }
@@ -965,7 +1070,9 @@ class AdminController extends Controller
                 FileStorageService::delete($gbr, 'artikels');
             }
         }
+        $judulArtikel = $artikel->judul;
         $artikel->delete();
+        Audit::catat('hapus_artikel', 'artikels', $id, 'Menghapus artikel ' . $judulArtikel);
 
         return back()->with('success', 'Artikel berhasil dihapus!');
     }

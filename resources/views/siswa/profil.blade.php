@@ -81,7 +81,7 @@
         
         <!-- Username Login -->
         <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Login</label>
+            <label for="siswaUsernameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Login</label>
             <input type="text" id="siswaUsernameInput" name="username" value="{{ old('username', $user->username) }}" data-username-awal="{{ $user->username }}" required placeholder="buat username tanpa spasi" autocomplete="username" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
             <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-1.5">
                 <strong>Peringatan:</strong> bila username diganti, login berikutnya wajib memakai username baru. Catat username baru agar tidak terkunci dari akun dan ujian. Username standar adalah NISN dan dibuat tanpa spasi.
@@ -92,7 +92,7 @@
         <div class="space-y-4 border border-slate-200 rounded-2xl p-4">
             <div>
                 <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Lama</label>
-                <input type="password" id="current_password" name="current_password" placeholder="Wajib diisi bila mengganti kata sandi" autocomplete="current-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
+                <input type="password" id="current_password" name="current_password" placeholder="Wajib diisi bila mengganti username atau kata sandi" autocomplete="current-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
             </div>
             <div>
                 <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Baru (Opsional)</label>

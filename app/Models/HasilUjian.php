@@ -11,7 +11,7 @@ class HasilUjian extends Model
 
     protected $fillable = [
         'siswa_id', 'ujian_id', 'nilai_pg', 'nilai_essay', 'nilai_akhir',
-        'status', 'started_at', 'finished_at', 'tab_switch_count'
+        'status', 'started_at', 'finished_at', 'tab_switch_count', 'sesi_aktif'
     ];
 
     protected function casts(): array

@@ -265,18 +265,18 @@
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional) *</label>
-                    <input type="text" name="nisn" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="Contoh: 0123456789" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-nisn" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional) *</label>
+                    <input id="f-nisn" type="text" name="nisn" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="Contoh: 0123456789" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap Siswa *</label>
-                    <input type="text" name="name" required placeholder="Nama lengkap siswa" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-name" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap Siswa *</label>
+                    <input id="f-name" type="text" name="name" required placeholder="Nama lengkap siswa" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Pilih Kelas *</label>
-                    <select name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                    <label for="f-kelas-id" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Pilih Kelas *</label>
+                    <select id="f-kelas-id" name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Kelas --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -285,20 +285,20 @@
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
-                    <select name="jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                    <label for="f-jenis-kelamin" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                    <select id="f-jenis-kelamin" name="jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Jenis Kelamin --</option>
                         <option value="L">Laki-laki (L)</option>
                         <option value="P">Perempuan (P)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
-                    <input type="text" name="tempat_lahir" placeholder="Contoh: Sumedang" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-tempat-lahir" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
+                    <input id="f-tempat-lahir" type="text" name="tempat_lahir" placeholder="Contoh: Sumedang" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
-                    <input type="date" name="tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-tanggal-lahir" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
+                    <input id="f-tanggal-lahir" type="date" name="tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-[11px]">
@@ -330,18 +330,18 @@
                 @method('PUT')
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional)</label>
-                    <input type="text" name="nisn" x-model="editData.nisn" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-nisn-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional)</label>
+                    <input id="f-nisn-2" type="text" name="nisn" x-model="editData.nisn" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" x-model="editData.name" required class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-name-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap</label>
+                    <input id="f-name-2" type="text" name="name" x-model="editData.name" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Kelas</label>
-                    <select name="kelas_id" x-model="editData.kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                    <label for="f-kelas-id-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Kelas</label>
+                    <select id="f-kelas-id-2" name="kelas_id" x-model="editData.kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
                         @endforeach
@@ -349,22 +349,27 @@
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
-                    <select name="jenis_kelamin" x-model="editData.jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                    <label for="f-jenis-kelamin-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                    <select id="f-jenis-kelamin-2" name="jenis_kelamin" x-model="editData.jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Jenis Kelamin --</option>
                         <option value="L">Laki-laki (L)</option>
                         <option value="P">Perempuan (P)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
-                    <input type="text" name="tempat_lahir" x-model="editData.tempat_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-tempat-lahir-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
+                    <input id="f-tempat-lahir-2" type="text" name="tempat_lahir" x-model="editData.tempat_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
-                    <input type="date" name="tanggal_lahir" x-model="editData.tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
+                    <label for="f-tanggal-lahir-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
+                    <input id="f-tanggal-lahir-2" type="date" name="tanggal_lahir" x-model="editData.tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
+                <label class="flex items-start gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+                    <input type="checkbox" name="reset_kredensial" value="1" class="mt-0.5">
+                    <span>Reset username &amp; password ke NISN. Tanpa centang ini, username dan password siswa tidak berubah walau NISN diedit.</span>
+                </label>
+
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="editModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
                     <button type="submit" class="btn-compact px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">Simpan Perubahan</button>
@@ -388,8 +393,8 @@
             <form action="{{ url('/app/admin/import-siswa') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Target Kelas *</label>
-                    <select name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
+                    <label for="f-kelas-id-3" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Target Kelas *</label>
+                    <select id="f-kelas-id-3" name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Kelas Tujuan --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -397,8 +402,8 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV *</label>
-                    <input type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
+                    <label for="f-file" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV *</label>
+                    <input id="f-file" type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
                     <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>NISN;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
