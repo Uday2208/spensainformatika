@@ -43,7 +43,20 @@ class LatihanSheetTest extends TestCase
 
     public function test_menu_nonaktif_siswa_ditolak_dan_menu_hilang(): void
     {
-        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')->assertForbidden();
+        // Halaman ramah, bukan error 403 (laporan Wahyu 18 Des 2026).
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')
+            ->assertOk()->assertSee('Latihan Sheet belum diaktifkan guru untuk kelasmu.')
+            ->assertSee('Kembali ke Beranda')->assertSee('Beranda');
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
+            ->assertOk()->assertSee('belum diaktifkan guru');
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-uang-jajan')
+            ->assertOk()->assertSee('belum diaktifkan guru');
+        // Keamanan tetap: soal nonaktif tidak bisa dicek/diminta petunjuk.
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/sum-uang-jajan/cek', [
+            'rumus' => '=SUM(B2:B5)',
+        ])->assertForbidden()->assertJson(['benar' => false]);
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/sum-uang-jajan/petunjuk')
+            ->assertForbidden();
         $this->actingAs($this->userSiswa)->get('/app/dashboard-siswa')
             ->assertOk()->assertDontSee('>Latihan<', false);
     }
@@ -106,7 +119,8 @@ class LatihanSheetTest extends TestCase
 
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
             ->assertOk()->assertDontSee('Total Uang Jajan Seminggu');
-        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-uang-jajan')->assertNotFound();
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-uang-jajan')
+            ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
 
         // Nonaktifkan kelompok IF: kelompok hilang, soal IF ditolak.
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok', [
@@ -114,8 +128,10 @@ class LatihanSheetTest extends TestCase
         ])->assertRedirect()->assertSessionHas('success');
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')
             ->assertOk()->assertDontSee('Latihan IF');
-        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-if')->assertNotFound();
-        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/if-tuntas')->assertNotFound();
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-if')
+            ->assertOk()->assertSee('Kelompok latihan ini belum diaktifkan guru untuk kelasmu.');
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/if-tuntas')
+            ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
 
         // Guru lain yang tidak mengampu kelas ini ditolak mengubah pengaturan.
         $kelasLain = Kelas::where('id', '!=', $this->siswa->kelas_id)->first();
@@ -125,11 +141,12 @@ class LatihanSheetTest extends TestCase
             ])->assertForbidden();
         }
 
-        // Nonaktifkan menu lagi: halaman siswa ditolak.
+        // Nonaktifkan menu lagi: halaman ramah, bukan error.
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/menu', [
             'kelas_id' => $this->siswa->kelas_id, 'aktif' => 0,
         ])->assertRedirect();
-        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')->assertForbidden();
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')
+            ->assertOk()->assertSee('Latihan Sheet belum diaktifkan guru untuk kelasmu.');
     }
 
     public function test_guru_input_soal_manual_uji_dan_siswa_mengerjakan(): void
@@ -171,6 +188,7 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal', [
             'kelas_id' => $this->siswa->kelas_id, 'soal_kode' => $kode, 'aktif' => 0,
         ])->assertRedirect();
-        $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")->assertNotFound();
+        $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")
+            ->assertOk()->assertSee('Soal ini belum diaktifkan guru untuk kelasmu.');
     }
 }
