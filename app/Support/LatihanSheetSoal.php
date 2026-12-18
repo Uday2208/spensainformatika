@@ -14,12 +14,27 @@ class LatihanSheetSoal
         return array_merge(self::bawaan(), self::soalGuru($kelasId));
     }
 
-    /** Soal terbit buatan guru untuk kelas ini. */
+    /**
+     * Soal terbit buatan guru yang dipilih guru untuk kelas ini.
+     * Soal dibuat tanpa kelas tujuan; kelas dipilih setelahnya lewat
+     * baris aktif per soal (latihan_sheet_soal_kelas). Soal lama yang
+     * masih ber-kelas_id dan belum punya baris pilihan dianggap sudah
+     * dipilih untuk kelas lamanya, kecuali dinonaktifkan guru.
+     */
     public static function soalGuru(?int $kelasId): array
     {
         if (!$kelasId || !\App\Models\LatihanSheetSoalGuru::tabelAda()) return [];
-        return \App\Models\LatihanSheetSoalGuru::where('kelas_id', $kelasId)->where('terbit', true)
-            ->orderBy('id')->get()->map(fn ($x) => $x->keArray())->all();
+        $pilihan = \App\Models\LatihanSheetSoalKelas::where('kelas_id', $kelasId)
+            ->pluck('aktif', 'soal_kode')->all();
+        return \App\Models\LatihanSheetSoalGuru::where('terbit', true)
+            ->orderBy('id')->get()
+            ->filter(function ($x) use ($kelasId, $pilihan) {
+                if (array_key_exists($x->kode(), $pilihan)) {
+                    return (bool) $pilihan[$x->kode()];
+                }
+                return (int) $x->kelas_id === (int) $kelasId;
+            })
+            ->map(fn ($x) => $x->keArray())->all();
     }
 
     public static function bawaan(): array
