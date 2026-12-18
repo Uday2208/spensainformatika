@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Input Presensi')
-@section('page_title', 'Input Presensi')
+@section('title', 'Presensi Kelas')
+@section('page_title', 'Presensi Kelas')
 @section('content')
 
 {{-- ============================================================
@@ -14,9 +14,9 @@
         <svg class="w-7 h-7 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
     </div>
     <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base leading-tight">Halaman Input & Koreksi Presensi</h2>
+        <h2 class="text-white font-bold text-base leading-tight">Presensi Kelas</h2>
         <p class="text-blue-200 text-xs mt-1 leading-relaxed">
-            Halaman ini digunakan untuk <strong class="text-amber-300">mencatat kehadiran siswa</strong> kelas Anda, baik input baru maupun mengedit data absensi hari sebelumnya.
+            Halaman ini digunakan untuk <strong class="text-amber-300">mencatat kehadiran siswa</strong> kelas Anda hari ini. Rekap dan laporan ada di menu Laporan Presensi.
         </p>
     </div>
 </div>

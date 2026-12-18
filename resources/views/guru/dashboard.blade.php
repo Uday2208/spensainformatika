@@ -20,7 +20,7 @@
         <a href="{{ url('/app/absensi') }}"
            class="flex w-full sm:w-auto justify-center items-center gap-2 bg-amber-400 min-h-[44px] hover:bg-amber-300 text-amber-900 font-black text-sm px-5 py-2.5 rounded-xl shadow-lg transition-all active:scale-95 flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            Input Presensi
+            Presensi Kelas
         </a>
     </div>
 </div>
@@ -91,7 +91,7 @@
     </div>
     <div class="flex-1">
         <p class="font-bold text-amber-800 text-sm">Belum ada absensi hari ini!</p>
-        <p class="text-amber-700 text-xs">Gunakan menu Input Presensi untuk merekam kehadiran siswa sekarang.</p>
+        <p class="text-amber-700 text-xs">Gunakan menu Presensi Kelas untuk merekam kehadiran siswa sekarang.</p>
     </div>
     <a href="{{ url('/app/absensi') }}" class="flex-shrink-0 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition-colors">
         Input Sekarang
@@ -125,14 +125,14 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <h3 class="font-bold text-slate-700 text-sm mb-4"> Akses Cepat</h3>
         <div class="grid grid-cols-2 gap-2">
-            {{-- Input Presensi (unggulan) --}}
+            {{-- Presensi Kelas (unggulan) --}}
             <a href="{{ url('/app/absensi') }}"
                class="col-span-2 flex items-center gap-3 p-3 sp-solid-warm border-2 border-amber-300 rounded-xl hover:border-amber-400 hover:shadow-md transition-all group">
                 <div class="w-9 h-9 bg-amber-400 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-amber-500 transition-colors">
                     <svg class="w-5 h-5 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                 </div>
                 <div>
-                    <h4 class="font-black text-sm text-amber-900">Input Presensi</h4>
+                    <h4 class="font-black text-sm text-amber-900">Presensi Kelas</h4>
                     <p class="text-[10px] text-amber-700">Catat kehadiran siswa hari ini</p>
                 </div>
             </a>

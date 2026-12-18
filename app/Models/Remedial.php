@@ -11,7 +11,7 @@ class Remedial extends Model
 
     protected $fillable = [
         'nilai_id',
-        'nilai_remedial',
+        'nilai_baru',
     ];
 
     public function nilai()
