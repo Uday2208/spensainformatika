@@ -1,0 +1,196 @@
+@extends('layouts.app')
+@section('title', $soal['judul'])
+@section('page_title', 'Latihan Sheet')
+@section('content')
+
+<div class="max-w-3xl mx-auto bg-[#faf8f3] border border-[#e3ddd0] rounded-md overflow-hidden">
+    <div class="bg-[#173a63] text-white px-5 py-5 sm:px-7 border-b-4 border-[#d9a441]">
+        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">
+            {{ $soal['kelompok'] }} · {{ $soal['tingkat'] }}@if($soal['fungsi']) · Fungsi {{ $soal['fungsi'] }}@endif
+        </p>
+        <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">{{ $soal['judul'] }}</h1>
+        @if($progres && $progres->selesai)
+        <p class="mt-2 inline-block rounded-md bg-emerald-700 px-3 py-1 text-xs font-bold">Sudah selesai — boleh latihan lagi</p>
+        @endif
+    </div>
+
+    <div class="px-5 sm:px-7 py-5">
+        <p class="text-[15px] leading-relaxed text-[#243447]">{{ $soal['cerita'] }}</p>
+        <p class="mt-3 text-[15px] leading-relaxed text-[#243447]"><strong>Tugasmu:</strong> {{ $soal['tugas'] }}</p>
+        <p class="mt-2 text-sm text-[#5d6b7a]">Tulis rumusmu di sel target <strong class="text-[#173a63]">{{ $selTarget }}</strong>.</p>
+
+        {{-- Tabel sheet sederhana, nyaman disentuh di HP --}}
+        <div class="mt-5 overflow-x-auto border border-[#d8d2c4] bg-white">
+            <table class="w-full border-collapse text-[15px]" aria-label="Tabel data soal">
+                <thead>
+                    <tr class="bg-[#173a63] text-white">
+                        <th class="border border-[#d8d2c4] px-2 py-2 text-center text-xs w-10"></th>
+                        <th class="border border-[#d8d2c4] px-3 py-2 text-left text-xs uppercase tracking-wide">A · {{ $soal['header'][0] }}</th>
+                        <th class="border border-[#d8d2c4] px-3 py-2 text-right text-xs uppercase tracking-wide">B · {{ $soal['header'][1] }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($soal['data'] as $i => $baris)
+                    <tr>
+                        <td class="border border-[#e3ddd0] px-2 py-2.5 text-center text-xs font-bold text-[#5d6b7a] bg-[#faf8f3]">{{ $i + 2 }}</td>
+                        <td class="border border-[#e3ddd0] px-3 py-2.5">{{ $baris[0] }}</td>
+                        <td class="border border-[#e3ddd0] px-3 py-2.5 text-right font-semibold">{{ number_format($baris[1], 0, ',', '.') }}</td>
+                    </tr>
+                    @endforeach
+                    <tr class="bg-[#fdf6e0]">
+                        <td class="border border-[#e3ddd0] px-2 py-2.5 text-center text-xs font-bold text-[#8a5708]">{{ count($soal['data']) + 2 }}</td>
+                        <td class="border border-[#e3ddd0] px-3 py-2.5 font-bold text-[#173a63]">{{ $soal['label_target'] }}</td>
+                        <td class="border-2 border-[#d9a441] px-3 py-2.5 text-right font-bold text-[#173a63]" id="sel-target-tampil" aria-label="Sel target {{ $selTarget }}">?</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Bilah rumus besar --}}
+        <label for="rumus" class="mt-6 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a5708]">
+            Rumus untuk sel {{ $selTarget }}
+        </label>
+        <div class="mt-2 flex items-stretch gap-2">
+            <span class="flex items-center rounded-md border border-[#d8d2c4] bg-white px-3 font-bold text-[#173a63]" aria-hidden="true">fx</span>
+            <input id="rumus" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                   spellcheck="false" placeholder="=SUM(B2:B5)"
+                   value="{{ $progres->jawaban_terakhir ?? '' }}"
+                   class="min-h-[56px] w-full rounded-md border-2 border-[#173a63] bg-white px-4 text-lg font-semibold text-[#173a63] focus:outline-none focus:ring-2 focus:ring-[#d9a441]">
+        </div>
+        <p class="mt-2 text-sm text-[#5d6b7a]">Hasil sementara: <strong id="hasil-sementara" class="text-[#173a63]">—</strong></p>
+
+        <div class="mt-5 grid grid-cols-2 gap-3">
+            <button type="button" id="btn-cek"
+                class="min-h-[56px] rounded-md bg-[#173a63] px-4 text-base font-bold text-white hover:bg-[#10294a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a5708]">
+                Cek Jawaban
+            </button>
+            <button type="button" id="btn-reset"
+                class="min-h-[56px] rounded-md border-2 border-[#173a63] bg-white px-4 text-base font-bold text-[#173a63] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a5708]">
+                Reset
+            </button>
+        </div>
+        <button type="button" id="btn-petunjuk"
+            class="mt-3 min-h-[52px] w-full rounded-md border border-[#d8d2c4] bg-white px-4 text-base font-semibold text-[#173a63] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a5708]">
+            Minta Petunjuk
+        </button>
+
+        <div id="umpan-balik" class="mt-5 hidden rounded-md border px-4 py-4 text-[15px]" role="status"></div>
+        <div id="petunjuk" class="mt-4 hidden rounded-md border border-[#d8d2c4] bg-white px-4 py-4 text-[15px] text-[#243447]"></div>
+        <div id="pembahasan" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
+
+        <a href="{{ url('/app/latihan-sheet/kelompok/' . \App\Support\LatihanSheetSoal::slugKelompok($soal['kelompok'])) }}"
+           class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#d8d2c4] bg-white px-4 font-bold text-[#173a63]">
+            Kembali ke {{ $soal['kelompok'] }}
+        </a>
+    </div>
+</div>
+
+<script>
+(function () {
+    var dataSel = @json(\App\Support\LatihanSheetSoal::petaSel($soal));
+    var input = document.getElementById('rumus');
+    var tampil = document.getElementById('sel-target-tampil');
+    var sementara = document.getElementById('hasil-sementara');
+    var umpan = document.getElementById('umpan-balik');
+    var csrf = @json(csrf_token());
+
+    function format(v) {
+        if (typeof v === 'number') return v.toLocaleString('id-ID', {maximumFractionDigits: 2});
+        return String(v);
+    }
+    // Penilai pratinjau sederhana: fungsi dasar + alamat sel + hitungan.
+    function nilaiRumus(rumus) {
+        rumus = rumus.trim();
+        if (!rumus.startsWith('=')) return null;
+        var s = rumus.slice(1).toUpperCase();
+        try {
+            s = s.replace(/(SUM|AVERAGE|MAX|MIN|COUNT)\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function (_, fn, a, b) {
+                var kolom = a.replace(/\d+/, ''), r1 = +a.replace(/\D+/g, ''), r2 = +b.replace(/\D+/g, '');
+                var vals = [];
+                for (var r = r1; r <= r2; r++) if (dataSel[kolom + r] !== undefined) vals.push(dataSel[kolom + r]);
+                if (!vals.length) throw 0;
+                if (fn === 'SUM') return '(' + vals.join('+') + ')';
+                if (fn === 'AVERAGE') return '((' + vals.join('+') + ')/' + vals.length + ')';
+                if (fn === 'MAX') return Math.max.apply(null, vals);
+                if (fn === 'MIN') return Math.min.apply(null, vals);
+                return vals.length;
+            });
+            s = s.replace(/COUNTIF\(([A-Z]+\d+):([A-Z]+\d+),"(>=|<=|<>|>|<|=)(-?[\d.,]+)"\)/g, function (_, a, b, op, batas) {
+                var kolom = a.replace(/\d+/, ''), r1 = +a.replace(/\D+/g, ''), r2 = +b.replace(/\D+/g, '');
+                var n = 0; batas = parseFloat(batas.replace(',', '.'));
+                for (var r = r1; r <= r2; r++) {
+                    var v = dataSel[kolom + r]; if (v === undefined) continue;
+                    if (op === '>=' ? v >= batas : op === '<=' ? v <= batas : op === '<>' ? v !== batas :
+                        op === '>' ? v > batas : op === '<' ? v < batas : v === batas) n++;
+                }
+                return n;
+            });
+            var m = s.match(/^IF\((.+?)(>=|<=|<>|>|<|=)(.+?),"([^"]*)","([^"]*)"\)$/);
+            if (m) {
+                var kiri = nilaiRumus('=' + m[1]), kanan = nilaiRumus('=' + m[3]);
+                if (kiri === null || kanan === null) return null;
+                var ok = m[2] === '>=' ? kiri >= kanan : m[2] === '<=' ? kiri <= kanan : m[2] === '<>' ? kiri !== kanan :
+                    m[2] === '>' ? kiri > kanan : m[2] === '<' ? kiri < kanan : kiri === kanan;
+                return ok ? m[4] : m[5];
+            }
+            s = s.replace(/([A-Z]+\d+)/g, function (_, sel) {
+                if (dataSel[sel] === undefined) throw 0;
+                return '(' + dataSel[sel] + ')';
+            });
+            s = s.replace(/(\d+(?:[.,]\d+)?)%/g, '($1/100)').replace(/,/g, '.');
+            if (!/^[\d+\-*/(). ]+$/.test(s)) return null;
+            var hasil = Function('"use strict";return(' + s + ')')();
+            return (typeof hasil === 'number' && isFinite(hasil)) ? hasil : null;
+        } catch (e) { return null; }
+    }
+    function pratinjau() {
+        var v = nilaiRumus(input.value);
+        sementara.textContent = v === null ? '—' : format(v);
+        tampil.textContent = v === null ? '?' : format(v);
+    }
+    input.addEventListener('input', pratinjau);
+    pratinjau();
+
+    document.getElementById('btn-reset').addEventListener('click', function () {
+        input.value = ''; pratinjau(); input.focus();
+        umpan.className = 'mt-5 hidden rounded-md border px-4 py-4 text-[15px]';
+    });
+
+    document.getElementById('btn-cek').addEventListener('click', function () {
+        var btn = this; btn.disabled = true; btn.textContent = 'Memeriksa…';
+        fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/cek')), {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+            body: JSON.stringify({rumus: input.value})
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            umpan.textContent = j.pesan || 'Terjadi kesalahan. Coba lagi.';
+            umpan.className = 'mt-5 rounded-md border px-4 py-4 text-[15px] font-semibold ' +
+                (j.benar ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
+                         : 'border-amber-300 bg-amber-50 text-amber-950');
+            if (j.benar && j.pembahasan) {
+                var p = document.getElementById('pembahasan');
+                p.innerHTML = '<strong>Pembahasan:</strong> ';
+                p.appendChild(document.createTextNode(j.pembahasan));
+                p.className = 'mt-4 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950';
+            }
+        }).catch(function () {
+            umpan.textContent = 'Koneksi bermasalah. Coba lagi.';
+            umpan.className = 'mt-5 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] font-semibold text-amber-950';
+        }).finally(function () { btn.disabled = false; btn.textContent = 'Cek Jawaban'; });
+    });
+
+    document.getElementById('btn-petunjuk').addEventListener('click', function () {
+        fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/petunjuk')), {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+            body: '{}'
+        }).then(function (r) { return r.json(); }).then(function (j) {
+            var p = document.getElementById('petunjuk');
+            p.innerHTML = '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
+            p.appendChild(document.createTextNode(j.petunjuk || ''));
+            p.className = 'mt-4 rounded-md border border-[#d8d2c4] bg-white px-4 py-4 text-[15px] text-[#243447]';
+        });
+    });
+})();
+</script>
+@endsection
