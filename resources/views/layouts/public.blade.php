@@ -22,6 +22,7 @@
     @else
  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
+ @include('partials.pwa-head')
  @vite(['resources/css/app.css', 'resources/js/app.js'])
  <!-- Alpine.js (CDN) -->
  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" integrity="sha384-l8f0VcPi/M1iHPv8egOnY/15TDwqgbOR1anMIJWvU6nLRgZVLTLSaNqi/TOoT5Fh" crossorigin="anonymous"></script>

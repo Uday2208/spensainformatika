@@ -30,6 +30,10 @@
             "dest": "/public/favicon.ico"
         },
         {
+            "src": "/sw.js",
+            "dest": "/public/sw.js"
+        },
+        {
             "src": "/robots.txt",
             "dest": "/public/robots.txt"
         },
