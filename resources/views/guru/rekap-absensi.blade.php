@@ -252,19 +252,38 @@ function bukaDetailPresensi(id) {
     if (!d) return;
     document.getElementById('popupNamaSiswa').textContent = d.nama;
     const bagian = [['Sakit', d.sakit, 'text-blue-700'], ['Izin', d.izin, 'text-amber-700'], ['Alpha', d.alpha, 'text-red-700']];
-    let html = '';
+    // Nama dan hari ditampilkan sebagai teks (textContent), bukan HTML,
+    // agar nama siswa tidak bisa menjalankan script (XSS popup presensi).
+    const isi = document.getElementById('popupIsiPresensi');
+    isi.replaceChildren();
     if (!d.sakit.length && !d.izin.length && !d.alpha.length) {
-        html = '<p class="bg-green-50 border border-green-200 text-green-800 rounded-lg p-3">Siswa ini, <strong>' + d.nama + '</strong>, selalu hadir. Tidak ada hari sakit, izin, maupun alpha.</p>';
+        const p = document.createElement('p');
+        p.className = 'bg-green-50 border border-green-200 text-green-800 rounded-lg p-3';
+        const kuat = document.createElement('strong');
+        kuat.textContent = d.nama;
+        p.append('Siswa ini, ', kuat, ', selalu hadir. Tidak ada hari sakit, izin, maupun alpha.');
+        isi.appendChild(p);
     } else {
         bagian.forEach(([label, hari, warna]) => {
-            html += '<div><p class="font-bold ' + warna + '">' + label + ' (' + hari.length + ' hari)</p>';
-            html += hari.length
-                ? '<ul class="list-disc ml-5 mt-1 space-y-0.5">' + hari.map(h => '<li>' + h + '</li>').join('') + '</ul>'
-                : '<p class="text-slate-400 mt-1">Tidak ada.</p>';
-            html += '</div>';
+            const div = document.createElement('div');
+            const p = document.createElement('p');
+            p.className = 'font-bold ' + warna;
+            p.textContent = label + ' (' + hari.length + ' hari)';
+            div.appendChild(p);
+            if (hari.length) {
+                const ul = document.createElement('ul');
+                ul.className = 'list-disc ml-5 mt-1 space-y-0.5';
+                hari.forEach(h => { const li = document.createElement('li'); li.textContent = h; ul.appendChild(li); });
+                div.appendChild(ul);
+            } else {
+                const kosong = document.createElement('p');
+                kosong.className = 'text-slate-400 mt-1';
+                kosong.textContent = 'Tidak ada.';
+                div.appendChild(kosong);
+            }
+            isi.appendChild(div);
         });
     }
-    document.getElementById('popupIsiPresensi').innerHTML = html;
     const popup = document.getElementById('popupDetailPresensi');
     popup.classList.remove('hidden'); popup.classList.add('flex');
 }

@@ -47,6 +47,101 @@ class LatihanSheetRumus
         return (bool) preg_match('/[A-Z]+\d+/', $atas);
     }
 
+    /** Batas sel satu rentang: tabel soal maks 8 kolom x 15 baris. */
+    public const MAKS_SEL_RENTANG = 1000;
+
+    /** Koordinat alamat sel: [kolom (1=A), baris] atau null bila tidak valid. */
+    private static function koordinatSel(string $sel): ?array
+    {
+        if (!preg_match('/^([A-Z]{1,3})(\d{1,7})$/', strtoupper(trim($sel)), $m)) {
+            return null;
+        }
+        $kolom = 0;
+        foreach (str_split($m[1]) as $c) {
+            $kolom = $kolom * 26 + (ord($c) - 64);
+        }
+        return [$kolom, (int) $m[2]];
+    }
+
+    /**
+     * Semua referensi sel/rentang dalam rumus (di luar teks kutip):
+     * [['sel' => 'B2'], ['rentang' => ['B2', 'B5']], ...]
+     */
+    public static function referensi(string $rumus): array
+    {
+        $tanpaTeks = preg_replace('/"[^"]*"/', '""', $rumus);
+        $hasil = [];
+        if (preg_match_all('/(?<![A-Z0-9])\$?([A-Z]{1,3})\$?(\d{1,7})(?::\$?([A-Z]{1,3})\$?(\d{1,7}))?(?![0-9])/',
+            strtoupper($tanpaTeks), $semua, PREG_SET_ORDER)) {
+            foreach ($semua as $m) {
+                $hasil[] = !empty($m[3])
+                    ? ['rentang' => [$m[1] . $m[2], $m[3] . $m[4]]]
+                    : ['sel' => $m[1] . $m[2]];
+            }
+        }
+        return $hasil;
+    }
+
+    /** Rumus mereferensikan salah satu sel terlarang (langsung atau lewat rentang)? */
+    public static function mereferensikan(string $rumus, array $selTerlarang): bool
+    {
+        $terlarang = [];
+        foreach ($selTerlarang as $sel) {
+            $k = self::koordinatSel((string) $sel);
+            if ($k) $terlarang[] = $k;
+        }
+        if (!$terlarang) return false;
+        foreach (self::referensi($rumus) as $ref) {
+            if (isset($ref['sel'])) {
+                $k = self::koordinatSel($ref['sel']);
+                if ($k && in_array($k, $terlarang, true)) return true;
+                continue;
+            }
+            $a = self::koordinatSel($ref['rentang'][0]);
+            $b = self::koordinatSel($ref['rentang'][1]);
+            if (!$a || !$b) continue;
+            foreach ($terlarang as [$kolom, $baris]) {
+                if ($kolom >= min($a[0], $b[0]) && $kolom <= max($a[0], $b[0])
+                    && $baris >= min($a[1], $b[1]) && $baris <= max($a[1], $b[1])) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Fungsi wajib benar-benar membungkus sel data soal, bukan angka
+     * ketikan manual: =SUM(B2:B5) lolos, =SUM(5000,7000) tidak.
+     * Tanpa fungsi wajib tidak ada syarat tambahan di sini.
+     */
+    public static function fungsiMembungkusSelData(string $rumus, ?string $fungsi, array $selData): bool
+    {
+        if (!$fungsi) return true;
+        $tanpaTeks = preg_replace('/"[^"]*"/', '""', strtoupper($rumus));
+        if (!preg_match_all('/(?<![A-Z])' . preg_quote(strtoupper($fungsi), '/') . '\s*\(/',
+            $tanpaTeks, $semua, PREG_OFFSET_CAPTURE)) {
+            return false;
+        }
+        foreach ($semua[0] as [$cocok, $posisi]) {
+            // Ambil isi kurung fungsi ini (kurung bersarang dihitung).
+            $mulai = $posisi + strlen($cocok);
+            $kedalaman = 1;
+            $i = $mulai;
+            $n = strlen($tanpaTeks);
+            while ($i < $n && $kedalaman > 0) {
+                if ($tanpaTeks[$i] === '(') $kedalaman++;
+                elseif ($tanpaTeks[$i] === ')') $kedalaman--;
+                $i++;
+            }
+            $isi = substr($tanpaTeks, $mulai, max(0, $i - $mulai - 1));
+            if (self::mereferensikan('=' . $isi, $selData)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private function tokenisasi(string $s): ?array
     {
         $token = [];
@@ -196,9 +291,21 @@ class LatihanSheetRumus
             while ($n > 0) { $n--; $h = chr(65 + $n % 26) . $h; $n = intdiv($n, 26); }
             return $h;
         };
+        // Batas rentang (butir 9): tolak sebelum menghitung agar rentang
+        // raksasa tidak membebani CPU. Tabel soal jauh di bawah batas ini.
+        $kolomAwal = min($kolomKe($a[1]), $kolomKe($b[1]));
+        $kolomAkhir = max($kolomKe($a[1]), $kolomKe($b[1]));
+        $barisAwal = min((int) $a[2], (int) $b[2]);
+        $barisAkhir = max((int) $a[2], (int) $b[2]);
+        if (strlen($a[1]) > 3 || strlen($b[1]) > 3
+            || $kolomAkhir - $kolomAwal >= self::MAKS_SEL_RENTANG
+            || $barisAkhir - $barisAwal >= self::MAKS_SEL_RENTANG
+            || ($kolomAkhir - $kolomAwal + 1) * ($barisAkhir - $barisAwal + 1) > self::MAKS_SEL_RENTANG) {
+            throw new \RuntimeException('rentang terlalu besar');
+        }
         $nilai = [];
-        for ($k = $kolomKe($a[1]); $k <= $kolomKe($b[1]); $k++) {
-            for ($r = (int) $a[2]; $r <= (int) $b[2]; $r++) {
+        for ($k = $kolomAwal; $k <= $kolomAkhir; $k++) {
+            for ($r = $barisAwal; $r <= $barisAkhir; $r++) {
                 $sel = $hurufKe($k) . $r;
                 if (array_key_exists($sel, $this->petaSel) && is_numeric($this->petaSel[$sel])) {
                     $nilai[] = (float) $this->petaSel[$sel];
