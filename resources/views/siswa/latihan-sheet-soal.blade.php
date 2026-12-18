@@ -17,7 +17,18 @@
     <div class="px-5 sm:px-7 py-5">
         <p class="text-[15px] leading-relaxed text-[#243447]">{{ $soal['cerita'] }}</p>
         <p class="mt-3 text-[15px] leading-relaxed text-[#243447]"><strong>Tugasmu:</strong> {{ $soal['tugas'] }}</p>
-        <p class="mt-2 text-sm text-[#5d6b7a]">Tulis rumusmu di sel target <strong class="text-[#173a63]">{{ $selTarget }}</strong>.</p>
+        <p class="mt-2 text-sm text-[#5d6b7a]">Ketuk sel target <strong class="text-[#173a63]">{{ $selTarget }}</strong>, lalu tulis rumusmu langsung di sel itu, seperti di spreadsheet sungguhan.</p>
+
+        {{-- Bilah rumus fx: cermin rumus di sel target, seperti spreadsheet asli --}}
+        <div class="mt-4 flex items-stretch gap-2">
+            <span class="flex min-w-[52px] items-center justify-center rounded-md border border-[#d8d2c4] bg-white px-2 font-bold text-[#173a63]" aria-hidden="true">{{ $selTarget }}</span>
+            <span class="flex items-center rounded-md border border-[#d8d2c4] bg-white px-3 font-bold text-[#173a63]" aria-hidden="true">fx</span>
+            <input id="rumus-fx" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                   spellcheck="false" placeholder="=SUM(B2:B5)" aria-label="Bilah rumus untuk sel {{ $selTarget }}"
+                   value="{{ $progres->jawaban_terakhir ?? '' }}"
+                   class="min-h-[52px] w-full rounded-md border border-[#d8d2c4] bg-white px-4 text-base font-semibold text-[#173a63] focus:outline-none focus:ring-2 focus:ring-[#d9a441]">
+        </div>
+        <p class="mt-2 text-sm text-[#5d6b7a]">Hasil sementara: <strong id="hasil-sementara" class="text-[#173a63]">—</strong></p>
 
         {{-- Tabel sheet sederhana, nyaman disentuh di HP --}}
         <div class="mt-5 overflow-x-auto border border-[#d8d2c4] bg-white">
@@ -40,24 +51,19 @@
                     <tr class="bg-[#fdf6e0]">
                         <td class="border border-[#e3ddd0] px-2 py-2.5 text-center text-xs font-bold text-[#8a5708]">{{ count($soal['data']) + 2 }}</td>
                         <td class="border border-[#e3ddd0] px-3 py-2.5 font-bold text-[#173a63]">{{ $soal['label_target'] }}</td>
-                        <td class="border-2 border-[#d9a441] px-3 py-2.5 text-right font-bold text-[#173a63]" id="sel-target-tampil" aria-label="Sel target {{ $selTarget }}">?</td>
+                        <td class="relative border-2 border-[#d9a441] bg-[#fdf6e0] p-0">
+                            <input id="rumus" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                                   spellcheck="false" placeholder="Ketuk, tulis rumus"
+                                   aria-label="Sel target {{ $selTarget }}, tulis rumus di sini"
+                                   value="{{ $progres->jawaban_terakhir ?? '' }}"
+                                   class="min-h-[56px] w-full bg-transparent px-3 text-right text-lg font-bold text-[#173a63] placeholder:text-sm placeholder:font-semibold placeholder:text-[#8a5708] focus:bg-white focus:outline-none">
+                            <span id="sel-target-tampil" aria-hidden="true"
+                                  class="pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#fdf6e0] px-3 text-lg font-bold text-[#173a63]"></span>
+                        </td>
                     </tr>
                 </tbody>
             </table>
         </div>
-
-        {{-- Bilah rumus besar --}}
-        <label for="rumus" class="mt-6 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#8a5708]">
-            Rumus untuk sel {{ $selTarget }}
-        </label>
-        <div class="mt-2 flex items-stretch gap-2">
-            <span class="flex items-center rounded-md border border-[#d8d2c4] bg-white px-3 font-bold text-[#173a63]" aria-hidden="true">fx</span>
-            <input id="rumus" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
-                   spellcheck="false" placeholder="=SUM(B2:B5)"
-                   value="{{ $progres->jawaban_terakhir ?? '' }}"
-                   class="min-h-[56px] w-full rounded-md border-2 border-[#173a63] bg-white px-4 text-lg font-semibold text-[#173a63] focus:outline-none focus:ring-2 focus:ring-[#d9a441]">
-        </div>
-        <p class="mt-2 text-sm text-[#5d6b7a]">Hasil sementara: <strong id="hasil-sementara" class="text-[#173a63]">—</strong></p>
 
         <div class="mt-5 grid grid-cols-2 gap-3">
             <button type="button" id="btn-cek"
@@ -89,6 +95,7 @@
 (function () {
     var dataSel = @json(\App\Support\LatihanSheetSoal::petaSel($soal));
     var input = document.getElementById('rumus');
+    var fx = document.getElementById('rumus-fx');
     var tampil = document.getElementById('sel-target-tampil');
     var sementara = document.getElementById('hasil-sementara');
     var umpan = document.getElementById('umpan-balik');
@@ -104,7 +111,7 @@
         if (!rumus.startsWith('=')) return null;
         var s = rumus.slice(1).toUpperCase();
         try {
-            s = s.replace(/(SUM|AVERAGE|MAX|MIN|COUNT)\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function (_, fn, a, b) {
+            s = s.replace(/(SUM|AVERAGE|MAX|MIN|COUNT)\s*\(\s*([A-Z]+\d+)\s*:\s*([A-Z]+\d+)\s*\)/g, function (_, fn, a, b) {
                 var kolom = a.replace(/\d+/, ''), r1 = +a.replace(/\D+/g, ''), r2 = +b.replace(/\D+/g, '');
                 var vals = [];
                 for (var r = r1; r <= r2; r++) if (dataSel[kolom + r] !== undefined) vals.push(dataSel[kolom + r]);
@@ -143,16 +150,37 @@
             return (typeof hasil === 'number' && isFinite(hasil)) ? hasil : null;
         } catch (e) { return null; }
     }
+    // Seperti spreadsheet asli: saat sel diedit, sel menampilkan rumus;
+    // saat tidak diedit, sel menampilkan hasil jumlahnya (bukan tanda tanya).
+    // Bilah fx selalu mencerminkan rumus.
+    function tampilHasil(v) {
+        if (v === null || v === undefined || document.activeElement === input) {
+            tampil.className = 'pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#fdf6e0] px-3 text-lg font-bold text-[#173a63]';
+            return;
+        }
+        tampil.textContent = format(v);
+        tampil.className = 'pointer-events-none absolute inset-0 flex items-center justify-end bg-[#fdf6e0] px-3 text-lg font-bold text-[#173a63]';
+    }
     function pratinjau() {
         var v = nilaiRumus(input.value);
         sementara.textContent = v === null ? '—' : format(v);
-        tampil.textContent = v === null ? '?' : format(v);
+        tampilHasil(v);
+        return v;
     }
-    input.addEventListener('input', pratinjau);
+    input.addEventListener('input', function () { fx.value = input.value; pratinjau(); });
+    fx.addEventListener('input', function () { input.value = fx.value; pratinjau(); });
+    input.addEventListener('focus', function () { tampilHasil(null); });
+    input.addEventListener('blur', pratinjau);
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    });
+    fx.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); fx.blur(); pratinjau(); }
+    });
     pratinjau();
 
     document.getElementById('btn-reset').addEventListener('click', function () {
-        input.value = ''; pratinjau(); input.focus();
+        input.value = ''; fx.value = ''; pratinjau(); input.focus();
         umpan.className = 'mt-5 hidden rounded-md border px-4 py-4 text-[15px]';
     });
 
@@ -167,6 +195,12 @@
             umpan.className = 'mt-5 rounded-md border px-4 py-4 text-[15px] font-semibold ' +
                 (j.benar ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
                          : 'border-amber-300 bg-amber-50 text-amber-950');
+            if (j.benar) {
+                // Jawaban benar: sel target menampilkan jumlahnya, rumus tetap di bilah fx.
+                if (document.activeElement) document.activeElement.blur();
+                tampilHasil(j.hasil !== undefined ? j.hasil : nilaiRumus(input.value));
+                sementara.textContent = j.hasil !== undefined ? format(j.hasil) : sementara.textContent;
+            }
             if (j.benar && j.pembahasan) {
                 var p = document.getElementById('pembahasan');
                 p.innerHTML = '<strong>Pembahasan:</strong> ';

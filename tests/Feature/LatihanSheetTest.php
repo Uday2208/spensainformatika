@@ -75,6 +75,13 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->userSiswa)->get('/app/dashboard-siswa')
             ->assertOk()->assertSee('Latihan');
 
+        // Editor realistis (Wahyu 18 Des 2026): rumus diinput di sel target,
+        // bilah fx mencerminkan rumus, sel menampilkan hasil bukan tanda tanya.
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-uang-jajan')
+            ->assertOk()->assertSee('Ketuk sel target')
+            ->assertSee('id="rumus-fx"', false)->assertSee('id="sel-target-tampil"', false)
+            ->assertSee('tulis rumus di sini')->assertDontSee('>?</td>', false);
+
         // Jawaban statis ditolak, fungsi salah ditolak, rumus benar diterima.
         $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/sum-uang-jajan/cek', [
             'rumus' => '26000',
@@ -176,6 +183,11 @@ class LatihanSheetTest extends TestCase
         // Siswa melihat di kelompok SUM dan mengerjakan; statis ditolak, SUM benar diterima.
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
             ->assertOk()->assertSee('Total Penjualan Koperasi');
+        // Editor sel target yang sama berlaku untuk soal input manual guru.
+        $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")
+            ->assertOk()->assertSee('Ketuk sel target')
+            ->assertSee('id="rumus-fx"', false)->assertSee('id="sel-target-tampil"', false)
+            ->assertDontSee('>?</td>', false);
         $this->actingAs($this->userSiswa)->postJson("/app/latihan-sheet/$kode/cek", ['rumus' => '185000'])
             ->assertOk()->assertJson(['benar' => false]);
         $this->actingAs($this->userSiswa)->postJson("/app/latihan-sheet/$kode/cek", ['rumus' => '=B2+B3+B4'])
