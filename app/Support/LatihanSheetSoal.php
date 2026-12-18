@@ -305,6 +305,14 @@ class LatihanSheetSoal
         return $t;
     }
 
+    /** Jenis kolom tabel: data (terisi guru), isian (diketik siswa, dicek kunci), hitung (rumus siswa). */
+    public static function jenisKolom(array $kolom): string
+    {
+        $jenis = $kolom['jenis'] ?? null;
+        if (in_array($jenis, ['data', 'isian', 'hitung'], true)) return $jenis;
+        return !empty($kolom['target']) ? 'hitung' : 'data';
+    }
+
     /** Geser alamat sel baris data pertama (baris 2) ke baris lain. */
     public static function geserRumus(string $rumus, int $deltaBaris): string
     {
@@ -334,14 +342,18 @@ class LatihanSheetSoal
         $peta = self::petaDataTabel($t);
         $hasil = [];
         foreach ($t['kolom'] as $ki => $kolom) {
-            if (empty($kolom['target'])) continue;
+            $jenis = self::jenisKolom($kolom);
+            if ($jenis === 'data') continue;
             foreach ($t['baris'] as $bi => $baris) {
                 $sel = self::hurufKolom($ki) . ($bi + 2);
-                $jawaban = LatihanSheetRumus::nilai(
-                    self::geserRumus((string) ($kolom['rumus'] ?? ''), $bi), $peta);
+                $jawaban = $jenis === 'isian'
+                    ? ($baris[$ki] ?? null)
+                    : LatihanSheetRumus::nilai(
+                        self::geserRumus((string) ($kolom['rumus'] ?? ''), $bi), $peta);
                 $hasil[] = [
-                    'sel' => $sel, 'kolom' => $ki, 'baris' => $bi,
-                    'judul_kolom' => $kolom['judul'], 'fungsi' => $kolom['fungsi'] ?? null,
+                    'sel' => $sel, 'kolom' => $ki, 'baris' => $bi, 'jenis' => $jenis,
+                    'judul_kolom' => $kolom['judul'],
+                    'fungsi' => $jenis === 'hitung' ? ($kolom['fungsi'] ?? null) : null,
                     'jawaban' => $jawaban,
                 ];
                 if ($jawaban !== null) $peta[$sel] = $jawaban;
@@ -356,11 +368,25 @@ class LatihanSheetSoal
         $peta = [];
         foreach ($t['baris'] as $bi => $baris) {
             foreach ($t['kolom'] as $ki => $kolom) {
-                if (!empty($kolom['target'])) continue;
+                if (self::jenisKolom($kolom) === 'hitung') continue;
                 $nilai = $baris[$ki] ?? null;
                 if ($nilai !== null && $nilai !== '') {
                     $peta[self::hurufKolom($ki) . ($bi + 2)] = $nilai;
                 }
+            }
+        }
+        return $peta;
+    }
+
+    /** Peta sel data saja untuk halaman siswa; kunci isian tidak ikut terkirim. */
+    public static function petaDataSaja(array $t): array
+    {
+        $peta = [];
+        foreach ($t['baris'] as $bi => $baris) {
+            foreach ($t['kolom'] as $ki => $kolom) {
+                if (self::jenisKolom($kolom) !== 'data') continue;
+                $nilai = $baris[$ki] ?? null;
+                if ($nilai !== null && $nilai !== '') $peta[self::hurufKolom($ki) . ($bi + 2)] = $nilai;
             }
         }
         return $peta;
