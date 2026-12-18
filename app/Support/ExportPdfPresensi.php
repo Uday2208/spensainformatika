@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Export rekap presensi PDF A4 landscape berkop sekolah.
  * Format tabel: No | NISN | Nama | BULAN (nama bulan di atas tanggal
- * presensi yang kecil) | REKAP H S I A di kanan.
+ * presensi yang kecil) | REKAP H S I D A di kanan.
  * Kolom tanggal = hari aktif (hari yang benar-benar ada presensi).
  */
 class ExportPdfPresensi extends ExportPdfSiswa
@@ -14,11 +14,11 @@ class ExportPdfPresensi extends ExportPdfSiswa
     private const TINGGI = 595.28;
     private const MARGIN = 36;
     private const KOLOM_TETAP = 244; // No 26 + NISN 68 + Nama 150
-    private const KOLOM_REKAP = 88;  // H S I A, masing-masing 22
+    private const KOLOM_REKAP = 110; // H S I D A, masing-masing 22
     private const MAKS_TANGGAL = 48; // tanggal per halaman agar tetap terbaca
 
     /**
-     * @param array $rows  [['no','nisn','nama','status'=>['Y-m-d'=>'H'|'S'|'I'|'D'|'A'], 'total'=>['H'=>n,'S'=>n,'I'=>n,'A'=>n]], ...]
+     * @param array $rows  [['no','nisn','nama','status'=>['Y-m-d'=>'H'|'S'|'I'|'D'|'A'], 'total'=>['H'=>n,'S'=>n,'I'=>n,'D'=>n,'A'=>n]], ...]
      * @param array $bulan [['label'=>'Januari 2027','tanggal'=>['2027-01-05', ...]], ...] hari aktif per bulan
      * $subjudul diterima demi kompatibilitas pemanggil, tidak ditampilkan.
      */
@@ -124,10 +124,10 @@ class ExportPdfPresensi extends ExportPdfSiswa
         $wTgl = $tanggal ? ($xRekap - $xTanggal) / count($tanggal) : 0;
         $fontTgl = $wTgl >= 16 ? 8 : ($wTgl >= 11 ? 7 : 6);
 
-        // Batas kolom: No | NISN | Nama | tanggal... | H S I A
+        // Batas kolom: No | NISN | Nama | tanggal... | H S I D A
         $x = [self::MARGIN, self::MARGIN + 26, self::MARGIN + 94, $xTanggal];
         foreach ($tanggal as $i => $_) $x[] = $xTanggal + $wTgl * ($i + 1);
-        foreach ([22, 44, 66] as $d) $x[] = $xRekap + $d;
+        foreach ([22, 44, 66, 88] as $d) $x[] = $xRekap + $d;
         $x[] = $kanan;
 
         // Header tiga baris: BULAN/REKAP, nama bulan, tanggal kecil.
@@ -154,11 +154,11 @@ class ExportPdfPresensi extends ExportPdfSiswa
             $c .= self::teks($label, $xi, $xi + $wTgl * $n, $y - $h1 - 11, $wTgl * $n >= 70 ? 8.5 : 7, true, true, true);
             $xi += $wTgl * $n;
         }
-        // Baris 3: tanggal kecil + H S I A
+        // Baris 3: tanggal kecil + H S I D A
         foreach ($tanggal as $i => $t) {
             $c .= self::teks((string) (int) substr($t, 8, 2), $x[3 + $i], $x[4 + $i], $y - $h1 - $h2 - 10, $fontTgl, true, true, true);
         }
-        foreach (['H', 'S', 'I', 'A'] as $i => $k) {
+        foreach (['H', 'S', 'I', 'D', 'A'] as $i => $k) {
             $c .= self::teks($k, $xRekap + 22 * $i, $xRekap + 22 * ($i + 1), $y - $h1 - $h2 - 10, 8.5, true, true, true);
         }
         $c .= "1 1 1 RG 0.5 w " . self::MARGIN . " " . ($y - $h1) . " m $kanan " . ($y - $h1) . " l S\n";
@@ -186,9 +186,9 @@ class ExportPdfPresensi extends ExportPdfSiswa
             }
             $vals = [(string) $r['no'], (string) $r['nisn'], (string) $r['nama']];
             foreach ($tanggal as $t) $vals[] = $r['status'][$t] ?? '-';
-            foreach (['H', 'S', 'I', 'A'] as $k) $vals[] = (string) ($r['total'][$k] ?? 0);
+            foreach (['H', 'S', 'I', 'D', 'A'] as $k) $vals[] = (string) ($r['total'][$k] ?? 0);
             foreach ($vals as $i => $val) {
-                $isRekap = $i >= count($vals) - 4;
+                $isRekap = $i >= count($vals) - 5;
                 $isTanggal = $i >= 3 && !$isRekap;
                 if ($isTanggal && $val === 'H') {
                     // Hadir = centang, digambar garis vektor (√ tidak ada di Helvetica WinAnsi).

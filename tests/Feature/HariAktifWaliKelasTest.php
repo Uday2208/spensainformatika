@@ -68,4 +68,30 @@ class HariAktifWaliKelasTest extends TestCase
             ->post('/app/admin/hari-libur', ['tanggal' => now()->format('Y-m-d')])
             ->assertNotFound();
     }
+
+    public function test_export_pdf_memuat_kolom_total_dispen(): void
+    {
+        // Siswa dispen satu hari aktif: kolom total D harus tampil agar
+        // H+S+I+D+A sama dengan total hari aktif.
+        Absensi::create([
+            'siswa_id' => $this->siswa->id, 'tanggal' => now()->startOfMonth()->format('Y-m-d'),
+            'status' => 'dispen', 'sumber' => Absensi::SUMBER_WALI,
+            'kelas_id' => $this->siswa->kelas_id, 'guru_id' => $this->guru->id,
+            'periode_id' => PeriodeAkademik::aktifId(),
+        ]);
+        $pdf = $this->actingAs($this->guru)->get('/app/wali-kelas/export')
+            ->assertOk()->getContent();
+        $this->assertStringStartsWith('%PDF', $pdf);
+        // Stream halaman terkompresi FlateDecode: bongkar dulu sebelum cek teks.
+        $isi = '';
+        if (preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $m)) {
+            foreach ($m[1] as $stream) {
+                $bongkar = @gzuncompress($stream);
+                if ($bongkar !== false) $isi .= $bongkar;
+            }
+        }
+        foreach (['(H)', '(S)', '(I)', '(D)', '(A)', '(REKAP)', '(Wali Kelas,)'] as $teks) {
+            $this->assertStringContainsString($teks, $isi);
+        }
+    }
 }

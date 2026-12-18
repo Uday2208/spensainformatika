@@ -1069,10 +1069,10 @@ class GuruController extends Controller
             foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) $status[$tgl] = $huruf[$st] ?? '-';
             $rows[] = ['no' => $i + 1, 'nisn' => (string) $siswa->nisn, 'nama' => $siswa->user->name ?? '-',
                 'status' => $status,
-                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'A' => $siswa->alpha_count]];
+                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
-        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, '', $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
+        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, 'Periode: ' . Laporan::labelPeriode($periode_id) . ' | Guru: ' . auth()->user()->name, $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
@@ -1208,7 +1208,7 @@ class GuruController extends Controller
                 'nisn' => (string) $siswa->nisn,
                 'nama' => $siswa->user->name ?? '-',
                 'status' => $status,
-                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'A' => $siswa->alpha_count],
+                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count],
             ];
         }
 
