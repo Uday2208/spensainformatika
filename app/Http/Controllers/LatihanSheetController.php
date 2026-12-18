@@ -598,14 +598,25 @@ class LatihanSheetController extends Controller
         $soal = LatihanSheetSoalGuru::where('id', $id)->where('guru_id', auth()->id())->firstOrFail();
         $kode = $soal->kode();
         $judul = $soal->judul;
-        // Progres siswa dan pengaturan aktif soal ini ikut dibersihkan.
-        LatihanSheetProgres::where('soal_kode', $kode)->delete();
-        LatihanSheetSoalKelas::where('soal_kode', $kode)->delete();
+        // Baris penyesuaian soal bawaan (butir 10): menghapusnya hanya
+        // mengembalikan soal bawaan asli untuk guru ini. Progres siswa
+        // dan pengaturan aktif soal bawaan TIDAK ikut terhapus, karena
+        // soal bawaannya tetap ada untuk guru dan kelas lain.
+        $penyesuaianBawaan = !empty($soal->bawaan_kode);
+        if (!$penyesuaianBawaan) {
+            // Progres siswa dan pengaturan aktif soal ini ikut dibersihkan.
+            LatihanSheetProgres::where('soal_kode', $kode)->delete();
+            LatihanSheetSoalKelas::where('soal_kode', $kode)->delete();
+        }
         $soal->delete();
         Audit::catat('latihan_sheet_hapus_soal', 'latihan_sheet_soal_gurus', $id,
-            'Soal guru "' . $judul . '" dihapus');
+            $penyesuaianBawaan
+                ? 'Penyesuaian soal bawaan "' . $judul . '" dihapus, progres siswa dipertahankan'
+                : 'Soal guru "' . $judul . '" dihapus');
         return redirect()->to(url('/app/latihan-sheet-guru?kelompok=' . LatihanSheetSoal::slugKelompok($soal->kelompok)))
-            ->with('success', 'Soal "' . $judul . '" dihapus, termasuk progres siswa untuk soal itu.');
+            ->with('success', $penyesuaianBawaan
+                ? 'Penyesuaian soal bawaan "' . $judul . '" dihapus. Soal bawaan asli kembali berlaku untuk Anda, progres siswa tetap aman.'
+                : 'Soal "' . $judul . '" dihapus, termasuk progres siswa untuk soal itu.');
     }
 
     // ================= SISWA =================
@@ -746,10 +757,18 @@ class LatihanSheetController extends Controller
                 $rumusSel[strtoupper(trim((string) $sel))] = trim((string) $rumus);
             }
             $progres->jawaban_terakhir = json_encode($rumusSel);
-            $peta = LatihanSheetSoal::petaSel($soal);
+            // Peta nilai siswa hanya sel data + isian (kunci isian tetap
+            // wajib benar sendiri); jawaban sel target hitung tidak masuk
+            // peta agar tidak bisa direferensikan jadi progres palsu (butir 8).
+            $peta = LatihanSheetSoal::petaDataTabel($tabel);
+            $selData = array_keys($peta);
             $hasilSel = [];
             $benarCount = 0;
             $semuaTarget = LatihanSheetSoal::selTargetSemua($soal);
+            $selTargetHitung = array_values(array_map(
+                fn ($t) => $t['sel'],
+                array_filter($semuaTarget, fn ($t) => ($t['jenis'] ?? 'hitung') === 'hitung')
+            ));
             foreach ($semuaTarget as $target) {
                 $rumus = $rumusSel[$target['sel']] ?? '';
                 $benarSel = false;
@@ -761,7 +780,9 @@ class LatihanSheetController extends Controller
                         ? abs((float) $hasil - (float) $target['jawaban']) < 0.01
                         : mb_strtolower(trim((string) $hasil)) === mb_strtolower(trim((string) $target['jawaban'])));
                 } elseif ($rumus !== '' && str_starts_with($rumus, '=')
-                    && LatihanSheetRumus::memakaiFungsi($rumus, $target['fungsi'])) {
+                    && !LatihanSheetRumus::mereferensikan($rumus, $selTargetHitung)
+                    && LatihanSheetRumus::memakaiFungsi($rumus, $target['fungsi'])
+                    && LatihanSheetRumus::fungsiMembungkusSelData($rumus, $target['fungsi'], $selData)) {
                     $hasil = LatihanSheetRumus::nilai($rumus, $peta);
                     if ($hasil !== null) {
                         $benarSel = is_numeric($target['jawaban']) && is_numeric($hasil)
@@ -801,6 +822,20 @@ class LatihanSheetController extends Controller
             return response()->json(['benar' => false, 'pesan' => $soal['fungsi']
                 ? 'Gunakan fungsi ' . $soal['fungsi'] . ' untuk soal ini.'
                 : 'Gunakan alamat sel di rumusmu, jangan mengetik hasil akhirnya.']);
+        }
+        // Butir 8+28: rumus tidak boleh mereferensikan sel target sendiri,
+        // dan fungsi wajib harus membungkus sel data, bukan angka manual.
+        $selData = [];
+        foreach ($soal['data'] as $i => $baris) $selData[] = 'B' . ($i + 2);
+        if (LatihanSheetRumus::mereferensikan($rumus, [LatihanSheetSoal::selTarget($soal)])) {
+            $progres->save();
+            return response()->json(['benar' => false,
+                'pesan' => 'Rumusmu mereferensikan sel target itu sendiri. Gunakan sel data pada tabel soal.']);
+        }
+        if (!LatihanSheetRumus::fungsiMembungkusSelData($rumus, $soal['fungsi'], $selData)) {
+            $progres->save();
+            return response()->json(['benar' => false,
+                'pesan' => 'Fungsi ' . $soal['fungsi'] . ' harus membungkus sel data pada tabel, bukan angka ketikan manual.']);
         }
         $hasil = LatihanSheetRumus::nilai($rumus, LatihanSheetSoal::petaSel($soal));
         if ($hasil === null) {

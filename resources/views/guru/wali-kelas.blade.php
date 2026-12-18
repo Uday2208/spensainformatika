@@ -165,9 +165,27 @@ function bukaDetailPresensi(id) {
     const d = detailPresensi[id]; if (!d) return;
     document.getElementById('popupNamaSiswa').textContent = d.nama;
     const bagian = [['Sakit', d.sakit], ['Izin', d.izin], ['Alpha', d.alpha]].filter(([, v]) => v.length);
-    document.getElementById('popupIsiPresensi').innerHTML = bagian.length
-        ? bagian.map(([judul, hari]) => '<div><p class="font-bold">' + judul + ' (' + hari.length + ' hari)</p><ul class="list-disc ml-5">' + hari.map(h => '<li>' + h + '</li>').join('') + '</ul></div>').join('')
-        : '<p>Siswa ini, ' + d.nama + ', selalu hadir. Tidak ada hari sakit, izin, maupun alpha.</p>';
+    // Nama dan hari ditampilkan sebagai teks (textContent), bukan HTML,
+    // agar nama siswa tidak bisa menjalankan script (XSS popup presensi).
+    const isi = document.getElementById('popupIsiPresensi');
+    isi.replaceChildren();
+    if (!bagian.length) {
+        const p = document.createElement('p');
+        p.textContent = 'Siswa ini, ' + d.nama + ', selalu hadir. Tidak ada hari sakit, izin, maupun alpha.';
+        isi.appendChild(p);
+    } else {
+        bagian.forEach(([judul, hari]) => {
+            const div = document.createElement('div');
+            const p = document.createElement('p');
+            p.className = 'font-bold';
+            p.textContent = judul + ' (' + hari.length + ' hari)';
+            const ul = document.createElement('ul');
+            ul.className = 'list-disc ml-5';
+            hari.forEach(h => { const li = document.createElement('li'); li.textContent = h; ul.appendChild(li); });
+            div.append(p, ul);
+            isi.appendChild(div);
+        });
+    }
     const p = document.getElementById('popupDetailPresensi'); p.classList.remove('hidden'); p.classList.add('flex');
 }
 function tutupDetailPresensi() { const p = document.getElementById('popupDetailPresensi'); p.classList.add('hidden'); p.classList.remove('flex'); }
