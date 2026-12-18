@@ -301,7 +301,7 @@
         <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
             <div>
                 <h3 class="font-bold text-slate-800 text-base">Koreksi Essay AI (Gemini)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Model gratis <strong>gemini-3.5-flash-lite</strong>. Ambil API key gratis di Google AI Studio (aistudio.google.com &rarr; Get API key), tempel di sini. Key disimpan terenkripsi dan tidak pernah ditampilkan lagi.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Model gratis <strong>gemini-3.5-flash-lite</strong>. Ambil API key gratis di Google AI Studio (aistudio.google.com &rarr; Get API key), tempel di sini. Key disimpan terenkripsi, tidak pernah ditampilkan lagi, dan kartu ini satu-satunya sumber API key (environment tidak dipakai). Mengganti key langsung berlaku dan tercatat di audit.</p>
             </div>
             <span class="text-xs font-semibold px-2.5 py-1 rounded-lg {{ ($ai_key_terisi ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ ($ai_key_terisi ?? false) ? 'Key terisi — aktif' : 'Key belum diisi' }}</span>
         </div>
@@ -325,7 +325,17 @@
     <div id="tahun-ajaran" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-base">Tahun Ajaran &amp; Semester</h3>
-            <a href="{{ route('admin.backup-database') }}" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#173a63] text-white text-sm font-bold rounded-xl">Unduh Backup Database</a>
+            <form action="{{ route('admin.backup-database') }}" method="POST" class="mt-3 flex flex-wrap items-end gap-2">
+                @csrf
+                <div>
+                    <label for="backup_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password Admin (konfirmasi backup)</label>
+                    <input id="backup_password" type="password" name="password" autocomplete="current-password" required placeholder="Password admin Anda" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#173a63] text-white text-sm font-bold rounded-xl">Unduh Backup Database Terenkripsi</button>
+                @error('password')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
+                @error('backup')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
+                <p class="w-full text-xs text-slate-500">File hasil unduhan terenkripsi (.json.gz.enc) dan hanya bisa dibuka dengan APP_KEY aplikasi. Simpan di luar server; cara membuka ada di docs/BACKUP-RESTORE.md.</p>
+            </form>
             <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
         </div>
         @if($pembaruan_perlu ?? !($periode_tabel_ada ?? true))

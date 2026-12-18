@@ -25,10 +25,13 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:lo
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // App Routes (Must be logged in)
-Route::prefix('app')->middleware('auth')->group(function () {
+Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(function () {
     
     // Universal App Routes
     Route::post('/avatar', [AuthController::class, 'updateAvatar']);
+    // Ganti password sendiri untuk guru & admin (siswa lewat Profil Saya).
+    Route::get('/ganti-password', [AuthController::class, 'showGantiPassword'])->name('ganti-password');
+    Route::post('/ganti-password', [AuthController::class, 'updatePassword'])->name('ganti-password.update');
 
     // ============ ADMIN ROUTES ============
     Route::middleware('role:admin')->group(function () {
@@ -64,7 +67,9 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/admin/kelola-komentar', [AdminController::class, 'kelolaKomentar'])->name('admin.komentar.index');
         Route::delete('/admin/komentar/{id}', [AdminController::class, 'destroyKomentar'])->name('admin.komentar.destroy');
         Route::post('/admin/komentar/{id}/moderasi/{status}', [AdminController::class, 'moderasiKomentar'])->name('admin.komentar.moderasi');
-        Route::get('/admin/backup-database', [AdminController::class, 'unduhBackupDatabase'])->name('admin.backup-database');
+        // Backup: POST + konfirmasi password + throttle (audit butir 4).
+        Route::post('/admin/backup-database', [AdminController::class, 'unduhBackupDatabase'])
+            ->middleware('throttle:5,10')->name('admin.backup-database');
 
         // Artikel Web
         Route::get('/admin/artikel', [AdminController::class, 'artikel'])->name('admin.artikel.index');

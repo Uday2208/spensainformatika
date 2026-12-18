@@ -37,9 +37,9 @@ class AppServiceProvider extends ServiceProvider
         if (!app()->runningInConsole()) {
             \Illuminate\Support\Facades\View::composer('*', function ($view) {
                 try {
-                    $settings = Cache::remember('app_settings', 3600, function () {
-                        return \App\Models\Setting::pluck('value', 'key')->toArray();
-                    });
+                    // Hanya setting publik (whitelist); setting rahasia
+                    // seperti API key tidak dimuat ke halaman mana pun.
+                    $settings = \App\Models\Setting::publik();
                     $view->with('app_settings', $settings);
                 } catch (\Exception $e) {
                     $view->with('app_settings', []);

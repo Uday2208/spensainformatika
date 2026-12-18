@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'role',
         'avatar',
+        'must_change_password',
     ];
 
     /**
@@ -48,6 +49,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'deleted_at' => 'datetime',
+            'must_change_password' => 'boolean',
         ];
     }
 

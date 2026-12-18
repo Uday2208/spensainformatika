@@ -45,7 +45,8 @@ return [
             'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
         ],
         'gemini' => [
-            'api_key' => env('GEMINI_API_KEY'),
+            // API key Gemini TIDAK dari environment: satu sumbernya
+            // adalah Pengaturan admin (tersimpan terenkripsi di DB).
             'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
         ],
     ],
