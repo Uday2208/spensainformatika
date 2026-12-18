@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Models\Ujian;
 use App\Models\Soal;
 use App\Models\HasilUjian;
@@ -74,19 +75,49 @@ class UjianSiswaController extends Controller
         }
 
         // Cek kelas siswa sesuai
-        $kelasIds = $ujian->kelasList->pluck('id')->toArray();
-        if (!in_array($siswa->kelas_id, $kelasIds)) {
+        $kelasIds = $ujian->kelasList->pluck('id')->map(fn ($i) => (int) $i)->toArray();
+        if (!in_array((int) $siswa->kelas_id, $kelasIds, true)) {
             return back()->withErrors(['Anda tidak terdaftar di kelas ujian ini.']);
         }
 
+        // Periode & tanggal (audit butir 26): ujian periode lain atau
+        // yang tanggalnya belum tiba tidak bisa dimasuki.
+        $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
+        if ($ujian->periode_id && $periodeAktifId && (int) $ujian->periode_id !== (int) $periodeAktifId) {
+            return back()->withErrors(['Ujian ini bukan ujian periode aktif.']);
+        }
+        $sudahMulai = HasilUjian::where('siswa_id', $siswa->id)
+            ->where('ujian_id', $ujian->id)->where('status', 'mengerjakan')->exists();
+        if (!$sudahMulai && $ujian->tanggal) {
+            $tanggalUjian = \Illuminate\Support\Carbon::parse($ujian->tanggal)->startOfDay();
+            if ($tanggalUjian->gt(now()->startOfDay())) {
+                return back()->withErrors(['Ujian belum dimulai. Ujian dilaksanakan pada ' . $tanggalUjian->translatedFormat('d F Y') . '.']);
+            }
+            if ($tanggalUjian->lt(now()->startOfDay())) {
+                return back()->withErrors(['Tanggal ujian sudah lewat. Hubungi guru bila ujian masih harus dikerjakan.']);
+            }
+        }
+
+        if (!$ujian->token) {
+            return back()->withErrors(['Token ujian belum dibuat. Minta guru mengaktifkan ujian terlebih dahulu.']);
+        }
         if ($ujian->token_expired_at && now()->gt($ujian->token_expired_at)) {
             return back()->withErrors(['Token ujian sudah kedaluwarsa. Minta token baru kepada guru.']);
         }
 
-        // Cek token
+        // Batas percobaan token (audit butir 15): maksimal 5 token salah
+        // per siswa per ujian dalam 10 menit, agar token tidak ditebak paksa.
+        $kunciToken = 'token-ujian:' . $ujian->id . ':' . $siswa->id;
+        if (RateLimiter::tooManyAttempts($kunciToken, 5)) {
+            return back()->withErrors([
+                'Terlalu banyak percobaan token salah. Tunggu ' . RateLimiter::availableIn($kunciToken) . ' detik, lalu coba lagi dengan token dari guru.',
+            ]);
+        }
         if (!hash_equals(strtoupper((string) $ujian->token), strtoupper(trim($request->token)))) {
+            RateLimiter::hit($kunciToken, 600);
             return back()->withErrors(['Token ujian salah.']);
         }
+        RateLimiter::clear($kunciToken);
 
         // Cek sudah pernah submit
         $existing = HasilUjian::where('siswa_id', $siswa->id)
@@ -147,17 +178,35 @@ class UjianSiswaController extends Controller
     /**
      * Halaman pengerjaan ujian
      */
-    public function kerjakan($id)
+    public function kerjakan(Request $request, $id)
     {
         $siswa = Auth::user()->siswa;
         if (!$siswa) {
             return redirect()->route('siswa.ujian.index');
         }
 
-        $ujian = Ujian::with(['soals' => fn($q) => $q->orderBy('urutan')])->find($id);
+        $ujian = Ujian::with(['kelasList', 'soals' => fn($q) => $q->orderBy('urutan')])->find($id);
 
         if (!$ujian || !$ujian->isAktif()) {
             return redirect()->route('siswa.ujian.index')->withErrors(['Ujian sudah tidak aktif.']);
+        }
+
+        // Pemeriksaan halaman disamakan dengan server (audit butir 26):
+        // kelas target, periode aktif, dan tanggal pelaksanaan.
+        $kelasIds = $ujian->kelasList->pluck('id')->map(fn ($i) => (int) $i)->all();
+        if (!in_array((int) $siswa->kelas_id, $kelasIds, true)) {
+            return redirect()->route('siswa.ujian.index')
+                ->withErrors(['Anda tidak terdaftar di kelas ujian ini.']);
+        }
+        $periodeAktifId = \App\Models\PeriodeAkademik::aktifId();
+        if ($ujian->periode_id && $periodeAktifId && (int) $ujian->periode_id !== (int) $periodeAktifId) {
+            return redirect()->route('siswa.ujian.index')
+                ->withErrors(['Ujian ini bukan ujian periode aktif.']);
+        }
+        if ($ujian->tanggal
+            && \Illuminate\Support\Carbon::parse($ujian->tanggal)->startOfDay()->gt(now()->startOfDay())) {
+            return redirect()->route('siswa.ujian.index')
+                ->withErrors(['Ujian belum dimulai.']);
         }
 
         $hasil = HasilUjian::where('siswa_id', $siswa->id)
@@ -170,6 +219,14 @@ class UjianSiswaController extends Controller
 
         if (in_array($hasil->status, ['selesai', 'dinilai'])) {
             return redirect()->route('siswa.ujian.hasil', $id);
+        }
+
+        // Deadline durasi server: halaman tidak dibuka lagi setelah waktu
+        // habis. Jawaban yang sudah tersimpan langsung dikumpulkan dan
+        // dinilai (payload baru tidak diterima), siswa tidak menggantung.
+        if ($this->lewatBatasWaktu($hasil, $ujian)) {
+            $request->merge(['jawaban' => [], 'reason' => 'Waktu habis, halaman dibuka kembali']);
+            return $this->submit($request, $id);
         }
 
         // Ambil jawaban yang sudah disimpan
@@ -287,6 +344,10 @@ class UjianSiswaController extends Controller
 
         DB::beginTransaction();
         try {
+            // Kunci baris ujian lebih dulu, lalu hasil — urutan yang sama
+            // dengan Akhiri guru (audit butir 11) agar submit bersamaan
+            // tidak saling menimpa dan tidak deadlock.
+            Ujian::whereKey($id)->lockForUpdate()->first();
             $hasil = HasilUjian::where('siswa_id', $siswa->id)
                 ->where('ujian_id', $id)
                 ->lockForUpdate()

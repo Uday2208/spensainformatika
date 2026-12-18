@@ -23,6 +23,22 @@
 </div>
 @endif
 
+@if(session('peringatan_hapus_bab'))
+@php $pb = session('peringatan_hapus_bab'); @endphp
+<div class="mb-4 bg-amber-50 text-amber-900 p-4 rounded text-sm border border-amber-300 shadow-sm">
+    <p class="font-black mb-1">Peringatan hapus nilai per bab — belum ada yang dihapus.</p>
+    <p class="text-xs leading-relaxed">{{ $pb['jumlah'] }} data nilai bab &ldquo;{{ $pb['bab'] }}&rdquo; ({{ $pb['periode_label'] }}, kelas ampuan Anda) akan dihapus permanen.</p>
+    <form action="{{ route('guru.nilai.destroy-by-bab') }}" method="POST" class="mt-3">
+        @csrf
+        @method('DELETE')
+        <input type="hidden" name="bab" value="{{ $pb['bab'] }}">
+        @if($pb['periode_id'])<input type="hidden" name="periode_id" value="{{ $pb['periode_id'] }}">@endif
+        <input type="hidden" name="konfirmasi_hapus_bab" value="1">
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm min-h-[44px]">Ya, Hapus {{ $pb['jumlah'] }} Data Nilai Tersebut</button>
+    </form>
+</div>
+@endif
+
 <div x-data="{ 
     tab: 'input', 
     pHarian: 20, 

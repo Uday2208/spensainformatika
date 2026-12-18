@@ -224,7 +224,7 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
 
         // ============ UJIAN HARIAN (SISWA) ============
         Route::get('/ujian-siswa', [UjianSiswaController::class, 'index'])->name('siswa.ujian.index');
-        Route::post('/ujian-siswa/{id}/masuk', [UjianSiswaController::class, 'masuk'])->name('siswa.ujian.masuk');
+        Route::post('/ujian-siswa/{id}/masuk', [UjianSiswaController::class, 'masuk'])->middleware('throttle:20,1')->name('siswa.ujian.masuk'); // audit butir 15: batas percobaan token
         Route::get('/ujian-siswa/{id}/kerjakan', [UjianSiswaController::class, 'kerjakan'])->name('siswa.ujian.kerjakan');
         Route::post('/ujian-siswa/{id}/simpan-jawaban', [UjianSiswaController::class, 'simpanJawaban'])->name('siswa.ujian.simpan');
         Route::post('/ujian-siswa/{id}/submit', [UjianSiswaController::class, 'submit'])->name('siswa.ujian.submit');

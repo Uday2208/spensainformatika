@@ -30,6 +30,24 @@
 </div>
 @endif
 
+@if(session('peringatan_finalisasi'))
+@php $pf = session('peringatan_finalisasi'); @endphp
+<div class="mb-4 bg-amber-50 text-amber-900 p-4 rounded-2xl text-sm border border-amber-300 shadow-xs">
+    <p class="font-black mb-1">Peringatan sebelum finalisasi — belum ada nilai yang diubah.</p>
+    @if(($pf['jumlah_timpa'] ?? 0) > 0)
+    <p class="text-xs leading-relaxed">{{ $pf['jumlah_timpa'] }} nilai lama (manual/ujian lain) akan ditimpa nilai ujian ini: {{ implode(', ', $pf['nama_timpa'] ?? []) }}{{ ($pf['jumlah_timpa'] ?? 0) > count($pf['nama_timpa'] ?? []) ? ', dan lainnya' : '' }}.</p>
+    @endif
+    @if(($pf['jumlah_belum'] ?? 0) > 0)
+    <p class="text-xs leading-relaxed mt-1">{{ $pf['jumlah_belum'] }} siswa kelas target belum mengerjakan dan tidak akan mendapat nilai: {{ implode(', ', $pf['nama_belum'] ?? []) }}{{ ($pf['jumlah_belum'] ?? 0) > count($pf['nama_belum'] ?? []) ? ', dan lainnya' : '' }}.</p>
+    @endif
+    <form action="{{ route('guru.ujian.finalisasi', $ujian->id) }}" method="POST" class="mt-3">
+        @csrf
+        <input type="hidden" name="konfirmasi_finalisasi" value="1">
+        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs border border-amber-700 min-h-[44px]">Ya, Finalisasi dan Timpa Nilai Tersebut</button>
+    </form>
+</div>
+@endif
+
 <!-- Exam Summary Card -->
 <div class="mb-4 bg-white p-4 sm:p-5 rounded-2xl no-print border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
     <div>

@@ -77,9 +77,62 @@ class Ujian extends Model
         return !empty($this->archived_at);
     }
 
+    /** Token acak 6 karakter dari alfabet tanpa huruf/angka mirip (O/0, I/1). */
+    public static function tokenAcak(): string
+    {
+        return collect(range(1, 6))
+            ->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])
+            ->implode('');
+    }
+
+    /**
+     * Kedaluwarsa token baru (audit butir 15): akhir hari tanggal ujian,
+     * minimal 12 jam dari sekarang agar ujian yang diaktifkan terlambat
+     * atau tanpa tanggal tetap bisa dimasuki hari itu juga.
+     */
+    public function tokenKedaluwarsaBaru(): \Illuminate\Support\Carbon
+    {
+        $minimal = now()->addHours(12);
+        if (!$this->tanggal) {
+            return $minimal;
+        }
+        $akhirTanggal = \Illuminate\Support\Carbon::parse($this->tanggal)->endOfDay();
+        return $akhirTanggal->gt($minimal) ? $akhirTanggal : $minimal;
+    }
+
+    /**
+     * Token buatan guru wajib cukup kuat: 6 karakter huruf+angka,
+     * campuran huruf dan angka, bukan pengulangan/urutan/tebakan umum.
+     */
+    public static function tokenCustomKuat(string $token): bool
+    {
+        $token = strtoupper(trim($token));
+        if (!preg_match('/^[A-Z0-9]{6}$/', $token)) {
+            return false;
+        }
+        if (!preg_match('/[A-Z]/', $token) || !preg_match('/[0-9]/', $token)) {
+            return false;
+        }
+        if (count(array_unique(str_split($token))) < 4) {
+            return false;
+        }
+        $lemah = ['123456', '654321', 'ABC123', '123ABC', 'QWERTY', 'UJIAN1', 'SEKOLA', 'AAAAAA', '111111'];
+        if (in_array($token, $lemah, true)) {
+            return false;
+        }
+        // Urutan naik/turun penuh (mis. BCDEFG, 234567) mudah ditebak.
+        $naik = $turun = true;
+        for ($i = 1; $i < 6; $i++) {
+            if (ord($token[$i]) !== ord($token[$i - 1]) + 1) $naik = false;
+            if (ord($token[$i]) !== ord($token[$i - 1]) - 1) $turun = false;
+        }
+        return !$naik && !$turun;
+    }
+
     public function generateToken()
     {
-        $this->token = collect(range(1, 6))->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])->implode('');
+        $this->token = static::tokenAcak();
+        $this->token_expired_at = $this->tokenKedaluwarsaBaru();
         $this->save();
         return $this->token;
     }
