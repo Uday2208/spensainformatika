@@ -934,6 +934,7 @@ class GuruController extends Controller
                 'nama' => $siswa->user->name ?? '-',
                 'sakit' => $fmt($perStatus['sakit']),
                 'izin' => $fmt($perStatus['izin']),
+                'dispen' => $fmt($perStatus['dispen']),
                 'alpha' => $fmt($perStatus['alpha']),
                 'per_tanggal' => $perTanggal,
             ];
@@ -1078,6 +1079,103 @@ class GuruController extends Controller
             'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
 
+
+
+    /**
+     * Laporan Presensi khusus wali kelas (keputusan Wahyu 18 Des 2026):
+     * rekap presensi sumber wali per siswa H/S/I/D/A untuk kelas wali
+     * aktif saja. Hari tanpa input wali = libur, tidak tampil dan tidak
+     * dihitung hari aktif belajar, tanpa peringatan belum-input.
+     */
+    public function laporanPresensiWali(Request $request)
+    {
+        $wali = $this->waliAktifSaya();
+        $periode_id = $this->periodeFilter($request);
+        $periodeLabel = Laporan::labelPeriode($periode_id);
+        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $nama_siswa = $request->nama_siswa;
+        $siswas = $this->siswaKelasWali($wali, $periode_id);
+        if ($nama_siswa) {
+            $siswas = $siswas->filter(fn ($s) => stripos($s->user->name ?? '', $nama_siswa) !== false)->values();
+        }
+        $detailPresensi = $this->hitungPresensi($siswas, $periode_id);
+        $totalHariAktif = collect($detailPresensi)
+            ->flatMap(fn ($d) => array_keys($d['per_tanggal']))->unique()->count();
+        $stats = [
+            'total_siswa' => $siswas->count(),
+            'total_hari_aktif' => $totalHariAktif,
+            'total_hadir' => $siswas->sum('hadir_count'),
+            'total_sakit' => $siswas->sum('sakit_count'),
+            'total_izin' => $siswas->sum('izin_count'),
+            'total_dispen' => $siswas->sum('dispen_count'),
+            'total_alpha' => $siswas->sum('alpha_count'),
+        ];
+        return view('guru.laporan-presensi-wali', compact('wali', 'siswas', 'detailPresensi', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'nama_siswa'));
+    }
+
+    /** Export PDF Laporan Presensi wali, format sama export presensi. */
+    public function exportLaporanPresensiWali(Request $request)
+    {
+        Audit::catat('export_laporan_presensi_wali', null, null, 'Export oleh wali kelas');
+        $wali = $this->waliAktifSaya();
+        $periode_id = $this->periodeFilter($request);
+        $siswas = $this->siswaKelasWali($wali, $periode_id);
+        $detail = $this->hitungPresensi($siswas, $periode_id);
+        // Hari aktif belajar = tanggal unik yang ada input presensi wali.
+        $hariAktif = [];
+        foreach ($detail as $d) foreach (array_keys($d['per_tanggal']) as $tgl) {
+            $hariAktif[$tgl] = true;
+        }
+        $bulan = [];
+        foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
+            $k = substr($tgl, 0, 7);
+            $bulan[$k]['label'] = \Carbon\Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
+            $bulan[$k]['tanggal'][] = $tgl;
+        }
+        $huruf = ['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'];
+        $rows = [];
+        foreach ($siswas as $i => $siswa) {
+            $status = [];
+            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) $status[$tgl] = $huruf[$st] ?? '-';
+            $rows[] = ['no' => $i + 1, 'nisn' => (string) $siswa->nisn, 'nama' => $siswa->user->name ?? '-',
+                'status' => $status,
+                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
+        }
+        $namaKelas = $wali->kelas->nama_kelas ?? '-';
+        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, 'Periode: ' . Laporan::labelPeriode($periode_id) . ' | Guru: ' . auth()->user()->name, $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
+        return response($pdf, 200, ['Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+    }
+
+    /** Export CSV rekap Laporan Presensi wali per siswa. */
+    public function exportCsvLaporanPresensiWali(Request $request)
+    {
+        Audit::catat('export_csv_laporan_presensi_wali', null, null, 'Export oleh wali kelas');
+        $wali = $this->waliAktifSaya();
+        $periode_id = $this->periodeFilter($request);
+        $periodeLabel = Laporan::labelPeriode($periode_id);
+        $siswas = $this->siswaKelasWali($wali, $periode_id);
+        $detail = $this->hitungPresensi($siswas, $periode_id);
+        $totalHariAktif = collect($detail)
+            ->flatMap(fn ($d) => array_keys($d['per_tanggal']))->unique()->count();
+        $namaKelas = $wali->kelas->nama_kelas ?? '-';
+        $filename = 'laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.csv';
+        $columns = ['No', 'NISN', 'Nama Siswa', 'Kelas', 'Periode', 'Hadir (H)', 'Sakit (S)', 'Izin (I)', 'Dispen (D)', 'Alpha (A)', 'Total Hari Aktif'];
+        $callback = function () use ($siswas, $columns, $periodeLabel, $namaKelas, $totalHariAktif) {
+            $file = fopen('php://output', 'w');
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($file, $columns, ';');
+            foreach ($siswas as $i => $siswa) {
+                fputcsv($file, [
+                    $i + 1, $siswa->nisn, $siswa->user->name ?? '-', $namaKelas, $periodeLabel,
+                    $siswa->hadir_count, $siswa->sakit_count, $siswa->izin_count,
+                    $siswa->dispen_count, $siswa->alpha_count, $totalHariAktif,
+                ], ';');
+            }
+            fclose($file);
+        };
+        return response()->stream($callback, 200, Laporan::csvHeaders($filename));
+    }
 
     /**
      * Menu Anak Bermasalah: catatan MANUAL khusus wali kelas (keputusan

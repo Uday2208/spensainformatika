@@ -94,4 +94,58 @@ class HariAktifWaliKelasTest extends TestCase
             $this->assertStringContainsString($teks, $isi);
         }
     }
+
+    public function test_laporan_presensi_khusus_wali_kelas(): void
+    {
+        // Satu hari aktif sumber wali (dispen) + satu baris mapel yang
+        // tidak boleh ikut terhitung di laporan wali.
+        $tgl = now()->startOfMonth()->format('Y-m-d');
+        Absensi::create([
+            'siswa_id' => $this->siswa->id, 'tanggal' => $tgl,
+            'status' => 'dispen', 'sumber' => Absensi::SUMBER_WALI,
+            'kelas_id' => $this->siswa->kelas_id, 'guru_id' => $this->guru->id,
+            'periode_id' => PeriodeAkademik::aktifId(),
+        ]);
+        Absensi::create([
+            'siswa_id' => $this->siswa->id, 'tanggal' => $tgl,
+            'status' => 'alpha', 'sumber' => Absensi::SUMBER_MAPEL,
+            'kelas_id' => $this->siswa->kelas_id, 'guru_id' => $this->guru->id,
+            'periode_id' => PeriodeAkademik::aktifId(),
+        ]);
+
+        $respons = $this->actingAs($this->guru)->get('/app/wali-kelas/laporan')
+            ->assertOk()->assertSee('Laporan Presensi');
+        $stats = $respons->viewData('stats');
+        $this->assertSame(1, $stats['total_hari_aktif']);
+        $this->assertSame(1, $stats['total_dispen']);
+        $this->assertSame(0, $stats['total_alpha']);
+
+        // Export PDF format presensi: kolom total H S I D A + Wali Kelas.
+        $pdf = $this->actingAs($this->guru)->get('/app/wali-kelas/laporan/export')
+            ->assertOk()->getContent();
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $isi = '';
+        if (preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $m)) {
+            foreach ($m[1] as $stream) {
+                $bongkar = @gzuncompress($stream);
+                if ($bongkar !== false) $isi .= $bongkar;
+            }
+        }
+        foreach (['(H)', '(S)', '(I)', '(D)', '(A)', '(Wali Kelas,)'] as $teks) {
+            $this->assertStringContainsString($teks, $isi);
+        }
+
+        // Export CSV rekap per siswa.
+        $csv = $this->actingAs($this->guru)->get('/app/wali-kelas/laporan/export-csv')
+            ->assertOk()->streamedContent();
+        $this->assertStringContainsString('Dispen (D)', $csv);
+        $this->assertStringContainsString('Total Hari Aktif', $csv);
+
+        // Guru mapel bukan wali: menu tidak tampil, akses langsung 403.
+        $bukanWali = User::create(['name' => 'Guru Mapel Uji', 'username' => 'guru-mapel-uji',
+            'password' => bcrypt('rahasia-uji'), 'role' => 'guru']);
+        $this->actingAs($bukanWali)->get('/app/wali-kelas/laporan')->assertForbidden();
+        $this->actingAs($bukanWali)->get('/app/wali-kelas/laporan/export')->assertForbidden();
+        $this->actingAs($bukanWali)->get('/app/wali-kelas/laporan/export-csv')->assertForbidden();
+    }
 }
