@@ -109,6 +109,9 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
         Route::post('/wali-kelas/presensi', [GuruController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
         Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');
+        Route::get('/wali-kelas/laporan', [GuruController::class, 'laporanPresensiWali'])->name('guru.wali-kelas.laporan');
+        Route::get('/wali-kelas/laporan/export', [GuruController::class, 'exportLaporanPresensiWali'])->name('guru.wali-kelas.laporan.export');
+        Route::get('/wali-kelas/laporan/export-csv', [GuruController::class, 'exportCsvLaporanPresensiWali'])->name('guru.wali-kelas.laporan.export-csv');
         Route::get('/anak-bermasalah', [GuruController::class, 'anakBermasalah'])->name('guru.anak-bermasalah');
         Route::post('/anak-bermasalah', [GuruController::class, 'storeAnakBermasalah'])->name('guru.anak-bermasalah.store');
         Route::put('/anak-bermasalah/{id}', [GuruController::class, 'updateAnakBermasalah'])->name('guru.anak-bermasalah.update');
