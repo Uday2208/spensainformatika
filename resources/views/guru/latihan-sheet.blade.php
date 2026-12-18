@@ -31,7 +31,7 @@
     @else
     <div class="px-5 sm:px-7 py-5">
 
-        {{-- Kelompok latihan: radio button, soal kelompok terpilih langsung tampil --}}
+        {{-- Kelompok latihan: satu dropdown pilihan (select), soal kelompok terpilih langsung tampil di bawah (Wahyu 18 Des 2026) --}}
         @php
             $judulTerpilih = \App\Support\LatihanSheetSoal::kelompok()[$kelompokTerpilih];
             $bawaanPaket = collect($soalsBawaan)->where('kelompok', $judulTerpilih)->values();
@@ -40,16 +40,16 @@
         <section aria-labelledby="daftar-kelompok-guru">
             <h2 id="daftar-kelompok-guru" class="sp-serif text-lg font-semibold text-[#173a63]">Filter Kelompok Soal</h2>
             <p class="text-sm text-[#5d6b7a] mt-1">Pilih kelompok sesuai pertemuan, semua soal kelompok itu langsung tampil di bawah. Kelas dipilih lewat popup saat paket diaktifkan; menu siswa aktif otomatis.</p>
-            <form method="GET" action="{{ url('/app/latihan-sheet-guru') }}" class="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Pilih kelompok latihan">
-                @foreach(\App\Support\LatihanSheetSoal::kelompok() as $slug => $judulKelompok)
-                @php $aktifDi = $kelasGuru->filter(fn ($k) => in_array($slug, $paketAktif[$k->id] ?? [], true)); @endphp
-                <label class="cursor-pointer">
-                    <input type="radio" name="kelompok" value="{{ $slug }}" class="peer sr-only" @checked($slug === $kelompokTerpilih) onchange="this.form.submit()">
-                    <span class="inline-flex min-h-[48px] items-center rounded-sm border-2 px-4 font-bold peer-checked:border-[#173a63] peer-checked:bg-[#173a63] peer-checked:text-white border-[#d8d2c4] bg-white text-[#5d6b7a]">
-                        {{ $judulKelompok }}@if($aktifDi->isNotEmpty())<span class="ml-2 inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" title="Aktif di {{ $aktifDi->pluck('nama_kelas')->implode(', ') }}"></span>@endif
-                    </span>
-                </label>
-                @endforeach
+            <form method="GET" action="{{ url('/app/latihan-sheet-guru') }}" class="mt-3">
+                <label for="filter-kelompok-soal" class="text-xs font-bold uppercase tracking-wide text-[#8a5708]">Kelompok Soal</label>
+                <select id="filter-kelompok-soal" name="kelompok" aria-label="Pilih kelompok latihan"
+                    class="mt-1 w-full min-h-[52px] rounded-sm border-2 border-[#173a63] bg-white px-3 text-base font-bold text-[#173a63]"
+                    onchange="this.form.submit()">
+                    @foreach(\App\Support\LatihanSheetSoal::kelompok() as $slug => $judulKelompok)
+                    @php $aktifDi = $kelasGuru->filter(fn ($k) => in_array($slug, $paketAktif[$k->id] ?? [], true)); @endphp
+                    <option value="{{ $slug }}" @selected($slug === $kelompokTerpilih)>{{ $judulKelompok }}@if($aktifDi->isNotEmpty()) — aktif di {{ $aktifDi->pluck('nama_kelas')->implode(', ') }}@endif</option>
+                    @endforeach
+                </select>
             </form>
 
             {{-- Kelas tidak ditampilkan di halaman: hanya popup centang saat paket diaktifkan (Wahyu 18 Des 2026), anti-slop identitas sekolah --}}
