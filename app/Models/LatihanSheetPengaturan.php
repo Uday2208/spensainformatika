@@ -24,23 +24,37 @@ class LatihanSheetPengaturan extends Model
         }
     }
 
-    /** Menu Latihan aktif untuk kelas ini? Bawaan nonaktif sampai guru mengaktifkan. */
-    public static function menuAktif(?int $kelasId): bool
+    /**
+     * Slug paket yang dipilih/diaktifkan guru untuk kelas ini.
+     * Revisi Wahyu 18 Des 2026: tidak ada sakelar menu terpisah;
+     * menu siswa aktif otomatis bila ada paket yang dipilih.
+     * Kelas lama yang menunya sudah aktif sebelum revisi dan belum
+     * punya baris paket dianggap semua paketnya aktif, agar siswa
+     * yang sedang belajar tidak tiba-tiba kehilangan menu.
+     */
+    public static function kelompokAktif(?int $kelasId): array
     {
         if (!$kelasId || !self::tabelAda()) {
-            return false;
-        }
-        return (bool) self::where('kelas_id', $kelasId)->value('aktif');
-    }
-
-    /** Slug kelompok yang dinonaktifkan guru untuk kelas ini. */
-    public static function kelompokNonaktif(int $kelasId): array
-    {
-        if (!self::tabelAda()) {
             return [];
         }
-        return LatihanSheetKelompokKelas::where('kelas_id', $kelasId)
-            ->where('aktif', false)->pluck('kelompok')->all();
+        $baris = LatihanSheetKelompokKelas::where('kelas_id', $kelasId)->get();
+        if ($baris->isEmpty()) {
+            return self::where('kelas_id', $kelasId)->value('aktif')
+                ? array_keys(LatihanSheetSoal::kelompok()) : [];
+        }
+        return $baris->where('aktif', true)->pluck('kelompok')->all();
+    }
+
+    /** Menu Latihan tampil di HP siswa bila ada paket aktif untuk kelasnya. */
+    public static function menuAktif(?int $kelasId): bool
+    {
+        return count(self::kelompokAktif($kelasId)) > 0;
+    }
+
+    /** Slug kelompok yang tidak dipilih guru untuk kelas ini. */
+    public static function kelompokNonaktif(int $kelasId): array
+    {
+        return array_values(array_diff(array_keys(LatihanSheetSoal::kelompok()), self::kelompokAktif($kelasId)));
     }
 
     /** Kode soal yang aktif untuk kelas (bawaan semua aktif). */

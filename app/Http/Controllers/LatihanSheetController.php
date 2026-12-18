@@ -47,54 +47,38 @@ class LatihanSheetController extends Controller
             return view('guru.latihan-sheet', ['perluPembaruan' => true]);
         }
         $kelasGuru = $this->kelasGuru();
-        $kelasId = $request->filled('kelas_id') ? (int) $request->input('kelas_id') : ($kelasGuru->first()->id ?? null);
-        if ($kelasId) {
-            $this->assertKelasAmpuan($kelasId);
+        // Paket aktif per kelas: menu siswa aktif otomatis dari pilihan paket,
+        // tanpa filter kelas dan tanpa sakelar menu terpisah (Wahyu 18 Des 2026).
+        $paketAktif = [];
+        foreach ($kelasGuru as $k) {
+            $paketAktif[$k->id] = LatihanSheetPengaturan::kelompokAktif($k->id);
         }
-        $kelas = $kelasId ? Kelas::find($kelasId) : null;
-        $menuAktif = $kelasId ? LatihanSheetPengaturan::menuAktif($kelasId) : false;
-        $soalAktif = $kelasId ? LatihanSheetPengaturan::soalAktifKode($kelasId) : [];
-        $soals = LatihanSheetSoal::semua($kelasId);
-        $soalGurus = $kelasId ? LatihanSheetSoalGuru::where('guru_id', auth()->id())->where('kelas_id', $kelasId)->orderByDesc('id')->get() : collect();
+        $soalGurus = LatihanSheetSoalGuru::where('guru_id', auth()->id())
+            ->whereIn('kelas_id', $kelasGuru->pluck('id'))
+            ->with('kelas')->orderByDesc('id')->get();
+        $soalEdit = $request->filled('edit')
+            ? $soalGurus->firstWhere('id', (int) $request->input('edit')) : null;
 
-        $siswas = collect();
+        $siswasPerKelas = [];
         $progres = [];
-        if ($kelasId) {
-            $siswas = Siswa::with('user')->where('kelas_id', $kelasId)->get()
-                ->sortBy(fn ($s) => mb_strtolower($s->user->name ?? ''))->values();
-            foreach (LatihanSheetProgres::whereIn('siswa_id', $siswas->pluck('id'))->get() as $p) {
-                $progres[$p->siswa_id][$p->soal_kode] = $p;
-            }
+        $siswaAmpuan = Siswa::with('user')->whereIn('kelas_id', $kelasGuru->pluck('id'))->get()
+            ->sortBy(fn ($x) => mb_strtolower($x->user->name ?? ''));
+        foreach ($siswaAmpuan as $sw) {
+            $siswasPerKelas[$sw->kelas_id][] = $sw;
+        }
+        foreach (LatihanSheetProgres::whereIn('siswa_id', $siswaAmpuan->pluck('id'))->get() as $pr) {
+            $progres[$pr->siswa_id][$pr->soal_kode] = $pr;
         }
 
         return view('guru.latihan-sheet', [
             'perluPembaruan' => false,
-            'kelasGuru' => $kelasGuru, 'kelas' => $kelas, 'kelasId' => $kelasId,
-            'menuAktif' => $menuAktif, 'soalAktif' => $soalAktif, 'soals' => $soals,
+            'kelasGuru' => $kelasGuru,
+            'paketAktif' => $paketAktif,
+            'soalsBawaan' => LatihanSheetSoal::bawaan(),
             'soalGurus' => $soalGurus,
-            'kelompokNonaktif' => $kelasId ? LatihanSheetPengaturan::kelompokNonaktif($kelasId) : [],
-            'siswas' => $siswas, 'progres' => $progres,
+            'soalEdit' => $soalEdit,
+            'siswasPerKelas' => $siswasPerKelas, 'progres' => $progres,
         ]);
-    }
-
-    public function guruToggleMenu(Request $request)
-    {
-        if (!LatihanSheetPengaturan::tabelAda()) {
-            return $this->perluPembaruan();
-        }
-        $request->validate(['kelas_id' => 'required|integer', 'aktif' => 'required|boolean']);
-        $kelasId = (int) $request->input('kelas_id');
-        $this->assertKelasAmpuan($kelasId);
-        $aktif = $request->boolean('aktif');
-        LatihanSheetPengaturan::updateOrCreate(
-            ['kelas_id' => $kelasId],
-            ['guru_id' => auth()->id(), 'aktif' => $aktif]
-        );
-        Audit::catat('latihan_sheet_menu', 'latihan_sheet_pengaturans', $kelasId,
-            'Menu Latihan Sheet kelas ' . $kelasId . ' ' . ($aktif ? 'diaktifkan' : 'dinonaktifkan'));
-        return back()->with('success', $aktif
-            ? 'Menu Latihan Sheet aktif untuk kelas ini. Siswa melihat menu Latihan di HP.'
-            : 'Menu Latihan Sheet nonaktif untuk kelas ini. Menu Latihan hilang dari HP siswa.');
     }
 
     public function guruToggleSoal(Request $request)
@@ -134,11 +118,29 @@ class LatihanSheetController extends Controller
         if (!array_key_exists($request->input('kelompok'), LatihanSheetSoal::kelompok())) {
             abort(404, 'Kelompok tidak ditemukan.');
         }
+        // Kelas lama bermenu aktif tanpa baris paket: materialisasi dulu
+        // agar paket lain tidak ikut mati saat satu paket diubah.
+        $adaBaris = LatihanSheetKelompokKelas::where('kelas_id', $kelasId)->exists();
+        if (!$adaBaris && LatihanSheetPengaturan::where('kelas_id', $kelasId)->value('aktif')) {
+            foreach (array_keys(LatihanSheetSoal::kelompok()) as $slugPaket) {
+                LatihanSheetKelompokKelas::create(['kelas_id' => $kelasId, 'kelompok' => $slugPaket, 'aktif' => true]);
+            }
+        }
         LatihanSheetKelompokKelas::updateOrCreate(
             ['kelas_id' => $kelasId, 'kelompok' => $request->input('kelompok')],
             ['aktif' => $request->boolean('aktif')]
         );
-        return back()->with('success', 'Pengaturan kelompok diperbarui.');
+        $menuAktif = LatihanSheetPengaturan::menuAktif($kelasId);
+        LatihanSheetPengaturan::updateOrCreate(
+            ['kelas_id' => $kelasId],
+            ['guru_id' => auth()->id(), 'aktif' => $menuAktif]
+        );
+        Audit::catat('latihan_sheet_paket', 'latihan_sheet_kelompok_kelas', $kelasId,
+            'Paket ' . $request->input('kelompok') . ' kelas ' . $kelasId . ' ' . ($request->boolean('aktif') ? 'diaktifkan' : 'dinonaktifkan'));
+        $namaKelas = Kelas::where('id', $kelasId)->value('nama_kelas');
+        return back()->with('success', $request->boolean('aktif')
+            ? 'Paket aktif untuk ' . $namaKelas . '. Menu Latihan tampil otomatis di HP siswa kelas itu.'
+            : 'Paket nonaktif untuk ' . $namaKelas . '.' . ($menuAktif ? '' : ' Menu Latihan hilang dari HP siswa karena tidak ada paket aktif.'));
     }
 
 
@@ -262,9 +264,9 @@ class LatihanSheetController extends Controller
         ])->save();
         Audit::catat('latihan_sheet_soal_guru', 'latihan_sheet_soal_gurus', $soal->id,
             'Soal guru "' . $soal->judul . '" ' . ($soal->terbit ? 'diterbitkan' : 'disimpan draft'));
-        return redirect()->to(url('/app/latihan-sheet-guru?kelas_id=' . $v['kelas_id']))
+        return redirect()->to(url('/app/latihan-sheet-guru'))
             ->with('success', $soal->terbit
-                ? 'Soal "' . $soal->judul . '" terbit untuk kelas ini. Aktifkan menu/kelompoknya agar tampil di HP siswa.'
+                ? 'Soal "' . $soal->judul . '" terbit. Aktifkan paketnya untuk kelas itu agar tampil di HP siswa.'
                 : 'Soal "' . $soal->judul . '" tersimpan sebagai draft, belum tampil untuk siswa.');
     }
 
@@ -282,7 +284,7 @@ class LatihanSheetController extends Controller
         $soal->delete();
         Audit::catat('latihan_sheet_hapus_soal', 'latihan_sheet_soal_gurus', $id,
             'Soal guru "' . $judul . '" kelas ' . $kelasId . ' dihapus');
-        return redirect()->to(url('/app/latihan-sheet-guru?kelas_id=' . $kelasId))
+        return redirect()->to(url('/app/latihan-sheet-guru'))
             ->with('success', 'Soal "' . $judul . '" dihapus, termasuk progres siswa untuk soal itu.');
     }
 
