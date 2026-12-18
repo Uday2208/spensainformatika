@@ -177,7 +177,8 @@ class LatihanSheetTest extends TestCase
             // Revisi Wahyu: tanpa filter kelas + sakelar menu, paket bisa diklik,
             // formulir soal dilipat dalam details.
             ->assertDontSee('Menu Latihan untuk')->assertDontSee('Nonaktifkan Menu')
-            ->assertDontSee('Aktifkan Menu')->assertSee('type="radio" name="kelompok"', false)
+            ->assertDontSee('Aktifkan Menu')->assertSee('id="filter-kelompok-soal" name="kelompok"', false)
+            ->assertDontSee('type="radio" name="kelompok"', false)
             ->assertSee('Rumus Pertamaku')->assertDontSee('edit_bawaan=sum-uang-jajan', false)
             ->assertSee('id="buat-soal"', false)->assertSee('Ketuk untuk input soal baru')
             // Tanpa Kelas Tujuan di formulir soal (Wahyu 18 Des 2026);
@@ -278,12 +279,14 @@ class LatihanSheetTest extends TestCase
         $this->assertDatabaseMissing('latihan_sheet_soal_kelas', ['soal_kode' => $kode]);
     }
 
-    public function test_radio_kelompok_dan_edit_hapus_soal_bawaan_hanya_untuk_guru_itu(): void
+    public function test_dropdown_filter_kelompok_dan_edit_hapus_soal_bawaan_hanya_untuk_guru_itu(): void
     {
         $this->aktifkanMenu();
-        // Radio kelompok: soal kelompok terpilih tampil, kelompok lain tidak.
+        // Dropdown filter kelompok: soal kelompok terpilih tampil, kelompok lain tidak.
         $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
-            ->assertOk()->assertSee('type="radio" name="kelompok" value="latihan-sum"', false)
+            ->assertOk()->assertSee('id="filter-kelompok-soal" name="kelompok"', false)
+            ->assertSee('<option value="latihan-sum" selected', false)
+            ->assertDontSee('type="radio" name="kelompok"', false)
             ->assertSee('Total Uang Jajan Seminggu')->assertDontSee('edit_bawaan=average-nilai', false)
             ->assertSee('edit_bawaan=sum-uang-jajan', false)->assertSee('soal-bawaan/sum-uang-jajan', false);
         // Edit soal bawaan: formulir terisi, simpan penyesuaian guru ini.
@@ -331,7 +334,9 @@ class LatihanSheetTest extends TestCase
         $this->guru->kelasMengajar()->syncWithoutDetaching([$kelasKedua->id]);
         $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum')
             ->assertOk()->assertSee('Filter Kelompok Soal')
-            ->assertSee('type="radio" name="kelompok" value="latihan-sum"', false)
+            ->assertSee('id="filter-kelompok-soal" name="kelompok"', false)
+            ->assertSee('<option value="latihan-sum" selected', false)
+            ->assertDontSee('type="radio" name="kelompok"', false)
             ->assertSee('Aktifkan Paket untuk Kelas')
             ->assertSee('<dialog id="popup-kelas-paket"', false)
             ->assertSee('type="checkbox" name="kelas_ids[]"', false)
