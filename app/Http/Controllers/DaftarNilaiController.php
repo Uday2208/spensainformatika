@@ -44,6 +44,13 @@ class DaftarNilaiController extends Controller
             : PeriodeAkademik::aktifId();
     }
 
+    /** Periode yang disebut request harus benar-benar ada (audit butir 32). */
+    protected function periodeDisebutTidakValid(Request $request): bool
+    {
+        return $request->filled('periode_id')
+            && !PeriodeAkademik::whereKey((int) $request->input('periode_id'))->exists();
+    }
+
     protected function perluPembaruan()
     {
         return back()->withErrors(['pembaruan' => 'Database belum diperbarui. Jalankan Pembaruan Database di Pengaturan admin terlebih dahulu.']);
@@ -77,6 +84,11 @@ class DaftarNilaiController extends Controller
 
     public function index(Request $request)
     {
+        if ($this->periodeDisebutTidakValid($request)) {
+            return redirect()->route('guru.daftar-nilai', array_filter([
+                'kelas_id' => $request->input('kelas_id'),
+            ]))->withErrors(['Periode yang dipilih tidak ditemukan. Ditampilkan periode aktif.']);
+        }
         $kelasGuru = $this->kelasGuru();
         $daftarPeriode = PeriodeAkademik::orderByDesc('id')->get();
         $periodeId = $this->periodeId($request);
@@ -118,7 +130,7 @@ class DaftarNilaiController extends Controller
             'bab_id' => ['required', 'integer', 'exists:babs,id'],
             'nama' => ['required', 'string', 'max:255'],
             'urutan' => ['nullable', 'integer', 'min:1', 'max:99'],
-            'periode_id' => ['nullable', 'integer'],
+            'periode_id' => ['nullable', 'integer', 'exists:periode_akademiks,id'],
             'kelas_id' => ['nullable', 'integer'],
         ]);
         $periodeId = $validated['periode_id'] ?? PeriodeAkademik::aktifId();
@@ -172,7 +184,32 @@ class DaftarNilaiController extends Controller
             abort(403, 'TP ini dibuat guru lain.');
         }
         $periodeId = $tp->periode_id;
-        Audit::catat('hapus_tp', 'tujuan_pembelajaran', $tp->id, 'TP ' . $tp->nama);
+
+        // Audit butir 14: TP bersifat global per periode, menghapusnya
+        // menghapus nilai formatif semua kelas. Tampilkan dulu jumlah
+        // nilai/siswa/kelas yang ikut terhapus; hapus hanya setelah
+        // guru menekan tombol konfirmasi dengan angka tersebut.
+        $dampak = NilaiFormatif::where('tujuan_pembelajaran_id', $tp->id)
+            ->join('siswas', 'nilai_formatifs.siswa_id', '=', 'siswas.id')
+            ->selectRaw('count(*) as jumlah_nilai, count(distinct nilai_formatifs.siswa_id) as jumlah_siswa, count(distinct siswas.kelas_id) as jumlah_kelas')
+            ->first();
+        if ((int) $dampak->jumlah_nilai > 0 && !$request->boolean('konfirmasi_hapus_tp')) {
+            return redirect()->route('guru.daftar-nilai', array_filter([
+                'kelas_id' => $request->input('kelas_id'),
+                'periode_id' => $periodeId,
+            ]))->with('peringatan_hapus_tp', [
+                'tp_id' => $tp->id,
+                'nama' => $tp->nama,
+                'kelas_id' => $request->input('kelas_id'),
+                'jumlah_nilai' => (int) $dampak->jumlah_nilai,
+                'jumlah_siswa' => (int) $dampak->jumlah_siswa,
+                'jumlah_kelas' => (int) $dampak->jumlah_kelas,
+            ]);
+        }
+
+        Audit::catat('hapus_tp', 'tujuan_pembelajaran', $tp->id,
+            'TP ' . $tp->nama . ': ' . (int) $dampak->jumlah_nilai . ' nilai formatif '
+            . (int) $dampak->jumlah_siswa . ' siswa di ' . (int) $dampak->jumlah_kelas . ' kelas ikut terhapus');
         $tp->delete(); // nilai formatif TP ini ikut terhapus (cascade)
 
         return redirect()->route('guru.daftar-nilai', array_filter([
@@ -185,9 +222,28 @@ class DaftarNilaiController extends Controller
     public function storeNilai(Request $request)
     {
         if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+
+        // Konfirmasi peringatan timpa/hapus (audit butir 32): data yang
+        // tadi diperingatkan disimpan di session agar guru tidak perlu
+        // mengisi ulang tabel; berlaku 30 menit.
+        if ($request->boolean('konfirmasi_timpa_nilai')) {
+            $pending = session('daftar_nilai_pending');
+            if (is_array($pending) && ($pending['kedaluwarsa'] ?? 0) >= now()->timestamp) {
+                $request->merge([
+                    'kelas_id' => $pending['kelas_id'],
+                    'periode_id' => $pending['periode_id'],
+                    'formatif' => $pending['formatif'],
+                    'sumatif' => $pending['sumatif'],
+                    'sas' => $pending['sas'],
+                ]);
+            } else {
+                return back()->withErrors(['Konfirmasi sudah kedaluwarsa. Periksa nilai lalu tekan Simpan Nilai lagi.']);
+            }
+        }
+
         $request->validate([
             'kelas_id' => ['required', 'integer'],
-            'periode_id' => ['nullable', 'integer'],
+            'periode_id' => ['nullable', 'integer', 'exists:periode_akademiks,id'],
             'formatif' => ['nullable', 'array'],
             'sumatif' => ['nullable', 'array'],
             'sas' => ['nullable', 'array'],
@@ -249,6 +305,57 @@ class DaftarNilaiController extends Controller
             $bersihSas[(int) $siswaId] = $cek($nilai, 'sumatif akhir semester');
         }
 
+        // Peringatan timpa/hapus + periode historis (audit butir 32):
+        // hitung sel yang berubah/terhapus dibanding nilai tersimpan.
+        if (!$request->boolean('konfirmasi_timpa_nilai')) {
+            $lamaFormatif = [];
+            foreach (NilaiFormatif::whereIn('siswa_id', $siswaDisebut)->where('periode_id', $periodeId)->get() as $n) {
+                $lamaFormatif[$n->siswa_id][$n->tujuan_pembelajaran_id] = (float) $n->nilai;
+            }
+            $lamaSumatif = [];
+            foreach (NilaiSumatifLingkup::whereIn('siswa_id', $siswaDisebut)->where('periode_id', $periodeId)->get() as $n) {
+                $lamaSumatif[$n->siswa_id][$n->bab_id] = (float) $n->nilai;
+            }
+            $lamaSas = NilaiSumatifAkhir::whereIn('siswa_id', $siswaDisebut)
+                ->where('periode_id', $periodeId)->pluck('nilai', 'siswa_id')
+                ->map(fn ($v) => (float) $v)->all();
+            $ubah = $hapus = $baru = 0;
+            $hitung = function ($lama, $baruNilai) use (&$ubah, &$hapus, &$baru) {
+                if ($lama === null && $baruNilai !== null) $baru++;
+                elseif ($lama !== null && $baruNilai === null) $hapus++;
+                elseif ($lama !== null && $baruNilai !== null && abs($lama - $baruNilai) > 0.001) $ubah++;
+            };
+            foreach ($bersihFormatif as $siswaId => $perTp) {
+                foreach ($perTp as $tpId => $nilai) $hitung($lamaFormatif[$siswaId][$tpId] ?? null, $nilai);
+            }
+            foreach ($bersihSumatif as $siswaId => $perBab) {
+                foreach ($perBab as $babId => $nilai) $hitung($lamaSumatif[$siswaId][$babId] ?? null, $nilai);
+            }
+            foreach ($bersihSas as $siswaId => $nilai) $hitung($lamaSas[$siswaId] ?? null, $nilai);
+
+            $historis = $periodeId !== null && (int) $periodeId !== (int) PeriodeAkademik::aktifId();
+            if ($ubah + $hapus > 0 || ($historis && $baru + $ubah + $hapus > 0)) {
+                session()->put('daftar_nilai_pending', [
+                    'kelas_id' => $kelasId,
+                    'periode_id' => $periodeId,
+                    'formatif' => $formatifInput,
+                    'sumatif' => $sumatifInput,
+                    'sas' => $sasInput,
+                    'kedaluwarsa' => now()->addMinutes(30)->timestamp,
+                ]);
+                return redirect()->route('guru.daftar-nilai', [
+                    'kelas_id' => $kelasId,
+                    'periode_id' => $periodeId,
+                ])->with('peringatan_timpa_nilai', [
+                    'ubah' => $ubah,
+                    'hapus' => $hapus,
+                    'baru' => $baru,
+                    'historis' => $historis,
+                    'periode_label' => PeriodeAkademik::find($periodeId)?->label() ?? '-',
+                ]);
+            }
+        }
+
         $now = now();
         DB::transaction(function () use ($bersihFormatif, $bersihSumatif, $bersihSas, $periodeId, $now) {
             foreach ($bersihFormatif as $siswaId => $perTp) {
@@ -307,6 +414,7 @@ class DaftarNilaiController extends Controller
             }
         });
 
+        session()->forget('daftar_nilai_pending');
         Audit::catat('simpan_daftar_nilai', 'kelas', $kelasId,
             'Daftar nilai kelas ' . $kelasId . ' periode ' . ($periodeId ?? '-'));
 
@@ -319,6 +427,9 @@ class DaftarNilaiController extends Controller
     public function exportPdf(Request $request)
     {
         if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        if ($this->periodeDisebutTidakValid($request)) {
+            return back()->withErrors(['Periode yang dipilih tidak ditemukan.']);
+        }
         $kelasId = (int) $request->input('kelas_id');
         $this->assertKelasAmpuan($kelasId);
         $periodeId = $this->periodeId($request);

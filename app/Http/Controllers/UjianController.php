@@ -393,6 +393,10 @@ class UjianController extends Controller
 
         if (!$ujian->token) {
             $ujian->generateToken();
+        } elseif (!$ujian->token_expired_at || now()->gt($ujian->token_expired_at)) {
+            // Token lama yang belum/kedaluwarsa diberi masa berlaku baru
+            // saat ujian diaktifkan (audit butir 15).
+            $ujian->update(['token_expired_at' => $ujian->tokenKedaluwarsaBaru()]);
         }
 
         $ujian->update(['status' => 'aktif']);
@@ -435,8 +439,29 @@ class UjianController extends Controller
             return back()->withErrors([$pesan])->withInput();
         }
 
-        $kelasIds = $request->input('kelas_ids', []);
+        $kelasIds = array_map('intval', $request->input('kelas_ids', []));
         $this->assertKelasAmpuanList($kelasIds);
+
+        // Audit butir 25: pengaturan ujian yang sudah aktif/selesai
+        // terkunci. Tanggal, durasi, kelas, dan token tidak boleh diubah
+        // retroaktif; menyimpan nilai yang sama persis tetap boleh.
+        if (!$ujian->isDraft()) {
+            $kelasSekarang = $ujian->kelasList()->pluck('kelas.id')
+                ->map(fn ($i) => (int) $i)->sort()->values()->all();
+            $kelasBaru = collect($kelasIds)->sort()->values()->all();
+            $tanggalSekarang = $ujian->tanggal
+                ? \Illuminate\Support\Carbon::parse($ujian->tanggal)->format('Y-m-d') : null;
+            $berubah = (int) $request->durasi !== (int) $ujian->durasi
+                || ($request->tanggal ?: null) !== $tanggalSekarang
+                || $kelasBaru !== $kelasSekarang
+                || $request->token_option !== 'keep';
+            if ($berubah) {
+                return back()->withErrors([
+                    'Pengaturan ujian yang sudah ' . $ujian->status . ' terkunci: tanggal, durasi, kelas, dan token tidak bisa diubah agar siswa yang sudah/sedang mengerjakan tidak terpengaruh.',
+                ])->withInput();
+            }
+            return back()->with('success', 'Setting ujian tidak berubah (terkunci karena ujian sudah ' . $ujian->status . ').');
+        }
 
         if ($request->status === 'aktif') {
             if ($ujian->soals()->count() === 0) {
@@ -453,13 +478,30 @@ class UjianController extends Controller
             'status' => $request->status,
         ];
 
-        // Handle Token logic
+        // Token (audit butir 15): custom wajib diisi dan cukup kuat,
+        // token baru/aktivasi selalu diberi kedaluwarsa.
         if ($request->token_option === 'random') {
-            $updateData['token'] = collect(range(1, 6))->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])->implode('');
-        } elseif ($request->token_option === 'custom' && $request->filled('custom_token')) {
-            $updateData['token'] = strtoupper(trim($request->custom_token));
+            $updateData['token'] = Ujian::tokenAcak();
+        } elseif ($request->token_option === 'custom') {
+            if (!$request->filled('custom_token')) {
+                return back()->withErrors(['Isi token custom 6 karakter, atau pilih token acak.'])->withInput();
+            }
+            $custom = strtoupper(trim($request->custom_token));
+            if (!Ujian::tokenCustomKuat($custom)) {
+                return back()->withErrors([
+                    'Token custom terlalu lemah. Gunakan 6 karakter campuran huruf dan angka yang tidak berurutan dan tidak mudah ditebak, contoh: K7M2PX. Atau pilih token acak.',
+                ])->withInput();
+            }
+            $updateData['token'] = $custom;
         } elseif (!$ujian->token) {
-            $updateData['token'] = collect(range(1, 6))->map(fn () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)])->implode('');
+            $updateData['token'] = Ujian::tokenAcak();
+        }
+        $tokenBaru = isset($updateData['token']) && $updateData['token'] !== $ujian->token;
+        if ($tokenBaru || $request->status === 'aktif'
+            || !$ujian->token_expired_at || now()->gt($ujian->token_expired_at)) {
+            $salinan = clone $ujian;
+            $salinan->tanggal = $request->tanggal;
+            $updateData['token_expired_at'] = $salinan->tokenKedaluwarsaBaru();
         }
 
         if (!$ujian->guru_id) {
@@ -473,82 +515,79 @@ class UjianController extends Controller
 
     public function finish($id)
     {
-        $ujian = Ujian::findOrFail($id);
-        $this->assertPemilik($ujian);
+        $ujianAwal = Ujian::findOrFail($id);
+        $this->assertPemilik($ujianAwal);
 
-        if (!$ujian->isAktif()) {
+        if (!$ujianAwal->isAktif()) {
             return back()->withErrors(['Hanya ujian aktif yang bisa diakhiri.']);
         }
 
-        $hasilMengerjakan = HasilUjian::where('ujian_id', $id)->where('status', 'mengerjakan')->get();
-        
-        if ($hasilMengerjakan->count() > 0) {
-            $soalPg = $ujian->soals()->where('tipe', 'pg')->get();
-            $totalBobotPg = $soalPg->sum('bobot');
-            $hasEssay = $ujian->soalEssayOtomatis()->exists();
-            
-            $siswaIds = $hasilMengerjakan->pluck('siswa_id')->toArray();
-            $allJawaban = JawabanSiswa::where('ujian_id', $id)
-                ->whereIn('siswa_id', $siswaIds)
-                ->get();
-                
-            $jawabanMap = [];
-            foreach ($allJawaban as $j) {
-                $jawabanMap[$j->siswa_id . '_' . $j->soal_id] = $j;
-            }
-            
-            $correctIds = [];
-            $incorrectIds = [];
-            $hasilUpdates = [];
-            $now = now();
+        // Audit butir 11: Akhiri dan submit siswa dikunci transaksi yang
+        // sama. Urutan kunci selalu baris ujian lalu baris hasil (sama
+        // seperti submit/autosave) agar tidak deadlock dan nilai PG tidak
+        // saling menimpa: siapa yang mengunci lebih dulu yang menang,
+        // pihak lain membaca status terbaru setelah kunci lepas.
+        try {
+            $jumlahAutoSubmit = DB::transaction(function () use ($id) {
+                $ujian = Ujian::whereKey($id)->lockForUpdate()->firstOrFail();
+                if (!$ujian->isAktif()) {
+                    return -1;
+                }
 
-            DB::beginTransaction();
-            try {
-                foreach ($hasilMengerjakan as $hasil) {
-                    $pgData = $this->hitungNilaiPg($ujian, $hasil, $soalPg, $totalBobotPg, $hasEssay, $jawabanMap, $correctIds, $incorrectIds);
-                    
-                    $hasilUpdates[] = [
-                        'id' => $hasil->id,
-                        'siswa_id' => $hasil->siswa_id,
-                        'ujian_id' => $hasil->ujian_id,
-                        'nilai_pg' => $pgData['nilai_pg'],
-                        'nilai_akhir' => $pgData['nilai_akhir'] ?? $hasil->nilai_akhir,
-                        'nilai_essay' => $hasil->nilai_essay,
-                        'status' => 'selesai',
-                        'finished_at' => $now,
-                        'started_at' => $hasil->started_at,
-                        'tab_switch_count' => $hasil->tab_switch_count,
-                        'created_at' => $hasil->created_at,
-                        'updated_at' => $now,
-                    ];
+                $hasilMengerjakan = HasilUjian::where('ujian_id', $id)
+                    ->where('status', 'mengerjakan')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($hasilMengerjakan->isNotEmpty()) {
+                    $soalPg = $ujian->soals()->where('tipe', 'pg')->get();
+                    $totalBobotPg = $soalPg->sum('bobot');
+                    $hasEssay = $ujian->soalEssayOtomatis()->exists();
+                    $jawabanMap = [];
+                    foreach (JawabanSiswa::where('ujian_id', $id)
+                        ->whereIn('siswa_id', $hasilMengerjakan->pluck('siswa_id'))
+                        ->get() as $j) {
+                        $jawabanMap[$j->siswa_id . '_' . $j->soal_id] = $j;
+                    }
+
+                    $correctIds = [];
+                    $incorrectIds = [];
+                    $now = now();
+                    foreach ($hasilMengerjakan as $hasil) {
+                        $pgData = $this->hitungNilaiPg($ujian, $hasil, $soalPg, $totalBobotPg, $hasEssay, $jawabanMap, $correctIds, $incorrectIds);
+                        // Hanya baris yang masih mengerjakan yang diubah.
+                        HasilUjian::whereKey($hasil->id)
+                            ->where('status', 'mengerjakan')
+                            ->update([
+                                'nilai_pg' => $pgData['nilai_pg'],
+                                'nilai_akhir' => $pgData['nilai_akhir'] ?? $hasil->nilai_akhir,
+                                'status' => 'selesai',
+                                'finished_at' => $now,
+                                'updated_at' => $now,
+                            ]);
+                    }
+                    if (!empty($correctIds)) {
+                        JawabanSiswa::whereIn('id', $correctIds)->update(['is_correct' => true]);
+                    }
+                    if (!empty($incorrectIds)) {
+                        JawabanSiswa::whereIn('id', $incorrectIds)->update(['is_correct' => false]);
+                    }
                 }
-                
-                if (!empty($correctIds)) {
-                    JawabanSiswa::whereIn('id', $correctIds)->update(['is_correct' => true]);
-                }
-                if (!empty($incorrectIds)) {
-                    JawabanSiswa::whereIn('id', $incorrectIds)->update(['is_correct' => false]);
-                }
-                
-                if (!empty($hasilUpdates)) {
-                    HasilUjian::upsert(
-                        $hasilUpdates,
-                        ['id'],
-                        ['status', 'nilai_pg', 'nilai_akhir', 'finished_at', 'updated_at']
-                    );
-                }
-                
+
                 $ujian->update(['status' => 'selesai']);
-                DB::commit();
-            } catch (\Exception $e) {
-                DB::rollBack();
-                return back()->withErrors(['Terjadi kesalahan: ' . $e->getMessage()]);
-            }
-        } else {
-            $ujian->update(['status' => 'selesai']);
+                return $hasilMengerjakan->count();
+            });
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal mengakhiri ujian: ' . $e->getMessage());
+            return back()->withErrors(['Ujian belum berhasil diakhiri. Silakan coba lagi.']);
         }
 
-        return back()->with('success', 'Ujian berhasil diakhiri! ' . $hasilMengerjakan->count() . ' siswa di-auto-submit.');
+        if ($jumlahAutoSubmit < 0) {
+            return back()->withErrors(['Hanya ujian aktif yang bisa diakhiri.']);
+        }
+
+        return back()->with('success', 'Ujian berhasil diakhiri! ' . $jumlahAutoSubmit . ' siswa di-auto-submit.');
     }
 
     // ==================== MONITORING ====================
@@ -715,7 +754,61 @@ class UjianController extends Controller
         }
     }
 
-    public function finalisasi($id)
+    /**
+     * Dampak finalisasi (audit butir 12): nilai lama yang akan ditimpa
+     * (ulangan manual di nilais / sumatif lingkup yang berbeda) dan
+     * siswa kelas target yang belum mengerjakan.
+     */
+    protected function peringatanFinalisasi(Ujian $ujian, $hasilUjians): array
+    {
+        $periodeId = $ujian->periode_id ?? PeriodeAkademik::aktifId();
+        $babId = $ujian->bab_id ?? Bab::resolve($ujian->bab)?->id;
+        // Calon nilai yang akan ditulis: sudah dinilai, atau selesai PG
+        // yang akan menjadi dinilai pada finalisasi ini.
+        $calon = $hasilUjians->whereIn('status', ['dinilai', 'selesai'])
+            ->mapWithKeys(fn ($h) => [(int) $h->siswa_id => (float) ($h->nilai_akhir ?? $h->nilai_pg ?? 0)]);
+        $namaSiswa = Siswa::with('user')->whereIn('id', $calon->keys())->get()
+            ->mapWithKeys(fn ($s) => [(int) $s->id => $s->user->name ?? ('Siswa #' . $s->id)]);
+
+        $timpa = [];
+        if ($calon->isNotEmpty()) {
+            foreach (Nilai::whereIn('siswa_id', $calon->keys())
+                ->where('bab', $ujian->bab)->where('periode_id', $periodeId)
+                ->whereNotNull('ulangan')->get() as $lama) {
+                if (abs((float) $lama->ulangan - $calon[(int) $lama->siswa_id]) > 0.001) {
+                    $timpa[(int) $lama->siswa_id] = $namaSiswa[(int) $lama->siswa_id] ?? ('Siswa #' . $lama->siswa_id);
+                }
+            }
+            if ($babId && Schema::hasTable('nilai_sumatif_lingkups')) {
+                foreach (NilaiSumatifLingkup::whereIn('siswa_id', $calon->keys())
+                    ->where('bab_id', $babId)->where('periode_id', $periodeId)->get() as $lama) {
+                    if (abs((float) $lama->nilai - $calon[(int) $lama->siswa_id]) > 0.001) {
+                        $timpa[(int) $lama->siswa_id] = $namaSiswa[(int) $lama->siswa_id] ?? ('Siswa #' . $lama->siswa_id);
+                    }
+                }
+            }
+        }
+
+        $belum = [];
+        $kelasTarget = $ujian->kelasList()->pluck('kelas.id')->all();
+        if (!empty($kelasTarget)) {
+            $sudah = $hasilUjians->whereIn('status', ['selesai', 'dinilai'])
+                ->pluck('siswa_id')->map(fn ($i) => (int) $i)->all();
+            $belum = Siswa::with('user')->whereIn('kelas_id', $kelasTarget)
+                ->whereNotIn('id', $sudah ?: [0])->get()
+                ->map(fn ($s) => $s->user->name ?? ('Siswa #' . $s->id))->values()->all();
+        }
+
+        return [
+            'ujian_id' => $ujian->id,
+            'jumlah_timpa' => count($timpa),
+            'nama_timpa' => array_slice(array_values($timpa), 0, 20),
+            'jumlah_belum' => count($belum),
+            'nama_belum' => array_slice($belum, 0, 20),
+        ];
+    }
+
+    public function finalisasi(Request $request, $id)
     {
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
@@ -736,7 +829,20 @@ class UjianController extends Controller
             if ($belumDinilai > 0) {
                 return back()->withErrors(["Masih ada $belumDinilai siswa yang belum dikoreksi essay-nya."]);
             }
-        } else {
+        }
+
+        // Audit butir 12: jangan timpa nilai manual/ujian lain dan jangan
+        // lewati siswa belum mengerjakan diam-diam. Finalisasi pertama
+        // yang berdampak menampilkan peringatan berisi jumlah + nama;
+        // guru menekan tombol konfirmasi untuk melanjutkan.
+        if (!$request->boolean('konfirmasi_finalisasi')) {
+            $peringatan = $this->peringatanFinalisasi($ujian, $hasilUjians);
+            if ($peringatan['jumlah_timpa'] > 0 || $peringatan['jumlah_belum'] > 0) {
+                return back()->with('peringatan_finalisasi', $peringatan);
+            }
+        }
+
+        if (!$hasEssay) {
             // Jika hanya PG, set status ke dinilai dan nilai_akhir = nilai_pg
             foreach ($hasilUjians->where('status', 'selesai') as $h) {
                 $h->update([
@@ -1075,7 +1181,6 @@ class UjianController extends Controller
         if ($ujian->isArchived()) {
             return back()->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk mengubah nilai.']);
         }
-        $hasil = HasilUjian::where('ujian_id', $id)->where('siswa_id', $siswaId)->firstOrFail();
 
         $request->validate([
             'nilai_pg' => 'required|numeric|min:0|max:100',
@@ -1089,25 +1194,49 @@ class UjianController extends Controller
         $bobotPg = $ujian->soalPg()->sum('bobot');
         $bobotEssay = $ujian->soalEssayOtomatis()->sum('bobot');
 
-        $nilaiPg = $request->input('nilai_pg', $hasil->nilai_pg);
-        $nilaiEssay = $request->input('nilai_essay', $hasil->nilai_essay);
-        
-        if ($request->filled('nilai_akhir')) {
-            $nilaiAkhir = $request->input('nilai_akhir');
-        } else {
-            if ($totalBobot > 0 && $bobotEssay > 0) {
-                $nilaiAkhir = (($nilaiPg * $bobotPg) + ($nilaiEssay * $bobotEssay)) / $totalBobot;
+        // Audit butir 13: kunci baris hasil (urutan sama dengan submit)
+        // dan larang mengubah nilai siswa yang masih mengerjakan, agar
+        // siswa tidak terkunci di tengah ujian. Perubahan tercatat audit.
+        $hasil = DB::transaction(function () use ($request, $id, $siswaId, $totalBobot, $bobotPg, $bobotEssay) {
+            Ujian::whereKey($id)->lockForUpdate()->firstOrFail();
+            $hasil = HasilUjian::where('ujian_id', $id)->where('siswa_id', $siswaId)
+                ->lockForUpdate()->firstOrFail();
+            if ($hasil->status === 'mengerjakan') {
+                return null;
+            }
+
+            $nilaiPg = $request->input('nilai_pg', $hasil->nilai_pg);
+            $nilaiEssay = $request->input('nilai_essay', $hasil->nilai_essay);
+            if ($request->filled('nilai_akhir')) {
+                $nilaiAkhir = $request->input('nilai_akhir');
+            } elseif ($totalBobot > 0 && $bobotEssay > 0) {
+                $nilaiAkhir = (($nilaiPg * $bobotPg) + (($nilaiEssay ?? 0) * $bobotEssay)) / $totalBobot;
             } else {
                 $nilaiAkhir = $nilaiPg;
             }
-        }
 
-        $hasil->update([
-            'nilai_pg' => round($nilaiPg, 2),
-            'nilai_essay' => round($nilaiEssay, 2),
-            'nilai_akhir' => round($nilaiAkhir, 2),
-            'status' => 'dinilai',
-        ]);
+            $lama = [
+                'pg' => $hasil->nilai_pg, 'essay' => $hasil->nilai_essay,
+                'akhir' => $hasil->nilai_akhir, 'status' => $hasil->status,
+            ];
+            $hasil->update([
+                'nilai_pg' => round((float) $nilaiPg, 2),
+                'nilai_essay' => $nilaiEssay === null ? null : round((float) $nilaiEssay, 2),
+                'nilai_akhir' => round((float) $nilaiAkhir, 2),
+                'status' => 'dinilai',
+            ]);
+            Audit::catat('ubah_nilai_individu', 'hasil_ujians', $hasil->id,
+                "Ujian $id siswa $siswaId: PG {$lama['pg']}->{$hasil->nilai_pg}, "
+                . "essay {$lama['essay']}->{$hasil->nilai_essay}, "
+                . "akhir {$lama['akhir']}->{$hasil->nilai_akhir} (status {$lama['status']}->dinilai)");
+            return $hasil;
+        });
+
+        if ($hasil === null) {
+            return back()->withErrors([
+                'Nilai siswa yang masih mengerjakan tidak bisa diubah. Tunggu siswa mengumpulkan atau akhiri ujian terlebih dahulu, lalu ubah nilainya.',
+            ]);
+        }
 
         return back()->with('success', 'Nilai lembar ujian siswa berhasil diperbarui!');
     }

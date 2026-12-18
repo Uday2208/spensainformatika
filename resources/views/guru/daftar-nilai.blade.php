@@ -14,6 +14,36 @@
 </div>
 @endif
 
+@if(session('peringatan_hapus_tp'))
+@php $pt = session('peringatan_hapus_tp'); @endphp
+<div class="mb-4 bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-2xl shadow-sm">
+    <p class="font-black text-sm">Peringatan hapus TP — belum ada yang dihapus.</p>
+    <p class="text-xs leading-relaxed mt-1">Menghapus TP &ldquo;{{ $pt['nama'] }}&rdquo; akan ikut menghapus {{ $pt['jumlah_nilai'] }} nilai formatif milik {{ $pt['jumlah_siswa'] }} siswa di {{ $pt['jumlah_kelas'] }} kelas (TP berlaku untuk semua kelas pada periode ini). Tindakan ini tidak dapat dibatalkan.</p>
+    <form method="POST" action="{{ route('guru.daftar-nilai.tp.destroy', $pt['tp_id']) }}" class="mt-3">
+        @csrf @method('DELETE')
+        <input type="hidden" name="kelas_id" value="{{ $pt['kelas_id'] }}">
+        <input type="hidden" name="konfirmasi_hapus_tp" value="1">
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm min-h-[44px]">Ya, Hapus TP dan {{ $pt['jumlah_nilai'] }} Nilai Tersebut</button>
+    </form>
+</div>
+@endif
+@if(session('peringatan_timpa_nilai'))
+@php $pn = session('peringatan_timpa_nilai'); @endphp
+<div class="mb-4 bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-2xl shadow-sm">
+    <p class="font-black text-sm">Peringatan simpan nilai — belum ada nilai yang diubah.</p>
+    <p class="text-xs leading-relaxed mt-1">
+        @if($pn['historis'] ?? false)Anda mengedit periode bukan aktif ({{ $pn['periode_label'] }}). @endif
+        {{ $pn['ubah'] ?? 0 }} nilai lama akan diubah, {{ $pn['hapus'] ?? 0 }} nilai akan dihapus (sel dikosongkan), dan {{ $pn['baru'] ?? 0 }} nilai baru akan ditambahkan.
+    </p>
+    <form method="POST" action="{{ route('guru.daftar-nilai.store') }}" class="mt-3">
+        @csrf
+        <input type="hidden" name="konfirmasi_timpa_nilai" value="1">
+        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm min-h-[44px]">Ya, Simpan Perubahan Tersebut</button>
+    </form>
+    <p class="text-[11px] mt-2">Bila tidak jadi, abaikan peringatan ini dan periksa kembali tabel nilai di bawah.</p>
+</div>
+@endif
+
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
     <h2 class="font-bold text-slate-800 text-base">Daftar Nilai Informatika</h2>
     <p class="text-xs text-slate-500 mt-1 leading-relaxed">

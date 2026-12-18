@@ -343,9 +343,17 @@ class GuruController extends Controller
 
     public function storeNilai(Request $request)
     {
+        // Audit butir 22: semua komponen nilai per siswa divalidasi
+        // 0-100 di server, bukan hanya bobot persennya.
         $request->validate([
             'bab' => 'required|string',
             'nilai' => 'required|array',
+            'nilai.*' => 'array',
+            'nilai.*.harian' => 'nullable|numeric|min:0|max:100',
+            'nilai.*.tugas' => 'nullable|numeric|min:0|max:100',
+            'nilai.*.quiz' => 'nullable|numeric|min:0|max:100',
+            'nilai.*.proyek' => 'nullable|numeric|min:0|max:100',
+            'nilai.*.ulangan' => 'nullable|numeric|min:0|max:100',
             'p_harian' => 'nullable|numeric|min:0|max:100',
             'p_tugas' => 'nullable|numeric|min:0|max:100',
             'p_quiz' => 'nullable|numeric|min:0|max:100',
@@ -700,17 +708,39 @@ class GuruController extends Controller
 
         $bab = trim($request->bab);
         $babMaster = Bab::cari($bab);
-        // Hanya nilai siswa kelas ampuan guru ini yang terhapus.
-        $deletedCount = Nilai::where('bab_id', $babMaster?->id)
-            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $this->kelasIdsGuru()))
-            ->when($this->periodeFilter($request), fn ($q, $pid) => $q->where('periode_id', $pid))
-            ->delete();
 
-        if ($deletedCount > 0) {
-            return back()->with('success', "Berhasil menghapus $deletedCount data nilai untuk Materi/Bab: '$bab'!");
+        // Audit butir 22: bab yang tidak ditemukan di master tidak boleh
+        // menghapus apa pun (sebelumnya bab_id kosong bisa menghapus
+        // massal nilai tanpa bab). Hapus hanya bab master yang pasti,
+        // siswa kelas ampuan, dan satu periode, setelah konfirmasi
+        // jumlah data yang akan terhapus.
+        if (!$babMaster) {
+            return back()->withErrors([
+                "Materi/Bab '$bab' tidak ditemukan di master bab. Tidak ada nilai yang dihapus.",
+            ]);
+        }
+        $periodeId = $this->periodeFilter($request);
+        $queryHapus = Nilai::where('bab_id', $babMaster->id)
+            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $this->kelasIdsGuru()))
+            ->when($periodeId, fn ($q, $pid) => $q->where('periode_id', $pid));
+        $jumlah = (clone $queryHapus)->count();
+
+        if ($jumlah === 0) {
+            return back()->withErrors(["Tidak ada data nilai yang ditemukan untuk Materi/Bab: '$bab'."]);
+        }
+        if (!$request->boolean('konfirmasi_hapus_bab')) {
+            return back()->with('peringatan_hapus_bab', [
+                'bab' => $babMaster->nama,
+                'jumlah' => $jumlah,
+                'periode_id' => $periodeId,
+                'periode_label' => $periodeId ? Laporan::labelPeriode((int) $periodeId) : 'semua periode',
+            ]);
         }
 
-        return back()->withErrors(["Tidak ada data nilai yang ditemukan untuk Materi/Bab: '$bab'."]);
+        $deletedCount = $queryHapus->delete();
+        Audit::catat('hapus_nilai_per_bab', 'nilais', null,
+            "Hapus $deletedCount nilai bab {$babMaster->nama} periode " . ($periodeId ?? 'semua'));
+        return back()->with('success', "Berhasil menghapus $deletedCount data nilai untuk Materi/Bab: '$bab'!");
     }
 
     public function rekapJurnal(Request $request)

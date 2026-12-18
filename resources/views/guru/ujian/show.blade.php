@@ -260,6 +260,12 @@
 
             <form action="{{ route('guru.ujian.setting', $ujian->id) }}" method="POST" class="space-y-4">
                 @csrf
+                @if(!$ujian->isDraft())
+                <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs leading-relaxed">
+                    <strong>Pengaturan terkunci.</strong> Ujian sudah {{ $ujian->status }}, jadi tanggal, durasi, kelas, dan token tidak bisa diubah agar siswa yang sudah/sedang mengerjakan tidak terpengaruh.
+                    @if($ujian->token_expired_at) Token berlaku sampai {{ \Illuminate\Support\Carbon::parse($ujian->token_expired_at)->translatedFormat('d F Y H:i') }}. @endif
+                </div>
+                @endif
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -307,7 +313,8 @@
                         </label>
 
                         <div x-show="tokenOption === 'custom'" class="pt-2 pl-6" style="display: none;">
-                            <input type="text" name="custom_token" maxlength="6" placeholder="Contoh: MATH7A" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
+                            <input type="text" name="custom_token" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="Contoh: K7M2PX" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
+                            <p class="text-[11px] text-slate-500 mt-1">6 karakter campuran huruf dan angka, tidak berurutan/mudah ditebak. Token berlaku sampai akhir hari tanggal ujian.</p>
                         </div>
                     </div>
                 </div>
