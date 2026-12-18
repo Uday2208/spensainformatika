@@ -1080,56 +1080,50 @@ class GuruController extends Controller
 
 
     /**
-     * Menu Anak Bermasalah: catatan MANUAL guru/wali (keputusan Wahyu
-     * 18 Des 2026), bukan deteksi otomatis. Guru menambah siswa dari
-     * kelas ampuannya, wali dari kelas walinya; isi masalah/catatan,
+     * Menu Anak Bermasalah: catatan MANUAL khusus wali kelas (keputusan
+     * Wahyu 18 Des 2026), bukan deteksi otomatis. Wali menambah siswa
+     * kelas walinya; isi masalah/catatan,
      * tanggal, tindak lanjut, status aktif/selesai. Daftar per kelas.
      */
     public function anakBermasalah(Request $request)
     {
-        $kelasAmpuan = $this->getKelasGuru();
-        $wali = WaliKelas::aktifUntuk((int) auth()->id());
-        $kelasIds = $kelasAmpuan->pluck('id')->map(fn ($i) => (int) $i)->all();
-        if ($wali) $kelasIds[] = (int) $wali->kelas_id;
-        $kelasIds = array_values(array_unique($kelasIds));
+        // Khusus wali kelas aktif (koreksi Wahyu 18 Des 2026 07:43 WIB):
+        // guru mapel bukan wali tidak bisa melihat menu ini (403).
+        $wali = $this->waliAktifSaya();
+        $kelasIds = [(int) $wali->kelas_id];
 
         $tabelAda = Schema::hasTable('anak_bermasalahs');
         $catatan = collect();
-        if ($tabelAda && $kelasIds) {
+        if ($tabelAda) {
             $catatan = AnakBermasalah::with(['siswa.user', 'kelas', 'guru'])
                 ->whereIn('kelas_id', $kelasIds)
                 ->orderByRaw("CASE WHEN status = 'aktif' THEN 0 ELSE 1 END")
                 ->orderByDesc('tanggal')->orderByDesc('id')->get();
         }
 
-        // Pilihan siswa untuk form tambah: kelas ampuan + kelas wali.
-        $daftarKelas = $kelasAmpuan->keyBy('id');
-        if ($wali && $wali->kelas) $daftarKelas->put($wali->kelas->id, $wali->kelas);
         $siswaPerKelas = Siswa::with('user')->whereIn('kelas_id', $kelasIds)
             ->join('users', 'users.id', '=', 'siswas.user_id')
             ->select('siswas.*')->orderByRaw('LOWER(users.name) ASC')->get()
             ->groupBy('kelas_id');
 
-        $grup = [];
-        foreach ($daftarKelas->sortBy('nama_kelas') as $kelas) {
-            $grup[] = [
-                'kelas' => $kelas,
-                'peran' => ($wali && (int) $wali->kelas_id === (int) $kelas->id) ? 'Wali Kelas' : 'Informatika',
-                'catatan' => $catatan->where('kelas_id', $kelas->id)->values(),
-                'siswas' => $siswaPerKelas->get($kelas->id, collect()),
-            ];
-        }
+        $grup = [[
+            'kelas' => $wali->kelas,
+            'peran' => 'Wali Kelas',
+            'catatan' => $catatan->where('kelas_id', $wali->kelas_id)->values(),
+            'siswas' => $siswaPerKelas->get($wali->kelas_id, collect()),
+        ]];
 
         return view('guru.anak-bermasalah', compact('grup', 'tabelAda', 'wali'));
     }
 
-    /** Peran pencatat untuk siswa: wali bila kelas walinya, selain itu mapel bila ampuan; 403 bila bukan keduanya. */
-    protected function peranUntukSiswa(Siswa $siswa): string
+    /** Khusus wali: siswa harus dari kelas wali guru login; 403 selain itu. */
+    protected function assertSiswaKelasWali(Siswa $siswa): WaliKelas
     {
-        $wali = WaliKelas::aktifUntuk((int) auth()->id());
-        if ($wali && (int) $wali->kelas_id === (int) $siswa->kelas_id) return 'wali';
-        if (in_array((int) $siswa->kelas_id, $this->kelasIdsGuru(), true)) return 'mapel';
-        abort(403, 'Siswa ini bukan dari kelas ampuan atau kelas wali Anda.');
+        $wali = $this->waliAktifSaya();
+        if ((int) $wali->kelas_id !== (int) $siswa->kelas_id) {
+            abort(403, 'Anak Bermasalah khusus wali kelas untuk siswa kelas walinya.');
+        }
+        return $wali;
     }
 
     public function storeAnakBermasalah(Request $request)
@@ -1145,7 +1139,8 @@ class GuruController extends Controller
             'status' => 'required|in:aktif,selesai',
         ]);
         $siswa = Siswa::findOrFail($data['siswa_id']);
-        $peran = $this->peranUntukSiswa($siswa);
+        $this->assertSiswaKelasWali($siswa);
+        $peran = 'wali';
         AnakBermasalah::create($data + [
             'kelas_id' => $siswa->kelas_id,
             'guru_id' => auth()->id(),
@@ -1155,13 +1150,12 @@ class GuruController extends Controller
         return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil ditambahkan.');
     }
 
-    /** Hanya pencatat atau wali kelas siswa yang boleh mengubah/menghapus. */
+    /** Hanya wali kelas siswa yang boleh mengubah/menghapus catatan. */
     protected function assertBolehUbahCatatan(AnakBermasalah $catatan): void
     {
-        if ((int) $catatan->guru_id === (int) auth()->id()) return;
-        $wali = WaliKelas::aktifUntuk((int) auth()->id());
-        if ($wali && (int) $wali->kelas_id === (int) $catatan->kelas_id) return;
-        abort(403, 'Catatan ini milik guru lain.');
+        $wali = $this->waliAktifSaya();
+        if ((int) $wali->kelas_id === (int) $catatan->kelas_id) return;
+        abort(403, 'Anak Bermasalah khusus wali kelas siswa tersebut.');
     }
 
     public function updateAnakBermasalah(Request $request, $id)
