@@ -632,7 +632,8 @@ class AdminController extends Controller
             && Schema::hasTable('nilai_sumatif_lingkups') && Schema::hasTable('nilai_sumatif_akhirs');
         $latihan_sheet_ada = Schema::hasTable('latihan_sheet_pengaturans')
             && Schema::hasTable('latihan_sheet_soal_kelas') && Schema::hasTable('latihan_sheet_kelompok_kelas')
-            && Schema::hasTable('latihan_sheet_progres');
+            && Schema::hasTable('latihan_sheet_progres')
+            && Schema::hasTable('latihan_sheet_soal_gurus');
         $pembaruan_perlu = !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || !$latihan_sheet_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
     }
@@ -666,6 +667,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_18_000000_anak_bermasalah_manual.php',
             'database/migrations/2026_12_18_010000_nilai_formatif_sumatif_sas.php',
             'database/migrations/2026_12_18_020000_latihan_sheet_kelas7.php',
+            'database/migrations/2026_12_18_030000_latihan_sheet_soal_guru.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.

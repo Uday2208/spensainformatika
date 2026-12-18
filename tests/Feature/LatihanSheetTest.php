@@ -131,4 +131,46 @@ class LatihanSheetTest extends TestCase
         ])->assertRedirect();
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')->assertForbidden();
     }
+
+    public function test_guru_input_soal_manual_uji_dan_siswa_mengerjakan(): void
+    {
+        $this->aktifkanMenu();
+        $payload = [
+            'kelas_id' => $this->siswa->kelas_id, 'kelompok' => 'Latihan SUM',
+            'judul' => 'Total Penjualan Koperasi', 'cerita' => 'Koperasi mencatat penjualan tiga hari.',
+            'tugas' => 'Gunakan SUM untuk total penjualan.', 'header_a' => 'Hari', 'header_b' => 'Penjualan (Rp)',
+            'data_tabel' => "Senin | 50000\nSelasa | 75000\nRabu | 60000",
+            'label_target' => 'Total', 'hasil' => '185000', 'fungsi' => 'SUM',
+            'petunjuk' => "Data ada di B2 sampai B4.", 'pembahasan' => '=SUM(B2:B4) = 185.000.',
+        ];
+        // Uji gagal bila kunci salah, soal tidak terbit.
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['rumus_uji' => '=SUM(B2:B4)', 'hasil' => '999', 'aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('uji_gagal');
+        $this->assertDatabaseCount('latihan_sheet_soal_gurus', 0);
+        // Uji lulus lalu terbit.
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            $payload + ['rumus_uji' => '=SUM(B2:B4)', 'aksi' => 'uji'])
+            ->assertRedirect()->assertSessionHas('success');
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            $payload + ['rumus_uji' => '=SUM(B2:B4)', 'aksi' => 'terbit'])
+            ->assertRedirect()->assertSessionHas('success');
+        $kode = 'guru-' . \App\Models\LatihanSheetSoalGuru::firstOrFail()->id;
+        // Siswa melihat di kelompok SUM dan mengerjakan; statis ditolak, SUM benar diterima.
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/kelompok/latihan-sum')
+            ->assertOk()->assertSee('Total Penjualan Koperasi');
+        $this->actingAs($this->userSiswa)->postJson("/app/latihan-sheet/$kode/cek", ['rumus' => '185000'])
+            ->assertOk()->assertJson(['benar' => false]);
+        $this->actingAs($this->userSiswa)->postJson("/app/latihan-sheet/$kode/cek", ['rumus' => '=B2+B3+B4'])
+            ->assertOk()->assertJson(['benar' => false]);
+        $this->actingAs($this->userSiswa)->postJson("/app/latihan-sheet/$kode/cek", ['rumus' => '=SUM(B2:B4)'])
+            ->assertOk()->assertJson(['benar' => true]);
+        $this->assertTrue(LatihanSheetProgres::where('siswa_id', $this->siswa->id)
+            ->where('soal_kode', $kode)->value('selesai'));
+        // Guru nonaktifkan soal guru untuk kelas: siswa ditolak.
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal', [
+            'kelas_id' => $this->siswa->kelas_id, 'soal_kode' => $kode, 'aktif' => 0,
+        ])->assertRedirect();
+        $this->actingAs($this->userSiswa)->get("/app/latihan-sheet/$kode")->assertNotFound();
+    }
 }

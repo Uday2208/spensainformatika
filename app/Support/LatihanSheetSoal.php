@@ -9,7 +9,20 @@ namespace App\Support;
  */
 class LatihanSheetSoal
 {
-    public static function semua(): array
+    public static function semua(?int $kelasId = null): array
+    {
+        return array_merge(self::bawaan(), self::soalGuru($kelasId));
+    }
+
+    /** Soal terbit buatan guru untuk kelas ini. */
+    public static function soalGuru(?int $kelasId): array
+    {
+        if (!$kelasId || !\App\Models\LatihanSheetSoalGuru::tabelAda()) return [];
+        return \App\Models\LatihanSheetSoalGuru::where('kelas_id', $kelasId)->where('terbit', true)
+            ->orderBy('id')->get()->map(fn ($x) => $x->keArray())->all();
+    }
+
+    public static function bawaan(): array
     {
         return [
             [
@@ -180,7 +193,7 @@ class LatihanSheetSoal
     public static function kelompok(): array
     {
         $hasil = [];
-        foreach (self::semua() as $soal) {
+        foreach (self::bawaan() as $soal) {
             $hasil[self::slugKelompok($soal['kelompok'])] = $soal['kelompok'];
         }
         return $hasil;
@@ -191,9 +204,9 @@ class LatihanSheetSoal
         return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($kelompok)), '-');
     }
 
-    public static function cari(string $kode): ?array
+    public static function cari(string $kode, ?int $kelasId = null): ?array
     {
-        foreach (self::semua() as $soal) {
+        foreach (self::semua($kelasId) as $soal) {
             if ($soal['kode'] === $kode) {
                 return $soal;
             }

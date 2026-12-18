@@ -121,6 +121,9 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::post('/latihan-sheet-guru/menu', [LatihanSheetController::class, 'guruToggleMenu'])->name('guru.latihan-sheet.menu');
         Route::post('/latihan-sheet-guru/soal', [LatihanSheetController::class, 'guruToggleSoal'])->name('guru.latihan-sheet.soal');
         Route::post('/latihan-sheet-guru/kelompok', [LatihanSheetController::class, 'guruToggleKelompok'])->name('guru.latihan-sheet.kelompok');
+        Route::post('/latihan-sheet-guru/soal-baru', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-baru');
+        Route::post('/latihan-sheet-guru/soal-baru/{id}', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-edit');
+        Route::delete('/latihan-sheet-guru/soal-baru/{id}', [LatihanSheetController::class, 'guruHapusSoal'])->name('guru.latihan-sheet.soal-hapus');
         Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
         Route::post('/wali-kelas/presensi', [GuruController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
         Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');
