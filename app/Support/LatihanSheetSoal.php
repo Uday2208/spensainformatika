@@ -280,9 +280,103 @@ class LatihanSheetSoal
         return 'B' . (count($soal['data']) + 2);
     }
 
-    /** Peta sel data: ['B2' => 8000, ...] */
+    /** Huruf kolom spreadsheet: 0=A, 1=B, ... */
+    public static function hurufKolom(int $idx): string
+    {
+        $h = '';
+        $n = $idx + 1;
+        while ($n > 0) { $n--; $h = chr(65 + $n % 26) . $h; $n = intdiv($n, 26); }
+        return $h;
+    }
+
+    /**
+     * Tabel fleksibel soal (Wahyu 18 Des 2026): guru menyesuaikan jumlah
+     * kolom dan baris, menandai kolom target jawaban siswa (boleh lebih
+     * dari satu), fungsi wajib per kolom target, dan rumus contoh per
+     * kolom target yang ditulis untuk baris data pertama (baris 2).
+     * Bentuk: ['kolom' => [['judul','target','fungsi','rumus'], ...],
+     *          'baris' => [[sel, ...], ...]]
+     * Soal lama dua kolom satu target tidak punya 'tabel' dan tetap jalan.
+     */
+    public static function tabel(array $soal): ?array
+    {
+        $t = $soal['tabel'] ?? null;
+        if (!is_array($t) || empty($t['kolom']) || empty($t['baris'])) return null;
+        return $t;
+    }
+
+    /** Geser alamat sel baris data pertama (baris 2) ke baris lain. */
+    public static function geserRumus(string $rumus, int $deltaBaris): string
+    {
+        if ($deltaBaris === 0) return $rumus;
+        return preg_replace_callback('/([A-Za-z]+)2(?![0-9])/', function ($m) use ($deltaBaris) {
+            // Nama fungsi tidak diikuti angka, jadi aman; hanya alamat sel baris 2.
+            return $m[1] . (2 + $deltaBaris);
+        }, $rumus);
+    }
+
+    /**
+     * Semua sel target soal beserta jawaban benarnya. Untuk soal tabel,
+     * jawaban tiap sel dihitung sistem dari rumus contoh kolom target
+     * yang digeser per baris; kolom target boleh memakai hasil kolom
+     * target sebelumnya. Soal lama: satu sel target di bawah data.
+     */
+    public static function selTargetSemua(array $soal): array
+    {
+        $t = self::tabel($soal);
+        if (!$t) {
+            return [[
+                'sel' => self::selTarget($soal), 'kolom' => 1, 'baris' => count($soal['data']),
+                'judul_kolom' => $soal['label_target'], 'fungsi' => $soal['fungsi'] ?? null,
+                'jawaban' => $soal['hasil'],
+            ]];
+        }
+        $peta = self::petaDataTabel($t);
+        $hasil = [];
+        foreach ($t['kolom'] as $ki => $kolom) {
+            if (empty($kolom['target'])) continue;
+            foreach ($t['baris'] as $bi => $baris) {
+                $sel = self::hurufKolom($ki) . ($bi + 2);
+                $jawaban = LatihanSheetRumus::nilai(
+                    self::geserRumus((string) ($kolom['rumus'] ?? ''), $bi), $peta);
+                $hasil[] = [
+                    'sel' => $sel, 'kolom' => $ki, 'baris' => $bi,
+                    'judul_kolom' => $kolom['judul'], 'fungsi' => $kolom['fungsi'] ?? null,
+                    'jawaban' => $jawaban,
+                ];
+                if ($jawaban !== null) $peta[$sel] = $jawaban;
+            }
+        }
+        return $hasil;
+    }
+
+    /** Peta sel data tabel (bukan target): ['B2' => 75, ...] */
+    public static function petaDataTabel(array $t): array
+    {
+        $peta = [];
+        foreach ($t['baris'] as $bi => $baris) {
+            foreach ($t['kolom'] as $ki => $kolom) {
+                if (!empty($kolom['target'])) continue;
+                $nilai = $baris[$ki] ?? null;
+                if ($nilai !== null && $nilai !== '') {
+                    $peta[self::hurufKolom($ki) . ($bi + 2)] = $nilai;
+                }
+            }
+        }
+        return $peta;
+    }
+
+    /** Peta sel data: ['B2' => 8000, ...]; soal tabel termasuk jawaban target terhitung. */
     public static function petaSel(array $soal): array
     {
+        $t = self::tabel($soal);
+        if ($t) {
+            $peta = self::petaDataTabel($t);
+            foreach (self::selTargetSemua($soal) as $target) {
+                if ($target['jawaban'] !== null) $peta[$target['sel']] = $target['jawaban'];
+            }
+            return $peta;
+        }
         $peta = [];
         foreach ($soal['data'] as $i => $baris) {
             $peta['B' . ($i + 2)] = $baris[1];

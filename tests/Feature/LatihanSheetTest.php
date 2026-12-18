@@ -367,4 +367,89 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet')
             ->assertOk()->assertSee('Latihan Sheet belum diaktifkan guru untuk kelasmu.');
     }
+
+    public function test_soal_tabel_kolom_baris_fleksibel_multi_target(): void
+    {
+        // Tabel contoh Wahyu: Nama/MTK/B Inggris/B Indonesia/Jumlah/Rata-rata.
+        $payload = [
+            'kelompok' => 'Latihan SUM', 'judul' => 'Jumlah dan Rata-rata Nilai',
+            'cerita' => 'Nilai tiga mata pelajaran lima siswa tercatat di tabel.',
+            'tugas' => 'Isi kolom Jumlah Nilai dengan SUM dan Nilai Rata-rata dengan AVERAGE.',
+            'mode_tabel' => 1,
+            'kolom_judul' => ['Nama', 'MTK', 'B Inggris', 'B Indonesia', 'Jumlah Nilai', 'Nilai Rata-rata'],
+            'kolom_target' => [0, 0, 0, 0, 1, 1],
+            'kolom_fungsi' => ['', '', '', '', 'SUM', 'AVERAGE'],
+            'kolom_rumus' => ['', '', '', '', '=SUM(B2:D2)', '=AVERAGE(B2:D2)'],
+            'sel_data' => [
+                ['Rini', '75', '65', '80', '', ''],
+                ['Hasan', '90', '75', '85', '', ''],
+                ['Endah', '95', '60', '88', '', ''],
+                ['Richi', '50', '55', '67', '', ''],
+                ['Sindy', '70', '60', '65', '', ''],
+            ],
+            'petunjuk' => "Jumlah memakai SUM mendatar.\nRata-rata memakai AVERAGE mendatar.",
+            'pembahasan' => 'Jumlah =SUM(B2:D2), rata-rata =AVERAGE(B2:D2), digeser per baris.',
+        ];
+        // Uji Soal: jawaban semua sel dihitung sistem (220 dan 73,33 baris pertama).
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'uji']))
+            ->assertRedirect()->assertSessionHas('success', fn ($p) => str_contains($p, 'Uji lulus')
+                && str_contains($p, 'Jumlah Nilai baris pertama = 220')
+                && str_contains($p, '10 sel') === false && str_contains($p, '(5 sel)'));
+        // Rumus contoh tanpa fungsi wajib ditolak.
+        $salah = $payload; $salah['kolom_rumus'][4] = '=B2+C2+D2';
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($salah, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHasErrors('mode_tabel');
+
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('success');
+        $soal = \App\Models\LatihanSheetSoalGuru::where('judul', 'Jumlah dan Rata-rata Nilai')->firstOrFail();
+        $this->assertNotNull($soal->tabel());
+        $this->assertCount(6, $soal->tabel()['kolom']);
+        $this->assertCount(5, $soal->tabel()['baris']);
+
+        $this->aktifkanPaket(['latihan-sum']);
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-kelas', [
+            'soal_kode' => $soal->kode(), 'kelas_ids' => [$this->siswa->kelas_id],
+        ])->assertRedirect()->assertSessionHas('success');
+
+        // Halaman siswa: tabel lebar, sel target E dan F tiap baris.
+        $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/' . $soal->kode())
+            ->assertOk()->assertSee('Jumlah Nilai')->assertSee('Nilai Rata-rata')
+            ->assertSee('data-sel="E2"', false)->assertSee('data-sel="F6"', false)
+            ->assertSee('overflow-x-auto', false);
+
+        $rumusBenar = [];
+        for ($r = 2; $r <= 6; $r++) {
+            $rumusBenar['E' . $r] = "=SUM(B{$r}:D{$r})";
+            $rumusBenar['F' . $r] = "=AVERAGE(B{$r}:D{$r})";
+        }
+        // Sebagian salah: belum selesai, tanda per sel dari server.
+        $sebagian = $rumusBenar; $sebagian['E3'] = '=SUM(B2:D2)'; $sebagian['F2'] = '=SUM(B2:D2)';
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
+            ['rumus_sel' => $sebagian])
+            ->assertOk()->assertJson(['benar' => false])
+            ->assertJsonPath('hasil_sel.E2.benar', true)
+            ->assertJsonPath('hasil_sel.E2.hasil', 220)
+            ->assertJsonPath('hasil_sel.E3.benar', false)
+            ->assertJsonPath('hasil_sel.F2.benar', false);
+        $this->assertFalse((bool) LatihanSheetProgres::where('siswa_id', $this->siswa->id)
+            ->where('soal_kode', $soal->kode())->value('selesai'));
+
+        // Semua benar: selesai, pembahasan tampil.
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
+            ['rumus_sel' => $rumusBenar])
+            ->assertOk()->assertJson(['benar' => true])
+            ->assertJsonPath('hasil_sel.F6.benar', true)
+            ->assertJsonPath('pembahasan', 'Jumlah =SUM(B2:D2), rata-rata =AVERAGE(B2:D2), digeser per baris.');
+        $this->assertTrue((bool) LatihanSheetProgres::where('siswa_id', $this->siswa->id)
+            ->where('soal_kode', $soal->kode())->value('selesai'));
+
+        // Edit soal tabel: formulir terisi mode tabel.
+        $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum&edit=' . $soal->id)
+            ->assertOk()->assertSee('Soal tabel banyak kolom')
+            ->assertSee('editor-tabel', false)->assertSee('Jumlah dan Rata-rata Nilai');
+    }
 }

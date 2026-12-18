@@ -362,17 +362,46 @@ class LatihanSheetController extends Controller
             'data_nilai' => 'nullable|array|max:12',
             'data_nilai.*' => 'nullable|string|max:40',
             'jenis_jawaban' => 'nullable|in:angka,teks',
-            'label_target' => 'required|string|max:80',
-            'hasil' => 'required|string|max:120',
+            'label_target' => 'nullable|string|max:80',
+            'hasil' => 'nullable|string|max:120',
             'fungsi' => 'nullable|in:SUM,AVERAGE,MAX,MIN,COUNT,COUNTIF,IF',
             'petunjuk' => 'nullable|string|max:2000',
             'pembahasan' => 'nullable|string|max:2000',
             'rumus_uji' => 'nullable|string|max:200',
             'aksi' => 'required|in:uji,draft,terbit',
             'bawaan_kode' => 'nullable|string|max:64',
+            'mode_tabel' => 'nullable|boolean',
+            'kolom_judul' => 'nullable|array|max:8',
+            'kolom_judul.*' => 'nullable|string|max:80',
+            'kolom_target' => 'nullable|array|max:8',
+            'kolom_target.*' => 'nullable|boolean',
+            'kolom_fungsi' => 'nullable|array|max:8',
+            'kolom_fungsi.*' => 'nullable|in:SUM,AVERAGE,MAX,MIN,COUNT,COUNTIF,IF',
+            'kolom_rumus' => 'nullable|array|max:8',
+            'kolom_rumus.*' => 'nullable|string|max:200',
+            'sel_data' => 'nullable|array|max:15',
+            'sel_data.*' => 'nullable|array|max:8',
+            'sel_data.*.*' => 'nullable|string|max:80',
         ]);
         if (!in_array($v['kelompok'], array_values(LatihanSheetSoal::kelompok()), true)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['kelompok' => 'Kelompok tidak dikenal.']);
+        }
+        if (!empty($v['mode_tabel'])) {
+            $v['tabel'] = $this->parseTabelFleksibel($v);
+            // Kolom lama diisi turunan tabel agar daftar soal tetap terbaca.
+            $targetPertama = collect($v['tabel']['kolom'])->firstWhere('target', true);
+            $v['header_a'] = $v['tabel']['kolom'][0]['judul'];
+            $v['header_b'] = $v['tabel']['kolom'][1]['judul'] ?? 'Nilai';
+            $v['data'] = array_map(fn ($b) => [$b[0], $b[1] ?? ''], $v['tabel']['baris']);
+            $v['label_target'] = $targetPertama['judul'];
+            $v['fungsi'] = $targetPertama['fungsi'];
+            $jawaban = LatihanSheetSoal::selTargetSemua(['tabel' => $v['tabel']]);
+            $v['hasil'] = (string) ($jawaban[0]['jawaban'] ?? '');
+            return $v;
+        }
+        $v['tabel'] = null;
+        if (trim((string) ($v['label_target'] ?? '')) === '' || trim((string) ($v['hasil'] ?? '')) === '') {
+            throw \Illuminate\Validation\ValidationException::withMessages(['hasil' => 'Label sel target dan jawaban benar wajib diisi.']);
         }
         if (!empty($v['data_keterangan']) && is_array($v['data_keterangan'])) {
             $baris = [];
@@ -397,9 +426,78 @@ class LatihanSheetController extends Controller
         return $v;
     }
 
+    /**
+     * Tabel fleksibel (Wahyu 18 Des 2026): guru menyesuaikan jumlah
+     * kolom dan baris, menandai kolom target (boleh lebih dari satu),
+     * fungsi wajib dan rumus contoh per kolom target untuk baris data
+     * pertama. Jawaban benar tiap sel target dihitung sistem.
+     */
+    protected function parseTabelFleksibel(array $v): array
+    {
+        $gagal = fn ($pesan) => throw \Illuminate\Validation\ValidationException::withMessages(['mode_tabel' => $pesan]);
+        $judul = array_values($v['kolom_judul'] ?? []);
+        // Buang kolom kosong di ujung (sisa editor), kolom tengah wajib berjudul.
+        while ($judul && trim((string) end($judul)) === '') array_pop($judul);
+        if (count($judul) < 2 || count($judul) > 8) $gagal('Tabel wajib 2 sampai 8 kolom.');
+        $kolom = [];
+        foreach ($judul as $i => $j) {
+            $j = trim((string) $j);
+            if ($j === '') $gagal('Semua kolom wajib punya judul.');
+            $target = !empty($v['kolom_target'][$i]);
+            $rumus = trim((string) ($v['kolom_rumus'][$i] ?? ''));
+            $fungsi = $v['kolom_fungsi'][$i] ?? null;
+            if ($target) {
+                if ($rumus === '' || !str_starts_with($rumus, '=')) {
+                    $gagal('Kolom target "' . $j . '" wajib punya rumus contoh diawali tanda =, ditulis untuk baris data pertama. Contoh: =SUM(B2:D2).');
+                }
+                if (!LatihanSheetRumus::memakaiFungsi($rumus, $fungsi)) {
+                    $gagal($fungsi
+                        ? 'Rumus contoh kolom "' . $j . '" wajib memakai fungsi ' . $fungsi . '.'
+                        : 'Rumus contoh kolom "' . $j . '" wajib memakai alamat sel, bukan angka hasil akhir.');
+                }
+            }
+            $kolom[] = ['judul' => $j, 'target' => $target,
+                'fungsi' => $target ? $fungsi : null, 'rumus' => $target ? $rumus : null];
+        }
+        if (!collect($kolom)->contains('target', true)) $gagal('Tandai minimal satu kolom sebagai kolom target jawaban siswa.');
+        if (!collect($kolom)->contains('target', false)) $gagal('Minimal satu kolom data (bukan target) wajib ada.');
+        $baris = [];
+        foreach (($v['sel_data'] ?? []) as $selBaris) {
+            $selBaris = array_values(is_array($selBaris) ? $selBaris : []);
+            $isi = [];
+            $adaIsi = false;
+            foreach ($kolom as $i => $k) {
+                if ($k['target']) { $isi[] = null; continue; }
+                $nilai = trim((string) ($selBaris[$i] ?? ''));
+                if ($nilai !== '') $adaIsi = true;
+                $angka = str_replace(['.', ','], ['', '.'], $nilai);
+                $isi[] = $nilai === '' ? null : (is_numeric($angka) ? (float) $angka : $nilai);
+            }
+            if ($adaIsi) $baris[] = $isi;
+        }
+        if (count($baris) < 1 || count($baris) > 15) $gagal('Tabel wajib 1 sampai 15 baris data.');
+        $tabel = ['kolom' => $kolom, 'baris' => $baris];
+        foreach (LatihanSheetSoal::selTargetSemua(['tabel' => $tabel]) as $target) {
+            if ($target['jawaban'] === null) {
+                $gagal('Rumus contoh kolom "' . $target['judul_kolom'] . '" belum bisa dihitung untuk sel ' . $target['sel'] . '. Periksa alamat sel dan data tabelnya.');
+            }
+        }
+        return $tabel;
+    }
+
     /** Uji kunci: rumus contoh guru harus memakai fungsi wajib dan hasilnya cocok. */
     protected function ujiKunci(array $v): array
     {
+        if (!empty($v['tabel'])) {
+            $semua = LatihanSheetSoal::selTargetSemua(['tabel' => $v['tabel']]);
+            $ringkas = [];
+            foreach (collect($semua)->groupBy('judul_kolom') as $judulKolom => $selKolom) {
+                $ringkas[] = $judulKolom . ' baris pertama = ' . $this->formatHasil($selKolom->first()['jawaban'])
+                    . ' (' . $selKolom->count() . ' sel)';
+            }
+            return [true, 'Uji lulus: jawaban semua sel target dihitung sistem dari rumus contoh Anda — '
+                . implode('; ', $ringkas) . '. Periksa angkanya, lalu terbitkan.'];
+        }
         $rumus = trim($v['rumus_uji'] ?? '');
         if ($rumus === '' || !str_starts_with($rumus, '=')) {
             return [false, 'Isi rumus contoh diawali tanda =, misalnya =SUM(B2:B5), lalu tekan Uji Soal.'];
@@ -461,6 +559,12 @@ class LatihanSheetController extends Controller
             'petunjuk_json' => json_encode($petunjuk), 'pembahasan' => $v['pembahasan'] ?? null,
             'terbit' => $v['aksi'] === 'terbit', 'dihapus' => false,
         ]);
+        if (LatihanSheetSoalGuru::kolomTabelAda()) {
+            $soal->tabel_json = !empty($v['tabel']) ? json_encode($v['tabel']) : null;
+        } elseif (!empty($v['tabel'])) {
+            return back()->withInput()->withErrors(['pembaruan' =>
+                'Database belum diperbarui untuk soal tabel banyak kolom. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan, lalu coba lagi.']);
+        }
         try {
             $soal->save();
         } catch (\Illuminate\Database\QueryException $e) {
@@ -615,13 +719,62 @@ class LatihanSheetController extends Controller
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
             return response()->json(['benar' => false, 'pesan' => 'Soal ini belum diaktifkan guru untuk kelasmu.'], 404);
         }
-        $request->validate(['rumus' => 'required|string|max:200']);
-        $rumus = trim($request->input('rumus'));
+        $request->validate([
+            'rumus' => 'nullable|string|max:200',
+            'rumus_sel' => 'nullable|array|max:120',
+            'rumus_sel.*' => 'nullable|string|max:200',
+        ]);
 
         $progres = LatihanSheetProgres::firstOrNew([
             'siswa_id' => $siswa->id, 'soal_kode' => $kode,
         ]);
         $progres->percobaan = (int) $progres->percobaan + 1;
+
+        $tabel = LatihanSheetSoal::tabel($soal);
+        if ($tabel) {
+            // Soal tabel: cek tiap sel target, hasil + fungsi wajib kolomnya.
+            $rumusSel = [];
+            foreach (($request->input('rumus_sel') ?: []) as $sel => $rumus) {
+                $rumusSel[strtoupper(trim((string) $sel))] = trim((string) $rumus);
+            }
+            $progres->jawaban_terakhir = json_encode($rumusSel);
+            $peta = LatihanSheetSoal::petaSel($soal);
+            $hasilSel = [];
+            $benarCount = 0;
+            $semuaTarget = LatihanSheetSoal::selTargetSemua($soal);
+            foreach ($semuaTarget as $target) {
+                $rumus = $rumusSel[$target['sel']] ?? '';
+                $benarSel = false;
+                $hasil = null;
+                if ($rumus !== '' && str_starts_with($rumus, '=')
+                    && LatihanSheetRumus::memakaiFungsi($rumus, $target['fungsi'])) {
+                    $hasil = LatihanSheetRumus::nilai($rumus, $peta);
+                    if ($hasil !== null) {
+                        $benarSel = is_numeric($target['jawaban']) && is_numeric($hasil)
+                            ? abs((float) $hasil - (float) $target['jawaban']) < 0.01
+                            : mb_strtolower(trim((string) $hasil)) === mb_strtolower(trim((string) $target['jawaban']));
+                    }
+                }
+                if ($benarSel) $benarCount++;
+                $hasilSel[$target['sel']] = ['benar' => $benarSel, 'hasil' => $hasil];
+            }
+            $benar = $benarCount === count($semuaTarget);
+            if ($benar && !$progres->selesai) {
+                $progres->selesai = true;
+                $progres->selesai_at = now();
+            }
+            $progres->save();
+            return response()->json([
+                'benar' => $benar,
+                'hasil_sel' => $hasilSel,
+                'pesan' => $benar
+                    ? 'Benar semua. Kerja bagus.'
+                    : $benarCount . ' dari ' . count($semuaTarget) . ' sel benar. Sel bertanda silang periksa lagi: hasil dan fungsi wajib kolomnya.',
+                'pembahasan' => $benar ? $soal['pembahasan'] : null,
+            ]);
+        }
+
+        $rumus = trim((string) $request->input('rumus'));
         $progres->jawaban_terakhir = $rumus;
 
         if (!str_starts_with($rumus, '=')) {
