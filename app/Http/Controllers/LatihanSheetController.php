@@ -264,11 +264,15 @@ class LatihanSheetController extends Controller
         return $siswa;
     }
 
-    protected function assertMenuAktif(Siswa $siswa): void
+    protected function menuAktif(Siswa $siswa): bool
     {
-        if (!LatihanSheetPengaturan::menuAktif($siswa->kelas_id)) {
-            abort(403, 'Latihan Sheet belum diaktifkan guru untuk kelasmu.');
-        }
+        return LatihanSheetPengaturan::menuAktif($siswa->kelas_id);
+    }
+
+    /** Halaman ramah siswa, bukan error, saat latihan belum diaktifkan guru. */
+    protected function halamanBelumAktif(string $pesan = 'Latihan Sheet belum diaktifkan guru untuk kelasmu.')
+    {
+        return view('siswa.latihan-sheet-belum-aktif', ['pesan' => $pesan]);
     }
 
     public function siswaIndex()
@@ -277,7 +281,9 @@ class LatihanSheetController extends Controller
             return view('siswa.latihan-sheet', ['perluPembaruan' => true]);
         }
         $siswa = $this->siswaSaya();
-        $this->assertMenuAktif($siswa);
+        if (!$this->menuAktif($siswa)) {
+            return $this->halamanBelumAktif();
+        }
         $aktif = LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id);
         $progres = LatihanSheetProgres::where('siswa_id', $siswa->id)
             ->pluck('selesai', 'soal_kode')->all();
@@ -306,10 +312,12 @@ class LatihanSheetController extends Controller
             return view('siswa.latihan-sheet', ['perluPembaruan' => true]);
         }
         $siswa = $this->siswaSaya();
-        $this->assertMenuAktif($siswa);
+        if (!$this->menuAktif($siswa)) {
+            return $this->halamanBelumAktif();
+        }
         $judul = LatihanSheetSoal::kelompok()[$slug] ?? null;
         if (!$judul) {
-            abort(404, 'Kelompok tidak ditemukan.');
+            return $this->halamanBelumAktif('Kelompok latihan ini belum tersedia untuk kelasmu.');
         }
         $aktif = LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id);
         $soals = array_values(array_filter(
@@ -318,7 +326,7 @@ class LatihanSheetController extends Controller
                 && in_array($x['kode'], $aktif, true)
         ));
         if (!$soals) {
-            abort(404, 'Kelompok ini belum diaktifkan guru untuk kelasmu.');
+            return $this->halamanBelumAktif('Kelompok latihan ini belum diaktifkan guru untuk kelasmu.');
         }
         $progres = LatihanSheetProgres::where('siswa_id', $siswa->id)
             ->pluck('selesai', 'soal_kode')->all();
@@ -335,10 +343,12 @@ class LatihanSheetController extends Controller
             return view('siswa.latihan-sheet', ['perluPembaruan' => true]);
         }
         $siswa = $this->siswaSaya();
-        $this->assertMenuAktif($siswa);
+        if (!$this->menuAktif($siswa)) {
+            return $this->halamanBelumAktif();
+        }
         $soal = LatihanSheetSoal::cari($kode, (int) $siswa->kelas_id);
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
-            abort(404, 'Soal tidak tersedia untuk kelasmu.');
+            return $this->halamanBelumAktif('Soal ini belum diaktifkan guru untuk kelasmu.');
         }
         $progres = LatihanSheetProgres::where('siswa_id', $siswa->id)
             ->where('soal_kode', $kode)->first();
@@ -355,10 +365,12 @@ class LatihanSheetController extends Controller
             return response()->json(['benar' => false, 'pesan' => 'Latihan belum siap. Beri tahu gurumu.'], 503);
         }
         $siswa = $this->siswaSaya();
-        $this->assertMenuAktif($siswa);
+        if (!$this->menuAktif($siswa)) {
+            return response()->json(['benar' => false, 'pesan' => 'Latihan Sheet belum diaktifkan guru untuk kelasmu.'], 403);
+        }
         $soal = LatihanSheetSoal::cari($kode, (int) $siswa->kelas_id);
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
-            abort(404, 'Soal tidak tersedia untuk kelasmu.');
+            return response()->json(['benar' => false, 'pesan' => 'Soal ini belum diaktifkan guru untuk kelasmu.'], 404);
         }
         $request->validate(['rumus' => 'required|string|max:200']);
         $rumus = trim($request->input('rumus'));
@@ -412,10 +424,12 @@ class LatihanSheetController extends Controller
             return response()->json(['pesan' => 'Latihan belum siap.'], 503);
         }
         $siswa = $this->siswaSaya();
-        $this->assertMenuAktif($siswa);
+        if (!$this->menuAktif($siswa)) {
+            return response()->json(['pesan' => 'Latihan Sheet belum diaktifkan guru untuk kelasmu.'], 403);
+        }
         $soal = LatihanSheetSoal::cari($kode, (int) $siswa->kelas_id);
         if (!$soal || !in_array($kode, LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id), true)) {
-            abort(404, 'Soal tidak tersedia untuk kelasmu.');
+            return response()->json(['pesan' => 'Soal ini belum diaktifkan guru untuk kelasmu.'], 404);
         }
         $progres = LatihanSheetProgres::firstOrNew([
             'siswa_id' => $siswa->id, 'soal_kode' => $kode,
