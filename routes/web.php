@@ -120,6 +120,8 @@ Route::prefix('app')->middleware('auth')->group(function () {
         Route::get('/latihan-sheet-guru', [LatihanSheetController::class, 'guruIndex'])->name('guru.latihan-sheet');
         Route::post('/latihan-sheet-guru/soal', [LatihanSheetController::class, 'guruToggleSoal'])->name('guru.latihan-sheet.soal');
         Route::post('/latihan-sheet-guru/kelompok', [LatihanSheetController::class, 'guruToggleKelompok'])->name('guru.latihan-sheet.kelompok');
+        Route::post('/latihan-sheet-guru/kelompok-kelas', [LatihanSheetController::class, 'guruSimpanKelompokKelas'])->name('guru.latihan-sheet.kelompok-kelas');
+        Route::post('/latihan-sheet-guru/soal-kelas', [LatihanSheetController::class, 'guruSimpanSoalKelas'])->name('guru.latihan-sheet.soal-kelas');
         Route::post('/latihan-sheet-guru/soal-baru', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-baru');
         Route::post('/latihan-sheet-guru/soal-baru/{id}', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-edit');
         Route::delete('/latihan-sheet-guru/soal-bawaan/{kode}', [LatihanSheetController::class, 'guruHapusSoalBawaan'])->name('guru.latihan-sheet.soal-bawaan-hapus');
