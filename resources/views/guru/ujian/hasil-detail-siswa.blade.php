@@ -78,8 +78,8 @@
                 @csrf
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 mb-3">
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
-                        <label class="text-slate-400 text-[10px] font-bold block uppercase mb-1">Skor PG</label>
-                        <input type="number" step="0.1" name="nilai_pg" min="0" max="100" 
+                        <label for="f-nilai-pg" class="text-slate-400 text-[10px] font-bold block uppercase mb-1">Skor PG</label>
+                        <input id="f-nilai-pg" type="number" step="0.1" name="nilai_pg" min="0" max="100" 
                                x-model="nilaiPg" 
                                @input="hitungOtomatis()" 
                                class="w-full bg-white border border-slate-300 rounded-md px-1 py-1 text-base font-black text-center text-slate-800 shadow-inner">
@@ -105,10 +105,10 @@
                         @if($ujian->soalEssayOtomatis()->count() > 0)
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label class="block text-[11px] font-bold text-slate-600">Nilai Total Essay (0-100)</label>
+                                <label for="f-nilai-essay" class="block text-[11px] font-bold text-slate-600">Nilai Total Essay (0-100)</label>
                                 <span class="text-[10px] text-slate-400 font-bold">Bobot: {{ $bobotEssay }}</span>
                             </div>
-                            <input type="number" step="0.1" name="nilai_essay" min="0" max="100" 
+                            <input id="f-nilai-essay" type="number" step="0.1" name="nilai_essay" min="0" max="100" 
                                    x-model="nilaiEssay" 
                                    @input="hitungOtomatis()" 
                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-center">
@@ -117,10 +117,10 @@
 
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label class="block text-[11px] font-bold text-slate-600">Nilai Akhir (Opsional Override)</label>
+                                <label for="f-nilai-akhir" class="block text-[11px] font-bold text-slate-600">Nilai Akhir (Opsional Override)</label>
                                 <button type="button" @click="hitungOtomatis()" class="text-[10px] text-blue-600 hover:underline font-bold"> Hitung Otomatis</button>
                             </div>
-                            <input type="number" step="0.1" name="nilai_akhir" min="0" max="100" 
+                            <input id="f-nilai-akhir" type="number" step="0.1" name="nilai_akhir" min="0" max="100" 
                                    x-model="nilaiAkhir" 
                                    class="w-full bg-slate-50 border border-blue-300 focus:border-blue-500 rounded-xl px-3 py-1.5 text-xs font-black text-center text-blue-800 shadow-inner">
                         </div>

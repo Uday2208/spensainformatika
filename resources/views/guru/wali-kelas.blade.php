@@ -79,6 +79,15 @@
             <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-5">Simpan</button>
         </div>
     </form>
+    @if(count($statusTersimpan))
+    <form method="POST" action="{{ route('guru.wali-kelas.presensi.hapus') }}" class="mt-3"
+          onsubmit="return confirm('Hapus presensi wali tanggal {{ $tanggalLabel }}? Tanggal itu tidak lagi dihitung hari aktif.')">
+        @csrf
+        @method('DELETE')
+        <input type="hidden" name="tanggal" value="{{ $tanggalPresensi }}">
+        <button type="submit" class="btn-compact bg-white border border-red-300 text-red-700 font-bold min-h-[44px] px-4 w-full">Hapus Presensi Tanggal Ini (salah tanggal)</button>
+    </form>
+    @endif
 </div>
 <script>
 function wkHitung() {

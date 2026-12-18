@@ -76,7 +76,8 @@ class GuruController extends Controller
      * Periode ditentukan dari tanggal, kelas/guru dicatat sebagai snapshot.
      * Sebelum migrasi sumber dijalankan, berperilaku seperti lama.
      */
-    protected function simpanPresensi(string $sumber, string $tanggal, array $absensi, ?int $kelasIdTetap = null): void
+    /** @return array{tersimpan:int,dilewati:int} */
+    protected function simpanPresensi(string $sumber, string $tanggal, array $absensi, ?int $kelasIdTetap = null): array
     {
         $kelasPerSiswa = $kelasIdTetap
             ? []
@@ -101,7 +102,23 @@ class GuruController extends Controller
             }
             $upsertData[] = $baris;
         }
-        if (!$upsertData) return;
+        // Kepemilikan presensi mapel (audit butir 31): baris yang sudah
+        // diisi guru lain pada tanggal+sumber sama tidak ditimpa.
+        $dilewati = 0;
+        if ($adaSumber && $sumber === Absensi::SUMBER_MAPEL && $upsertData) {
+            $pemilik = Absensi::where('tanggal', $tanggal)->where('sumber', $sumber)
+                ->whereIn('siswa_id', array_column($upsertData, 'siswa_id'))
+                ->pluck('guru_id', 'siswa_id');
+            $upsertData = array_values(array_filter($upsertData, function ($baris) use ($pemilik, &$dilewati) {
+                $guruPemilik = $pemilik[$baris['siswa_id']] ?? null;
+                if ($guruPemilik !== null && (int) $guruPemilik !== (int) auth()->id()) {
+                    $dilewati++;
+                    return false;
+                }
+                return true;
+            }));
+        }
+        if (!$upsertData) return ['tersimpan' => 0, 'dilewati' => $dilewati];
         Absensi::upsert(
             $upsertData,
             $adaSumber ? ['siswa_id', 'tanggal', 'sumber'] : ['siswa_id', 'tanggal'],
@@ -109,6 +126,7 @@ class GuruController extends Controller
                 ? ['status', 'periode_id', 'kelas_id', 'guru_id', 'updated_at']
                 : ['status', 'periode_id', 'updated_at']
         );
+        return ['tersimpan' => count($upsertData), 'dilewati' => $dilewati];
     }
 
     public function dashboard()
@@ -205,9 +223,15 @@ class GuruController extends Controller
             'absensi.*' => 'required|in:hadir,sakit,izin,alpha,dispen',
         ]);
         $this->assertSiswaAmpuan(array_keys($request->absensi));
-        $this->simpanPresensi(Absensi::SUMBER_MAPEL, $request->tanggal, $request->absensi);
+        $hasil = $this->simpanPresensi(Absensi::SUMBER_MAPEL, $request->tanggal, $request->absensi);
+        Audit::catat('simpan_presensi_mapel', 'absensis', null,
+            "Presensi mapel {$request->tanggal}: {$hasil['tersimpan']} tersimpan, {$hasil['dilewati']} dilewati (milik guru lain)");
 
-        return back()->with('success', 'Absensi berhasil disimpan!');
+        $pesan = 'Absensi berhasil disimpan!';
+        if ($hasil['dilewati'] > 0) {
+            $pesan .= " {$hasil['dilewati']} siswa dilewati karena presensi tanggal itu sudah diisi guru lain dan tidak ditimpa.";
+        }
+        return back()->with('success', $pesan);
     }
 
     public function destroyAbsensiByDate(Request $request)
@@ -224,6 +248,9 @@ class GuruController extends Controller
             $this->assertKelasAmpuan($kelas_id);
         }
         $query = Absensi::sumber(Absensi::SUMBER_MAPEL)->where('tanggal', $tanggal)
+            ->when(Absensi::kolomSumberAda(), fn ($q) => $q->where(function ($w) {
+                $w->where('guru_id', auth()->id())->orWhereNull('guru_id');
+            }))
             ->whereHas('siswa', function ($q) use ($kelas_id) {
                 // 'all' berarti semua kelas ampuan guru ini, bukan semua kelas sekolah.
                 $q->whereIn('kelas_id', $kelas_id === 'all' ? $this->kelasIdsGuru() : [(int) $kelas_id]);
@@ -668,7 +695,7 @@ class GuruController extends Controller
             }
             $columns[] = 'Rata-rata Rapor';
             $columns[] = 'Status';
-            fputcsv($file, $columns, ';');
+            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
 
             foreach ($siswas as $index => $siswa) {
                 $nilaiMap = $siswa->nilais->keyBy('bab');
@@ -692,7 +719,7 @@ class GuruController extends Controller
                 $rataRata = $totalBab > 0 ? $siswa->nilais->avg('nilai_akhir') : null;
                 $row[] = $totalBab > 0 ? Laporan::desimal($rataRata, 2) : '-';
                 $row[] = $totalBab > 0 ? ($rataRata >= $kkm ? 'TUNTAS' : 'BELUM TUNTAS') : 'BELUM DINILAI';
-                fputcsv($file, $row, ';');
+                fputcsv($file, \App\Support\CsvAman::baris($row), ';');
             }
             fclose($file);
         };
@@ -794,6 +821,7 @@ class GuruController extends Controller
             $templates = JurnalMengajar::with('kelas')->whereIn('kelas_id', $this->kelasIdsGuru())
                 ->select('pertemuan', 'materi', 'tujuan_pembelajaran', 'kegiatan', 'tindak_lanjut', 'kelas_id', 'tanggal')
                 ->orderBy('tanggal', 'desc')
+                ->limit(300)
                 ->get()
                 ->unique('pertemuan')
                 ->values();
@@ -843,6 +871,21 @@ class GuruController extends Controller
 
         $this->assertKelasAmpuan($request->kelas_id);
 
+        // Kepemilikan jurnal (audit butir 21): jurnal kelas+tanggal+
+        // pertemuan yang sama milik guru lain tidak ditimpa diam-diam.
+        if (Schema::hasColumn('jurnal_mengajars', 'guru_id')) {
+            $jurnalLama = JurnalMengajar::where('kelas_id', $request->kelas_id)
+                ->where('tanggal', $request->tanggal)
+                ->where('pertemuan', $request->pertemuan)->first();
+            if ($jurnalLama && $jurnalLama->guru_id
+                && (int) $jurnalLama->guru_id !== (int) auth()->id()) {
+                return back()->withInput()->withErrors([
+                    'Jurnal kelas ini pada tanggal dan pertemuan tersebut sudah diisi guru lain dan tidak ditimpa. '
+                    . 'Periksa nomor pertemuan Anda, atau hubungi guru tersebut bila memang harus diubah.',
+                ]);
+            }
+        }
+
         try {
             $dataToSave = [
                 'periode_id' => PeriodeAkademik::aktifId(),
@@ -866,9 +909,12 @@ class GuruController extends Controller
                 $dataToSave
             );
 
+            Audit::catat('simpan_jurnal', 'jurnal_mengajars', null,
+                "Jurnal kelas {$request->kelas_id} tanggal {$request->tanggal} pertemuan {$request->pertemuan}");
             return back()->with('success', 'Jurnal mengajar berhasil disimpan!');
         } catch (\Exception $e) {
-            return back()->withInput()->withErrors(['Gagal menyimpan jurnal mengajar: ' . $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('Gagal menyimpan jurnal', ['error' => $e->getMessage()]);
+            return back()->withInput()->withErrors(['Jurnal gagal disimpan. Coba lagi; bila tetap gagal hubungi admin.']);
         }
     }
 
@@ -880,6 +926,7 @@ class GuruController extends Controller
             abort(403, 'Jurnal ini milik guru lain.');
         }
         $jurnal->delete();
+        Audit::catat('hapus_jurnal', 'jurnal_mengajars', $jurnal->id, 'Menghapus jurnal mengajar');
 
         return back()->with('success', 'Jurnal mengajar berhasil dihapus!');
     }
@@ -913,9 +960,9 @@ class GuruController extends Controller
         $callback = function () use ($jurnals, $columns, $guruNama, $periodeLabel, $rentangLabel) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, $columns, ';');
+            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
             foreach ($jurnals as $index => $j) {
-                fputcsv($file, [
+                fputcsv($file, \App\Support\CsvAman::baris([
                     $index + 1,
                     \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y'),
                     $j->kelas->nama_kelas ?? '-',
@@ -928,7 +975,7 @@ class GuruController extends Controller
                     $j->kegiatan ?: '-',
                     $j->catatan ?: '-',
                     $j->tindak_lanjut ?: '-',
-                ], ';');
+                ]), ';');
             }
             fclose($file);
         };
@@ -981,17 +1028,44 @@ class GuruController extends Controller
         return $wali;
     }
 
-    /** Siswa kelas wali + presensi periode aktif, urut A-Z. */
-    protected function siswaKelasWali(WaliKelas $wali, ?int $periode_id)
+    /**
+     * Siswa kelas wali + presensi wali, urut A-Z.
+     * Laporan periode lampau (audit butir 34) memakai roster periode itu:
+     * siswa yang punya presensi wali ber-snapshot kelas ini pada periode
+     * tersebut tetap tampil walau sekarang sudah pindah/terarsip, dan
+     * presensinya dibatasi snapshot kelas ini agar baris dari kelas
+     * barunya tidak ikut terhitung.
+     */
+    protected function siswaKelasWali(WaliKelas $wali, ?int $periode_id, bool $rosterHistoris = false)
     {
-        return Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
+        $historis = $rosterHistoris && $periode_id
+            && (int) $periode_id !== (int) PeriodeAkademik::aktifId()
+            && Absensi::kolomSumberAda();
+        $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id, $historis, $wali) {
                 $q->sumber(Absensi::SUMBER_WALI);
                 if ($periode_id) $q->where('periode_id', $periode_id);
+                if ($historis) {
+                    $q->where(function ($w) use ($wali) {
+                        $w->where('kelas_id', $wali->kelas_id)->orWhereNull('kelas_id');
+                    });
+                }
                 $q->orderBy('tanggal');
             }])
-            ->where('siswas.kelas_id', $wali->kelas_id)
             ->join('users', 'users.id', '=', 'siswas.user_id')
-            ->select('siswas.*')->orderByRaw('LOWER(users.name) ASC')->get();
+            ->select('siswas.*')->orderByRaw('LOWER(users.name) ASC');
+        if ($historis) {
+            $query->withTrashed()->where(function ($q) use ($wali, $periode_id) {
+                $q->where('siswas.kelas_id', $wali->kelas_id)
+                    ->orWhereIn('siswas.id', Absensi::query()
+                        ->select('siswa_id')
+                        ->where('sumber', Absensi::SUMBER_WALI)
+                        ->where('kelas_id', $wali->kelas_id)
+                        ->where('periode_id', $periode_id));
+            });
+        } else {
+            $query->where('siswas.kelas_id', $wali->kelas_id);
+        }
+        return $query->get();
     }
 
     /**
@@ -1068,11 +1142,43 @@ class GuruController extends Controller
         if (array_diff($diminta, $siswaIdsKelas)) {
             abort(403, 'Presensi hanya untuk siswa kelas wali Anda.');
         }
+        // Input sebagian tidak boleh menjadi hari aktif (audit butir 31):
+        // seluruh siswa kelas wali harus terisi statusnya.
+        if (array_diff($siswaIdsKelas, $diminta)) {
+            return back()->withInput()->withErrors([
+                'Presensi belum lengkap: ' . count(array_diff($siswaIdsKelas, $diminta))
+                . ' siswa belum terisi statusnya. Lengkapi semua siswa lalu simpan lagi.',
+            ]);
+        }
         $upsertData = $request->absensi;
         $this->simpanPresensi(Absensi::SUMBER_WALI, $request->tanggal, $request->absensi, (int) $wali->kelas_id);
+        Audit::catat('simpan_presensi_wali', 'absensis', null,
+            "Presensi wali kelas {$wali->kelas_id} tanggal {$request->tanggal} (" . count($upsertData) . ' siswa)');
         $label = \Carbon\Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
         return redirect('/app/wali-kelas?tanggal=' . $request->tanggal . '&bulan=' . substr($request->tanggal, 0, 7))
             ->with('success', 'Presensi kelas ' . ($wali->kelas->nama_kelas ?? '') . ' tanggal ' . $label . ' berhasil disimpan (' . count($upsertData) . ' siswa).');
+    }
+
+    /** Hapus presensi wali satu tanggal milik kelas wali sendiri (butir 31). */
+    public function destroyPresensiWaliKelas(Request $request)
+    {
+        $wali = $this->waliAktifSaya();
+        $request->validate(['tanggal' => 'required|date']);
+        $query = Absensi::sumber(Absensi::SUMBER_WALI)
+            ->where('tanggal', $request->tanggal)
+            ->whereHas('siswa', fn ($q) => $q->where('kelas_id', $wali->kelas_id));
+        if (Absensi::kolomSumberAda()) {
+            $query->where(function ($w) use ($wali) {
+                $w->where('kelas_id', $wali->kelas_id)->orWhereNull('kelas_id');
+            });
+        }
+        $count = $query->count();
+        $query->delete();
+        Audit::catat('hapus_presensi_wali', 'absensis', null,
+            "Menghapus $count presensi wali kelas {$wali->kelas_id} tanggal {$request->tanggal}");
+        $label = \Carbon\Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
+        return redirect('/app/wali-kelas?tanggal=' . $request->tanggal . '&bulan=' . substr($request->tanggal, 0, 7))
+            ->with('success', "Presensi wali tanggal $label dihapus ($count siswa). Tanggal itu tidak lagi dihitung hari aktif.");
     }
 
     /** Export PDF landscape berkop khusus kelas wali (format sama Rekap Presensi). */
@@ -1124,7 +1230,7 @@ class GuruController extends Controller
         $periodeLabel = Laporan::labelPeriode($periode_id);
         $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
         $nama_siswa = $request->nama_siswa;
-        $siswas = $this->siswaKelasWali($wali, $periode_id);
+        $siswas = $this->siswaKelasWali($wali, $periode_id, true);
         if ($nama_siswa) {
             $siswas = $siswas->filter(fn ($s) => stripos($s->user->name ?? '', $nama_siswa) !== false)->values();
         }
@@ -1149,7 +1255,7 @@ class GuruController extends Controller
         Audit::catat('export_laporan_presensi_wali', null, null, 'Export oleh wali kelas');
         $wali = $this->waliAktifSaya();
         $periode_id = $this->periodeFilter($request);
-        $siswas = $this->siswaKelasWali($wali, $periode_id);
+        $siswas = $this->siswaKelasWali($wali, $periode_id, true);
         $detail = $this->hitungPresensi($siswas, $periode_id);
         // Hari aktif belajar = tanggal unik yang ada input presensi wali.
         $hariAktif = [];
@@ -1184,7 +1290,7 @@ class GuruController extends Controller
         $wali = $this->waliAktifSaya();
         $periode_id = $this->periodeFilter($request);
         $periodeLabel = Laporan::labelPeriode($periode_id);
-        $siswas = $this->siswaKelasWali($wali, $periode_id);
+        $siswas = $this->siswaKelasWali($wali, $periode_id, true);
         $detail = $this->hitungPresensi($siswas, $periode_id);
         $totalHariAktif = collect($detail)
             ->flatMap(fn ($d) => array_keys($d['per_tanggal']))->unique()->count();
@@ -1194,13 +1300,13 @@ class GuruController extends Controller
         $callback = function () use ($siswas, $columns, $periodeLabel, $namaKelas, $totalHariAktif) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, $columns, ';');
+            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
             foreach ($siswas as $i => $siswa) {
-                fputcsv($file, [
+                fputcsv($file, \App\Support\CsvAman::baris([
                     $i + 1, $siswa->nisn, $siswa->user->name ?? '-', $namaKelas, $periodeLabel,
                     $siswa->hadir_count, $siswa->sakit_count, $siswa->izin_count,
                     $siswa->dispen_count, $siswa->alpha_count, $totalHariAktif,
-                ], ';');
+                ]), ';');
             }
             fclose($file);
         };
@@ -1269,12 +1375,13 @@ class GuruController extends Controller
         $siswa = Siswa::findOrFail($data['siswa_id']);
         $this->assertSiswaKelasWali($siswa);
         $peran = 'wali';
-        AnakBermasalah::create($data + [
+        $catatanBaru = AnakBermasalah::create($data + [
             'kelas_id' => $siswa->kelas_id,
             'guru_id' => auth()->id(),
             'peran' => $peran,
             'periode_id' => PeriodeAkademik::aktifId(),
         ]);
+        Audit::catat('tambah_anak_bermasalah', 'anak_bermasalahs', $catatanBaru->id, 'Menambah catatan anak bermasalah');
         return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil ditambahkan.');
     }
 
@@ -1297,6 +1404,7 @@ class GuruController extends Controller
             'status' => 'required|in:aktif,selesai',
         ]);
         $catatan->update($data);
+        Audit::catat('ubah_anak_bermasalah', 'anak_bermasalahs', $catatan->id, 'Mengubah catatan anak bermasalah');
         return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil diubah.');
     }
 
@@ -1496,14 +1604,14 @@ class GuruController extends Controller
         $callback = function () use ($siswa, $columns, $periodeLabel) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, $columns, ';');
+            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
             foreach ($siswa->absensis as $index => $absensi) {
                 $tgl = \Carbon\Carbon::parse($absensi->tanggal);
-                fputcsv($file, [
+                fputcsv($file, \App\Support\CsvAman::baris([
                     $index + 1, $siswa->nisn, $siswa->user->name ?? '-', $siswa->kelas->nama_kelas ?? '-',
                     $periodeLabel,
                     $tgl->translatedFormat('d F Y'), $tgl->translatedFormat('l'), ucfirst($absensi->status),
-                ], ';');
+                ]), ';');
             }
             fclose($file);
         };
@@ -1573,6 +1681,7 @@ class GuruController extends Controller
         $tugas = Tugas::create($data);
         $tugas->kelases()->sync($request->kelas_ids);
 
+        Audit::catat('tambah_tugas_kelas', 'tugas', $tugas->id, 'Menerbitkan tugas kelas');
         return back()->with('success', 'Tugas kelas berhasil diterbitkan untuk rombel yang dipilih!');
     }
 
@@ -1647,6 +1756,7 @@ class GuruController extends Controller
         $tugas = Tugas::create($data);
         $tugas->siswas()->sync($request->siswa_ids);
 
+        Audit::catat('tambah_tugas_individu', 'tugas', $tugas->id, 'Menerbitkan tugas individu');
         return back()->with('success', 'Tugas individu berhasil dibagikan ke siswa terpilih!');
     }
 
@@ -1659,6 +1769,7 @@ class GuruController extends Controller
         }
 
         $tugas->delete();
+        Audit::catat('hapus_tugas', 'tugas', $id, 'Menghapus tugas');
 
         return back()->with('success', 'Tugas berhasil dihapus!');
     }

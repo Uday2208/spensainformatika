@@ -81,8 +81,14 @@ class SiswaProfilPasswordTest extends TestCase
 
     public function test_update_profil_tanpa_ganti_sandi_tetap_bisa(): void
     {
+        // Audit butir 38: ganti username wajib verifikasi password saat ini.
         $this->actingAs($this->siswa)->put('/app/profil', [
             'username' => 'siswa',
+        ])->assertSessionHasErrors('current_password');
+
+        $this->actingAs($this->siswa)->put('/app/profil', [
+            'username' => 'siswa',
+            'current_password' => 'sandi-lama-123',
         ])->assertSessionHasNoErrors()->assertSessionHas('success');
 
         $this->assertTrue(Hash::check('sandi-lama-123', $this->siswa->fresh()->password));

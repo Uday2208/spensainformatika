@@ -11,6 +11,35 @@ class LatihanSheetPengaturan extends Model
     protected $fillable = ['kelas_id', 'guru_id', 'aktif'];
     protected $casts = ['aktif' => 'boolean'];
 
+    public function guru()
+    {
+        return $this->belongsTo(User::class, 'guru_id')->withTrashed();
+    }
+
+    /**
+     * Paket aktif banyak kelas sekaligus (audit butir 40): dua query
+     * untuk semua kelas, bukan query per kelas.
+     * @return array<int, array<int,string>> kelas_id => slug paket aktif
+     */
+    public static function kelompokAktifBanyak(array $kelasIds): array
+    {
+        $hasil = array_fill_keys($kelasIds, []);
+        if (!$kelasIds || !self::tabelAda()) return $hasil;
+        $barisPerKelas = LatihanSheetKelompokKelas::whereIn('kelas_id', $kelasIds)
+            ->get()->groupBy('kelas_id');
+        $menuPerKelas = self::whereIn('kelas_id', $kelasIds)->pluck('aktif', 'kelas_id');
+        foreach ($kelasIds as $kelasId) {
+            $baris = $barisPerKelas->get($kelasId);
+            if (!$baris || $baris->isEmpty()) {
+                $hasil[$kelasId] = !empty($menuPerKelas[$kelasId])
+                    ? array_keys(LatihanSheetSoal::kelompok()) : [];
+            } else {
+                $hasil[$kelasId] = $baris->where('aktif', true)->pluck('kelompok')->values()->all();
+            }
+        }
+        return $hasil;
+    }
+
     public static function tabelAda(): bool
     {
         try {

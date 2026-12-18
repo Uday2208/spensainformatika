@@ -109,8 +109,8 @@
                 </template>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
-                    <input type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Contoh: Remedial Bab 2 / Pengayaan Khusus">
+                    <label for="f-judul" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
+                    <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Contoh: Remedial Bab 2 / Pengayaan Khusus">
                 </div>
 
                 <!-- Bagian Filter & Pemilihan Siswa -->
@@ -185,14 +185,14 @@
 
                 <!-- Tenggat Waktu / Deadline -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
-                    <input type="datetime-local" name="deadline" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs">
+                    <label for="f-deadline" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
+                    <input id="f-deadline" type="datetime-local" name="deadline" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs">
                 </div>
 
                 <!-- Deskripsi / Petunjuk -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Petunjuk / Soal Tugas</label>
-                    <textarea name="deskripsi" rows="4" class="input-compact w-full bg-slate-50 rounded-xl text-xs" placeholder="Tuliskan petunjuk remedial atau materi khusus yang perlu diselesaikan siswa..."></textarea>
+                    <label for="f-deskripsi" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Petunjuk / Soal Tugas</label>
+                    <textarea id="f-deskripsi" name="deskripsi" rows="4" class="input-compact w-full bg-slate-50 rounded-xl text-xs" placeholder="Tuliskan petunjuk remedial atau materi khusus yang perlu diselesaikan siswa..."></textarea>
                 </div>
 
                 <!-- Dokumen Lampiran -->
@@ -206,10 +206,10 @@
                     }
                 }">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Soal</label>
+                        <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Soal</label>
                         <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
                     </div>
-                    <input type="file" 
+                    <input id="f-file-tugas" type="file" 
                            name="file_tugas" 
                            @change="checkFileSize($event)"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png" 
@@ -224,8 +224,8 @@
 
                 <!-- Link Eksternal -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
-                    <input type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="https://drive.google.com/... atau YouTube">
+                    <label for="f-link" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
+                    <input id="f-link" type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="https://drive.google.com/... atau YouTube">
                 </div>
                 
                 <button type="submit" 
@@ -305,14 +305,14 @@
                         <!-- Badges Lampiran & Link -->
                         <div class="flex flex-wrap items-center gap-2.5 mt-3 pt-2 border-t border-slate-100">
                             @if($tugas->file_tugas)
-                            <a href="{{ $tugas->file_url }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-xl text-xs font-semibold transition-colors border border-slate-200">
+                            <a href="{{ $tugas->file_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-xl text-xs font-semibold transition-colors border border-slate-200">
                                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                 <span>Unduh Berkas Tugas</span>
                             </a>
                             @endif
 
                             @if($tugas->link)
-                            <a href="{{ $tugas->link }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold transition-colors border border-blue-200">
+                            <a href="{{ $tugas->link }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold transition-colors border border-blue-200">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                                 <span>Buka Tautan Materi</span>
                             </a>

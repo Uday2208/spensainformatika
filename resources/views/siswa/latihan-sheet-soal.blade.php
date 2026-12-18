@@ -257,88 +257,7 @@
             fx.addEventListener('input', function () { if (aktif) aktif.value = fx.value; });
             fx.addEventListener('blur', function () { if (aktif) tampil(aktif, nilaiRumus(aktif.value)); });
             document.getElementById('btn-reset-tabel').addEventListener('click', function () {
-                function segarkanData() {
-                dataSel = Object.assign({}, dataAwal);
-                inputs.forEach(function (inp) {
-                    var v = inp.value.trim();
-                    if (inp.dataset.jenis === 'isian' && v !== '') {
-                        var n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
-                        dataSel[inp.dataset.sel] = isNaN(n) ? v : n;
-                    }
-                });
-                inputs.forEach(function (inp) {
-                    if (inp.dataset.jenis === 'hitung') {
-                        var h = nilaiRumus(inp.value);
-                        if (h !== null) dataSel[inp.dataset.sel] = h;
-                    }
-                });
-            }
-            function geserRumus(rumus, dKolom, dBaris) {
-                return rumus.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g, function (m, dk, kolom, db, baris) {
-                    var k = kolom.split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0);
-                    if (!dk) k += dKolom;
-                    var r = +baris; if (!db) r += dBaris;
-                    var h = ''; var n = k;
-                    while (n > 0) { n--; h = String.fromCharCode(65 + n % 26) + h; n = Math.floor(n / 26); }
-                    return dk + h + db + r;
-                });
-            }
-            function alamat(sel) {
-                var m = sel.match(/^([A-Z]+)(\d+)$/);
-                return {k: m[1].split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0), r: +m[2]};
-            }
-            function salinKe(sumber, tujuan) {
-                if (!sumber.value.trim().startsWith('=')) return;
-                var a = alamat(sumber.dataset.sel), b = alamat(tujuan.dataset.sel);
-                tujuan.value = geserRumus(sumber.value.trim(), b.k - a.k, b.r - a.r);
-                segarkanData(); tampil(tujuan, nilaiRumus(tujuan.value));
-            }
-            document.getElementById('btn-salin-bawah').addEventListener('click', function () {
-                if (!aktif || aktif.dataset.jenis !== 'hitung' || !aktif.value.trim().startsWith('=')) {
-                    umpan.textContent = 'Ketuk sel kuning yang sudah ada rumusnya, lalu tekan Salin Rumus ke Bawah.';
-                    umpan.className = 'mt-5 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] font-semibold text-amber-950';
-                    return;
-                }
-                var a = alamat(aktif.dataset.sel);
-                inputs.forEach(function (inp) {
-                    var b = alamat(inp.dataset.sel);
-                    if (inp !== aktif && inp.dataset.jenis === 'hitung' && b.k === a.k && b.r > a.r) salinKe(aktif, inp);
-                });
-            });
-            segarkanData();
-            document.querySelectorAll('.pegangan-drag').forEach(function (pegangan) {
-                pegangan.addEventListener('pointerdown', function (e) {
-                    e.preventDefault();
-                    var sumber = inputs.filter(function (i) { return i.dataset.sel === pegangan.dataset.sel; })[0];
-                    if (!sumber || !sumber.value.trim().startsWith('=')) return;
-                    aktif = sumber; namaSel.textContent = sumber.dataset.sel; fx.value = sumber.value;
-                    var a = alamat(sumber.dataset.sel), terpilih = [];
-                    function gerak(ev) {
-                        var el = document.elementFromPoint(ev.clientX, ev.clientY);
-                        var td = el && el.closest ? el.closest('td[data-sel]') : null;
-                        terpilih.forEach(function (t) { t.style.outline = ''; });
-                        terpilih = [];
-                        if (!td) return;
-                        var b = alamat(td.dataset.sel);
-                        var keBawah = Math.abs(b.r - a.r) >= Math.abs(b.k - a.k);
-                        inputs.forEach(function (inp) {
-                            var c = alamat(inp.dataset.sel);
-                            var masuk = inp.dataset.jenis === 'hitung' && (keBawah
-                                ? (c.k === a.k && c.r > a.r && c.r <= b.r)
-                                : (c.r === a.r && c.k > a.k && c.k <= b.k));
-                            if (masuk) { terpilih.push(inp); inp.parentElement.style.outline = '3px solid #173a63'; }
-                        });
-                    }
-                    function lepas() {
-                        document.removeEventListener('pointermove', gerak);
-                        document.removeEventListener('pointerup', lepas);
-                        terpilih.forEach(function (inp) { inp.parentElement.style.outline = ''; salinKe(sumber, inp); });
-                    }
-                    document.addEventListener('pointermove', gerak);
-                    document.addEventListener('pointerup', lepas);
-                });
-            });
-            inputs.forEach(function (input) {
+                inputs.forEach(function (input) {
                     input.value = ''; tampil(input, null);
                     input.parentElement.querySelector('.tanda-sel').textContent = '';
                     input.parentElement.className = input.dataset.jenis === 'hitung'
@@ -346,93 +265,13 @@
                         : 'relative border-2 border-[#173a63] bg-white p-0 min-w-[100px]';
                 });
                 fx.value = '';
+                segarkanData();
                 umpan.className = 'mt-5 hidden rounded-md border px-4 py-4 text-[15px]';
             });
             document.getElementById('btn-cek-tabel').addEventListener('click', function () {
                 var btn = this; btn.disabled = true; btn.textContent = 'Memeriksa…';
                 var rumusSel = {};
-                function segarkanData() {
-                dataSel = Object.assign({}, dataAwal);
-                inputs.forEach(function (inp) {
-                    var v = inp.value.trim();
-                    if (inp.dataset.jenis === 'isian' && v !== '') {
-                        var n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
-                        dataSel[inp.dataset.sel] = isNaN(n) ? v : n;
-                    }
-                });
-                inputs.forEach(function (inp) {
-                    if (inp.dataset.jenis === 'hitung') {
-                        var h = nilaiRumus(inp.value);
-                        if (h !== null) dataSel[inp.dataset.sel] = h;
-                    }
-                });
-            }
-            function geserRumus(rumus, dKolom, dBaris) {
-                return rumus.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g, function (m, dk, kolom, db, baris) {
-                    var k = kolom.split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0);
-                    if (!dk) k += dKolom;
-                    var r = +baris; if (!db) r += dBaris;
-                    var h = ''; var n = k;
-                    while (n > 0) { n--; h = String.fromCharCode(65 + n % 26) + h; n = Math.floor(n / 26); }
-                    return dk + h + db + r;
-                });
-            }
-            function alamat(sel) {
-                var m = sel.match(/^([A-Z]+)(\d+)$/);
-                return {k: m[1].split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0), r: +m[2]};
-            }
-            function salinKe(sumber, tujuan) {
-                if (!sumber.value.trim().startsWith('=')) return;
-                var a = alamat(sumber.dataset.sel), b = alamat(tujuan.dataset.sel);
-                tujuan.value = geserRumus(sumber.value.trim(), b.k - a.k, b.r - a.r);
-                segarkanData(); tampil(tujuan, nilaiRumus(tujuan.value));
-            }
-            document.getElementById('btn-salin-bawah').addEventListener('click', function () {
-                if (!aktif || aktif.dataset.jenis !== 'hitung' || !aktif.value.trim().startsWith('=')) {
-                    umpan.textContent = 'Ketuk sel kuning yang sudah ada rumusnya, lalu tekan Salin Rumus ke Bawah.';
-                    umpan.className = 'mt-5 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] font-semibold text-amber-950';
-                    return;
-                }
-                var a = alamat(aktif.dataset.sel);
-                inputs.forEach(function (inp) {
-                    var b = alamat(inp.dataset.sel);
-                    if (inp !== aktif && inp.dataset.jenis === 'hitung' && b.k === a.k && b.r > a.r) salinKe(aktif, inp);
-                });
-            });
-            segarkanData();
-            document.querySelectorAll('.pegangan-drag').forEach(function (pegangan) {
-                pegangan.addEventListener('pointerdown', function (e) {
-                    e.preventDefault();
-                    var sumber = inputs.filter(function (i) { return i.dataset.sel === pegangan.dataset.sel; })[0];
-                    if (!sumber || !sumber.value.trim().startsWith('=')) return;
-                    aktif = sumber; namaSel.textContent = sumber.dataset.sel; fx.value = sumber.value;
-                    var a = alamat(sumber.dataset.sel), terpilih = [];
-                    function gerak(ev) {
-                        var el = document.elementFromPoint(ev.clientX, ev.clientY);
-                        var td = el && el.closest ? el.closest('td[data-sel]') : null;
-                        terpilih.forEach(function (t) { t.style.outline = ''; });
-                        terpilih = [];
-                        if (!td) return;
-                        var b = alamat(td.dataset.sel);
-                        var keBawah = Math.abs(b.r - a.r) >= Math.abs(b.k - a.k);
-                        inputs.forEach(function (inp) {
-                            var c = alamat(inp.dataset.sel);
-                            var masuk = inp.dataset.jenis === 'hitung' && (keBawah
-                                ? (c.k === a.k && c.r > a.r && c.r <= b.r)
-                                : (c.r === a.r && c.k > a.k && c.k <= b.k));
-                            if (masuk) { terpilih.push(inp); inp.parentElement.style.outline = '3px solid #173a63'; }
-                        });
-                    }
-                    function lepas() {
-                        document.removeEventListener('pointermove', gerak);
-                        document.removeEventListener('pointerup', lepas);
-                        terpilih.forEach(function (inp) { inp.parentElement.style.outline = ''; salinKe(sumber, inp); });
-                    }
-                    document.addEventListener('pointermove', gerak);
-                    document.addEventListener('pointerup', lepas);
-                });
-            });
-            inputs.forEach(function (input) { rumusSel[input.dataset.sel] = input.value; });
+                inputs.forEach(function (input) { rumusSel[input.dataset.sel] = input.value; });
                 fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/cek')), {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
@@ -443,88 +282,7 @@
                         (j.benar ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
                                  : 'border-amber-300 bg-amber-50 text-amber-950');
                     if (document.activeElement) document.activeElement.blur();
-                    function segarkanData() {
-                dataSel = Object.assign({}, dataAwal);
-                inputs.forEach(function (inp) {
-                    var v = inp.value.trim();
-                    if (inp.dataset.jenis === 'isian' && v !== '') {
-                        var n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
-                        dataSel[inp.dataset.sel] = isNaN(n) ? v : n;
-                    }
-                });
-                inputs.forEach(function (inp) {
-                    if (inp.dataset.jenis === 'hitung') {
-                        var h = nilaiRumus(inp.value);
-                        if (h !== null) dataSel[inp.dataset.sel] = h;
-                    }
-                });
-            }
-            function geserRumus(rumus, dKolom, dBaris) {
-                return rumus.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g, function (m, dk, kolom, db, baris) {
-                    var k = kolom.split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0);
-                    if (!dk) k += dKolom;
-                    var r = +baris; if (!db) r += dBaris;
-                    var h = ''; var n = k;
-                    while (n > 0) { n--; h = String.fromCharCode(65 + n % 26) + h; n = Math.floor(n / 26); }
-                    return dk + h + db + r;
-                });
-            }
-            function alamat(sel) {
-                var m = sel.match(/^([A-Z]+)(\d+)$/);
-                return {k: m[1].split('').reduce(function (n, c) { return n * 26 + c.charCodeAt(0) - 64; }, 0), r: +m[2]};
-            }
-            function salinKe(sumber, tujuan) {
-                if (!sumber.value.trim().startsWith('=')) return;
-                var a = alamat(sumber.dataset.sel), b = alamat(tujuan.dataset.sel);
-                tujuan.value = geserRumus(sumber.value.trim(), b.k - a.k, b.r - a.r);
-                segarkanData(); tampil(tujuan, nilaiRumus(tujuan.value));
-            }
-            document.getElementById('btn-salin-bawah').addEventListener('click', function () {
-                if (!aktif || aktif.dataset.jenis !== 'hitung' || !aktif.value.trim().startsWith('=')) {
-                    umpan.textContent = 'Ketuk sel kuning yang sudah ada rumusnya, lalu tekan Salin Rumus ke Bawah.';
-                    umpan.className = 'mt-5 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] font-semibold text-amber-950';
-                    return;
-                }
-                var a = alamat(aktif.dataset.sel);
-                inputs.forEach(function (inp) {
-                    var b = alamat(inp.dataset.sel);
-                    if (inp !== aktif && inp.dataset.jenis === 'hitung' && b.k === a.k && b.r > a.r) salinKe(aktif, inp);
-                });
-            });
-            segarkanData();
-            document.querySelectorAll('.pegangan-drag').forEach(function (pegangan) {
-                pegangan.addEventListener('pointerdown', function (e) {
-                    e.preventDefault();
-                    var sumber = inputs.filter(function (i) { return i.dataset.sel === pegangan.dataset.sel; })[0];
-                    if (!sumber || !sumber.value.trim().startsWith('=')) return;
-                    aktif = sumber; namaSel.textContent = sumber.dataset.sel; fx.value = sumber.value;
-                    var a = alamat(sumber.dataset.sel), terpilih = [];
-                    function gerak(ev) {
-                        var el = document.elementFromPoint(ev.clientX, ev.clientY);
-                        var td = el && el.closest ? el.closest('td[data-sel]') : null;
-                        terpilih.forEach(function (t) { t.style.outline = ''; });
-                        terpilih = [];
-                        if (!td) return;
-                        var b = alamat(td.dataset.sel);
-                        var keBawah = Math.abs(b.r - a.r) >= Math.abs(b.k - a.k);
-                        inputs.forEach(function (inp) {
-                            var c = alamat(inp.dataset.sel);
-                            var masuk = inp.dataset.jenis === 'hitung' && (keBawah
-                                ? (c.k === a.k && c.r > a.r && c.r <= b.r)
-                                : (c.r === a.r && c.k > a.k && c.k <= b.k));
-                            if (masuk) { terpilih.push(inp); inp.parentElement.style.outline = '3px solid #173a63'; }
-                        });
-                    }
-                    function lepas() {
-                        document.removeEventListener('pointermove', gerak);
-                        document.removeEventListener('pointerup', lepas);
-                        terpilih.forEach(function (inp) { inp.parentElement.style.outline = ''; salinKe(sumber, inp); });
-                    }
-                    document.addEventListener('pointermove', gerak);
-                    document.addEventListener('pointerup', lepas);
-                });
-            });
-            inputs.forEach(function (input) {
+                    inputs.forEach(function (input) {
                         var h = (j.hasil_sel || {})[input.dataset.sel];
                         if (!h) return;
                         var tanda = input.parentElement.querySelector('.tanda-sel');

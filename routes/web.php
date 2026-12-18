@@ -85,6 +85,7 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::post('/admin/pembaruan-database', [AdminController::class, 'jalankanPembaruanDatabase'])->name('admin.pembaruan-database');
         Route::post('/admin/setting-komentar', [AdminController::class, 'updateSettingKomentar'])->name('admin.setting-komentar');
         Route::post('/admin/setting-ai', [AdminController::class, 'updateSettingAi'])->name('admin.setting-ai');
+        Route::get('/admin/audit-log', [AdminController::class, 'auditLog'])->name('admin.audit-log');
     });
 
     // Guru Routes
@@ -133,6 +134,7 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::delete('/latihan-sheet-guru/soal-baru/{id}', [LatihanSheetController::class, 'guruHapusSoal'])->name('guru.latihan-sheet.soal-hapus');
         Route::get('/wali-kelas', [GuruController::class, 'waliKelas'])->name('guru.wali-kelas');
         Route::post('/wali-kelas/presensi', [GuruController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
+        Route::delete('/wali-kelas/presensi', [GuruController::class, 'destroyPresensiWaliKelas'])->name('guru.wali-kelas.presensi.hapus');
         Route::get('/wali-kelas/export', [GuruController::class, 'exportWaliKelas'])->name('guru.wali-kelas.export');
         Route::get('/wali-kelas/laporan', [GuruController::class, 'laporanPresensiWali'])->name('guru.wali-kelas.laporan');
         Route::get('/wali-kelas/laporan/export', [GuruController::class, 'exportLaporanPresensiWali'])->name('guru.wali-kelas.laporan.export');
@@ -229,6 +231,6 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::post('/ujian-siswa/{id}/simpan-jawaban', [UjianSiswaController::class, 'simpanJawaban'])->name('siswa.ujian.simpan');
         Route::post('/ujian-siswa/{id}/submit', [UjianSiswaController::class, 'submit'])->name('siswa.ujian.submit');
         Route::get('/ujian-siswa/{id}/hasil', [UjianSiswaController::class, 'hasil'])->name('siswa.ujian.hasil');
-        Route::post('/ujian-siswa/log-kecurangan', [UjianSiswaController::class, 'logKecurangan'])->name('siswa.ujian.log');
+        Route::post('/ujian-siswa/log-kecurangan', [UjianSiswaController::class, 'logKecurangan'])->middleware('throttle:30,1')->name('siswa.ujian.log');
     });
 });

@@ -42,7 +42,7 @@
     </div>
     <form action="{{ url('/app/absensi') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
+            <label for="kelasFilter" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
             <select name="kelas_id" id="kelasFilter"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer min-h-[44px]">
                 <option value="">Semua Kelas</option>
@@ -52,8 +52,8 @@
             </select>
         </div>
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal Absensi</label>
-            <input type="date" name="tanggal" value="{{ $tanggal }}"
+            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal Absensi</label>
+            <input id="f-tanggal" type="date" name="tanggal" value="{{ $tanggal }}"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all min-h-[44px]">
         </div>
         <div class="flex items-end">
@@ -202,7 +202,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div class="sm:col-span-3">
                     <div class="flex justify-between items-center mb-1">
-                        <label class="block text-xs font-semibold text-slate-600">Pertemuan Ke- *</label>
+                        <label for="input_jurnal_pertemuan" class="block text-xs font-semibold text-slate-600">Pertemuan Ke- *</label>
                         <span x-show="loadingTemplate" class="text-[10px] text-blue-600 font-medium">Mengecek...</span>
                     </div>
                     <input type="text" 
@@ -216,7 +216,7 @@
                 </div>
                 <div class="sm:col-span-9">
                     <div class="flex justify-between items-center mb-1">
-                        <label class="block text-xs font-semibold text-slate-600">Materi / Topik Pembelajaran *</label>
+                        <label for="input_jurnal_materi" class="block text-xs font-semibold text-slate-600">Materi / Topik Pembelajaran *</label>
                         @if($bankJurnals->count() > 0)
                         <button type="button" 
                                 @click="openBankModal = true"
@@ -237,7 +237,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tujuan Pembelajaran</label>
+                    <label for="input_jurnal_tujuan" class="block text-xs font-semibold text-slate-600 mb-1">Tujuan Pembelajaran</label>
                     <textarea name="tujuan_pembelajaran" 
                               id="input_jurnal_tujuan" 
                               rows="2" 
@@ -245,7 +245,7 @@
                               class="input-compact w-full bg-slate-50">{{ $currentJurnal->tujuan_pembelajaran ?? '' }}</textarea>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kegiatan Pembelajaran</label>
+                    <label for="input_jurnal_kegiatan" class="block text-xs font-semibold text-slate-600 mb-1">Kegiatan Pembelajaran</label>
                     <textarea name="kegiatan" 
                               id="input_jurnal_kegiatan" 
                               rows="2" 
@@ -256,15 +256,15 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan / Kejadian di Kelas</label>
-                    <input type="text" 
+                    <label for="f-catatan" class="block text-xs font-semibold text-slate-600 mb-1">Catatan / Kejadian di Kelas</label>
+                    <input id="f-catatan" type="text" 
                            name="catatan" 
                            value="{{ $currentJurnal->catatan ?? '' }}" 
                            placeholder="Catatan khusus situasi kelas jika ada..." 
                            class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tindak Lanjut</label>
+                    <label for="input_jurnal_tindak_lanjut" class="block text-xs font-semibold text-slate-600 mb-1">Tindak Lanjut</label>
                     <input type="text" 
                            name="tindak_lanjut" 
                            id="input_jurnal_tindak_lanjut" 
@@ -476,8 +476,8 @@
                     @method('DELETE')
                     <input type="hidden" name="tanggal_hapus" value="{{ $tanggal }}">
                     <div class="flex-1">
-                        <label class="block text-xs font-semibold text-red-500 mb-1">Filter Kelas yang Dihapus</label>
-                        <select name="kelas_id_hapus" class="w-full text-sm bg-white border border-red-200 rounded-xl px-3 py-2 focus:outline-none focus:border-red-400 cursor-pointer min-h-[44px]">
+                        <label for="f-kelas-id-hapus" class="block text-xs font-semibold text-red-500 mb-1">Filter Kelas yang Dihapus</label>
+                        <select id="f-kelas-id-hapus" name="kelas_id_hapus" class="w-full text-sm bg-white border border-red-200 rounded-xl px-3 py-2 focus:outline-none focus:border-red-400 cursor-pointer min-h-[44px]">
                             <option value="all">Semua Kelas</option>
                             @foreach($kelas as $k)
                                 <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>

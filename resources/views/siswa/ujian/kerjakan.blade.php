@@ -219,7 +219,11 @@
                     const localDataStr = localStorage.getItem(this.localStorageKey());
                     if (localDataStr) {
                         const localData = JSON.parse(localDataStr);
-                        if (localData && localData.ujian_id === this.ujianId && localData.siswa_id === this.siswaId) {
+                        // Jawaban lokal lama tidak menimpa jawaban server
+                        // yang lebih baru (audit butir 27).
+                        const serverTs = {{ (int) ($jawabanServerTs ?? 0) }};
+                        if (localData && localData.ujian_id === this.ujianId && localData.siswa_id === this.siswaId
+                            && (localData.updated_at || 0) > serverTs) {
                             if (localData.answers && Object.keys(localData.answers).length > 0) {
                                 // Merge answers over server values safely
                                 Object.assign(this.jawabanState, localData.answers);

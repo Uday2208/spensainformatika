@@ -11,7 +11,7 @@ class PublicController extends Controller
     public function index()
     {
         $limitSetting = Setting::where('key', 'komentar_homepage_limit')->first();
-        $limit = $limitSetting ? (int)$limitSetting->value : 50;
+        $limit = max(1, min(50, $limitSetting ? (int)$limitSetting->value : 50));
 
         $komentars = Komentar::with('siswa.user')
             ->when(\Illuminate\Support\Facades\Schema::hasColumn('komentars', 'status'), fn ($q) => $q->where('status', 'disetujui'))
@@ -26,8 +26,10 @@ class PublicController extends Controller
             'materi' => \App\Models\Materi::count(),
         ];
 
-        // Artikel
-        $artikels = \App\Models\Artikel::latest()->get();
+        // Artikel beranda dibatasi (audit butir 17): unggulan + daftar
+        // ringkas; arsip lengkap ada di /artikel. Gambar Base64 artikel
+        // lama tidak dimuat semua ke beranda.
+        $artikels = \App\Models\Artikel::latest()->take(7)->get();
 
         return view('home', compact('komentars', 'stats', 'artikels'));
     }

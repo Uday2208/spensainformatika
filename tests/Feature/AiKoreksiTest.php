@@ -151,8 +151,8 @@ class AiKoreksiTest extends TestCase
         $response = $this->actingAs($this->siswaUser)
             ->postJson(route('guru.ujian.koreksi-ai', ['jawabanId' => $this->jawabanEssay->id]));
 
-        // RoleMiddleware redirects unauthorized roles to '/'
-        $response->assertRedirect('/');
+        // Audit tahap 5: penolakan peran berupa 403, bukan redirect.
+        $response->assertForbidden();
     }
 
     /**

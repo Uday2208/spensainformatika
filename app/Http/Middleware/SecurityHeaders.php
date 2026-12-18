@@ -22,6 +22,24 @@ class SecurityHeaders
             $response->header('X-Frame-Options', 'SAMEORIGIN');
             $response->header('Referrer-Policy', 'strict-origin-when-cross-origin');
             $response->header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+            // CSP (audit butir 36): script eksternal hanya jsDelivr
+            // (Alpine/Chart.js ter-pin + SRI), objek/base/form dibatasi.
+            // 'unsafe-inline'/'unsafe-eval' masih perlu untuk Alpine
+            // non-CSP dan script inline halaman; menghapusnya butuh
+            // migrasi Alpine CSP build + nonce, di luar tahap ini.
+            $response->header('Content-Security-Policy', implode('; ', [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                "font-src 'self' data: https://fonts.gstatic.com",
+                "img-src 'self' data: blob: https:",
+                "connect-src 'self'",
+                "media-src 'self' data: blob:",
+                "object-src 'none'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "frame-ancestors 'self'",
+            ]));
             if ($request->secure()) {
                 $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
             }

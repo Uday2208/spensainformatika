@@ -17,8 +17,8 @@
     <form action="{{ url('/app/rekap-nilai') }}" method="GET" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Periode</label>
-                <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700">
+                <label for="f-periode-id" class="block text-[11px] font-semibold text-slate-500 mb-1">Periode</label>
+                <select id="f-periode-id" name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700">
                     <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
                     @foreach($daftar_periode ?? [] as $per)
                         <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
@@ -26,8 +26,8 @@
                 </select>
             </div>
             <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kelas</label>
-                <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700">
+                <label for="f-kelas-id" class="block text-[11px] font-semibold text-slate-500 mb-1">Kelas</label>
+                <select id="f-kelas-id" name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700">
                     <option value="">-- Pilih Kelas --</option>
                     @foreach($kelas as $k)
                         <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -44,7 +44,7 @@
                 <a href="{{ url('/app/nilai/export') }}?{{ http_build_query(array_filter(['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai')])) }}"
                    class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white px-3 flex items-center">Export CSV</a>
                 <a href="{{ url('/app/rekap-nilai') }}?{{ http_build_query(array_filter(['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai'), 'cetak' => 1])) }}"
-                   target="_blank" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white px-3 flex items-center">Cetak Resmi</a>
+                   target="_blank" rel="noopener noreferrer" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white px-3 flex items-center">Cetak Resmi</a>
             @endif
         </div>
     </form>

@@ -133,10 +133,10 @@
                     {{-- Nama & Subnama --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            <label for="f-app-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                                 Judul / Nama Singkat <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" 
+                            <input id="f-app-name" type="text" 
                                    name="app_name" 
                                    value="{{ old('app_name', $settings['app_name'] ?? '') }}" 
                                    required 
@@ -146,10 +146,10 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            <label for="f-app-subname" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                                 Sub Judul / Keterangan
                             </label>
-                            <input type="text" 
+                            <input id="f-app-subname" type="text" 
                                    name="app_subname" 
                                    value="{{ old('app_subname', $settings['app_subname'] ?? '') }}" 
                                    placeholder="Contoh: Presensi Digital" 
@@ -301,6 +301,7 @@
         <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
             <div>
                 <h3 class="font-bold text-slate-800 text-base">Koreksi Essay AI (Gemini)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Yang dikirim ke AI hanya pertanyaan, kunci jawaban guru, dan teks jawaban essay — <strong>tanpa nama dan NISN siswa</strong>. Skor AI wajib diterima guru sebelum menjadi nilai. Kebijakan lengkap: <code>docs/KOREKSI-AI.md</code> di repo.</p>
                 <p class="text-xs text-slate-500 mt-0.5">Model gratis <strong>gemini-3.5-flash-lite</strong>. Ambil API key gratis di Google AI Studio (aistudio.google.com &rarr; Get API key), tempel di sini. Key disimpan terenkripsi, tidak pernah ditampilkan lagi, dan kartu ini satu-satunya sumber API key (environment tidak dipakai). Mengganti key langsung berlaku dan tercatat di audit.</p>
             </div>
             <span class="text-xs font-semibold px-2.5 py-1 rounded-lg {{ ($ai_key_terisi ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ ($ai_key_terisi ?? false) ? 'Key terisi — aktif' : 'Key belum diisi' }}</span>
@@ -308,8 +309,8 @@
         <form action="{{ route('admin.setting-ai') }}" method="POST" class="p-6 space-y-4">
             @csrf
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">API Key Gemini</label>
-                <input type="password" name="gemini_api_key" autocomplete="off" placeholder="{{ ($ai_key_terisi ?? false) ? 'Sudah terisi — isi hanya bila ingin mengganti' : 'Tempel API key di sini' }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                <label for="f-gemini-api-key" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">API Key Gemini</label>
+                <input id="f-gemini-api-key" type="password" name="gemini_api_key" autocomplete="off" placeholder="{{ ($ai_key_terisi ?? false) ? 'Sudah terisi — isi hanya bila ingin mengganti' : 'Tempel API key di sini' }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                 @error('gemini_api_key')<p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>@enderror
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -381,12 +382,12 @@
         <form action="{{ route('admin.periode.store') }}" method="POST" class="p-6 flex flex-col sm:flex-row gap-3 items-end">
             @csrf
             <div class="flex-1 w-full">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Tahun Ajaran</label>
-                <input type="text" name="tahun_ajaran" value="{{ old('tahun_ajaran', $periode_aktif?->tahun_ajaran) }}" placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
+                <label for="f-tahun-ajaran" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Tahun Ajaran</label>
+                <input id="f-tahun-ajaran" type="text" name="tahun_ajaran" value="{{ old('tahun_ajaran', $periode_aktif?->tahun_ajaran) }}" placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
             </div>
             <div class="flex-1 w-full">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Semester</label>
-                <select name="semester" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
+                <label for="f-semester" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Semester</label>
+                <select id="f-semester" name="semester" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
                     <option value="ganjil" {{ ($periode_aktif?->semester ?? 'ganjil') === 'ganjil' ? 'selected' : '' }}>Ganjil</option>
                     <option value="genap" {{ ($periode_aktif?->semester ?? '') === 'genap' ? 'selected' : '' }}>Genap</option>
                 </select>

@@ -52,13 +52,13 @@
                 @csrf
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
-                    <input type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Ketik judul artikel...">
+                    <label for="f-judul" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
+                    <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Ketik judul artikel...">
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Isi / Konten Artikel</label>
-                    <textarea name="konten" required rows="6" class="input-compact w-full bg-slate-50 rounded-xl" placeholder="Tuliskan isi atau paragraf artikel Anda..."></textarea>
+                    <label for="f-konten" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Isi / Konten Artikel</label>
+                    <textarea id="f-konten" name="konten" required rows="6" class="input-compact w-full bg-slate-50 rounded-xl" placeholder="Tuliskan isi atau paragraf artikel Anda..."></textarea>
                 </div>
 
                 <div>
@@ -161,13 +161,13 @@
             @method('PUT')
             
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
-                <input type="text" name="judul" x-model="editJudul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl">
+                <label for="f-judul-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
+                <input id="f-judul-2" type="text" name="judul" x-model="editJudul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl">
             </div>
             
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Isi / Konten Artikel</label>
-                <textarea name="konten" x-model="editKonten" required rows="6" class="input-compact w-full bg-slate-50 rounded-xl"></textarea>
+                <label for="f-konten-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Isi / Konten Artikel</label>
+                <textarea id="f-konten-2" name="konten" x-model="editKonten" required rows="6" class="input-compact w-full bg-slate-50 rounded-xl"></textarea>
             </div>
 
             <div>

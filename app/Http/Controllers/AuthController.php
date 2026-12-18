@@ -43,9 +43,12 @@ class AuthController extends Controller
 
             RateLimiter::clear('login:'.$request->input('username').'|'.$request->ip());
             $request->session()->regenerate();
+            Audit::catat('login', 'users', $user->id, "Login {$user->name} ({$user->role})");
             return $this->redirectBasedOnRole($user);
         }
 
+        Audit::catat('login_gagal', null, null,
+            'Login gagal untuk username ' . mb_substr((string) $request->input('username'), 0, 60));
         return back()->withErrors([
             'username' => 'Username atau password salah.',
         ])->onlyInput('username');
@@ -53,6 +56,9 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            Audit::catat('logout', 'users', Auth::id(), 'Logout ' . Auth::user()->name);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -114,7 +120,7 @@ class AuthController extends Controller
     public function updateAvatar(Request $request)
     {
         $request->validate([
-            'avatar' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096'
+            'avatar' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048'
         ]);
 
         $user = Auth::user();
@@ -146,10 +152,11 @@ class AuthController extends Controller
 
                 return back()->with('success', 'Foto profil berhasil diperbarui.');
             } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Gagal unggah avatar', ['error' => $e->getMessage()]);
                 if ($request->ajax() || $request->wantsJson()) {
                     return response()->json([
                         'status' => 'error',
-                        'message' => 'Gagal mengunggah foto: ' . $e->getMessage()
+                        'message' => 'Foto gagal diunggah. Coba foto lain atau ulangi beberapa saat lagi.'
                     ], 500);
                 }
                 return back()->with('error', 'Gagal mengunggah foto. Silakan coba lagi.');

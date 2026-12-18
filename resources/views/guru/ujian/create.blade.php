@@ -21,13 +21,13 @@
         @csrf
         
         <div class="mb-4">
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Judul Ujian</label>
-            <input type="text" name="judul" required placeholder="Contoh: Ulangan Harian 1 - Aljabar" value="{{ old('judul') }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+            <label for="f-judul" class="block text-sm font-semibold text-slate-700 mb-1">Judul Ujian</label>
+            <input id="f-judul" type="text" name="judul" required placeholder="Contoh: Ulangan Harian 1 - Aljabar" value="{{ old('judul') }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
         </div>
 
         <div class="mb-5">
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Materi / Bab</label>
-            <input type="text" name="bab" required list="daftarBabList" placeholder="Contoh: Bab 1 - Aljabar" value="{{ old('bab') }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+            <label for="f-bab" class="block text-sm font-semibold text-slate-700 mb-1">Materi / Bab</label>
+            <input id="f-bab" type="text" name="bab" required list="daftarBabList" placeholder="Contoh: Bab 1 - Aljabar" value="{{ old('bab') }}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
             <datalist id="daftarBabList">
                 @foreach($daftar_bab as $bab)
                     <option value="{{ $bab }}">

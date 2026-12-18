@@ -121,7 +121,8 @@ PROMPT;
                 } elseif ($status >= 500) {
                     throw new Exception('Server OpenAI sedang mengalami gangguan sementara (HTTP ' . $status . ').');
                 } else {
-                    throw new Exception('OpenAI API request gagal: ' . $apiMessage);
+                    Log::error('OpenAI API request gagal', ['detail' => $apiMessage]);
+                    throw new Exception('Permintaan ke OpenAI gagal. Coba lagi beberapa saat lagi.');
                 }
             }
 

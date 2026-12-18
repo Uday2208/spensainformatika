@@ -101,13 +101,13 @@
                     @csrf @method('PUT')
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal</label>
-                            <input type="date" name="tanggal" required value="{{ \Carbon\Carbon::parse($c->tanggal)->format('Y-m-d') }}"
+                            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal</label>
+                            <input id="f-tanggal" type="date" name="tanggal" required value="{{ \Carbon\Carbon::parse($c->tanggal)->format('Y-m-d') }}"
                                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Status</label>
-                            <select name="status" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
+                            <label for="f-status" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Status</label>
+                            <select id="f-status" name="status" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
                                 <option value="aktif" {{ $c->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                                 <option value="selesai" {{ $c->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
                             </select>
@@ -115,13 +115,13 @@
                     </div>
                     <div></div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Masalah / Catatan</label>
-                        <textarea name="masalah" required maxlength="2000" rows="3"
+                        <label for="f-masalah" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Masalah / Catatan</label>
+                        <textarea id="f-masalah" name="masalah" required maxlength="2000" rows="3"
                             class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">{{ $c->masalah }}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tindak Lanjut</label>
-                        <textarea name="tindak_lanjut" maxlength="2000" rows="3"
+                        <label for="f-tindak-lanjut" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tindak Lanjut</label>
+                        <textarea id="f-tindak-lanjut" name="tindak_lanjut" maxlength="2000" rows="3"
                             class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">{{ $c->tindak_lanjut }}</textarea>
                     </div>
                     <div class="sm:col-span-2 flex gap-2">

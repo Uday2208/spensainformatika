@@ -6,6 +6,28 @@
 @if(session('success'))
 <div class="mb-4 border border-emerald-300 bg-emerald-50 text-emerald-900 px-4 py-3 rounded-md text-sm font-semibold">{{ session('success') }}</div>
 @endif
+@if(session('peringatan_tabrakan_latihan'))
+<div class="mb-4 border border-amber-300 bg-amber-50 text-amber-950 px-4 py-3 rounded-md text-sm">
+    <p class="font-bold">Peringatan pengaturan bersama — belum ada yang diubah.</p>
+    <p class="mt-1">{{ session('peringatan_tabrakan_latihan') }}</p>
+    @php $pendingTabrakan = session('latihan_tabrakan_pending'); @endphp
+    @if($pendingTabrakan)
+    <form method="POST" action="{{ $pendingTabrakan['url'] }}" class="mt-3">
+        @csrf
+        <input type="hidden" name="konfirmasi_tabrakan" value="1">
+        @foreach(($pendingTabrakan['data'] ?? []) as $kunci => $nilai)
+            @if(is_array($nilai))
+                @foreach($nilai as $item)<input type="hidden" name="{{ $kunci }}[]" value="{{ $item }}">@endforeach
+            @else
+                <input type="hidden" name="{{ $kunci }}" value="{{ $nilai }}">
+            @endif
+        @endforeach
+        <button type="submit" class="btn-compact bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 min-h-[44px] rounded-md">Ya, Terapkan Perubahan Saya</button>
+    </form>
+    @endif
+    <p class="text-xs mt-2">Bila tidak jadi, abaikan peringatan ini.</p>
+</div>
+@endif
 @if($errors->any())
 <div class="mb-4 border border-red-300 bg-red-50 text-red-900 px-4 py-3 rounded-md text-sm">
     <strong class="block">Terjadi kesalahan:</strong>

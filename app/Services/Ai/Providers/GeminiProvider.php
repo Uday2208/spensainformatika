@@ -150,7 +150,8 @@ PROMPT;
                 } elseif ($status >= 500) {
                     throw new Exception('Server Google Gemini sedang mengalami gangguan sementara (HTTP ' . $status . ').');
                 } else {
-                    throw new Exception('Google Gemini API request gagal: ' . $apiMessage);
+                    Log::error('Gemini API request gagal', ['detail' => $apiMessage]);
+                    throw new Exception('Permintaan ke Google Gemini gagal. Coba lagi beberapa saat lagi.');
                 }
             }
 

@@ -349,8 +349,8 @@
                 @csrf
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Guru <span class="text-red-500">*</span></label>
-                    <input type="text" 
+                    <label for="f-name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Guru <span class="text-red-500">*</span></label>
+                    <input id="f-name" type="text" 
                            name="name" 
                            required 
                            placeholder="Contoh: Ahmad Fauzi, S.Kom." 
@@ -358,8 +358,8 @@
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Username <span class="text-red-500">*</span></label>
-                    <input type="text" 
+                    <label for="f-username" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Username <span class="text-red-500">*</span></label>
+                    <input id="f-username" type="text" 
                            name="username" 
                            required 
                            placeholder="Contoh: ahmad_fauzi" 
@@ -368,8 +368,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kata Sandi / Password <span class="text-red-500">*</span></label>
-                    <input type="password" 
+                    <label for="f-password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Kata Sandi / Password <span class="text-red-500">*</span></label>
+                    <input id="f-password" type="password" 
                            name="password" 
                            required 
                            placeholder="Minimal 6 karakter" 
@@ -424,8 +424,8 @@
                 @method('PUT')
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Guru <span class="text-red-500">*</span></label>
-                    <input type="text" 
+                    <label for="f-name-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Guru <span class="text-red-500">*</span></label>
+                    <input id="f-name-2" type="text" 
                            name="name" 
                            x-model="editGuru.name" 
                            required 
@@ -433,8 +433,8 @@
                 </div>
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Username <span class="text-red-500">*</span></label>
-                    <input type="text" 
+                    <label for="f-username-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Username <span class="text-red-500">*</span></label>
+                    <input id="f-username-2" type="text" 
                            name="username" 
                            x-model="editGuru.username" 
                            required 

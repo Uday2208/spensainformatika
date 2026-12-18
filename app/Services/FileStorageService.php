@@ -22,23 +22,31 @@ class FileStorageService
             // Lingkungan Serverless (Vercel): Simpan sebagai Micro-Data URI langsung ke database
             $mime = $file->getMimeType() ?: 'image/jpeg';
             $data = file_get_contents($file->getRealPath());
-            // Kompres gambar sebelum masuk database (plan DB kecil): maks 1200px, JPEG q75.
+            // Kompres gambar sebelum masuk database (plan DB kecil):
+            // maks 1200px JPEG q75, lalu diperkecil bertahap sampai
+            // <= 600 KB agar Base64 tidak membengkakkan database
+            // (audit butir 16).
             if (str_starts_with($mime, 'image/') && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
                 $img = @imagecreatefromstring($data);
                 if ($img) {
-                    $w = imagesx($img); $h = imagesy($img);
-                    if ($w > 1200 || $h > 1200) {
-                        $scale = 1200 / max($w, $h);
-                        $img = imagescale($img, (int)($w*$scale), (int)($h*$scale));
+                    foreach ([[1200, 75], [1000, 65], [800, 55], [640, 45]] as [$maksSisi, $kualitas]) {
+                        $w = imagesx($img); $h = imagesy($img);
+                        $salinan = $img;
+                        if ($w > $maksSisi || $h > $maksSisi) {
+                            $scale = $maksSisi / max($w, $h);
+                            $salinan = imagescale($img, max(1, (int)($w*$scale)), max(1, (int)($h*$scale)));
+                        }
+                        ob_start(); imagejpeg($salinan, null, $kualitas); $compressed = ob_get_clean();
+                        if ($compressed && strlen($compressed) < strlen($data)) { $data = $compressed; $mime = 'image/jpeg'; }
+                        if (strlen($data) <= 600 * 1024) break;
                     }
-                    ob_start(); imagejpeg($img, null, 75); $compressed = ob_get_clean();
-                    if ($compressed && strlen($compressed) < strlen($data)) { $data = $compressed; $mime = 'image/jpeg'; }
                 }
             }
             return 'data:' . $mime . ';base64,' . base64_encode($data);
         }
 
-        $filename = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+        $ekstensi = $file->guessExtension() ?: $file->getClientOriginalExtension();
+        $filename = time() . '_' . Str::random(10) . '.' . $ekstensi;
         
         $disk = config('filesystems.default') ?: 'public';
 

@@ -65,8 +65,8 @@
             <form action="{{ route('siswa.ujian.masuk', $ujianAktif->id) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Masukkan Token Ujian</label>
-                    <input type="text" name="token" required maxlength="6" placeholder="Ketik 6 digit token..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-center font-mono font-extrabold text-lg text-slate-800 tracking-[0.25em] focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all uppercase placeholder:font-sans placeholder:text-sm placeholder:tracking-normal placeholder:text-slate-400">
+                    <label for="f-token" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Masukkan Token Ujian</label>
+                    <input id="f-token" type="text" name="token" required maxlength="6" placeholder="Ketik 6 digit token..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-center font-mono font-extrabold text-lg text-slate-800 tracking-[0.25em] focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all uppercase placeholder:font-sans placeholder:text-sm placeholder:tracking-normal placeholder:text-slate-400">
                 </div>
 
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98] text-base min-h-[48px] flex items-center justify-center">
