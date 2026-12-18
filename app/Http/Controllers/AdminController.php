@@ -706,7 +706,8 @@ class AdminController extends Controller
         $moderasi_komentar_ada = Schema::hasTable('komentars') && Schema::hasColumn('komentars', 'status');
         $anak_bermasalah_ada = Schema::hasTable('anak_bermasalahs');
         $daftar_nilai_ada = Schema::hasTable('tujuan_pembelajarans') && Schema::hasTable('nilai_formatifs')
-            && Schema::hasTable('nilai_sumatif_lingkups') && Schema::hasTable('nilai_sumatif_akhirs');
+            && Schema::hasTable('nilai_sumatif_lingkups') && Schema::hasTable('nilai_sumatif_akhirs')
+            && Schema::hasColumn('babs', 'periode_id');
         $latihan_sheet_ada = Schema::hasTable('latihan_sheet_pengaturans')
             && Schema::hasTable('latihan_sheet_soal_kelas') && Schema::hasTable('latihan_sheet_kelompok_kelas')
             && Schema::hasTable('latihan_sheet_progres')
@@ -751,6 +752,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_18_050000_latihan_sheet_soal_bawaan_per_guru.php',
             'database/migrations/2026_12_18_060000_latihan_sheet_tabel_fleksibel.php',
             'database/migrations/2026_12_18_070000_wajib_ganti_password_guru_admin.php',
+            'database/migrations/2026_12_19_010000_lingkup_materi_manual_per_periode.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.

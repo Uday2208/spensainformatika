@@ -61,7 +61,8 @@ class DaftarNilaiController extends Controller
     {
         $kelas = Kelas::findOrFail($kelasId);
         $periode = $periodeId ? PeriodeAkademik::find($periodeId) : null;
-        $babs = Bab::orderBy('id')->get();
+        $babs = Bab::where('periode_id', $periodeId)
+            ->orderBy('urutan')->orderBy('id')->get();
         $tps = TujuanPembelajaran::where('periode_id', $periodeId)
             ->orderBy('urutan')->orderBy('id')->get()->groupBy('bab_id');
         $siswas = Siswa::with('user')->where('kelas_id', $kelasId)->get()
@@ -99,7 +100,7 @@ class DaftarNilaiController extends Controller
             $this->assertKelasAmpuan($kelasId);
         }
 
-        if (!TujuanPembelajaran::tabelAda()) {
+        if (!TujuanPembelajaran::tabelAda() || !Bab::kolomPeriodeAda()) {
             return view('guru.daftar-nilai', [
                 'perluPembaruan' => true,
                 'kelasGuru' => $kelasGuru,
@@ -111,7 +112,7 @@ class DaftarNilaiController extends Controller
 
         $data = $kelasId
             ? $this->dataTabel($kelasId, $periodeId)
-            : ['kelas' => null, 'periode' => null, 'babs' => Bab::orderBy('id')->get(),
+            : ['kelas' => null, 'periode' => null, 'babs' => collect(),
                'tps' => collect(), 'siswas' => collect(), 'formatif' => [], 'sumatif' => [], 'sas' => []];
 
         return view('guru.daftar-nilai', array_merge($data, [
@@ -121,6 +122,76 @@ class DaftarNilaiController extends Controller
             'kelasId' => $kelasId,
             'periodeId' => $periodeId,
         ]));
+    }
+
+    public function storeLingkup(Request $request)
+    {
+        if (!Bab::kolomPeriodeAda()) return $this->perluPembaruan();
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'periode_id' => ['nullable', 'integer', 'exists:periode_akademiks,id'],
+            'kelas_id' => ['nullable', 'integer'],
+        ]);
+        $periodeId = $validated['periode_id'] ?? PeriodeAkademik::aktifId();
+        $bab = Bab::create([
+            'nama' => trim($validated['nama']),
+            'periode_id' => $periodeId,
+            'guru_id' => auth()->id(),
+            'urutan' => $validated['urutan'] ?? ((int) Bab::where('periode_id', $periodeId)->max('urutan') + 1),
+        ]);
+        Audit::catat('tambah_lingkup_materi', 'bab', $bab->id, 'Lingkup materi ' . $bab->nama);
+        return redirect()->route('guru.daftar-nilai', array_filter([
+            'kelas_id' => $validated['kelas_id'] ?? null,
+            'periode_id' => $periodeId,
+        ]))->with('success', 'Lingkup materi berhasil ditambahkan.');
+    }
+
+    public function updateLingkup(Request $request, $id)
+    {
+        if (!Bab::kolomPeriodeAda()) return $this->perluPembaruan();
+        $bab = Bab::findOrFail($id);
+        if ((int) $bab->guru_id !== (int) auth()->id()) {
+            abort(403, 'Lingkup materi ini dibuat guru lain.');
+        }
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'urutan' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'kelas_id' => ['nullable', 'integer'],
+        ]);
+        $bab->update([
+            'nama' => trim($validated['nama']),
+            'urutan' => $validated['urutan'] ?? $bab->urutan,
+        ]);
+        Audit::catat('ubah_lingkup_materi', 'bab', $bab->id, 'Lingkup materi ' . $bab->nama);
+        return redirect()->route('guru.daftar-nilai', array_filter([
+            'kelas_id' => $validated['kelas_id'] ?? null,
+            'periode_id' => $bab->periode_id,
+        ]))->with('success', 'Lingkup materi berhasil diubah.');
+    }
+
+    public function destroyLingkup(Request $request, $id)
+    {
+        if (!Bab::kolomPeriodeAda()) return $this->perluPembaruan();
+        $bab = Bab::findOrFail($id);
+        if ((int) $bab->guru_id !== (int) auth()->id()) {
+            abort(403, 'Lingkup materi ini dibuat guru lain.');
+        }
+        $periodeId = $bab->periode_id;
+        $jumlahTp = TujuanPembelajaran::where('bab_id', $bab->id)->count();
+        $jumlahSumatif = NilaiSumatifLingkup::where('bab_id', $bab->id)->count();
+        if (($jumlahTp > 0 || $jumlahSumatif > 0) && !$request->boolean('konfirmasi_hapus_lingkup')) {
+            return redirect()->route('guru.daftar-nilai', array_filter([
+                'kelas_id' => $request->input('kelas_id'),
+                'periode_id' => $periodeId,
+            ]))->withErrors(['Lingkup materi "' . $bab->nama . '" masih memiliki ' . $jumlahTp . ' TP dan ' . $jumlahSumatif . ' nilai sumatif. Hapus TP-nya terlebih dahulu.']);
+        }
+        Audit::catat('hapus_lingkup_materi', 'bab', $bab->id, 'Lingkup materi ' . $bab->nama);
+        $bab->delete();
+        return redirect()->route('guru.daftar-nilai', array_filter([
+            'kelas_id' => $request->input('kelas_id'),
+            'periode_id' => $periodeId,
+        ]))->with('success', 'Lingkup materi berhasil dihapus.');
     }
 
     public function storeTp(Request $request)
@@ -134,6 +205,9 @@ class DaftarNilaiController extends Controller
             'kelas_id' => ['nullable', 'integer'],
         ]);
         $periodeId = $validated['periode_id'] ?? PeriodeAkademik::aktifId();
+        if (!Bab::whereKey($validated['bab_id'])->where('periode_id', $periodeId)->exists()) {
+            abort(403, 'Lingkup materi ini bukan untuk periode tersebut.');
+        }
         $urutan = $validated['urutan'] ?? ((int) TujuanPembelajaran::where('bab_id', $validated['bab_id'])
             ->where('periode_id', $periodeId)->max('urutan') + 1);
 
@@ -256,7 +330,7 @@ class DaftarNilaiController extends Controller
             ->map(fn ($i) => (int) $i)->all();
         $tpPeriode = TujuanPembelajaran::where('periode_id', $periodeId)->pluck('id')
             ->map(fn ($i) => (int) $i)->all();
-        $babIds = Bab::pluck('id')->map(fn ($i) => (int) $i)->all();
+        $babIds = Bab::where('periode_id', $periodeId)->pluck('id')->map(fn ($i) => (int) $i)->all();
 
         // Validasi semua nilai 0-100 di server sebelum menyimpan apa pun.
         $cek = function ($nilai, string $label) {

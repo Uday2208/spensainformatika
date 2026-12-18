@@ -91,15 +91,59 @@
 
 {{-- Kelola TP per Lingkup Materi --}}
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
-    <h3 class="font-bold text-slate-800 text-sm mb-3">Tujuan Pembelajaran (TP) per Lingkup Materi</h3>
+    <h3 class="font-bold text-slate-800 text-sm mb-3">Lingkup Materi dan Tujuan Pembelajaran (TP) Periode Ini</h3>
+    <form method="POST" action="{{ route('guru.daftar-nilai.lingkup.store') }}" class="flex flex-wrap gap-2 mb-2">
+        @csrf
+        <input type="hidden" name="periode_id" value="{{ $periodeId }}">
+        <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
+        <input type="text" name="nama" required maxlength="255" placeholder="Nama lingkup materi baru"
+               class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
+        <input type="number" name="urutan" min="1" max="99" placeholder="No"
+               class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Tambah Lingkup Materi</button>
+    </form>
     @foreach($babs as $bab)
     <div class="border-t border-slate-100 py-3">
-        <p class="text-sm font-semibold text-slate-700">{{ $bab->nama }}</p>
+        <div class="flex flex-wrap items-center gap-3">
+            <p class="text-sm font-semibold text-slate-700">{{ $bab->nama }}</p>
+            @if((int) ($bab->guru_id ?? 0) === (int) auth()->id())
+            <details>
+                <summary class="text-xs font-semibold text-[#173a63] cursor-pointer min-h-[44px] inline-flex items-center">Edit Lingkup</summary>
+                <form method="POST" action="{{ route('guru.daftar-nilai.lingkup.update', $bab->id) }}" class="flex flex-wrap gap-2 mt-2">
+                    @csrf @method('PUT')
+                    <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
+                    <input type="text" name="nama" required maxlength="255" value="{{ $bab->nama }}"
+                           class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
+                    <input type="number" name="urutan" min="1" max="99" value="{{ $bab->urutan ?: '' }}" placeholder="No"
+                           class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Simpan Lingkup</button>
+                </form>
+            </details>
+            <form method="POST" action="{{ route('guru.daftar-nilai.lingkup.destroy', $bab->id) }}"
+                  onsubmit="return confirm('Hapus lingkup materi ini?')">
+                @csrf @method('DELETE')
+                <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
+                <button type="submit" class="text-red-600 text-xs font-semibold min-h-[44px]">Hapus Lingkup</button>
+            </form>
+            @endif
+        </div>
         <div class="flex flex-wrap gap-2 mt-2">
             @foreach(($tps[$bab->id] ?? collect()) as $tp)
             <span class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
                 <strong>TP{{ $tp->urutan }}</strong> {{ $tp->nama }}
                 @if((int) $tp->guru_id === (int) auth()->id())
+                <details>
+                    <summary class="text-[#173a63] font-semibold cursor-pointer">Edit</summary>
+                    <form method="POST" action="{{ route('guru.daftar-nilai.tp.update', $tp->id) }}" class="flex flex-wrap gap-2 mt-2">
+                        @csrf @method('PUT')
+                        <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
+                        <input type="text" name="nama" required maxlength="255" value="{{ $tp->nama }}"
+                               class="flex-1 min-w-[160px] text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
+                        <input type="number" name="urutan" min="1" max="99" value="{{ $tp->urutan }}"
+                               class="w-20 text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
+                        <button type="submit" class="px-3 py-2 rounded-xl bg-[#173a63] text-white text-xs font-semibold min-h-[44px]">Simpan TP</button>
+                    </form>
+                </details>
                 <form method="POST" action="{{ route('guru.daftar-nilai.tp.destroy', $tp->id) }}"
                       onsubmit="return confirm('Hapus TP ini beserta nilai formatifnya?')">
                     @csrf @method('DELETE')
@@ -127,7 +171,7 @@
     </div>
     @endforeach
     @if($babs->isEmpty())
-    <p class="text-sm text-slate-500">Belum ada Lingkup Materi (bab). Tambahkan bab lewat pembuatan ujian terlebih dahulu.</p>
+    <p class="text-sm text-slate-500">Belum ada Lingkup Materi pada periode ini. Tambahkan lingkup materi baru di atas, lalu tambahkan TP-nya.</p>
     @endif
 </div>
 
