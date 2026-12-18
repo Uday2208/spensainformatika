@@ -56,7 +56,8 @@ class SiswaBerandaTest extends TestCase
             ->assertSee('Pengumuman Sekolah')->assertSee('Pengumuman Beranda Uji')
             ->assertSee('Materi Beranda Uji')
             ->assertSee('Kehadiran Bulan Ini')
-            ->assertSee('Menu bawah siswa')
+            ->assertSee('Menu bawah siswa')->assertSee('sp-bottom-nav')
+            ->assertDontSee('ui-avatars.com')
             ->assertSee('Beranda')->assertSee('Materi')->assertSee('Kehadiran')->assertSee('Profil')
             ->assertDontSee('Nilai Akhir')->assertDontSee('96.5')->assertDontSee('KKM');
     }

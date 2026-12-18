@@ -303,7 +303,8 @@
  <!-- Dropdown Profile User di Navbar (Pojok Kanan Atas) -->
  <div x-data="{ userMenuOpen: false }" class="relative">
  <button @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false" aria-label="Menu akun" aria-haspopup="true" :aria-expanded="userMenuOpen" class="flex min-h-[44px] items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20">
- <img src="{{ Auth::user()->avatar_url }}" class="w-9 h-9 rounded-full object-cover border-2 border-[#c07a12] shadow-sm" alt="{{ Auth::user()->name }}">
+ @php $inisial = collect(explode(' ', trim(Auth::user()->name)))->filter()->take(2)->map(fn($k) => mb_strtoupper(mb_substr($k,0,1)))->implode(''); @endphp
+ <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#c07a12] bg-[#173a63] text-xs font-extrabold text-white shadow-sm" aria-hidden="true">{{ $inisial }}@if(!empty(Auth::user()->avatar))<img src="{{ Auth::user()->avatar_url }}" class="absolute inset-0 h-full w-full object-cover" alt="" onerror="this.remove()">@endif</span>
  <span class="hidden md:inline-block font-semibold text-slate-700 text-sm truncate max-w-[180px]">{{ Auth::user()->name }}</span>
  <svg class="w-4 h-4 text-slate-500 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -375,7 +376,7 @@
 
  @if(auth()->user()->role === 'siswa')
  <!-- Menu bawah HP khusus siswa -->
- <nav aria-label="Menu bawah siswa" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#d8d2c4] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+ <nav aria-label="Menu bawah siswa" class="sp-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#d8d2c4] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
   @foreach([
     ['Beranda', url('/app/dashboard-siswa'), request()->is('app/dashboard-siswa'), 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
     ['Materi', url('/app/materi-siswa'), request()->is('app/materi-siswa*') || request()->is('app/tugas-siswa*'), 'M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25'],
@@ -427,7 +428,7 @@
                 @csrf
                 
  <div class="relative w-32 h-32 mx-auto group">
- <div class="w-full h-full rounded-full border-4 border-slate-100 shadow-md overflow-hidden bg-slate-100 text-slate-300 flex items-center justify-center bg-cover bg-center" style="background-image: url('{{ auth()->user()->avatar_url }}')">
+ <div class="w-full h-full rounded-full border-4 border-slate-100 shadow-md overflow-hidden bg-slate-100 text-slate-300 flex items-center justify-center bg-cover bg-center" @if(!empty(auth()->user()->avatar)) style="background-image: url('{{ auth()->user()->avatar_url }}')" @endif>
  </div>
                     
  <label class="absolute inset-0 w-full h-full bg-black/50 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">

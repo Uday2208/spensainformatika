@@ -70,7 +70,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if (empty($this->avatar)) {
-            return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=1e40af&color=ffffff&bold=true';
+            return '';
         }
 
         return \App\Services\FileStorageService::url($this->avatar, 'avatars');
