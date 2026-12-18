@@ -29,12 +29,6 @@
                     <span class="px-3 py-1 rounded-full bg-blue-50 text-brand border border-blue-100 uppercase tracking-wider">
                         Informasi
                     </span>
-                    <span class="flex items-center text-slate-400">
-                        <svg class="w-4 h-4 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                        {{ $artikel->created_at->translatedFormat('l, d F Y') }}
-                    </span>
                 </div>
 
                 <!-- Judul Artikel -->
@@ -118,9 +112,6 @@
                                     @endif
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-xs font-medium text-slate-400 mb-1">
-                                        {{ $item->created_at->translatedFormat('d M Y') }}
-                                    </p>
                                     <h4 class="text-sm font-bold text-slate-800 group-hover:text-brand transition-colors line-clamp-2 leading-snug">
                                         {{ $item->judul }}
                                     </h4>
