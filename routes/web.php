@@ -125,6 +125,9 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/daftar-nilai', [DaftarNilaiController::class, 'index'])->name('guru.daftar-nilai');
         Route::post('/daftar-nilai', [DaftarNilaiController::class, 'storeNilai'])->name('guru.daftar-nilai.store');
         Route::get('/daftar-nilai/export', [DaftarNilaiController::class, 'exportPdf'])->name('guru.daftar-nilai.export');
+        Route::post('/daftar-nilai/lingkup', [DaftarNilaiController::class, 'storeLingkup'])->name('guru.daftar-nilai.lingkup.store');
+        Route::put('/daftar-nilai/lingkup/{id}', [DaftarNilaiController::class, 'updateLingkup'])->name('guru.daftar-nilai.lingkup.update');
+        Route::delete('/daftar-nilai/lingkup/{id}', [DaftarNilaiController::class, 'destroyLingkup'])->name('guru.daftar-nilai.lingkup.destroy');
         Route::post('/daftar-nilai/tp', [DaftarNilaiController::class, 'storeTp'])->name('guru.daftar-nilai.tp.store');
         Route::put('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'updateTp'])->name('guru.daftar-nilai.tp.update');
         Route::delete('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'destroyTp'])->name('guru.daftar-nilai.tp.destroy');

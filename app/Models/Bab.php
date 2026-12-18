@@ -9,7 +9,12 @@ class Bab extends Model
 {
     protected $table = 'babs';
 
-    protected $fillable = ['nama', 'tingkat'];
+    protected $fillable = ['nama', 'tingkat', 'periode_id', 'guru_id', 'urutan'];
+
+    public static function kolomPeriodeAda(): bool
+    {
+        return Schema::hasTable('babs') && Schema::hasColumn('babs', 'periode_id');
+    }
 
     /** Cari bab master dengan nama persis (abaikan kapital/spasi tepi), buat bila belum ada. */
     public static function resolve(?string $nama): ?self

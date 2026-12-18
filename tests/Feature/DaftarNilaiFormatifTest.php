@@ -37,7 +37,7 @@ class DaftarNilaiFormatifTest extends TestCase
         $this->siswa = Siswa::firstOrFail();
         $this->guru->kelasMengajar()->syncWithoutDetaching([$this->siswa->kelas_id]);
         $this->periodeId = PeriodeAkademik::aktifId();
-        $this->bab = Bab::create(['nama' => 'Lingkup Materi Uji']);
+        $this->bab = Bab::create(['nama' => 'Lingkup Materi Uji', 'periode_id' => $this->periodeId, 'guru_id' => $this->guru->id]);
     }
 
     public function test_guru_buat_tp_input_formatif_sumatif_sas_dan_export(): void
@@ -134,5 +134,38 @@ class DaftarNilaiFormatifTest extends TestCase
         $this->assertSame(85.0, (float) $sumatif->nilai);
         $this->assertSame('ujian', $sumatif->sumber);
         $this->assertSame((int) $this->bab->id, (int) $sumatif->bab_id);
+    }
+
+    public function test_lingkup_manual_per_periode_dan_lama_tidak_tampil_di_genap(): void
+    {
+        $ganjil = PeriodeAkademik::create(['tahun_ajaran' => '2026/2027', 'semester' => 'Ganjil', 'is_aktif' => false]);
+        $lama = Bab::create(['nama' => 'Lingkup Ganjil Lama', 'periode_id' => $ganjil->id]);
+
+        $this->actingAs($this->guru)
+            ->get('/app/daftar-nilai?kelas_id=' . $this->siswa->kelas_id . '&periode_id=' . $this->periodeId)
+            ->assertOk()->assertDontSee('Lingkup Ganjil Lama');
+        $this->assertDatabaseHas('babs', ['id' => $lama->id]);
+
+        $this->actingAs($this->guru)->post('/app/daftar-nilai/lingkup', [
+            'nama' => 'Lingkup Genap Baru', 'periode_id' => $this->periodeId,
+            'kelas_id' => $this->siswa->kelas_id,
+        ])->assertRedirect()->assertSessionHas('success');
+        $baru = Bab::where('nama', 'Lingkup Genap Baru')->firstOrFail();
+
+        $this->actingAs($this->guru)->put('/app/daftar-nilai/lingkup/' . $baru->id, [
+            'nama' => 'Lingkup Genap Diedit', 'kelas_id' => $this->siswa->kelas_id,
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseHas('babs', ['id' => $baru->id, 'nama' => 'Lingkup Genap Diedit']);
+
+        // TP pada lingkup periode lain ditolak.
+        $this->actingAs($this->guru)->post('/app/daftar-nilai/tp', [
+            'bab_id' => $lama->id, 'nama' => 'TP salah periode',
+            'periode_id' => $this->periodeId, 'kelas_id' => $this->siswa->kelas_id,
+        ])->assertForbidden();
+
+        $this->actingAs($this->guru)->delete('/app/daftar-nilai/lingkup/' . $baru->id, [
+            'kelas_id' => $this->siswa->kelas_id,
+        ])->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseMissing('babs', ['id' => $baru->id]);
     }
 }
