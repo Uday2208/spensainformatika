@@ -3,31 +3,31 @@
 @section('content')
 
 {{-- Kepala buletin sekolah: rata kiri, garis ganda, tanpa hero gradasi --}}
-<section class="border-b border-[#e3ddd0]">
+<section class="border-b border-[#DDE4D6]">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
  <div class="sp-rule pt-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
  <div class="max-w-2xl">
  <p class="sp-section-label">Buletin Kelas Informatika</p>
- <h1 class="sp-serif text-4xl sm:text-5xl font-bold text-[#10294a] leading-[1.08] mt-2">
+ <h1 class="sp-serif text-4xl sm:text-5xl font-bold text-[#06472F] leading-[1.08] mt-2">
                     Kabar terbaru<br>dari kelas
  </h1>
- <p class="mt-3 text-[15px] text-[#5d6b7a] max-w-xl">
+ <p class="mt-3 text-[15px] text-[#52665A] max-w-xl">
                     Pengumuman, materi, dan cerita kegiatan pembelajaran Informatika,
                     ditulis untuk siswa dan orang tua.
  </p>
  </div>
  <dl class="flex gap-8 md:pb-1 shrink-0">
  <div>
- <dt class="text-[11px] font-bold uppercase tracking-widest text-[#5d6b7a]">Siswa</dt>
- <dd class="sp-serif text-3xl font-bold text-[#173a63]">{{ $stats['siswa'] ?? 0 }}</dd>
+ <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Siswa</dt>
+ <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['siswa'] ?? 0 }}</dd>
  </div>
  <div>
- <dt class="text-[11px] font-bold uppercase tracking-widest text-[#5d6b7a]">Kelas</dt>
- <dd class="sp-serif text-3xl font-bold text-[#173a63]">{{ $stats['kelas'] ?? 0 }}</dd>
+ <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Kelas</dt>
+ <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['kelas'] ?? 0 }}</dd>
  </div>
  <div>
- <dt class="text-[11px] font-bold uppercase tracking-widest text-[#5d6b7a]">Materi</dt>
- <dd class="sp-serif text-3xl font-bold text-[#173a63]">{{ $stats['materi'] ?? 0 }}</dd>
+ <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Materi</dt>
+ <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['materi'] ?? 0 }}</dd>
  </div>
  </dl>
  </div>
@@ -43,41 +43,41 @@
  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
  <a href="{{ route('artikel.show', $unggulan->slug) }}" class="lg:col-span-7 group block">
                     @if($unggulan->gambar && is_array($unggulan->gambar) && count($unggulan->gambar) > 0)
- <div class="overflow-hidden border border-[#e3ddd0] bg-white">
+ <div class="overflow-hidden border border-[#DDE4D6] bg-white">
  <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($unggulan->gambar[0], 'artikel') }}" alt="{{ $unggulan->judul }}" class="w-full h-72 sm:h-96 object-cover">
  </div>
                     @else
- <div class="sp-thumb-empty h-72 sm:h-96 border border-[#e3ddd0]">
+ <div class="sp-thumb-empty h-72 sm:h-96 border border-[#DDE4D6]">
  <span>{{ strtoupper(substr($unggulan->judul, 0, 1)) }}</span>
  </div>
                     @endif
- <h2 class="sp-serif text-3xl sm:text-4xl font-bold text-[#10294a] leading-tight mt-5 group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4">
+ <h2 class="sp-serif text-3xl sm:text-4xl font-bold text-[#06472F] leading-tight mt-5 group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4">
                         {{ $unggulan->judul }}
  </h2>
- <p class="mt-3 text-[#5d6b7a] leading-relaxed max-w-2xl">
+ <p class="mt-3 text-[#52665A] leading-relaxed max-w-2xl">
                         {{ \Illuminate\Support\Str::limit(strip_tags($unggulan->konten), 220) }}
  </p>
- <span class="inline-block mt-4 text-sm font-bold text-[#1d4e89]">Baca selengkapnya &rarr;</span>
+ <span class="inline-block mt-4 text-sm font-bold text-[#17663B]">Baca selengkapnya &rarr;</span>
  </a>
 
  <div class="lg:col-span-5">
- <h2 class="sp-section-label border-b-2 border-[#173a63] pb-2">Kabar sebelumnya</h2>
- <ul class="divide-y divide-[#e3ddd0]">
+ <h2 class="sp-section-label border-b-2 border-[#17663B] pb-2">Kabar sebelumnya</h2>
+ <ul class="divide-y divide-[#DDE4D6]">
                         @forelse($lainnya as $artikel)
  <li>
  <a href="{{ route('artikel.show', $artikel->slug) }}" class="group flex gap-5 py-5">
  <div class="min-w-0">
- <h3 class="font-bold text-[#10294a] leading-snug group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4">
+ <h3 class="font-bold text-[#06472F] leading-snug group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4">
                                         {{ $artikel->judul }}
  </h3>
- <p class="mt-1 text-sm text-[#5d6b7a] leading-relaxed line-clamp-2">
+ <p class="mt-1 text-sm text-[#52665A] leading-relaxed line-clamp-2">
                                         {{ \Illuminate\Support\Str::limit(strip_tags($artikel->konten), 110) }}
  </p>
  </div>
  </a>
  </li>
                         @empty
- <li class="py-5 text-sm text-[#5d6b7a]">Belum ada kabar lain.</li>
+ <li class="py-5 text-sm text-[#52665A]">Belum ada kabar lain.</li>
                         @endforelse
  </ul>
  </div>
@@ -85,7 +85,7 @@
         @else
  <div class="sp-card max-w-xl p-8">
  <p class="sp-section-label">Belum ada kabar</p>
- <p class="mt-2 text-[#5d6b7a]">Artikel dan pengumuman terbaru akan tampil di halaman ini.</p>
+ <p class="mt-2 text-[#52665A]">Artikel dan pengumuman terbaru akan tampil di halaman ini.</p>
  </div>
         @endif
  </div>
@@ -93,10 +93,10 @@
 
 {{-- Kesan siswa: berjalan pelan, berhenti saat disentuh/diarahkan/fokus --}}
 @if(isset($komentars) && $komentars->count() > 0)
-<section class="border-t border-[#e3ddd0] bg-white">
+<section class="border-t border-[#DDE4D6] bg-white">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
- <div class="flex items-baseline justify-between gap-4 border-b-2 border-[#173a63] pb-3">
- <h2 class="sp-serif text-2xl font-bold text-[#10294a]">Suara dari kelas kita</h2>
+ <div class="flex items-baseline justify-between gap-4 border-b-2 border-[#17663B] pb-3">
+ <h2 class="sp-serif text-2xl font-bold text-[#06472F]">Suara dari kelas kita</h2>
  <p class="sp-section-label hidden sm:block">Kesan siswa</p>
  </div>
  <div class="sp-voices mt-8" tabindex="0" role="region" aria-label="Kesan siswa, berjalan pelan. Ketuk untuk berhenti, ketuk lagi untuk berjalan lagi.">
@@ -104,12 +104,12 @@
    @foreach([false, true] as $salinan)
    <div class="sp-voices-set" @if($salinan) aria-hidden="true" @endif>
             @foreach($komentars as $komentar)
- <figure class="border-l-2 border-[#c07a12] pl-5">
- <blockquote class="text-[#22303f] leading-relaxed">
+ <figure class="border-l-2 border-[#A84B0B] pl-5">
+ <blockquote class="text-[#1C2E24] leading-relaxed">
                     &ldquo;{{ $komentar->isi_komentar }}&rdquo;
  </blockquote>
  <figcaption class="mt-3 text-sm">
- <span class="font-bold text-[#10294a]">{{ $komentar->is_anonim ? 'Siswa anonim' : ($komentar->siswa->user->name ?? 'Anonim') }}</span>
+ <span class="font-bold text-[#06472F]">{{ $komentar->is_anonim ? 'Siswa anonim' : ($komentar->siswa->user->name ?? 'Anonim') }}</span>
  </figcaption>
  </figure>
             @endforeach

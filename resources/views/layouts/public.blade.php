@@ -32,7 +32,7 @@
  <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
  <!-- Navigation -->
- <nav x-data="{ open: false }" class="bg-[#faf8f3] fixed w-full z-50 border-b-2 border-[#173a63]">
+ <nav x-data="{ open: false }" class="bg-[#FFFBE8] fixed w-full z-50 border-b-2 border-[#17663B]">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
  <div class="flex justify-between h-16 items-center">
  <div class="flex items-center min-w-0">
@@ -46,7 +46,7 @@
                                 @endif
  </div>
                         @else
- <div class="w-9 h-9 bg-[#173a63] flex items-center justify-center text-white font-extrabold text-lg flex-shrink-0">
+ <div class="w-9 h-9 bg-[#17663B] flex items-center justify-center text-white font-extrabold text-lg flex-shrink-0">
                                 {{ substr($app_settings['app_name'] ?? 'S', 0, 1) }}
  </div>
                         @endif
@@ -90,7 +90,7 @@
 
  <!-- Footer -->
  <footer class="bg-dark text-white">
- <div class="h-1 bg-[#8a5708]"></div>
+ <div class="h-1 bg-[#A84B0B]"></div>
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
  <div>
  <p class="sp-serif text-xl font-bold">{{ $app_settings['app_name'] ?? 'SPENSA' }}{{ !empty($app_settings['app_subname']) ? ' ' . $app_settings['app_subname'] : '' }}</p>

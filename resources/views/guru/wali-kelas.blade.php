@@ -5,13 +5,13 @@
 {{-- Kehadiran Kelas Saya: satu tugas utama (presensi hari ini) di depan,
      rekap dilipat di bawah agar halaman pendek dan cepat dipakai di HP. --}}
 <style>
-.wk-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #eef2f7}
+.wk-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #EDF5EE}
 .wk-nama{flex:1 1 auto;min-width:0;font-weight:600;font-size:.9rem;color:#1e293b;overflow-wrap:anywhere}
 .wk-seg{display:flex;gap:4px;flex:0 0 auto}
 .wk-seg label{position:relative;cursor:pointer}
 .wk-seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .wk-seg span{display:flex;align-items:center;justify-content:center;width:40px;height:44px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:.85rem;color:#64748b;background:#fff}
-.wk-seg label:has(input:focus-visible) span{outline:2px solid #2563eb;outline-offset:1px}
+.wk-seg label:has(input:focus-visible) span{outline:2px solid #17663B;outline-offset:1px}
 .wk-seg label[data-st="hadir"]:has(input:checked) span{background:#16a34a;border-color:#16a34a;color:#fff}
 .wk-seg label[data-st="sakit"]:has(input:checked) span{background:#d97706;border-color:#d97706;color:#fff}
 .wk-seg label[data-st="izin"]:has(input:checked) span{background:#0284c7;border-color:#0284c7;color:#fff}

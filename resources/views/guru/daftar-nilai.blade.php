@@ -70,7 +70,7 @@
             </select>
         </div>
         <div class="flex items-end gap-2">
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Tampilkan</button>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Tampilkan</button>
             @if(!$perluPembaruan && $kelasId)
             <a href="{{ route('guru.daftar-nilai.export', ['kelas_id' => $kelasId, 'periode_id' => $periodeId]) }}"
                class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold min-h-[44px] inline-flex items-center">Export PDF</a>
@@ -100,7 +100,7 @@
                class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
         <input type="number" name="urutan" min="1" max="99" placeholder="No"
                class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-        <button type="submit" class="px-4 py-2 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Tambah Lingkup Materi</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Tambah Lingkup Materi</button>
     </form>
     @foreach($babs as $bab)
     <div class="border-t border-slate-100 py-3">
@@ -108,7 +108,7 @@
             <p class="text-sm font-semibold text-slate-700">{{ $bab->nama }}</p>
             @if((int) ($bab->guru_id ?? 0) === (int) auth()->id())
             <details>
-                <summary class="text-xs font-semibold text-[#173a63] cursor-pointer min-h-[44px] inline-flex items-center">Edit Lingkup</summary>
+                <summary class="text-xs font-semibold text-[#17663B] cursor-pointer min-h-[44px] inline-flex items-center">Edit Lingkup</summary>
                 <form method="POST" action="{{ route('guru.daftar-nilai.lingkup.update', $bab->id) }}" class="flex flex-wrap gap-2 mt-2">
                     @csrf @method('PUT')
                     <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
@@ -116,7 +116,7 @@
                            class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
                     <input type="number" name="urutan" min="1" max="99" value="{{ $bab->urutan ?: '' }}" placeholder="No"
                            class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Simpan Lingkup</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Simpan Lingkup</button>
                 </form>
             </details>
             <form method="POST" action="{{ route('guru.daftar-nilai.lingkup.destroy', $bab->id) }}"
@@ -133,7 +133,7 @@
                 <strong>TP{{ $tp->urutan }}</strong> {{ $tp->nama }}
                 @if((int) $tp->guru_id === (int) auth()->id())
                 <details>
-                    <summary class="text-[#173a63] font-semibold cursor-pointer">Edit</summary>
+                    <summary class="text-[#17663B] font-semibold cursor-pointer">Edit</summary>
                     <form method="POST" action="{{ route('guru.daftar-nilai.tp.update', $tp->id) }}" class="flex flex-wrap gap-2 mt-2">
                         @csrf @method('PUT')
                         <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
@@ -141,7 +141,7 @@
                                class="flex-1 min-w-[160px] text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
                         <input type="number" name="urutan" min="1" max="99" value="{{ $tp->urutan }}"
                                class="w-20 text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-                        <button type="submit" class="px-3 py-2 rounded-xl bg-[#173a63] text-white text-xs font-semibold min-h-[44px]">Simpan TP</button>
+                        <button type="submit" class="px-3 py-2 rounded-xl bg-[#17663B] text-white text-xs font-semibold min-h-[44px]">Simpan TP</button>
                     </form>
                 </details>
                 <form method="POST" action="{{ route('guru.daftar-nilai.tp.destroy', $tp->id) }}"
@@ -166,7 +166,7 @@
                    class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
             <input type="number" name="urutan" min="1" max="99" placeholder="No"
                    class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Tambah TP</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Tambah TP</button>
         </form>
     </div>
     @endforeach
@@ -186,9 +186,9 @@
         <div class="overflow-x-auto">
         <table class="text-xs border-collapse min-w-full">
             <thead>
-                <tr class="bg-[#173a63] text-white">
-                    <th rowspan="3" class="border border-slate-300 px-2 py-2 sticky left-0 bg-[#173a63]">No</th>
-                    <th rowspan="3" class="border border-slate-300 px-2 py-2 text-left sticky left-10 bg-[#173a63] min-w-[160px]">Nama Siswa</th>
+                <tr class="bg-[#17663B] text-white">
+                    <th rowspan="3" class="border border-slate-300 px-2 py-2 sticky left-0 bg-[#17663B]">No</th>
+                    <th rowspan="3" class="border border-slate-300 px-2 py-2 text-left sticky left-10 bg-[#17663B] min-w-[160px]">Nama Siswa</th>
                     @php $totalTp = $babs->sum(fn ($b) => max(1, count($tps[$b->id] ?? []))); @endphp
                     @if($babs->isNotEmpty())
                     <th colspan="{{ $totalTp }}" class="border border-slate-300 px-2 py-2">FORMATIF</th>
@@ -196,7 +196,7 @@
                     @endif
                     <th rowspan="3" class="border border-slate-300 px-2 py-2">SUMATIF AKHIR SEMESTER</th>
                 </tr>
-                <tr class="bg-[#173a63] text-white">
+                <tr class="bg-[#17663B] text-white">
                     @foreach($babs as $bab)
                     <th colspan="{{ max(1, count($tps[$bab->id] ?? [])) }}" class="border border-slate-300 px-2 py-2">{{ $bab->nama }}</th>
                     @endforeach
@@ -204,7 +204,7 @@
                     <th rowspan="2" class="border border-slate-300 px-2 py-2">{{ $bab->nama }}</th>
                     @endforeach
                 </tr>
-                <tr class="bg-[#173a63] text-white">
+                <tr class="bg-[#17663B] text-white">
                     @foreach($babs as $bab)
                         @forelse(($tps[$bab->id] ?? collect()) as $tp)
                         <th class="border border-slate-300 px-2 py-2" title="{{ $tp->nama }}">TP{{ $tp->urutan }}</th>
@@ -253,7 +253,7 @@
             </tbody>
         </table>
         </div>
-        <button type="submit" class="mt-4 px-5 py-2.5 rounded-xl bg-[#173a63] text-white text-sm font-semibold min-h-[44px]">Simpan Nilai</button>
+        <button type="submit" class="mt-4 px-5 py-2.5 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Simpan Nilai</button>
     </form>
 </div>
 @endif

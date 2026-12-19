@@ -24,7 +24,7 @@
             <input id="cari" type="search" name="cari" value="{{ $cari }}" class="input-compact w-full min-h-[44px]" placeholder="mis. nama guru">
         </div>
         <div class="flex items-end">
-            <button type="submit" class="btn-compact bg-[#173a63] hover:bg-[#10294a] text-white font-bold px-5 min-h-[44px] rounded-xl text-sm">Tampilkan</button>
+            <button type="submit" class="btn-compact bg-[#17663B] hover:bg-[#06472F] text-white font-bold px-5 min-h-[44px] rounded-xl text-sm">Tampilkan</button>
         </div>
     </form>
 </div>
@@ -42,7 +42,7 @@
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
-                <tr class="bg-[#faf8f3] text-left text-xs uppercase tracking-wide text-slate-500">
+                <tr class="bg-[#FFFBE8] text-left text-xs uppercase tracking-wide text-slate-500">
                     <th class="px-4 py-3">Waktu</th>
                     <th class="px-4 py-3">Pengguna</th>
                     <th class="px-4 py-3">Aktivitas</th>

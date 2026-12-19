@@ -4,7 +4,7 @@
     @if(!empty($app_settings['app_subname']))
         <div style="font-size:10pt;">{{ $app_settings['app_subname'] }}</div>
     @endif
-    <div style="border-bottom:3px double #173a63; margin:8px 0 12px;"></div>
+    <div style="border-bottom:3px double #17663B; margin:8px 0 12px;"></div>
     <div style="font-size:13pt; font-weight:800; text-transform:uppercase;">{{ $judulLaporan ?? 'Laporan' }}</div>
     @foreach(($barisKop ?? []) as $baris)
         <div style="font-size:10pt;">{{ $baris }}</div>

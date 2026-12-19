@@ -5,9 +5,32 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* Design token SPENSA Informatika — referensi login Papan Tulis.
+   Hijau identitas utama, navy pendukung, kuning aksen interaktif,
+   oranye dekoratif hemat, krem area baca, toska status berhasil.
+   Skala blue/indigo lama dipetakan ke hijau/navy agar seluruh halaman
+   satu identitas tanpa mengubah struktur komponen. Merah tetap semantik. */
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-brand: #1d4e89;
-    --color-dark: #10294a;
+    --color-brand: #17663b;
+    --color-dark: #06472f;
+    --color-primary: #17663b;
+    --color-primary-dark: #06472f;
+    --color-secondary: #17365b;
+    --color-accent: #fff18a;
+    --color-cream: #fffbe8;
+    --color-blue-50: #edf5ee; --color-blue-100: #d9edde; --color-blue-200: #b7dbc2; --color-blue-300: #8fc7a3; --color-blue-400: #4da873; --color-blue-500: #23824f; --color-blue-600: #17663b; --color-blue-700: #125431; --color-blue-800: #06472f; --color-blue-900: #053a27; --color-blue-950: #03291b;
+    --color-emerald-50: #edf5ee; --color-emerald-100: #d9edde; --color-emerald-200: #b7dbc2; --color-emerald-300: #8fc7a3; --color-emerald-400: #4da873; --color-emerald-500: #23824f; --color-emerald-600: #17663b; --color-emerald-700: #125431; --color-emerald-800: #06472f; --color-emerald-900: #053a27; --color-emerald-950: #03291b;
+    --color-green-50: #edf5ee; --color-green-100: #d9edde; --color-green-200: #b7dbc2; --color-green-300: #8fc7a3; --color-green-400: #4da873; --color-green-500: #23824f; --color-green-600: #17663b; --color-green-700: #125431; --color-green-800: #06472f; --color-green-900: #053a27; --color-green-950: #03291b;
+    --color-indigo-50: #eef2f8; --color-indigo-100: #dbe4f0; --color-indigo-200: #b9c9de; --color-indigo-300: #8aa5c4; --color-indigo-400: #5279a3; --color-indigo-500: #2c5282; --color-indigo-600: #17365b; --color-indigo-700: #132c4a; --color-indigo-800: #0f233c; --color-indigo-900: #0b1b2e; --color-indigo-950: #071423;
+    --color-violet-50: #eef2f8; --color-violet-100: #dbe4f0; --color-violet-200: #b9c9de; --color-violet-300: #8aa5c4; --color-violet-400: #5279a3; --color-violet-500: #2c5282; --color-violet-600: #17365b; --color-violet-700: #132c4a; --color-violet-800: #0f233c; --color-violet-900: #0b1b2e; --color-violet-950: #071423;
+    --color-purple-50: #eef2f8; --color-purple-100: #dbe4f0; --color-purple-200: #b9c9de; --color-purple-300: #8aa5c4; --color-purple-400: #5279a3; --color-purple-500: #2c5282; --color-purple-600: #17365b; --color-purple-700: #132c4a; --color-purple-800: #0f233c; --color-purple-900: #0b1b2e; --color-purple-950: #071423;
+    --color-sky-50: #e6f7f4; --color-sky-100: #c9efe9; --color-sky-200: #97e0d4; --color-sky-300: #5cc9b8; --color-sky-400: #2bb3a0; --color-sky-500: #13b8a5; --color-sky-600: #0d9488; --color-sky-700: #0f766e; --color-sky-800: #115e59; --color-sky-900: #134e4a; --color-sky-950: #042f2e;
+    --color-cyan-50: #e6f7f4; --color-cyan-100: #c9efe9; --color-cyan-200: #97e0d4; --color-cyan-300: #5cc9b8; --color-cyan-400: #2bb3a0; --color-cyan-500: #13b8a5; --color-cyan-600: #0d9488; --color-cyan-700: #0f766e; --color-cyan-800: #115e59; --color-cyan-900: #134e4a; --color-cyan-950: #042f2e;
+    --color-teal-50: #e6f7f4; --color-teal-100: #c9efe9; --color-teal-200: #97e0d4; --color-teal-300: #5cc9b8; --color-teal-400: #2bb3a0; --color-teal-500: #13b8a5; --color-teal-600: #0d9488; --color-teal-700: #0f766e; --color-teal-800: #115e59; --color-teal-900: #134e4a; --color-teal-950: #042f2e;
+    --color-slate-50: #f7f8f3; --color-slate-100: #eef1e8; --color-slate-200: #dde4d6; --color-slate-300: #c3cfbc; --color-slate-400: #8a9a8c; --color-slate-500: #64766a; --color-slate-600: #4c5e52; --color-slate-700: #3a4a40; --color-slate-800: #24352b; --color-slate-900: #17301f; --color-slate-950: #0d2417;
+    --color-amber-50: #fffbe8; --color-amber-100: #fff6c9; --color-amber-200: #fff18a; --color-amber-300: #f5d95e; --color-amber-400: #e8c547; --color-amber-500: #d18a1d; --color-amber-600: #a84b0b; --color-amber-700: #8a3d09; --color-amber-800: #6e3007; --color-amber-900: #552505; --color-amber-950: #3a1903;
+    --color-yellow-50: #fffbe8; --color-yellow-100: #fff6c9; --color-yellow-200: #fff18a; --color-yellow-300: #f5d95e; --color-yellow-400: #e8c547; --color-yellow-500: #d18a1d; --color-yellow-600: #a84b0b; --color-yellow-700: #8a3d09; --color-yellow-800: #6e3007; --color-yellow-900: #552505; --color-yellow-950: #3a1903;
+    --color-orange-50: #fffbe8; --color-orange-100: #fdeeda; --color-orange-200: #f9d3ae; --color-orange-300: #f0ad72; --color-orange-400: #dd7f3a; --color-orange-500: #c25e10; --color-orange-600: #a84b0b; --color-orange-700: #8a3d09; --color-orange-800: #6e3007; --color-orange-900: #552505; --color-orange-950: #3a1903;
 }

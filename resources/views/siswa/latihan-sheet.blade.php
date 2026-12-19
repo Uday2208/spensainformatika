@@ -3,8 +3,8 @@
 @section('page_title', 'Latihan Sheet')
 @section('content')
 
-<div class="max-w-3xl mx-auto bg-[#faf8f3] border border-[#e3ddd0] rounded-md overflow-hidden">
-    <div class="bg-[#173a63] text-white px-5 py-5 sm:px-7 border-b-4 border-[#d9a441]">
+<div class="max-w-3xl mx-auto bg-[#FFFBE8] border border-[#DDE4D6] rounded-md overflow-hidden">
+    <div class="bg-[#17663B] text-white px-5 py-5 sm:px-7 border-b-4 border-[#E8C547]">
         <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">Latihan Sheet</h1>
         <p class="text-blue-100 text-sm mt-1">Pilih kelompok latihan, lalu kerjakan soalnya langkah demi langkah dari HP.</p>
@@ -12,31 +12,31 @@
 
     @if(!empty($perluPembaruan))
     <div class="px-5 sm:px-7 py-6">
-        <p class="text-sm text-[#5d6b7a]">Latihan Sheet sedang disiapkan. Beri tahu gurumu bila halaman ini terus muncul.</p>
+        <p class="text-sm text-[#52665A]">Latihan Sheet sedang disiapkan. Beri tahu gurumu bila halaman ini terus muncul.</p>
     </div>
     @else
     <div class="px-5 sm:px-7">
         @forelse($kelompoks as $kelompok)
         <a href="{{ url('/app/latihan-sheet/kelompok/' . $kelompok['slug']) }}"
-           class="flex min-h-[72px] items-center justify-between gap-4 py-4 border-b border-[#e3ddd0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a5708]">
+           class="flex min-h-[72px] items-center justify-between gap-4 py-4 border-b border-[#DDE4D6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A84B0B]">
             <span>
-                <span class="sp-serif block text-xl font-semibold text-[#173a63]">{{ $kelompok['judul'] }}</span>
-                <span class="mt-1 block text-sm text-[#5d6b7a]">
+                <span class="sp-serif block text-xl font-semibold text-[#17663B]">{{ $kelompok['judul'] }}</span>
+                <span class="mt-1 block text-sm text-[#52665A]">
                     {{ $kelompok['total'] }} soal · {{ $kelompok['selesai'] }} selesai
                 </span>
-                <span class="mt-2 block h-2 w-44 max-w-full rounded bg-[#e3ddd0]" aria-hidden="true">
-                    <span class="block h-2 rounded bg-[#d9a441]"
+                <span class="mt-2 block h-2 w-44 max-w-full rounded bg-[#DDE4D6]" aria-hidden="true">
+                    <span class="block h-2 rounded bg-[#E8C547]"
                           style="width: {{ $kelompok['total'] ? round($kelompok['selesai'] / $kelompok['total'] * 100) : 0 }}%"></span>
                 </span>
             </span>
             @if($kelompok['selesai'] === $kelompok['total'])
             <span class="shrink-0 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">Selesai</span>
             @else
-            <span class="shrink-0 text-2xl text-[#173a63]" aria-hidden="true">›</span>
+            <span class="shrink-0 text-2xl text-[#17663B]" aria-hidden="true">›</span>
             @endif
         </a>
         @empty
-        <p class="text-sm text-[#5d6b7a] py-6">Belum ada kelompok latihan yang diaktifkan guru untuk kelasmu.</p>
+        <p class="text-sm text-[#52665A] py-6">Belum ada kelompok latihan yang diaktifkan guru untuk kelasmu.</p>
         @endforelse
     </div>
     @endif

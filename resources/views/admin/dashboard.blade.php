@@ -386,8 +386,8 @@
         
         // Gradient fill di bawah garis
         const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
-        gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+        gradient.addColorStop(0, 'rgba(23, 102, 59, 0.25)');
+        gradient.addColorStop(1, 'rgba(23, 102, 59, 0.0)');
 
         new Chart(ctx, {
             type: 'line',
@@ -396,13 +396,13 @@
                 datasets: [{
                     label: 'Kehadiran (%)',
                     data: @json($chartData),
-                    borderColor: '#2563eb',
+                    borderColor: '#17663B',
                     backgroundColor: gradient,
                     borderWidth: 3,
                     fill: true,
                     tension: 0.35,
                     pointBackgroundColor: '#ffffff',
-                    pointBorderColor: '#2563eb',
+                    pointBorderColor: '#17663B',
                     pointBorderWidth: 2.5,
                     pointRadius: 4.5,
                     pointHoverRadius: 6.5,
@@ -423,7 +423,7 @@
                         display: false
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        backgroundColor: 'rgba(6, 71, 47, 0.9)',
                         titleFont: { size: 12, weight: 'bold', family: 'Inter, sans-serif' },
                         bodyFont: { size: 12, family: 'Inter, sans-serif' },
                         padding: 10,
