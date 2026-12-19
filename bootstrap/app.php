@@ -46,9 +46,16 @@ return Application::configure(basePath: dirname(__DIR__))
                     return null;
                 }
             }
+            if ($e instanceof \Illuminate\Session\TokenMismatchException) {
+                // Halaman lama (dibuka sebelum deploy/rotasi kunci) membawa
+                // token sesi lama: jangan tampilkan 419 mentah, arahkan
+                // kembali ke login dengan pesan yang dipahami pengguna.
+                return redirect()->route('login')
+                    ->withErrors(['username' => 'Sesi kedaluwarsa karena halaman sudah lama terbuka. Silakan masuk lagi.'])
+                    ->withInput($request->except('password', '_token'));
+            }
             if ($e instanceof \Illuminate\Validation\ValidationException
-                || $e instanceof \Illuminate\Auth\AuthenticationException
-                || $e instanceof \Illuminate\Session\TokenMismatchException) {
+                || $e instanceof \Illuminate\Auth\AuthenticationException) {
                 return null;
             }
             return response()->view('errors.500', [], 500);
