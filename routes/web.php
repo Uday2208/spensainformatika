@@ -5,6 +5,7 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminPengaturanController;
+use App\Http\Controllers\AdminKontenController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\WaliKelasController;
 use App\Http\Controllers\TugasGuruController;
@@ -75,18 +76,18 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/admin/export-siswa', [AdminController::class, 'exportSiswa'])->name('admin.siswa.export');
 
         // Moderasi Komentar
-        Route::get('/admin/kelola-komentar', [AdminController::class, 'kelolaKomentar'])->name('admin.komentar.index');
-        Route::delete('/admin/komentar/{id}', [AdminController::class, 'destroyKomentar'])->name('admin.komentar.destroy');
-        Route::post('/admin/komentar/{id}/moderasi/{status}', [AdminController::class, 'moderasiKomentar'])->name('admin.komentar.moderasi');
+        Route::get('/admin/kelola-komentar', [AdminKontenController::class, 'kelolaKomentar'])->name('admin.komentar.index');
+        Route::delete('/admin/komentar/{id}', [AdminKontenController::class, 'destroyKomentar'])->name('admin.komentar.destroy');
+        Route::post('/admin/komentar/{id}/moderasi/{status}', [AdminKontenController::class, 'moderasiKomentar'])->name('admin.komentar.moderasi');
         // Backup: POST + konfirmasi password + throttle (audit butir 4).
         Route::post('/admin/backup-database', [AdminController::class, 'unduhBackupDatabase'])
             ->middleware('throttle:5,10')->name('admin.backup-database');
 
         // Artikel Web
-        Route::get('/admin/artikel', [AdminController::class, 'artikel'])->name('admin.artikel.index');
-        Route::post('/admin/artikel', [AdminController::class, 'storeArtikel'])->name('admin.artikel.store');
-        Route::put('/admin/artikel/{id}', [AdminController::class, 'updateArtikel'])->name('admin.artikel.update');
-        Route::delete('/admin/artikel/{id}', [AdminController::class, 'destroyArtikel'])->name('admin.artikel.destroy');
+        Route::get('/admin/artikel', [AdminKontenController::class, 'artikel'])->name('admin.artikel.index');
+        Route::post('/admin/artikel', [AdminKontenController::class, 'storeArtikel'])->name('admin.artikel.store');
+        Route::put('/admin/artikel/{id}', [AdminKontenController::class, 'updateArtikel'])->name('admin.artikel.update');
+        Route::delete('/admin/artikel/{id}', [AdminKontenController::class, 'destroyArtikel'])->name('admin.artikel.destroy');
 
         // Pengaturan
         Route::get('/admin/pengaturan', [AdminPengaturanController::class, 'pengaturan'])->name('admin.pengaturan');
