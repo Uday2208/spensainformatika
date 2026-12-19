@@ -53,7 +53,8 @@ class SiswaBerandaTest extends TestCase
             ->assertSee('Halo, '.$user->name)
             ->assertSee('Ujian Hari Ini')->assertSee('Ulangan Beranda Uji')
             ->assertSee('Masuk Ujian')
-            ->assertSee('Pengumuman Sekolah')->assertSee('Pengumuman Beranda Uji')
+            // Pengumuman Sekolah dihilangkan dari dashboard siswa (keputusan Wahyu 19 Des 2026).
+            ->assertDontSee('Pengumuman Sekolah')->assertDontSee('Pengumuman Beranda Uji')
             ->assertSee('Materi Beranda Uji')
             ->assertSee('Kehadiran Bulan Ini')
             ->assertSee('Menu bawah siswa')->assertSee('sp-bottom-nav')
