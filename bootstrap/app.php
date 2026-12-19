@@ -46,7 +46,8 @@ return Application::configure(basePath: dirname(__DIR__))
                     return null;
                 }
             }
-            if ($e instanceof \Illuminate\Session\TokenMismatchException) {
+            if ($e instanceof \Illuminate\Session\TokenMismatchException
+                || ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() === 419)) {
                 // Halaman lama (dibuka sebelum deploy/rotasi kunci) membawa
                 // token sesi lama: jangan tampilkan 419 mentah, arahkan
                 // kembali ke login dengan pesan yang dipahami pengguna.
