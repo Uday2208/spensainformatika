@@ -11,3 +11,4 @@ import './layout-app';
 import './ujian-kerjakan';
 import './latihan-sheet-soal';
 import './guru-nilai';
+import './animasi-siswa';
