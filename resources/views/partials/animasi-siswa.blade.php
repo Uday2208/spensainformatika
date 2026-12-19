@@ -33,7 +33,11 @@
 @keyframes sp-pop{from{opacity:0;transform:scale(.85) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
 /* ---------- Robot berlari ke menu terpilih ---------- */
-.sp-bottom-nav{position:relative}
+/* Menu bawah WAJIB fixed di bawah: jangan pakai position:relative,
+   itu menimpa class fixed Tailwind dan membuat menu meregang
+   menutupi seluruh layar (temuan Wahyu 19 Des). Robot absolute
+   tetap menempel karena nav fixed adalah containing block-nya. */
+.sp-bottom-nav{position:fixed!important;left:0;right:0;bottom:0;top:auto;height:auto;max-height:calc(72px + env(safe-area-inset-bottom))}
 .sp-robot-menu{position:absolute;top:-30px;left:0;width:36px;height:36px;pointer-events:none;z-index:5;opacity:0;transition:transform .75s cubic-bezier(.45,.05,.35,1),opacity .2s ease;will-change:transform}
 .sp-robot-menu.sp-robot-menu-tampil{opacity:1}
 .sp-robot-menu .sp-robot{width:36px;height:36px}
