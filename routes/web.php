@@ -9,6 +9,7 @@ use App\Http\Controllers\WaliKelasController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\UjianController;
+use App\Http\Controllers\HasilUjianController;
 use App\Http\Controllers\UjianSiswaController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\AiKoreksiController;
@@ -183,14 +184,14 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/ujian/{id}/monitoring', [UjianController::class, 'monitoring'])->name('guru.ujian.monitoring');
         Route::get('/ujian/{id}/koreksi', [UjianController::class, 'koreksiEssay'])->name('guru.ujian.koreksi');
         Route::post('/ujian/{id}/koreksi', [UjianController::class, 'storeKoreksi'])->name('guru.ujian.koreksi.store');
-        Route::post('/ujian/{id}/finalisasi', [UjianController::class, 'finalisasi'])->name('guru.ujian.finalisasi');
+        Route::post('/ujian/{id}/finalisasi', [HasilUjianController::class, 'finalisasi'])->name('guru.ujian.finalisasi');
 
         // ============ HASIL & KOREKSI UJIAN (GURU) ============
-        Route::get('/hasil-ujian', [UjianController::class, 'indexHasil'])->name('guru.hasil.index');
-        Route::get('/hasil-ujian/{id}', [UjianController::class, 'showHasil'])->name('guru.hasil.show');
-        Route::get('/hasil-ujian/{id}/export', [UjianController::class, 'exportHasil'])->name('guru.hasil.export');
-        Route::get('/hasil-ujian/{id}/siswa/{siswaId}', [UjianController::class, 'detailJawabanSiswa'])->name('guru.hasil.detail-siswa');
-        Route::post('/hasil-ujian/{id}/siswa/{siswaId}/nilai', [UjianController::class, 'updateNilaiSiswaIndividu'])->name('guru.hasil.update-siswa');
+        Route::get('/hasil-ujian', [HasilUjianController::class, 'indexHasil'])->name('guru.hasil.index');
+        Route::get('/hasil-ujian/{id}', [HasilUjianController::class, 'showHasil'])->name('guru.hasil.show');
+        Route::get('/hasil-ujian/{id}/export', [HasilUjianController::class, 'exportHasil'])->name('guru.hasil.export');
+        Route::get('/hasil-ujian/{id}/siswa/{siswaId}', [HasilUjianController::class, 'detailJawabanSiswa'])->name('guru.hasil.detail-siswa');
+        Route::post('/hasil-ujian/{id}/siswa/{siswaId}/nilai', [HasilUjianController::class, 'updateNilaiSiswaIndividu'])->name('guru.hasil.update-siswa');
 
         // ============ AI KOREKSI ESSAY (GURU) ============
         Route::post('/ujian/jawaban/{jawabanId}/koreksi-ai', [AiKoreksiController::class, 'gradeSingle'])->middleware('throttle:30,1')->name('guru.ujian.koreksi-ai');
