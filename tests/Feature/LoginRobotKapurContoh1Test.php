@@ -30,7 +30,9 @@ class LoginRobotKapurContoh1Test extends TestCase
         }
 
         $css = file_get_contents(resource_path('css/app.css'));
-        foreach (['rk-walkin', 'rk-muncul', 'rk-geleng', 'rk-lompat'] as $teks) {
+        foreach (['rk-walkin', 'rk-muncul', 'rk-geleng', 'rk-lompat',
+                  // Kursor tulisan Selamat Datang berkedip terus (infinite).
+                  'rk-caret 1.1s ease-in-out 2s infinite'] as $teks) {
             $this->assertStringContainsString($teks, $css);
         }
     }
