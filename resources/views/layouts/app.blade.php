@@ -420,6 +420,7 @@
     $menuBawah[] = ['Profil', url('/app/profil-saya'), request()->is('app/profil-saya*'), 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'];
 @endphp
 <nav aria-label="Menu bawah siswa" class="sp-bottom-nav fixed inset-x-0 bottom-0 z-40 grid border-t border-[#CBD8C4] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style="grid-template-columns: repeat({{ count($menuBawah) }}, minmax(0, 1fr))">
+  <span id="sp-robot-menu" class="sp-robot-menu" aria-hidden="true">@include('partials.robot-kapur', ['kelas' => 'h-9 w-9'])</span>
   @foreach($menuBawah as [$label, $href, $aktif, $ikon])
   <a href="{{ $href }}" @if($aktif) aria-current="page" @endif
      class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] {{ $aktif ? 'border-t-[3px] border-[#E8C547] font-extrabold text-[#17663B]' : 'border-t-[3px] border-transparent font-semibold text-[#52665A]' }}">
