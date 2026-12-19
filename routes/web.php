@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminPengaturanController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\WaliKelasController;
+use App\Http\Controllers\TugasGuruController;
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\UjianController;
@@ -104,11 +105,11 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
 
         // ============ TUGAS SISWA (GURU) ============
         Route::get('/tugas', function() { return redirect('/app/tugas/kelas'); });
-        Route::get('/tugas/kelas', [GuruController::class, 'tugasKelas'])->name('guru.tugas.kelas');
-        Route::post('/tugas/kelas', [GuruController::class, 'storeTugasKelas'])->name('guru.tugas.kelas.store');
-        Route::get('/tugas/individu', [GuruController::class, 'tugasIndividu'])->name('guru.tugas.individu');
-        Route::post('/tugas/individu', [GuruController::class, 'storeTugasIndividu'])->name('guru.tugas.individu.store');
-        Route::delete('/tugas/{id}', [GuruController::class, 'destroyTugas'])->name('guru.tugas.destroy');
+        Route::get('/tugas/kelas', [TugasGuruController::class, 'tugasKelas'])->name('guru.tugas.kelas');
+        Route::post('/tugas/kelas', [TugasGuruController::class, 'storeTugasKelas'])->name('guru.tugas.kelas.store');
+        Route::get('/tugas/individu', [TugasGuruController::class, 'tugasIndividu'])->name('guru.tugas.individu');
+        Route::post('/tugas/individu', [TugasGuruController::class, 'storeTugasIndividu'])->name('guru.tugas.individu.store');
+        Route::delete('/tugas/{id}', [TugasGuruController::class, 'destroyTugas'])->name('guru.tugas.destroy');
 
         Route::get('/absensi', [GuruController::class, 'absensi']);
         Route::post('/absensi', [GuruController::class, 'storeAbsensi']);
