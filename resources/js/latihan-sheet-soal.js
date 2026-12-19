@@ -1,3 +1,4 @@
+function spInitLatihanSoal() {
 // Latihan Sheet siswa (soal tabel + soal tunggal). Dipindah dari Blade
 // latihan-sheet-soal.blade.php (anti-slop tahap 15); data server lewat
 // #latihan-config (JSON), CSRF dari meta tag layout.
@@ -391,3 +392,7 @@
     });
 })();
 
+
+}
+document.addEventListener('DOMContentLoaded', spInitLatihanSoal);
+document.addEventListener('spensa:halaman', spInitLatihanSoal);

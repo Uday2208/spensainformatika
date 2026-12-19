@@ -690,7 +690,7 @@ document.addEventListener('alpine:init', () => {
                                 inputEl.value = json.data.accepted_score;
                                 inputEl.dispatchEvent(new Event('input'));
                             }
-                            setTimeout(() => { window.location.reload(); }, 800);
+                            setTimeout(() => { if (window.spensaMuatUlang) window.spensaMuatUlang(); else window.location.reload(); }, 800);
                         } else {
                             const inputEl = document.querySelector(
                                 'input[name="nilai_essay[' + this.siswaId + ']"]');

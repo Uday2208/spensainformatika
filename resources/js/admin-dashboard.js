@@ -1,9 +1,10 @@
 // Chart dashboard admin. Dipindah dari Blade admin/dashboard
 // (anti-slop tahap 20); data lewat #chart-config (JSON).
-    document.addEventListener("DOMContentLoaded", function() {
+    function spInitChartAdmin() {
         const canvas = document.getElementById('chartKehadiran');
         const cfgEl = document.getElementById('chart-config');
         if (!canvas || !cfgEl) return;
+        if (window.Chart && Chart.getChart && Chart.getChart(canvas)) return;
         const cfg = JSON.parse(cfgEl.textContent);
 
         const ctx = canvas.getContext('2d');
@@ -91,4 +92,6 @@
                 }
             }
         });
-    });
+    }
+    document.addEventListener("DOMContentLoaded", spInitChartAdmin);
+    document.addEventListener("spensa:halaman", spInitChartAdmin);

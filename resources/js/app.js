@@ -20,3 +20,4 @@ import './siswa-profil';
 import './guru-latihan-sheet';
 import './admin-dashboard';
 import './halaman';
+import './nav-ajax';
