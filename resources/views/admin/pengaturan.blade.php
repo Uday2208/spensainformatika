@@ -126,6 +126,9 @@
                                 <p class="text-[11px] text-slate-500 leading-relaxed">
                                     Format gambar yang didukung: <span class="font-semibold text-slate-700">PNG, JPG, JPEG</span>. Disarankan rasio 1:1 transparan dengan ukuran maksimal 2MB.
                                 </p>
+                                @error('app_logo')
+                                <p class="mt-2 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold p-3 rounded-xl">{{ $message }}</p>
+                                @enderror
                             </div>
                         </div>
                     </div>
@@ -403,4 +406,56 @@
     </div>
 
 </div>
+
+<script>
+(function () {
+    // Runtime server (Vercel) tidak punya ekstensi GD, jadi logo tidak
+    // bisa dikecilkan di server. Kecilkan di browser sebelum kirim:
+    // gambar ulang ke canvas maks 384px sebagai PNG (transparansi tetap),
+    // turun bertahap sampai <= 45 KB. Bila gagal, kirim file asli —
+    // server menyimpan ke kolom LONGTEXT sehingga tetap berhasil.
+    var form = document.getElementById('form-identitas');
+    if (!form) return;
+    var sudahDikecilkan = false;
+    form.addEventListener('submit', function (e) {
+        if (sudahDikecilkan) return;
+        var input = form.querySelector('input[name="app_logo"]');
+        var file = input && input.files && input.files[0];
+        if (!file || file.size <= 60 * 1024) return;
+        e.preventDefault();
+        var kirimAsli = function () { sudahDikecilkan = true; form.submit(); };
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+            URL.revokeObjectURL(url);
+            var ukuran = [384, 320, 256, 192, 160, 128];
+            var coba = function (i) {
+                if (i >= ukuran.length) { kirimAsli(); return; }
+                var maks = ukuran[i];
+                var skala = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.naturalWidth * skala));
+                canvas.height = Math.max(1, Math.round(img.naturalHeight * skala));
+                var ctx = canvas.getContext('2d');
+                if (!ctx) { kirimAsli(); return; }
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(function (blob) {
+                    if (!blob) { kirimAsli(); return; }
+                    if (blob.size > 45 * 1024 && i < ukuran.length - 1) { coba(i + 1); return; }
+                    try {
+                        var dt = new DataTransfer();
+                        dt.items.add(new File([blob], 'logo-sekolah.png', { type: 'image/png' }));
+                        input.files = dt.files;
+                    } catch (err) { /* kirim asli bila DataTransfer tidak didukung */ }
+                    sudahDikecilkan = true;
+                    form.submit();
+                }, 'image/png');
+            };
+            coba(0);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); kirimAsli(); };
+        img.src = url;
+    });
+})();
+</script>
 @endsection
