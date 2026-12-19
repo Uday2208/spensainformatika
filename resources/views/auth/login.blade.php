@@ -16,7 +16,7 @@
      <path class="rk-closed-lid" d="M72 65 Q80 71 88 65" stroke="#fefce8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
      <path id="rk-mouth" d="M54 82 Q66 92 78 82" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
      <path d="M26 76 Q8 88 12 104" stroke="#134e4a" stroke-width="11" fill="none" stroke-linecap="round"/>
-     <path class="rk-arm-r" d="M104 76 Q122 62 120 42" stroke="#134e4a" stroke-width="11" fill="none" stroke-linecap="round"/>
+     <g class="rk-arm-r"><path d="M104 76 Q122 62 120 42" stroke="#134e4a" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="120" cy="40" r="8" fill="#fbbf24" stroke="#134e4a" stroke-width="3"/></g>
      <rect x="42" y="98" width="10" height="18" rx="5" fill="#134e4a"/><rect x="78" y="98" width="10" height="18" rx="5" fill="#134e4a"/>
      <ellipse cx="45" cy="120" rx="13" ry="6" fill="#14b8a6"/><ellipse cx="85" cy="120" rx="13" ry="6" fill="#14b8a6"/>
     </svg>
@@ -62,9 +62,8 @@
 .rk-doodle{opacity:.75;font-size:15px;letter-spacing:4px;text-align:right}
 .rk-top{display:flex;gap:14px;align-items:center}
 .rk-mascot{flex:0 0 118px}.rk-mascot svg{width:118px;height:118px;overflow:visible}
-.rk-arm-r{transform-origin:96px 70px;transition:transform .35s}
-.rk-wave .rk-arm-r{animation:rk-wave .65s ease-in-out 3}
-@keyframes rk-wave{50%{transform:rotate(-38deg)}}
+.rk-arm-r{transform-box:fill-box;transform-origin:0% 100%;animation:rk-wave 1.15s ease-in-out infinite alternate}
+@keyframes rk-wave{from{transform:rotate(-7deg)}to{transform:rotate(24deg)}}
 .rk-eye{transition:transform .28s ease;transform-box:fill-box;transform-origin:center}
 .rk-cover .rk-eye{transform:scaleY(.08)}
 .rk-closed-lid{opacity:0;transition:opacity .18s ease .1s}
