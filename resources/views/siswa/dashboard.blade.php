@@ -38,49 +38,6 @@
             {{ now()->locale('id')->translatedFormat('l, d F Y') }}
         </p>
 
-        @php
-            $misiPos = [
-                ['label' => 'Hadir', 'href' => route('siswa.kehadiran'), 'selesai' => $hadir > 0],
-                ['label' => 'Materi', 'href' => route('siswa.materi'), 'selesai' => $tugasTerbaru->isEmpty()],
-                ['label' => 'Latihan', 'href' => url('/app/latihan-sheet'), 'selesai' => false],
-                ['label' => 'Ujian', 'href' => route('siswa.ujian.index'), 'selesai' => $ujianSelesaiPeriode],
-                ['label' => 'Bintang', 'href' => null, 'selesai' => false],
-            ];
-            $misiTarget = collect($misiPos)->search(fn ($p) => ! $p['selesai']);
-            $misiTarget = $misiTarget === false ? count($misiPos) - 1 : $misiTarget;
-            $misiPersen = $misiTarget / (count($misiPos) - 1) * 100;
-        @endphp
-        <section class="py-6 border-b border-[#DDE4D6]" aria-labelledby="misi-hari-ini">
-            <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Jalur Misi Hari Ini</p>
-            <h2 id="misi-hari-ini" class="sr-only">Jalur Misi Hari Ini</h2>
-            <div class="sp-misi-jalur mt-10">
-                <div class="absolute left-[10%] right-[10%] top-5 border-t-[3px] border-dashed border-[#CBD8C4]" aria-hidden="true"></div>
-                <div id="sp-misi-robot" class="sp-misi-robot" data-tujuan="{{ $misiPersen * 0.8 + 10 }}" style="left:calc(10% - 20px)" aria-hidden="true">
-                    @include('partials.robot-kapur', ['kelas' => 'h-10 w-10'])
-                </div>
-                <ol class="relative grid grid-cols-5">
-                    @foreach($misiPos as $i => $pos)
-                    <li class="sp-misi-pos {{ $i === $misiTarget ? 'sp-misi-pos-target' : '' }} flex flex-col items-center gap-1.5 text-center">
-                        @if($pos['href'])<a href="{{ $pos['href'] }}" class="flex flex-col items-center gap-1.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A84B0B]" aria-label="Misi {{ $pos['label'] }}{{ $pos['selesai'] ? ' selesai' : ($i === $misiTarget ? ' berikutnya' : '') }}">@endif
-                        <span class="sp-misi-lingkaran flex h-10 w-10 items-center justify-center rounded-full border-[3px] text-sm font-black {{ $pos['selesai'] ? 'border-[#17663B] bg-[#17663B] text-white' : ($i === $misiTarget ? 'border-[#E8C547] bg-[#FFF18A] text-[#17365B]' : 'border-[#CBD8C4] bg-white text-[#52665A]') }}">
-                            @if($pos['selesai'])
-                            <svg class="sp-centang-gambar h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            @elseif($pos['label'] === 'Bintang')
-                            <span aria-hidden="true">★</span>
-                            @else
-                            {{ $i + 1 }}
-                            @endif
-                        </span>
-                        <span class="text-[11px] font-bold {{ $i === $misiTarget ? 'text-[#17663B]' : 'text-[#52665A]' }}">{{ $pos['label'] }}</span>
-                        @if($pos['href'])</a>@endif
-                    </li>
-                    @endforeach
-                </ol>
-            </div>
-            <p class="mt-3 text-center text-sm font-semibold text-[#17365B]">
-                @if($misiTarget >= count($misiPos) - 1)Hebat, misi hari ini selesai semua!@else Berikutnya: {{ $misiPos[$misiTarget]['label'] }}. Kamu sudah maju sejauh ini.@endif
-            </p>
-        </section>
 
         <section class="py-5 border-b border-[#DDE4D6]" aria-labelledby="ujian-hari-ini">
             <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Ujian Hari Ini</p>

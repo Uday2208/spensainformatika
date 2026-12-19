@@ -32,20 +32,18 @@
 .sp-gelembung::before{content:"";position:absolute;left:-7px;top:22px;border:7px solid transparent;border-right-color:#FFFBE8;border-left:0}
 @keyframes sp-pop{from{opacity:0;transform:scale(.85) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
-/* ---------- Jalur Misi ---------- */
-.sp-misi-jalur{position:relative}
-.sp-misi-pos{transition:transform .25s ease}
-.sp-misi-pos-target .sp-misi-lingkaran{animation:sp-denyut 2.4s ease-in-out infinite}
-.sp-misi-robot{position:absolute;top:-34px;left:0;transition:left 1.1s cubic-bezier(.45,.05,.35,1);pointer-events:none}
-.sp-misi-jejak{position:absolute;top:16px;width:6px;height:6px;border-radius:9999px;background:#CBD8C4;opacity:0;animation:sp-jejak 1.1s ease-out both}
-@keyframes sp-denyut{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-@keyframes sp-jejak{0%{opacity:0;transform:scale(.4)}35%{opacity:.9}100%{opacity:0;transform:scale(1.15)}}
+/* ---------- Robot berlari ke menu terpilih ---------- */
+.sp-bottom-nav{position:relative}
+.sp-robot-menu{position:absolute;top:-30px;left:0;width:36px;height:36px;pointer-events:none;z-index:5;opacity:0;transition:transform .75s cubic-bezier(.45,.05,.35,1),opacity .2s ease;will-change:transform}
+.sp-robot-menu.sp-robot-menu-tampil{opacity:1}
+.sp-robot-menu .sp-robot{width:36px;height:36px}
+.sp-robot-menu.sp-menghadap-kiri .sp-robot{transform:scaleX(-1)}
 .sp-centang-gambar path{stroke-dasharray:26;stroke-dashoffset:26;animation:sp-gambar .5s ease-out .25s forwards}
 @keyframes sp-gambar{to{stroke-dashoffset:0}}
 
 /* ---------- Perayaan & umpan balik ---------- */
 .sp-raya{position:relative}
-.sp-bintang,.sp-pesawat,.sp-misi-jejak{pointer-events:none!important}
+.sp-bintang,.sp-pesawat,.sp-robot-menu{pointer-events:none!important}
 .sp-bintang{position:absolute;pointer-events:none;font-size:15px;line-height:1;animation:sp-bintang-terbang 1.1s ease-out both;z-index:5}
 @keyframes sp-bintang-terbang{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}100%{opacity:0;transform:translate(var(--sp-dx),var(--sp-dy)) scale(1.15) rotate(140deg)}}
 .sp-umpan-benar{animation:sp-pop .35s ease-out both}
@@ -98,26 +96,25 @@
 /* ---------- Berhenti saat tab tidak aktif ---------- */
 body.sp-tab-sembunyi .sp-robot *,body.sp-tab-sembunyi .sp-robot,
 body.sp-tab-sembunyi .sp-papan-bintang,body.sp-tab-sembunyi .sp-kosong-ikon,
-body.sp-tab-sembunyi .sp-misi-pos-target .sp-misi-lingkaran{animation-play-state:paused}
+
 
 /* ---------- Kurangi animasi: pilihan siswa / sistem ---------- */
 @media (prefers-reduced-motion: reduce){
-  .sp-robot,.sp-robot *,.sp-gelembung,.sp-misi-pos-target .sp-misi-lingkaran,
-  .sp-stempel,.sp-api,.sp-progres-isi,.sp-lencana,.sp-lencana-kilau::after,
+  .sp-robot,.sp-robot *,.sp-gelembung,.sp-stempel,.sp-api,.sp-progres-isi,.sp-lencana,.sp-lencana-kilau::after,
   .sp-kosong-ikon,.sp-papan-bintang,.sp-jam-dekat,.sp-centang-gambar path,
   .sp-bottom-nav a:active svg{animation:none!important}
-  .sp-misi-robot{transition:none}
+  .sp-robot-menu{transition:none}
   .sp-centang-gambar path{stroke-dashoffset:0}
   .sp-kartu{transition:none}
 }
 body.sp-kurangi-animasi .sp-robot,body.sp-kurangi-animasi .sp-robot *,
-body.sp-kurangi-animasi .sp-gelembung,body.sp-kurangi-animasi .sp-misi-pos-target .sp-misi-lingkaran,
+body.sp-kurangi-animasi .sp-gelembung,
 body.sp-kurangi-animasi .sp-stempel,body.sp-kurangi-animasi .sp-api,
 body.sp-kurangi-animasi .sp-progres-isi,body.sp-kurangi-animasi .sp-lencana,
 body.sp-kurangi-animasi .sp-lencana-kilau::after,body.sp-kurangi-animasi .sp-kosong-ikon,
 body.sp-kurangi-animasi .sp-papan-bintang,body.sp-kurangi-animasi .sp-jam-dekat,
 body.sp-kurangi-animasi .sp-centang-gambar path{animation:none!important}
-body.sp-kurangi-animasi .sp-misi-robot{transition:none}
+body.sp-kurangi-animasi .sp-robot-menu{transition:none}
 body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
 </style>
 <script>
@@ -165,30 +162,6 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
     robot.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); sapa(); } });
   });
 
-  /* Jalur Misi: robot berlari dari pos awal ke pos target sekali */
-  var misiRobot = document.getElementById('sp-misi-robot');
-  if (misiRobot) {
-    var tujuan = parseFloat(misiRobot.getAttribute('data-tujuan') || '0');
-    if (gerakOK && tujuan > 0) {
-      misiRobot.classList.add('sp-robot-lari');
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){
-        misiRobot.style.left = 'calc(' + tujuan + '% - 20px)';
-        var jalur = misiRobot.parentElement;
-        for (var i=1;i<=5;i++){
-          var jejak = document.createElement('span');
-          jejak.className = 'sp-misi-jejak';
-          jejak.style.left = 'calc(' + (tujuan*i/6) + '% - 3px)';
-          jejak.style.animationDelay = (i*0.16) + 's';
-          jalur.appendChild(jejak);
-          (function(el){ setTimeout(function(){ el.remove(); }, 2400); })(jejak);
-        }
-        setTimeout(function(){ misiRobot.classList.remove('sp-robot-lari'); }, 1200);
-      });});
-    } else {
-      misiRobot.style.left = 'calc(' + tujuan + '% - 20px)';
-    }
-  }
-
   /* Perayaan bintang singkat, maks 10 partikel lalu dibersihkan */
   function rayakan(el){
     if (!gerakOK || !el) return;
@@ -234,10 +207,54 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
     }).observe(el, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class']});
   });
 
-  /* Menu bawah: ikon melompat saat disentuh */
-  document.querySelectorAll('.sp-bottom-nav a').forEach(function(a){
-    a.addEventListener('click', function(){ a.classList.add('sp-menu-bergerak'); });
-  });
+  /* Robot berlari di atas menu bawah menuju menu yang dipilih.
+     Posisi menu sebelumnya diingat (sessionStorage) agar saat halaman
+     baru terbuka robot terlihat berlari dari menu lama ke menu aktif. */
+  var navBawah = document.querySelector('.sp-bottom-nav');
+  var robotMenu = document.getElementById('sp-robot-menu');
+  if (navBawah && robotMenu) {
+    var tautanMenu = Array.prototype.slice.call(navBawah.querySelectorAll('a'));
+    function posisiMenu(a){ return a.offsetLeft + a.offsetWidth/2 - 18; }
+    function pindahRobot(a, berlari){
+      if (!a) return;
+      var x = posisiMenu(a);
+      var kini = parseFloat(robotMenu.getAttribute('data-x') || x);
+      robotMenu.classList.toggle('sp-menghadap-kiri', x < kini - 2);
+      robotMenu.setAttribute('data-x', x);
+      if (berlari && gerakOK && Math.abs(x - kini) > 4) {
+        robotMenu.classList.add('sp-robot-lari');
+        setTimeout(function(){ robotMenu.classList.remove('sp-robot-lari'); }, 800);
+      }
+      robotMenu.style.transform = 'translateX(' + x + 'px)';
+      robotMenu.classList.add('sp-robot-menu-tampil');
+    }
+    var aktif = navBawah.querySelector('a[aria-current="page"]') || tautanMenu[0];
+    var indeksLama = null;
+    try { indeksLama = sessionStorage.getItem('sp-menu-robot'); } catch(e){}
+    var awal = (indeksLama !== null && tautanMenu[+indeksLama]) ? tautanMenu[+indeksLama] : aktif;
+    robotMenu.style.transition = 'none';
+    pindahRobot(awal, false);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      robotMenu.style.transition = '';
+      pindahRobot(aktif, true);
+    });});
+    tautanMenu.forEach(function(a, i){
+      a.addEventListener('click', function(){
+        a.classList.add('sp-menu-bergerak');
+        try { sessionStorage.setItem('sp-menu-robot', String(tautanMenu.indexOf(aktif))); } catch(e){}
+        pindahRobot(a, true);
+      });
+    });
+    var ubahUkuran;
+    window.addEventListener('resize', function(){
+      clearTimeout(ubahUkuran);
+      ubahUkuran = setTimeout(function(){
+        robotMenu.style.transition = 'none';
+        pindahRobot(navBawah.querySelector('a[aria-current="page"]') || aktif, false);
+        robotMenu.style.transition = '';
+      }, 150);
+    });
+  }
 
   /* Kirim formulir: robot berlari + "Mengirim…" (bukan logout/pencarian) */
   document.querySelectorAll('form').forEach(function(form){
