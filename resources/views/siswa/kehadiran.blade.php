@@ -60,7 +60,7 @@
 
             <!-- Dispen (Ungu) -->
             <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 text-center">
-                <span class="text-xs font-bold text-purple-700 uppercase tracking-wider block mb-1">Dispen</span>
+                <span class="text-xs font-bold text-purple-700 uppercase tracking-wider block mb-1">Dispen (Dispensasi)</span>
                 <span class="text-3xl font-black text-purple-800 block">{{ $rekap['dispen'] }}</span>
                 <span class="text-[10px] text-purple-600 font-medium mt-1 block">Hari</span>
             </div>

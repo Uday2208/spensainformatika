@@ -21,6 +21,8 @@
 
     var urutan = 0;
     var pengendali = null;
+    var pewaktuBatas = null;
+    var menuDitekan = null;
     var bilah = document.getElementById('sp-nav-bilah');
     var pil = document.getElementById('sp-nav-pil');
 
@@ -32,6 +34,8 @@
         if (pil) pil.classList.add('sp-nav-pil-tampil');
     }
     function muatSelesai() {
+        if (pewaktuBatas) { clearTimeout(pewaktuBatas); pewaktuBatas = null; }
+        if (menuDitekan) { menuDitekan.classList.remove('sp-menu-ditekan'); menuDitekan.removeAttribute('aria-busy'); menuDitekan = null; }
         document.body.classList.remove('sp-nav-memuat');
         isi.classList.remove('sp-nav-keluar');
         isi.classList.add('sp-nav-masuk');
@@ -114,6 +118,13 @@
         if (pengendali) pengendali.abort();
         pengendali = window.AbortController ? new AbortController() : null;
         muatMulai();
+        // Batas keras: indikator Memuat tidak boleh nyangkut (P1 Ajeng).
+        // Lewat 20 detik permintaan dibatalkan dan indikator disembunyikan.
+        if (pewaktuBatas) clearTimeout(pewaktuBatas);
+        pewaktuBatas = setTimeout(function () {
+            if (pengendali) pengendali.abort();
+            if (id === urutan) muatSelesai();
+        }, 20000);
         var kepala = { 'Accept': 'text/html', 'X-Spensa-Nav': '1' };
         return fetch(url, {
             method: opsi.method || 'GET',
@@ -180,6 +191,11 @@
         // Tautan jangkar ke halaman yang sama: biarkan perilaku bawaan.
         if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
         e.preventDefault();
+        // Umpan balik sentuh seketika: menu langsung tampak aktif (P1 Ajeng).
+        if (menuDitekan) menuDitekan.classList.remove('sp-menu-ditekan');
+        menuDitekan = a;
+        a.classList.add('sp-menu-ditekan');
+        a.setAttribute('aria-busy', 'true');
         tutupSidebarMobile();
         window.spensaNav(url.href);
     });
@@ -239,6 +255,8 @@
         });
     });
 
+    // Kembali dari cache browser (bfcache): indikator wajib bersih.
+    window.addEventListener('pageshow', function () { muatSelesai(); });
     window.addEventListener('popstate', function () {
         ambil(window.location.href).catch(function (err) {
             if (err && err.spSesiHabis) { window.location.reload(); return; }

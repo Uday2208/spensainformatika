@@ -696,3 +696,27 @@ body.sp-nav-memuat #konten{cursor:progress}
 }
 body.sp-kurangi-animasi #konten-isi.sp-nav-masuk,body.sp-kurangi-animasi .sp-nav-pil-robot{animation:none}
 body.sp-kurangi-animasi #konten-isi.sp-nav-keluar{opacity:1;transform:none}
+
+/* ===== Checklist Ajeng 19 Des 2026 (HP) ===== */
+/* P1-2 umpan balik sentuh menu seketika */
+a, button { -webkit-tap-highlight-color: rgba(232,197,71,.35); touch-action: manipulation; }
+.sp-sidebar nav a:active, .sp-bottom-nav a:active { background: rgba(255,241,138,.28) !important; color:#fff !important; }
+.sp-bottom-nav a:active { background:#FFF3B8 !important; color:#06472F !important; }
+a.sp-menu-ditekan { outline:3px solid #E8C547; outline-offset:-3px; font-weight:800; }
+.sp-bottom-nav a.sp-menu-ditekan { background:#FFF3B8 !important; color:#06472F !important; border-top-color:#A84B0B !important; }
+/* P1-4 target sentuh presensi wali + tabel guru di HP */
+@media (max-width:560px){
+  .wk-seg{gap:4px}.wk-seg span{width:44px;height:48px;font-size:.9rem}
+  .wk-nama{font-size:.85rem}
+  .sp-sembunyi-hp{display:none !important}
+  main table select.absensi-select{min-height:48px;font-size:16px}
+  main table input[type="number"]{min-height:48px;min-width:76px;font-size:16px}
+}
+/* P2-9 kontras kolom pilihan: teks gelap di atas putih, garis tegas */
+select{color:#1C2E24;background-color:#fff;border-color:#8FA89A;font-weight:600}
+select option{color:#1C2E24;background:#fff}
+/* P3-12 thumbnail kecil: huruf pengganti tidak meluber */
+.sp-thumb-kecil span{font-size:28px}
+.sp-thumb-kecil{display:flex;align-items:center;justify-content:center}
+/* P3-13 menu akun tidak melebihi layar HP */
+@media (max-width:639px){.sp-menu-akun-panel{width:min(18rem,calc(100vw - 1rem))}}

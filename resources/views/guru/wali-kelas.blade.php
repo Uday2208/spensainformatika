@@ -29,7 +29,7 @@
 
     <input type="search" id="wkCari" placeholder="Cari nama siswa…" autocomplete="off"
         class="w-full border border-slate-300 rounded px-3 min-h-[44px] text-sm mt-3">
-    <p class="text-[11px] text-slate-500 mt-2">Ketuk huruf untuk mengubah: <b>H</b> Hadir · <b>S</b> Sakit · <b>I</b> Izin · <b>D</b> Dispen · <b>A</b> Alpha</p>
+    <p class="text-[11px] text-slate-500 mt-2">Ketuk huruf untuk mengubah: <b>H</b> Hadir · <b>S</b> Sakit · <b>I</b> Izin · <b>D</b> Dispen (dispensasi kegiatan sekolah) · <b>A</b> Alpa</p>
 
     <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}" id="wkForm">
         @csrf

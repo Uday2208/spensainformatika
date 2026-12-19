@@ -76,8 +76,21 @@
                 @endif
 
                 <!-- Isi Artikel (Formatted Line Break & Clean Spacing) -->
+                <h2 class="sp-serif text-xl font-bold text-[#06472F] mt-2 mb-3">Isi Kabar</h2>
                 <div class="prose prose-slate max-w-none text-slate-700 leading-relaxed text-base sm:text-lg space-y-4">
-                    {!! nl2br(e($artikel->konten)) !!}
+                    @php
+                        $teksArtikel = trim((string) $artikel->konten);
+                        $paragrafArtikel = preg_split('/\R{2,}/', $teksArtikel) ?: [];
+                        if (count($paragrafArtikel) === 1 && mb_strlen($teksArtikel) > 600) {
+                            $kalimatArtikel = preg_split('/(?<=[.!?])\s+/', $teksArtikel) ?: [];
+                            $paragrafArtikel = array_map(fn ($g) => implode(' ', $g), array_chunk($kalimatArtikel, 3));
+                        }
+                    @endphp
+                    @foreach($paragrafArtikel as $paragraf)
+                        @if(trim($paragraf) !== '')
+                        <p>{{ \Illuminate\Support\Str::ucfirst(trim($paragraf)) }}</p>
+                        @endif
+                    @endforeach
                 </div>
 
                 <!-- Article Footer / Share & Back -->
@@ -104,11 +117,11 @@
                         <div class="space-y-5">
                             @foreach($artikelLainnya as $item)
                             <a href="{{ route('artikel.show', $item->slug) }}" class="group flex gap-4 items-center p-2 rounded-xl hover:bg-slate-50 transition-colors">
-                                <div class="w-20 h-20 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 relative">
+                                <div class="w-24 h-24 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 relative">
                                     @if($item->gambar && is_array($item->gambar) && count($item->gambar) > 0)
                                         <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($item->gambar[0], 'artikel') }}" alt="{{ $item->judul }}" class="w-full h-full object-cover transition-transform duration-300">
                                     @else
-                                        <div class="sp-thumb-empty w-full h-full"><span>{{ strtoupper(substr($item->judul,0,1)) }}</span></div>
+                                        <div class="sp-thumb-empty sp-thumb-kecil w-full h-full"><span>{{ strtoupper(substr($item->judul,0,1)) }}</span></div>
                                     @endif
                                 </div>
                                 <div class="flex-1 min-w-0">

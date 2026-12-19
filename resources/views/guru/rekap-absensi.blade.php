@@ -140,9 +140,9 @@
             </div>
         </div>
 
-        <!-- Total Alpha -->
+        <!-- Total Alpa -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Alpha / Alpa (A)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-red-700">{{ $stats['total_alpha'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
@@ -199,7 +199,7 @@
                                 <div class="flex items-center gap-1.5">
                                     <span>{{ $siswa->user->name ?? '-' }}</span>
                                     @if($isWarning)
-                                        <span class="inline-flex items-center px-1.5 py-0.2 bg-red-100 text-red-700 text-[9px] font-extrabold rounded-full" title="Perhatian: Sering Alpha / Kehadiran Rendah">
+                                        <span class="inline-flex items-center px-1.5 py-0.2 bg-red-100 text-red-700 text-[9px] font-extrabold rounded-full" title="Perhatian: Sering Alpa / Kehadiran Rendah">
                                             Perhatian
                                         </span>
                                     @endif
