@@ -56,10 +56,22 @@
         board.classList.add('rk-shake');
         setTimeout(function () { board.classList.remove('rk-shake'); }, 550);
     }
-    if (form.dataset.adaError === '1') {
+    var errorBox = document.getElementById('rk-error');
+    function reaksiSalah(pesan) {
         if (mouth) mouth.setAttribute('d', 'M54 88 Q66 78 78 88');
-        if (bubble) bubble.textContent = 'Tidak apa-apa, periksa lagi pelan-pelan.';
+        if (bubble) bubble.textContent = 'Hmm, belum cocok. Coba lagi ya.';
+        if (errorBox && pesan) { errorBox.textContent = pesan; errorBox.hidden = false; }
+        if (board) {
+            board.classList.remove('rk-no');
+            void board.offsetWidth;
+            board.classList.add('rk-no');
+            setTimeout(function () { board.classList.remove('rk-no'); }, 800);
+        }
         goyangSalah();
+    }
+    if (form.dataset.adaError === '1') {
+        reaksiSalah(null);
+        if (bubble) bubble.textContent = 'Tidak apa-apa, periksa lagi pelan-pelan.';
     }
     form.addEventListener('invalid', goyangSalah, true);
 
@@ -78,10 +90,12 @@
             gerakPupil(0, 0);
             mascot.classList.remove('rk-look');
             mascot.classList.add('rk-cover');
-            if (bubble) bubble.textContent = 'Aku tutup mata, kata sandimu rahasia.';
+            if (board) { board.classList.remove('rk-point-user', 'rk-yes'); board.classList.add('rk-point-pass'); }
+            if (bubble) bubble.textContent = 'Aku tutup mata, passwordmu rahasia.';
         });
         password.addEventListener('blur', function () {
             mascot.classList.remove('rk-cover', 'rk-peek');
+            if (board) board.classList.remove('rk-point-pass');
             if (bubble) bubble.textContent = 'Sudah selesai? Yuk masuk!';
         });
     }
@@ -89,18 +103,20 @@
         username.addEventListener('focus', function () {
             mascot.classList.add('rk-look');
             pupilIkutiUsername();
-            if (bubble) bubble.textContent = 'Tulis username atau NISN kamu, aku lihat.';
+            if (board) { board.classList.remove('rk-point-pass', 'rk-yes'); board.classList.add('rk-point-user'); }
+            if (bubble) bubble.textContent = username.value.trim()
+                ? 'Halo, ' + username.value.trim() + '! Lanjut ke password ya.'
+                : 'Tulis username / NISN kamu di sini.';
         });
         username.addEventListener('blur', function () {
             mascot.classList.remove('rk-look');
             gerakPupil(0, 0);
+            if (board) board.classList.remove('rk-point-user');
         });
         username.addEventListener('input', function () {
             pupilIkutiUsername();
-            if (username.value.trim().length >= 6) {
-                mascot.classList.add('rk-wave');
-                if (bubble) bubble.textContent = 'Bagus! Tinggal kata sandinya.';
-                setTimeout(function () { mascot.classList.remove('rk-wave'); }, 2100);
+            if (username.value.trim()) {
+                if (bubble) bubble.textContent = 'Halo, ' + username.value.trim() + '! Lanjut ke password ya.';
             }
         });
     }
@@ -182,7 +198,55 @@
     form.addEventListener('submit', function (event) {
         if (submitting) { event.preventDefault(); return; }
         if (!form.checkValidity()) return;
+        if (!window.fetch || !window.FormData) { lock(); return; }
+        event.preventDefault();
         lock();
+        if (errorBox) errorBox.hidden = true;
+        if (board) board.classList.remove('rk-no', 'rk-yes');
+        if (bubble) bubble.textContent = 'Sebentar, aku periksa...';
+        var batal = window.AbortController ? new AbortController() : null;
+        var batasWaktu = batal ? setTimeout(function () { batal.abort(); }, 20000) : null;
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            signal: batal ? batal.signal : undefined
+        }).then(function (respons) {
+            if (batasWaktu) clearTimeout(batasWaktu);
+            if (respons.status === 419) { window.location.reload(); return null; }
+            return respons.json().catch(function () { return null; }).then(function (data) {
+                return { status: respons.status, data: data };
+            });
+        }).then(function (hasil) {
+            if (!hasil) return;
+            if (hasil.status >= 200 && hasil.status < 300 && hasil.data && hasil.data.ok) {
+                /* Berhasil menurut server: robot lompat + jempol, lalu dashboard. */
+                if (board) board.classList.remove('rk-point-user', 'rk-point-pass');
+                if (mascot) mascot.classList.remove('rk-cover', 'rk-peek');
+                stopRobot();
+                button.classList.remove('is-processing', 'is-slow');
+                if (board) board.classList.add('rk-yes');
+                if (mouth) mouth.setAttribute('d', 'M54 82 Q66 92 78 82');
+                if (bubble) bubble.textContent = 'Berhasil! Selamat masuk kelas' + (hasil.data.nama ? ', ' + hasil.data.nama : '') + '!';
+                if (label) label.textContent = 'Berhasil!';
+                if (status) status.textContent = 'Login berhasil, menuju dashboard.';
+                setTimeout(function () {
+                    window.location.assign(hasil.data.redirect || '/');
+                }, reduceMotion ? 150 : 950);
+                return;
+            }
+            unlock();
+            var pesan = (hasil.data && hasil.data.message) || 'Username atau password salah.';
+            if (password) password.value = '';
+            reaksiSalah(pesan);
+            if (password) password.focus();
+            if (bubble) bubble.textContent = 'Hmm, belum cocok. Coba lagi ya.';
+        }).catch(function () {
+            if (batasWaktu) clearTimeout(batasWaktu);
+            unlock();
+            reaksiSalah('Koneksi bermasalah. Periksa internet lalu coba lagi.');
+        });
     });
     form.addEventListener('keydown', function (event) {
         if (submitting && event.key === 'Enter') event.preventDefault();

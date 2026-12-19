@@ -36,6 +36,12 @@ class AuthController extends Controller
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'ok' => false,
+                        'message' => 'Akun siswa ini sudah tidak aktif / kelas telah dihapus.',
+                    ], 403);
+                }
                 return back()->withErrors([
                     'username' => 'Akun siswa ini sudah tidak aktif / kelas telah dihapus.',
                 ])->onlyInput('username');
@@ -44,11 +50,25 @@ class AuthController extends Controller
             RateLimiter::clear('login:'.$request->input('username').'|'.$request->ip());
             $request->session()->regenerate();
             Audit::catat('login', 'users', $user->id, "Login {$user->name} ({$user->role})");
+            if ($request->wantsJson()) {
+                // Reaksi robot berhasil di halaman login, lalu JS menuju redirect ini.
+                return response()->json([
+                    'ok' => true,
+                    'nama' => $user->name,
+                    'redirect' => $this->redirectBasedOnRole($user)->getTargetUrl(),
+                ]);
+            }
             return $this->redirectBasedOnRole($user);
         }
 
         Audit::catat('login_gagal', null, null,
             'Login gagal untuk username ' . mb_substr((string) $request->input('username'), 0, 60));
+        if ($request->wantsJson()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Username atau password salah.',
+            ], 422);
+        }
         return back()->withErrors([
             'username' => 'Username atau password salah.',
         ])->onlyInput('username');

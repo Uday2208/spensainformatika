@@ -548,6 +548,35 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
 @keyframes rk-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .rk-board.rk-shake{animation:rk-shake .45s ease}
 .rk-board.rk-shake .rk-error{outline:3px solid #fca5a5;outline-offset:2px}
+/* Contoh 1 Robot Kapur: jalan masuk, muncul bertahap, tunjuk kolom,
+   geleng saat salah, lompat + jempol saat berhasil. CSS/SVG ringan. */
+.rk-mascot{animation:rk-walkin 1.1s cubic-bezier(.3,.7,.4,1)}
+@keyframes rk-walkin{0%{transform:translateX(-170px);opacity:0}14%{opacity:1}55%{transform:translateX(6px) translateY(-4px)}72%{transform:translateX(0)}85%{transform:translateY(-5px)}100%{transform:translateX(0);opacity:1}}
+.rk-leg-l,.rk-leg-r{transform-box:view-box;transform-origin:65px 100px;animation:rk-step .26s ease-in-out 4 alternate}
+.rk-leg-r{animation-direction:alternate-reverse}
+@keyframes rk-step{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.rk-reveal{opacity:0;transform:translateY(16px);animation:rk-muncul .55s ease forwards}
+.rk-d1{animation-delay:.5s}.rk-d2{animation-delay:.65s}.rk-d3{animation-delay:.8s}.rk-d4{animation-delay:.95s}.rk-d5{animation-delay:1.1s}
+@keyframes rk-muncul{to{opacity:1;transform:none}}
+/* Halaman hasil login salah: tanpa animasi masuk, langsung terlihat. */
+.rk-board[data-ada-error="1"] .rk-mascot,.rk-board[data-ada-error="1"] .rk-leg-l,.rk-board[data-ada-error="1"] .rk-leg-r{animation:none}
+.rk-board[data-ada-error="1"] .rk-reveal{animation:none;opacity:1;transform:none}
+/* Tangan menunjuk kolom aktif (menggantikan lambaian selama fokus). */
+.rk-arm-r{transform-box:view-box;transform-origin:104px 76px;transition:transform .45s ease}
+.rk-board.rk-point-user .rk-arm-r{animation:none;transform:rotate(112deg)}
+.rk-board.rk-point-pass .rk-arm-r{animation:none;transform:rotate(132deg)}
+/* Geleng saat salah, lompat + jempol saat berhasil. */
+.rk-head{transform-box:view-box;transform-origin:65px 64px}
+.rk-board.rk-no .rk-head{animation:rk-geleng .7s ease}
+@keyframes rk-geleng{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}}
+.rk-board.rk-yes .rk-mascot{animation:rk-lompat .8s ease}
+@keyframes rk-lompat{0%,100%{transform:translateY(0)}35%{transform:translateY(-14px)}60%{transform:translateY(0)}78%{transform:translateY(-6px)}}
+.rk-thumb-hand{opacity:0;transition:opacity .3s ease}
+.rk-wave-hand{transition:opacity .3s ease}
+.rk-board.rk-yes .rk-arm-r{animation:none;transform:rotate(-14deg)}
+.rk-board.rk-yes .rk-thumb-hand{opacity:1}
+.rk-board.rk-yes .rk-wave-hand{opacity:0}
+.rk-error[hidden]{display:none}
 .rk-input{width:100%;min-height:50px;border-radius:13px;padding:12px 14px;font-size:16px;border:2px solid #bbf7d0;background:#fff;color:#111}
 .rk-input:focus{outline:3px solid #fde68a;outline-offset:2px}
 .rk-pw{position:relative}.rk-pw .rk-input{padding-right:92px}
@@ -570,7 +599,7 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
 .rk-submit.is-processing.is-slow .rk-btn-body{animation-name:rk-btn-bob-slow}
 @keyframes rk-btn-bob-slow{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
 @media(max-width:430px){.rk-board{padding:20px 18px 34px;border-width:9px}.rk-top{align-items:flex-start}.rk-mascot{flex-basis:92px}.rk-mascot svg{width:92px;height:92px}.rk-title{font-size:25px}}
-@media(prefers-reduced-motion:reduce){.rk-board,.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}.rk-board.rk-shake{outline:4px solid #fca5a5;outline-offset:-4px}}
+@media(prefers-reduced-motion:reduce){.rk-board,.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}.rk-reveal{opacity:1;transform:none}.rk-board.rk-shake{outline:4px solid #fca5a5;outline-offset:-4px}}
 
 /* ===== Wali kelas: segmen presensi ===== */
 .wk-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #EDF5EE}
