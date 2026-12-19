@@ -63,7 +63,7 @@
     {{-- Sakit Hari Ini --}}
     <div class="sp-stat bg-amber-50 rounded-2xl border border-amber-200 shadow-sm p-4 flex items-center gap-3">
         <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0">
-            <span class="text-lg"></span>
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         </div>
         <div>
             <p class="text-[10px] font-bold text-amber-600 uppercase tracking-wide">Sakit/Izin</p>
@@ -115,7 +115,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
     {{-- CHART KEHADIRAN 7 HARI --}}
     <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h3 class="font-bold text-slate-700 text-sm mb-4"> Grafik Kehadiran 7 Hari Terakhir</h3>
+        <h3 class="font-bold text-slate-700 text-sm mb-1">Grafik Kehadiran 7 Hari Terakhir</h3>@if(collect($chartData)->sum()==0)<p class="text-xs font-semibold text-[#52665A] mb-3">Belum ada data presensi 7 hari terakhir, grafik akan terisi setelah presensi dicatat.</p>@endif
         <div class="h-56">
             <canvas id="absensiChart"></canvas>
         </div>
@@ -213,7 +213,7 @@
                         grid: { color: 'rgba(0,0,0,0.04)' }
                     },
                     x: {
-                        ticks: { font: { size: 10 } },
+                        ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: false },
                         grid: { display: false }
                     }
                 }

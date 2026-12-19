@@ -330,4 +330,38 @@
     .text-slate-300 { color: #64748b !important; }
     .text-gray-400 { color: #52665A !important; }
     .text-blue-200 { color: #D9EDDE !important; }
+
+    /* --- QC 19 Des: tabel HP, kontras, badge, placeholder --- */
+    div.overflow-x-auto:has(> table) { max-width: 100%; }
+    div.overflow-x-auto > table { min-width: 100%; width: max-content; max-width: none; }
+    .sp-geser-hint { display:none; }
+    @media (max-width:1023px){
+        .sp-geser-hint{display:flex;align-items:center;gap:.4rem;font-size:12px;font-weight:700;color:var(--color-primary-dark);background:var(--color-accent);border:1px solid #E8C547;border-radius:8px;padding:.45rem .7rem;margin:0 0 .5rem;width:fit-content;max-width:100%}
+        main table select{min-width:118px}
+        main table input[type="number"],main table input[type="text"]{min-width:72px}
+    }
+    .text-slate-500{color:#3F5548 !important}
+    .text-gray-500{color:#3F5548 !important}
+    ::placeholder{color:#52665A !important;opacity:1}
+    input[type="file"]{max-width:100%}
+    span[class*="rounded"]{white-space:normal;overflow-wrap:anywhere}
+    @media (max-width:639px){
+        .sp-badge-wrap{flex-wrap:wrap}
+        input[type="file"]{font-size:13px}
+    }
 </style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ document.querySelectorAll("div.overflow-x-auto > table").forEach(function(tb){
+  var wrap=tb.parentElement;
+  var ths=tb.querySelectorAll("thead th");
+  ths.forEach(function(th,i){ if(/aksi/i.test(th.textContent)){ th.classList.add("sp-aksi"); tb.querySelectorAll("tbody tr").forEach(function(tr){ if(tr.children[i]) tr.children[i].classList.add("sp-aksi"); }); }});
+  if(wrap.scrollWidth>wrap.clientWidth+8 && !wrap.previousElementSibling?.classList.contains("sp-geser-hint")){
+   var h=document.createElement("p"); h.className="sp-geser-hint"; h.textContent="Geser tabel ke samping untuk kolom lain \u2192"; wrap.parentNode.insertBefore(h,wrap);
+   wrap.addEventListener("scroll",function(){ if(wrap.scrollLeft>24) h.style.display="none"; },{passive:true});
+  }
+ });
+ document.querySelectorAll("div").forEach(function(d){ if(!d.children.length && !d.textContent.trim() && /w-(9|10|12|14|16)/.test(d.className) && d.className.includes("items-center") && d.className.includes("justify-center")){ d.innerHTML='<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg>'; }});
+ document.querySelectorAll("button").forEach(function(b){ if(!b.children.length && !b.textContent.trim()){ b.textContent="\u00d7"; b.setAttribute("aria-label","Tutup"); }});
+});
+</script>

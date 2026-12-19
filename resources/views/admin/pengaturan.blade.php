@@ -82,7 +82,7 @@
                             <p class="text-xs text-slate-500 mt-0.5">Konfigurasi nama sekolah, branding, dan logo utama aplikasi</p>
                         </div>
                     </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg">Branding</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg flex-shrink-0">Branding</span>
                 </div>
 
                 {{-- Form Identitas --}}

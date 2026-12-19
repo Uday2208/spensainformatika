@@ -17,7 +17,8 @@
 </div>
 @endif
 
-<div class="bg-white rounded border border-slate-200 shadow-sm p-4">
+<div class="sp-banner rounded-2xl p-5 mb-4"><h2 class="text-white font-black text-xl">Kelola Ujian Harian</h2><p class="text-[#D9EDDE] text-sm mt-1">Buat ujian, aktifkan token, pantau pengerjaan, lalu koreksi hasilnya.</p></div>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
     <!-- Header Actions -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
         <div class="flex items-center gap-2">
@@ -147,7 +148,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="text-center py-8 text-slate-500 italic">{{ request('status') === 'arsip' ? 'Belum ada ujian yang diarsipkan.' : 'Belum ada data ujian harian.' }}</td>
+                    <td colspan="9" class="text-center py-10 text-slate-600 font-semibold whitespace-normal">{{ request('status') === 'arsip' ? 'Belum ada ujian yang diarsipkan.' : 'Belum ada data ujian harian.' }}</td>
                 </tr>
                 @endforelse
             </tbody>
