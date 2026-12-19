@@ -640,5 +640,8 @@ document.addEventListener('keydown', function (e) {
     else if (!e.shiftKey && document.activeElement === terakhir) { e.preventDefault(); pertama.focus(); }
 });
 </script>
+@if(auth()->user()->role === 'siswa')
+@include('partials.animasi-siswa')
+@endif
 </body>
 </html>

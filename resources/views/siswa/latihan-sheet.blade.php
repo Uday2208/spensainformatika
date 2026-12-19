@@ -18,25 +18,25 @@
     <div class="px-5 sm:px-7">
         @forelse($kelompoks as $kelompok)
         <a href="{{ url('/app/latihan-sheet/kelompok/' . $kelompok['slug']) }}"
-           class="flex min-h-[72px] items-center justify-between gap-4 py-4 border-b border-[#DDE4D6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A84B0B]">
+           class="sp-kartu flex min-h-[72px] items-center justify-between gap-4 py-4 border-b border-[#DDE4D6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A84B0B]">
             <span>
                 <span class="sp-serif block text-xl font-semibold text-[#17663B]">{{ $kelompok['judul'] }}</span>
                 <span class="mt-1 block text-sm text-[#52665A]">
                     {{ $kelompok['total'] }} soal · {{ $kelompok['selesai'] }} selesai
                 </span>
                 <span class="mt-2 block h-2 w-44 max-w-full rounded bg-[#DDE4D6]" aria-hidden="true">
-                    <span class="block h-2 rounded bg-[#E8C547]"
+                    <span class="sp-progres-isi block h-2 rounded bg-[#E8C547]"
                           style="width: {{ $kelompok['total'] ? round($kelompok['selesai'] / $kelompok['total'] * 100) : 0 }}%"></span>
                 </span>
             </span>
             @if($kelompok['selesai'] === $kelompok['total'])
-            <span class="shrink-0 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">Selesai</span>
+            <span class="sp-lencana sp-lencana-kilau shrink-0 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white">★ Selesai</span>
             @else
             <span class="shrink-0 text-2xl text-[#17663B]" aria-hidden="true">›</span>
             @endif
         </a>
         @empty
-        <p class="text-sm text-[#52665A] py-6">Belum ada kelompok latihan yang diaktifkan guru untuk kelasmu.</p>
+        <div class="py-6 text-center">@include('partials.robot-kapur', ['kelas' => 'sp-kosong-ikon h-16 w-16'])<p class="mt-2 text-sm text-[#52665A]">Belum ada kelompok latihan yang diaktifkan guru untuk kelasmu.</p></div>
         @endforelse
     </div>
     @endif

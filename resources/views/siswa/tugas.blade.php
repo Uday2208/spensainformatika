@@ -39,7 +39,7 @@
 <!-- Grid Daftar Tugas -->
 @if($tugasList->isEmpty())
 <div class="bg-white sp-radius-lg border border-dashed border-slate-300 p-12 text-center shadow-xs">
-    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100" aria-hidden="true"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg></div>
+    <div class="sp-kosong-ikon w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100" aria-hidden="true"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg></div>
     <h3 class="font-extrabold text-slate-800 text-base mb-1">
         {{ request('search') ? 'Materi & Tugas Tidak Ditemukan' : 'Belum Ada Materi & Tugas Aktif' }}
     </h3>
@@ -56,7 +56,7 @@
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
     @foreach($tugasList as $tugas)
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between">
+    <div class="sp-kartu bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md p-5 flex flex-col justify-between">
         <div>
             <!-- Header Card Tugas -->
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -75,7 +75,7 @@
                         $isOverdue = \Carbon\Carbon::now()->isAfter($tugas->deadline);
                     @endphp
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold {{ $isOverdue ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
-                        <span>⏰</span>
+                        <span class="{{ !$isOverdue && \Carbon\Carbon::now()->diffInHours($tugas->deadline, false) <= 48 ? 'sp-jam-dekat inline-block' : '' }}">⏰</span>
                         <span>{{ \Carbon\Carbon::parse($tugas->deadline)->translatedFormat('d M, H:i') }}</span>
                     </span>
                 @endif

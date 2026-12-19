@@ -4,7 +4,7 @@
 @section('content')
 
 @if(session('success'))
-<div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
+<div data-sp-sukses class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
     <p class="font-semibold text-sm">{{ session('success') }}</p>
 </div>
 @endif
@@ -43,7 +43,7 @@
         </div>
     </div>
 
-    <form action="{{ url('/app/profil') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+    <form action="{{ url('/app/profil') }}" method="POST" enctype="multipart/form-data" class="space-y-5" data-sp-tanpa-animasi-kirim>
         @csrf
         @method('PUT')
 
@@ -113,6 +113,14 @@
         </div>
         <p id="siswaProfilKeterangan" class="hidden text-xs font-semibold rounded-xl px-3 py-2 mt-3" role="status" aria-live="polite"></p>
     </form>
+</div>
+
+<div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
+    <h2 class="text-base sm:text-lg font-black text-slate-800">Animasi</h2>
+    <label for="sp-saklar-animasi" class="mt-3 flex min-h-[44px] cursor-pointer items-center justify-between gap-4">
+        <span class="text-sm font-semibold text-slate-700">Kurangi animasi<span class="block text-xs font-medium text-slate-500">Robot Kapur dan gerakan lain berhenti bergerak.</span></span>
+        <input type="checkbox" id="sp-saklar-animasi" class="h-6 w-6 shrink-0 accent-[#17663B]">
+    </label>
 </div>
 
 <div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
