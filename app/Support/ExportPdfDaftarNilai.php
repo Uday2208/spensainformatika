@@ -33,8 +33,8 @@ class ExportPdfDaftarNilai extends ExportPdfSiswa
         $objects[2] = '<< /Type /Pages /Kids [' . implode(' ', $kids) . '] /Count ' . count($pages) . ' >>';
         $objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
         $objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-        $objects[5] = self::gambar(self::LOGO_KIRI, 411, 420);
-        $objects[6] = self::gambar(self::LOGO_KANAN, 412, 420);
+        $objects[5] = self::gambar(self::logo('logo-kiri'), 411, 420);
+        $objects[6] = self::gambar(self::logo('logo-kanan'), 412, 420);
         foreach ($pages as $i => $stream) {
             $pageObj = 7 + $i * 2;
             $objects[$pageObj] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' . self::LEBAR . ' ' . self::TINGGI . '] '
