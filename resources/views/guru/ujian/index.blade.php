@@ -60,7 +60,7 @@
                     <td class="py-3 px-4 text-center text-slate-500">{{ $index + 1 }}</td>
                     <td class="py-3 px-4 font-semibold text-slate-800">{{ $u->judul }}</td>
                     <td class="py-3 px-4 text-slate-600">{{ $u->bab }}</td>
-                    <td class="py-3 px-4 text-slate-600">{{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->translatedFormat('d M Y') : '-' }}</td>
+                    <td class="py-3 px-4 text-slate-600">{{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->locale('id')->translatedFormat('d M Y') : '-' }}</td>
                     <td class="py-3 px-4 text-slate-600">{{ $u->durasi }} Menit</td>
                     <td class="py-3 px-4">
                         <div class="flex flex-wrap gap-1">

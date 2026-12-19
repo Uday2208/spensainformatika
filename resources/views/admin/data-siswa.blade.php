@@ -81,7 +81,7 @@
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NISN / Nama siswa..." class="input-compact bg-slate-50 flex-1 min-h-[44px]">
                     <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[44px] font-bold">Cari</button>
                     @if(request('search') || request('kelas_id'))
-                        <a href="{{ url('/app/admin/data-siswa') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[44px]" title="Reset Filter"></a>
+                        <a href="{{ url('/app/admin/data-siswa') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[44px]" title="Reset Filter" aria-label="Reset Filter"><span aria-hidden="true" class="text-base font-black leading-none">&times;</span></a>
                     @endif
                 </form>
             </div>

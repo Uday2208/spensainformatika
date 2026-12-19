@@ -26,7 +26,7 @@
                     Panel Administrator
                 </div>
                 <h2 class="text-white font-bold text-xl sm:text-2xl leading-tight">Selamat Datang, {{ auth()->user()->name ?? 'Administrator' }}!</h2>
-                <p class="text-blue-200 text-xs sm:text-sm mt-0.5">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</p>
+                <p class="text-blue-200 text-xs sm:text-sm mt-0.5">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
             </div>
         </div>
 
@@ -456,7 +456,8 @@
                     x: {
                         ticks: {
                             font: { size: 10, family: 'Inter, sans-serif' },
-                            color: '#64748b'
+                            color: '#52665A', maxRotation: 45, minRotation: 0,
+                            autoSkip: true, maxTicksLimit: 7
                         },
                         grid: {
                             display: false,

@@ -56,7 +56,7 @@
                         <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold uppercase inline-block mt-1 border border-slate-200">{{ $u->bab }}</span>
                     </td>
                     <td class="py-4 px-4 text-xs text-slate-600">
-                        <div> {{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->translatedFormat('d M Y') : '-' }}</div>
+                        <div> {{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->locale('id')->translatedFormat('d M Y') : '-' }}</div>
                         <div class="text-slate-400 font-semibold mt-0.5">⏱ {{ $u->durasi }} Menit</div>
                     </td>
                     <td class="py-4 px-4">
