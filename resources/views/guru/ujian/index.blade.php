@@ -23,7 +23,7 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
         <div class="flex items-center gap-2">
             <form action="{{ route('guru.ujian.index') }}" method="GET" class="flex gap-2">
-                <select name="status" onchange="this.form.submit()" class="input-compact bg-slate-50 w-40 cursor-pointer">
+                <select name="status" data-autosubmit class="input-compact bg-slate-50 w-40 cursor-pointer">
                     <option value="">Semua (Tanpa Arsip)</option>
                     <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
                     <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
@@ -93,13 +93,13 @@
                             <a href="{{ route('guru.ujian.show', $u->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 py-1 px-2.5 rounded border border-blue-200 transition-colors">
                                 Soal & Detail
                             </a>
-                            <form action="{{ route('guru.ujian.activate', $u->id) }}" method="POST" onsubmit="return confirm('Aktifkan ujian ini? Token akan digenerate dan siswa bisa mulai mengerjakan.');" class="inline">
+                            <form action="{{ route('guru.ujian.activate', $u->id) }}" method="POST" data-confirm="Aktifkan ujian ini? Token akan digenerate dan siswa bisa mulai mengerjakan." class="inline">
                                 @csrf
                                 <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-green-700 transition-colors shadow-sm">
                                     Aktifkan
                                 </button>
                             </form>
-                            <form action="{{ route('guru.ujian.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Hapus ujian ini?');" class="inline">
+                            <form action="{{ route('guru.ujian.destroy', $u->id) }}" method="POST" data-confirm="Hapus ujian ini?" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-600 hover:text-red-800 font-semibold text-xs bg-red-50 hover:bg-red-100 p-1 rounded border border-red-200 transition-colors" title="Hapus">
@@ -114,7 +114,7 @@
                                 </span>
                                 Monitor
                             </a>
-                            <form action="{{ route('guru.ujian.finish', $u->id) }}" method="POST" onsubmit="return confirm('Akhiri ujian ini? Siswa yang sedang mengerjakan akan otomatis dikumpulkan.');" class="inline">
+                            <form action="{{ route('guru.ujian.finish', $u->id) }}" method="POST" data-confirm="Akhiri ujian ini? Siswa yang sedang mengerjakan akan otomatis dikumpulkan." class="inline">
                                 @csrf
                                 <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-amber-700 transition-colors shadow-sm">
                                     Akhiri
@@ -128,14 +128,14 @@
                                 Hasil & Koreksi
                             </a>
                             @if($u->isArchived())
-                            <form action="{{ route('guru.ujian.restore-archive', $u->id) }}" method="POST" onsubmit="return confirm('Pulihkan ujian ini dari arsip?');" class="inline">
+                            <form action="{{ route('guru.ujian.restore-archive', $u->id) }}" method="POST" data-confirm="Pulihkan ujian ini dari arsip?" class="inline">
                                 @csrf
                                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-1 px-2.5 rounded border border-emerald-700 transition-colors shadow-sm">
                                     Pulihkan
                                 </button>
                             </form>
                             @else
-                            <form action="{{ route('guru.ujian.archive', $u->id) }}" method="POST" onsubmit="return confirm('Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan.');" class="inline">
+                            <form action="{{ route('guru.ujian.archive', $u->id) }}" method="POST" data-confirm="Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan." class="inline">
                                 @csrf
                                 <button type="submit" class="text-slate-700 hover:text-slate-900 font-semibold text-xs bg-slate-100 hover:bg-slate-200 py-1 px-2.5 rounded border border-slate-300 transition-colors">
                                     Arsipkan

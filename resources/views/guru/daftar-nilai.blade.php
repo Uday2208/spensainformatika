@@ -120,7 +120,7 @@
                 </form>
             </details>
             <form method="POST" action="{{ route('guru.daftar-nilai.lingkup.destroy', $bab->id) }}"
-                  onsubmit="return confirm('Hapus lingkup materi ini?')">
+                  data-confirm="Hapus lingkup materi ini?">
                 @csrf @method('DELETE')
                 <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
                 <button type="submit" class="text-red-600 text-xs font-semibold min-h-[44px]">Hapus Lingkup</button>
@@ -145,7 +145,7 @@
                     </form>
                 </details>
                 <form method="POST" action="{{ route('guru.daftar-nilai.tp.destroy', $tp->id) }}"
-                      onsubmit="return confirm('Hapus TP ini beserta nilai formatifnya?')">
+                      data-confirm="Hapus TP ini beserta nilai formatifnya?">
                     @csrf @method('DELETE')
                     <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
                     <button type="submit" class="text-red-600 font-semibold" aria-label="Hapus TP{{ $tp->urutan }}">Hapus</button>

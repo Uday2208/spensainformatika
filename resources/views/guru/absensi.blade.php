@@ -378,7 +378,7 @@
                 </p>
             </div>
             <div class="flex gap-2 flex-wrap">
-                <button type="button" onclick="setAll('hadir')"
+                <button type="button" data-aksi="setAll" data-aksi-arg="hadir"
                     class="flex items-center gap-1.5 px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 transition-all active:scale-95">
                      Set Semua Hadir
                 </button>
@@ -426,7 +426,7 @@
                             <select name="absensi[{{ $siswa->id }}]"
                                 class="w-full text-sm font-semibold bg-white border-2 rounded-xl px-3 py-2 focus:outline-none transition-all cursor-pointer absensi-select min-h-[44px]
                                        {{ $adaData ? $statusColor . ' border-2' : 'border-slate-200 text-slate-500' }}"
-                                onchange="updateRowColor(this)">
+                                data-aksi-ubah="updateRowColor">
                                 <option value="hadir" {{ $existingStatus === 'hadir' ? 'selected' : '' }}> Hadir</option>
                                 <option value="sakit" {{ $existingStatus === 'sakit' ? 'selected' : '' }}> Sakit</option>
                                 <option value="izin" {{ $existingStatus === 'izin' ? 'selected' : '' }}> Izin</option>
@@ -471,7 +471,7 @@
                 </summary>
                 <form action="{{ url('/app/absensi/delete-by-date') }}" method="POST"
                     class="flex flex-col sm:flex-row items-end gap-3 mt-4"
-                    onsubmit="return confirm(' YAKIN ingin menghapus SELURUH data absensi tanggal {{ \Carbon\Carbon::parse($tanggal)->format('d/m/Y') }} untuk kelas yang dipilih? Tindakan ini tidak dapat dibatalkan!');">
+                    data-confirm=" YAKIN ingin menghapus SELURUH data absensi tanggal {{ \Carbon\Carbon::parse($tanggal)->format('d/m/Y') }} untuk kelas yang dipilih? Tindakan ini tidak dapat dibatalkan!">
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="tanggal_hapus" value="{{ $tanggal }}">
@@ -494,40 +494,6 @@
         </div>
         @endif
     </div>
-
-<script>
-    const colorMap = {
-        hadir:  'text-emerald-700 bg-emerald-50 border-emerald-300',
-        sakit:  'text-amber-700 bg-amber-50 border-amber-300',
-        izin:   'text-blue-700 bg-blue-50 border-blue-300',
-        dispen: 'text-purple-700 bg-purple-50 border-purple-300',
-        alpha:  'text-red-700 bg-red-50 border-red-300',
-    };
-    const allClasses = Object.values(colorMap).join(' ').split(' ');
-
-    function updateRowColor(select) {
-        const val = select.value;
-        // reset then apply
-        allClasses.forEach(c => select.classList.remove(c));
-        if (colorMap[val]) {
-            colorMap[val].split(' ').forEach(c => select.classList.add(c));
-        }
-    }
-
-    function setAll(status) {
-        document.querySelectorAll('.absensi-select').forEach(select => {
-            select.value = status;
-            updateRowColor(select);
-        });
-    }
-
-    // Init colors on load
-    document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('.absensi-select').forEach(select => {
-            updateRowColor(select);
-        });
-    });
-</script>
 
 @endif
 

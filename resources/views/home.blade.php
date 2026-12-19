@@ -129,9 +129,6 @@
 @keyframes sp-voices-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){.sp-voices{height:auto;max-height:26rem;overflow-y:auto;mask-image:none;-webkit-mask-image:none}.sp-voices-track{animation:none !important}.sp-voices-set[aria-hidden="true"]{display:none}}
 </style>
-<script>
-(function(){var box=document.querySelector('.sp-voices');if(!box)return;function toggle(){box.classList.toggle('sp-voices-paused')}box.addEventListener('click',toggle);box.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})})();
-</script>
 @endif
 
 @endsection

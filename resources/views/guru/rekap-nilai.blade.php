@@ -110,6 +110,6 @@
 @include('partials.tanda-tangan-cetak')
 
 @if(!empty($cetak))
-<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+<span data-auto-print hidden></span>
 @endif
 @endsection

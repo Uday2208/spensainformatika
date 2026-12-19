@@ -120,7 +120,7 @@
                         @if(($komentar->status ?? 'disetujui') !== 'ditolak')
                         <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'ditolak']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-white border border-red-300 text-red-700 rounded-lg text-[11px] font-bold" aria-label="Tolak komentar">Tolak</button></form>
                         @endif
-                        <form action="{{ url('/app/admin/komentar/' . $komentar->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus komentar ini secara permanen?');">
+                        <form action="{{ url('/app/admin/komentar/' . $komentar->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus komentar ini secara permanen?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-red-500 hover:text-red-700 p-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors inline-flex items-center justify-center" title="Hapus Komentar">

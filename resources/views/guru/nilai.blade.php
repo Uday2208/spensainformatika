@@ -108,8 +108,8 @@
                 <div>
                     <label for="inputBabUtama" class="block text-xs font-semibold text-slate-500 mb-1">Materi / Bab</label>
                     <div class="flex items-center space-x-2">
-                        <input type="text" name="bab" id="inputBabUtama" list="daftarBabList" required placeholder="Contoh: Bab 1 - Aljabar" class="input-compact bg-slate-50 w-full md:w-48" onchange="enableSertakanUlanganAndFetch(); checkBabExistsWarning();" oninput="clearTimeout(window._babDebounce); checkBabExistsWarning(); if(this.value.trim() !== '') { window._babDebounce = setTimeout(function(){ enableSertakanUlanganAndFetch(); }, 700); }">
-                        <button type="button" onclick="loadExistingGrades()" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs whitespace-nowrap" title="Muat nilai sebelumnya jika bab sudah ada">Muat Data</button>
+                        <input type="text" name="bab" id="inputBabUtama" list="daftarBabList" required placeholder="Contoh: Bab 1 - Aljabar" class="input-compact bg-slate-50 w-full md:w-48">
+                        <button type="button" data-aksi="loadExistingGrades" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs whitespace-nowrap" title="Muat nilai sebelumnya jika bab sudah ada">Muat Data</button>
                     </div>
                     <div id="warningBabSudahAda" class="hidden"></div>
                     <datalist id="daftarBabList">
@@ -120,7 +120,7 @@
                 </div>
                 <div>
                     <label for="f-kelas-id" class="block text-xs font-semibold text-slate-500 mb-1">Pilih Kelas</label>
-                    <select id="f-kelas-id" name="kelas_id" onchange="if(this.value){ window.location.href='{{ url()->current() }}?kelas_id=' + this.value; } else { window.location.href='{{ url()->current() }}'; }" class="input-compact bg-slate-50 w-full md:w-32 cursor-pointer">
+                    <select id="f-kelas-id" name="kelas_id" data-navigasi-param="kelas_id" data-navigasi-url="{{ url()->current() }}" class="input-compact bg-slate-50 w-full md:w-32 cursor-pointer">
                         <option value="">-- Pilih --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>
@@ -181,7 +181,7 @@
                         </label>
                     </div>
 
-                    <button type="button" @click="sertakanUlangan = true; if(pUlangan <= 0) { pUlangan = 20; } fetchRataUjian(true);" onclick="enableSertakanUlanganAndFetch(true)" class="btn-compact bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center gap-1 border border-amber-600 self-center py-2 px-3 rounded-lg cursor-pointer" title="Tarik dan tampilkan nilai ulangan siswa dari database">
+                    <button type="button" @click="sertakanUlangan = true; if(pUlangan <= 0) { pUlangan = 20; } fetchRataUjian(true);" data-aksi="enableSertakanUlanganAndFetch" data-aksi-arg="true" class="btn-compact bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center gap-1 border border-amber-600 self-center py-2 px-3 rounded-lg cursor-pointer" title="Tarik dan tampilkan nilai ulangan siswa dari database">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                          Tarik Nilai
                     </button>
@@ -285,21 +285,21 @@
             
             <!-- Filters -->
             <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 w-full md:w-auto items-stretch sm:items-center">
-                <select id="filterRiwayatBab" onchange="filterRiwayat()" class="input-compact bg-slate-50 w-full sm:w-48 cursor-pointer font-semibold">
+                <select id="filterRiwayatBab" data-aksi-ubah="filterRiwayat" class="input-compact bg-slate-50 w-full sm:w-48 cursor-pointer font-semibold">
                     <option value="all">Semua Materi / Bab</option>
                     @foreach($daftar_bab as $bab)
                         <option value="{{ $bab }}">{{ $bab }}</option>
                     @endforeach
                 </select>
                 
-                <select id="filterRiwayatKelas" onchange="filterRiwayat()" class="input-compact bg-slate-50 w-full sm:w-32 cursor-pointer font-semibold">
+                <select id="filterRiwayatKelas" data-aksi-ubah="filterRiwayat" class="input-compact bg-slate-50 w-full sm:w-32 cursor-pointer font-semibold">
                     <option value="all">Semua Kelas</option>
                     @foreach($kelas as $k)
                         <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
                     @endforeach
                 </select>
 
-                <form action="{{ route('guru.nilai.destroy-by-bab') }}" method="POST" id="formHapusBab" onsubmit="return confirmHapusBab();" class="inline">
+                <form action="{{ route('guru.nilai.destroy-by-bab') }}" method="POST" id="formHapusBab" data-confirm-fn="confirmHapusBab" class="inline">
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="bab" id="hiddenHapusBab">
@@ -351,7 +351,7 @@
                                 <button type="button" 
                                     @click="editData = { id: '{{ $rn->id }}', siswa_id: '{{ $rn->siswa_id }}', siswa_nama: {{ json_encode($rn->siswa->user->name ?? '-') }}, bab: {{ json_encode($rn->bab) }}, tugas: '{{ $rn->tugas }}', quiz: '{{ $rn->quiz }}', proyek: '{{ $rn->proyek }}', ulangan: '{{ $rn->ulangan }}' }; editModalOpen = true; fetchRataUjianForEdit({{ json_encode($rn->bab) }})" 
                                     class="btn-compact bg-amber-500 hover:bg-amber-600 text-white text-xs">Ubah</button>
-                                <form action="{{ url('/app/nilai', $rn->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus nilai ini?');">
+                                <form action="{{ url('/app/nilai', $rn->id) }}" method="POST" data-confirm="Yakin ingin menghapus nilai ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 rounded" title="Hapus">
@@ -379,21 +379,21 @@
             <div class="w-full md:w-auto flex items-center gap-2">
                 <form method="GET" action="{{ url('/app/nilai') }}" class="flex items-center gap-2">
                     @if(request('kelas_id'))<input type="hidden" name="kelas_id" value="{{ request('kelas_id') }}">@endif
-                    <select name="periode_id" onchange="this.form.submit()" class="input-compact bg-slate-50 cursor-pointer" title="Periode">
+                    <select name="periode_id" data-autosubmit class="input-compact bg-slate-50 cursor-pointer" title="Periode">
                         <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
                         @foreach($daftar_periode ?? [] as $per)
                             <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
                         @endforeach
                     </select>
                 </form>
-                <select id="filterRekapKelas" onchange="filterRekap()" class="input-compact bg-slate-50 w-full md:w-48 cursor-pointer">
+                <select id="filterRekapKelas" data-aksi-ubah="filterRekap" class="input-compact bg-slate-50 w-full md:w-48 cursor-pointer">
                     <option value="all">Semua Kelas</option>
                     @foreach($kelas as $k)
                         <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
                     @endforeach
                 </select>
 
-                <button type="button" onclick="exportRekapNilai()" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-1.5 rounded shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                <button type="button" data-aksi="exportRekapNilai" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-1.5 rounded shadow-sm flex items-center gap-1.5 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     Export CSV
                 </button>

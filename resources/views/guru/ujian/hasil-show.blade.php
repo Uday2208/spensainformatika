@@ -73,7 +73,7 @@
         @endif
 
         @if($ujian->isSelesai() && !$ujian->isArchived())
-        <form action="{{ route('guru.ujian.finalisasi', $ujian->id) }}" method="POST" onsubmit="return confirm('Simpan & publish nilai ulangan ini ke Rekap Nilai Utama?');">
+        <form action="{{ route('guru.ujian.finalisasi', $ujian->id) }}" method="POST" data-confirm="Simpan & publish nilai ulangan ini ke Rekap Nilai Utama?">
             @csrf
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all border border-emerald-700 flex items-center gap-1.5">
                  Finalisasi & Push Nilai
@@ -82,12 +82,12 @@
         @endif
 
         @if($ujian->isSelesai() && $ujian->isArchived())
-        <form action="{{ route('guru.ujian.restore-archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Pulihkan ujian ini dari arsip?');" class="inline">
+        <form action="{{ route('guru.ujian.restore-archive', $ujian->id) }}" method="POST" data-confirm="Pulihkan ujian ini dari arsip?" class="inline">
             @csrf
             <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all border border-emerald-700">Pulihkan Arsip</button>
         </form>
         @elseif($ujian->isSelesai())
-        <form action="{{ route('guru.ujian.archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan.');" class="inline">
+        <form action="{{ route('guru.ujian.archive', $ujian->id) }}" method="POST" data-confirm="Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan." class="inline">
             @csrf
             <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all border border-slate-300">Arsipkan</button>
         </form>
@@ -357,7 +357,7 @@
 @include('partials.tanda-tangan-cetak')
 
 @if(!empty($cetak))
-<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+<span data-auto-print hidden></span>
 @endif
 
 @endsection

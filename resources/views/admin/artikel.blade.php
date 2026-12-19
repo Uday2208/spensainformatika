@@ -125,7 +125,7 @@
                             <span>Edit</span>
                         </button>
                         
-                        <form action="{{ url('/app/admin/artikel/' . $artikel->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus artikel ini?');">
+                        <form action="{{ url('/app/admin/artikel/' . $artikel->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus artikel ini?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl transition-colors" title="Hapus Artikel">

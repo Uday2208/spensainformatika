@@ -44,7 +44,7 @@
         </div>
         <form method="GET" action="{{ url('/app/wali-kelas') }}">
             <label class="text-xs font-semibold text-slate-600">Tanggal
-                <input type="date" name="tanggal" value="{{ $tanggalPresensi }}" onchange="this.form.submit()" class="block border border-slate-300 rounded px-2 min-h-[44px] text-sm">
+                <input type="date" name="tanggal" value="{{ $tanggalPresensi }}" data-autosubmit class="block border border-slate-300 rounded px-2 min-h-[44px] text-sm">
             </label>
         </form>
     </div>
@@ -75,13 +75,13 @@
         <p id="wkKosong" class="hidden text-sm text-slate-500 py-4 text-center">Nama tidak ditemukan.</p>
         <div class="wk-bar">
             <span id="wkRingkasan" class="text-xs font-semibold text-slate-600 flex-1"></span>
-            <button type="button" onclick="semuaHadirWali()" class="btn-compact bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold min-h-[44px] px-3">Semua Hadir</button>
+            <button type="button" data-aksi="semuaHadirWali" class="btn-compact bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold min-h-[44px] px-3">Semua Hadir</button>
             <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold min-h-[44px] px-5">Simpan</button>
         </div>
     </form>
     @if(count($statusTersimpan))
     <form method="POST" action="{{ route('guru.wali-kelas.presensi.hapus') }}" class="mt-3"
-          onsubmit="return confirm('Hapus presensi wali tanggal {{ $tanggalLabel }}? Tanggal itu tidak lagi dihitung hari aktif.')">
+          data-confirm="Hapus presensi wali tanggal {{ $tanggalLabel }}? Tanggal itu tidak lagi dihitung hari aktif.">
         @csrf
         @method('DELETE')
         <input type="hidden" name="tanggal" value="{{ $tanggalPresensi }}">
@@ -89,29 +89,6 @@
     </form>
     @endif
 </div>
-<script>
-function wkHitung() {
-    const c = {hadir:0, sakit:0, izin:0, dispen:0, alpha:0};
-    document.querySelectorAll('#wkForm input[type=radio]:checked').forEach(r => c[r.value]++);
-    const tidak = c.sakit + c.izin + c.dispen + c.alpha;
-    document.getElementById('wkRingkasan').textContent =
-        'H ' + c.hadir + (tidak ? ' · S' + c.sakit + ' I' + c.izin + ' D' + c.dispen + ' A' + c.alpha : ' · semua hadir');
-}
-function semuaHadirWali() {
-    document.querySelectorAll('#wkForm input[type=radio][value=hadir]').forEach(r => r.checked = true);
-    wkHitung();
-}
-document.getElementById('wkForm').addEventListener('change', wkHitung);
-document.getElementById('wkCari').addEventListener('input', function () {
-    const q = this.value.trim().toLowerCase(); let tampil = 0;
-    document.querySelectorAll('.wk-row').forEach(row => {
-        const cocok = !q || row.dataset.nama.includes(q);
-        row.style.display = cocok ? '' : 'none'; if (cocok) tampil++;
-    });
-    document.getElementById('wkKosong').classList.toggle('hidden', tampil > 0);
-});
-wkHitung();
-</script>
 
 <details class="wk-lipat">
     <summary>Kehadiran per Hari — {{ $bulanLabel }}</summary>
@@ -151,53 +128,22 @@ wkHitung();
                 <td class="text-center">{{ $siswa->hadir_count }}</td><td class="text-center">{{ $siswa->sakit_count }}</td>
                 <td class="text-center">{{ $siswa->izin_count }}</td><td class="text-center">{{ $siswa->dispen_count }}</td>
                 <td class="text-center">{{ $siswa->alpha_count }}</td>
-                <td class="text-center"><button type="button" onclick="bukaDetailPresensi({{ $siswa->id }})" class="btn-compact bg-blue-50 text-blue-700 min-h-[44px] px-3">Detail</button></td>
+                <td class="text-center"><button type="button" data-aksi="bukaDetailPresensi" data-aksi-arg="{{ $siswa->id }}" class="btn-compact bg-blue-50 text-blue-700 min-h-[44px] px-3">Detail</button></td>
             </tr>
             @endforeach
             </tbody></table></div>
     </div>
 </details>
 
-<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" onclick="if(event.target===this)tutupDetailPresensi()">
+<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" data-aksi="tutupDetailPresensi" data-aksi-latar>
     <div class="bg-white rounded-xl max-w-md w-full p-5 max-h-[85vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-3">
             <h3 id="popupNamaSiswa" class="font-bold text-slate-900 text-base"></h3>
-            <button type="button" onclick="tutupDetailPresensi()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-2" aria-label="Tutup">&times;</button>
+            <button type="button" data-aksi="tutupDetailPresensi" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-2" aria-label="Tutup">&times;</button>
         </div>
         <div id="popupIsiPresensi" class="mt-3 text-sm text-slate-700 space-y-3"></div>
-        <button type="button" onclick="tutupDetailPresensi()" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4 mt-4 w-full min-h-[44px]">Tutup</button>
+        <button type="button" data-aksi="tutupDetailPresensi" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4 mt-4 w-full min-h-[44px]">Tutup</button>
     </div>
 </div>
-<script>
-const detailPresensi = @json($detailPresensi ?? []);
-function bukaDetailPresensi(id) {
-    const d = detailPresensi[id]; if (!d) return;
-    document.getElementById('popupNamaSiswa').textContent = d.nama;
-    const bagian = [['Sakit', d.sakit], ['Izin', d.izin], ['Alpha', d.alpha]].filter(([, v]) => v.length);
-    // Nama dan hari ditampilkan sebagai teks (textContent), bukan HTML,
-    // agar nama siswa tidak bisa menjalankan script (XSS popup presensi).
-    const isi = document.getElementById('popupIsiPresensi');
-    isi.replaceChildren();
-    if (!bagian.length) {
-        const p = document.createElement('p');
-        p.textContent = 'Siswa ini, ' + d.nama + ', selalu hadir. Tidak ada hari sakit, izin, maupun alpha.';
-        isi.appendChild(p);
-    } else {
-        bagian.forEach(([judul, hari]) => {
-            const div = document.createElement('div');
-            const p = document.createElement('p');
-            p.className = 'font-bold';
-            p.textContent = judul + ' (' + hari.length + ' hari)';
-            const ul = document.createElement('ul');
-            ul.className = 'list-disc ml-5';
-            hari.forEach(h => { const li = document.createElement('li'); li.textContent = h; ul.appendChild(li); });
-            div.append(p, ul);
-            isi.appendChild(div);
-        });
-    }
-    const p = document.getElementById('popupDetailPresensi'); p.classList.remove('hidden'); p.classList.add('flex');
-}
-function tutupDetailPresensi() { const p = document.getElementById('popupDetailPresensi'); p.classList.add('hidden'); p.classList.remove('flex'); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupDetailPresensi(); });
-</script>
+<script type="application/json" id="detail-presensi-config">@json($detailPresensi ?? [])</script>
 @endsection

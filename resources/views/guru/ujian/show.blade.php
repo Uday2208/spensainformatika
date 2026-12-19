@@ -60,12 +60,12 @@
                 Hasil & Koreksi
             </a>
             @if($ujian->isArchived())
-            <form action="{{ route('guru.ujian.restore-archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Pulihkan ujian ini dari arsip?');" class="inline">
+            <form action="{{ route('guru.ujian.restore-archive', $ujian->id) }}" method="POST" data-confirm="Pulihkan ujian ini dari arsip?" class="inline">
                 @csrf
                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] border border-emerald-700">Pulihkan Arsip</button>
             </form>
             @else
-            <form action="{{ route('guru.ujian.archive', $ujian->id) }}" method="POST" onsubmit="return confirm('Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan.');" class="inline">
+            <form action="{{ route('guru.ujian.archive', $ujian->id) }}" method="POST" data-confirm="Arsipkan ujian selesai ini? Soal, jawaban, hasil, dan nilai tetap tersimpan dan bisa dipulihkan." class="inline">
                 @csrf
                 <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-4 py-2.5 rounded-xl text-sm transition-all border border-slate-300">Arsipkan</button>
             </form>
@@ -77,7 +77,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                 Monitor Ujian
             </a>
-            <form action="{{ route('guru.ujian.finish', $ujian->id) }}" method="POST" onsubmit="return confirm('Akhiri ujian ini?');" class="inline">
+            <form action="{{ route('guru.ujian.finish', $ujian->id) }}" method="POST" data-confirm="Akhiri ujian ini?" class="inline">
                 @csrf
                 <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98]">
                     Akhiri Ujian
@@ -206,7 +206,7 @@
                                 class="text-blue-600 hover:text-blue-800 p-1.5 hover:bg-white rounded-lg transition-all" title="Edit Soal">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             </button>
-                            <form action="{{ route('guru.ujian.soal.destroy', [$ujian->id, $soal->id]) }}" method="POST" onsubmit="return confirm('Hapus soal ini?');" class="inline">
+                            <form action="{{ route('guru.ujian.soal.destroy', [$ujian->id, $soal->id]) }}" method="POST" data-confirm="Hapus soal ini?" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-600 hover:text-red-800 p-1.5 hover:bg-white rounded-lg transition-all" title="Hapus Soal">

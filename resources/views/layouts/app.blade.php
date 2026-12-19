@@ -52,7 +52,7 @@
  <a href="{{ url('/') }}" class="flex items-center gap-3 hover:opacity-90 transition-opacity" title="Menuju Halaman Utama">
                 @if(!empty($app_settings['app_logo']))
  <div class="w-8 h-8 rounded-lg overflow-hidden bg-white shadow-inner flex-shrink-0 flex items-center justify-center p-0.5">
-                        <img src="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
+                        <img src="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}" class="w-full h-full object-contain" alt="Logo" data-img-error="hide">
  </div>
                 @else
  <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-blue-900 font-bold text-xl shadow-inner flex-shrink-0">
@@ -316,7 +316,7 @@
  <div x-data="{ userMenuOpen: false }" class="relative">
  <button @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false" aria-label="Menu akun" aria-haspopup="true" :aria-expanded="userMenuOpen" class="flex min-h-[44px] items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20">
  @php $inisial = collect(explode(' ', trim(Auth::user()->name)))->filter()->take(2)->map(fn($k) => mb_strtoupper(mb_substr($k,0,1)))->implode(''); @endphp
- <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#A84B0B] bg-[#17663B] text-xs font-extrabold text-white shadow-sm" aria-hidden="true">{{ $inisial }}@if(!empty(Auth::user()->avatar))<img src="{{ Auth::user()->avatar_url }}" class="absolute inset-0 h-full w-full object-cover" alt="" onerror="this.remove()">@endif</span>
+ <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#A84B0B] bg-[#17663B] text-xs font-extrabold text-white shadow-sm" aria-hidden="true">{{ $inisial }}@if(!empty(Auth::user()->avatar))<img src="{{ Auth::user()->avatar_url }}" class="absolute inset-0 h-full w-full object-cover" alt="" data-img-error="remove">@endif</span>
  <span class="hidden md:inline-block font-semibold text-slate-700 text-sm truncate max-w-[180px]">{{ Auth::user()->name }}</span>
  <svg class="w-4 h-4 text-slate-500 hidden md:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -368,7 +368,7 @@
                                 Ganti Foto Profil
  </button>
 
- <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+ <a href="#" data-logout class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
  <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
  </svg>
@@ -463,7 +463,7 @@
  <label class="absolute inset-0 w-full h-full bg-black/50 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">
  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
  <span class="text-xs font-bold" id="avatarUploadText">Pilih Foto</span>
- <input type="file" id="avatarFileInput" name="avatar" class="hidden" accept=".jpg,.jpeg,.png,.webp" required onchange="handleAvatarUpload(this)">
+ <input type="file" id="avatarFileInput" name="avatar" class="hidden" accept=".jpg,.jpeg,.png,.webp" required data-aksi-ubah="handleAvatarUpload">
  </label>
  </div>
 

@@ -357,3 +357,21 @@ window.filterRiwayat = filterRiwayat;
 window.confirmHapusBab = confirmHapusBab;
 window.filterRekap = filterRekap;
 window.exportRekapNilai = exportRekapNilai;
+
+// Input bab: dulu onchange/oninput inline, kini binding langsung.
+(function () {
+    var bab = document.getElementById('inputBabUtama');
+    if (!bab) return;
+    var debounce;
+    bab.addEventListener('change', function () {
+        enableSertakanUlanganAndFetch();
+        checkBabExistsWarning();
+    });
+    bab.addEventListener('input', function () {
+        clearTimeout(debounce);
+        checkBabExistsWarning();
+        if (bab.value.trim() !== '') {
+            debounce = setTimeout(function () { enableSertakanUlanganAndFetch(); }, 700);
+        }
+    });
+})();
