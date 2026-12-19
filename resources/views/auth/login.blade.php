@@ -45,7 +45,21 @@
    </div>
 
    <button id="login-submit" type="submit" class="rk-submit">
-    <span id="login-spinner" class="login-spinner" hidden aria-hidden="true"></span>
+    <span id="login-robot" class="rk-btn-robot" aria-hidden="true">
+     <svg viewBox="0 0 48 48" focusable="false">
+      <g class="rk-btn-body">
+       <circle cx="24" cy="4" r="3" fill="#f59e0b"/><rect x="23" y="6" width="2.4" height="4" fill="#0f766e"/>
+       <rect x="12" y="10" width="24" height="19" rx="6" fill="#14532d" stroke="#f59e0b" stroke-width="2.6"/>
+       <circle cx="19.5" cy="19" r="2.6" fill="#fff"/><circle cx="28.5" cy="19" r="2.6" fill="#fff"/>
+       <path d="M19 25 Q24 28.5 29 25" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+       <rect x="17" y="30" width="14" height="8" rx="3" fill="#0f766e"/>
+       <g class="rk-btn-arm rk-btn-arm-l"><path d="M17 32 L11 37" stroke="#134e4a" stroke-width="3.4" stroke-linecap="round"/></g>
+       <g class="rk-btn-arm rk-btn-arm-r"><path d="M31 32 L37 37" stroke="#134e4a" stroke-width="3.4" stroke-linecap="round"/></g>
+      </g>
+      <g class="rk-btn-leg rk-btn-leg-l"><path d="M20 38 L18.5 44" stroke="#134e4a" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="17.5" cy="45" rx="4" ry="2" fill="#14b8a6"/></g>
+      <g class="rk-btn-leg rk-btn-leg-r"><path d="M28 38 L29.5 44" stroke="#134e4a" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="30.5" cy="45" rx="4" ry="2" fill="#14b8a6"/></g>
+     </svg>
+    </span>
     <span id="login-submit-label">Masuk Kelas</span>
    </button>
    <p id="login-status" class="sr-only" role="status" aria-live="polite"></p>
@@ -78,20 +92,30 @@
 .rk-input:focus{outline:3px solid #fde68a;outline-offset:2px}
 .rk-pw{position:relative}.rk-pw .rk-input{padding-right:92px}
 .rk-pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#dcfce7;color:#14532d;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;min-height:36px}
-.rk-submit{width:100%;min-height:52px;border:0;border-radius:999px;background:#fef08a;color:#14532d;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.rk-submit{position:relative;width:100%;min-height:56px;border:0;border-radius:999px;background:#fef08a;color:#14532d;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;padding:0 56px}
 .rk-submit:hover{background:#fde047}
 .rk-back{margin-top:16px}.rk-back a{color:#fde68a;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
-#login-submit:disabled{opacity:.65;cursor:wait;pointer-events:none}
-.login-spinner{width:1rem;height:1rem;flex:none;border-radius:9999px;border:2px solid rgba(20,83,45,.3);border-top-color:#14532d;animation:login-spin .7s linear infinite}
-@keyframes login-spin{to{transform:rotate(360deg)}}
+#login-submit:disabled{opacity:.85;cursor:wait;pointer-events:none}
+.rk-btn-robot{position:absolute;left:12px;top:50%;width:38px;height:38px;transform:translateY(-50%);pointer-events:none}
+.rk-btn-robot svg{width:38px;height:38px;display:block;overflow:visible}
+.rk-btn-body{animation:rk-btn-idle 2.4s ease-in-out infinite alternate}
+@keyframes rk-btn-idle{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
+.rk-btn-leg,.rk-btn-arm{transform-box:fill-box;transform-origin:50% 0}
+.rk-submit.is-processing .rk-btn-body{animation:rk-btn-bob var(--rk-step,.38s) ease-in-out infinite alternate}
+.rk-submit.is-processing .rk-btn-leg-l,.rk-submit.is-processing .rk-btn-arm-r{animation:rk-btn-step var(--rk-step,.38s) ease-in-out infinite alternate}
+.rk-submit.is-processing .rk-btn-leg-r,.rk-submit.is-processing .rk-btn-arm-l{animation:rk-btn-step var(--rk-step,.38s) ease-in-out infinite alternate-reverse}
+@keyframes rk-btn-bob{from{transform:translateY(0) rotate(2deg)}to{transform:translateY(-3px) rotate(5deg)}}
+@keyframes rk-btn-step{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+.rk-submit.is-processing.is-slow{--rk-step:.95s}
+.rk-submit.is-processing.is-slow .rk-btn-body{animation-name:rk-btn-bob-slow}
+@keyframes rk-btn-bob-slow{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
 @media(max-width:430px){.rk-board{padding:20px 18px 34px;border-width:9px}.rk-top{align-items:flex-start}.rk-mascot{flex-basis:92px}.rk-mascot svg{width:92px;height:92px}.rk-title{font-size:25px}}
-@media(prefers-reduced-motion:reduce){.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}.login-spinner{animation-duration:2s}}
+@media(prefers-reduced-motion:reduce){.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}}
 </style>
 <script>
 (function () {
     var form = document.getElementById('login-form');
     var button = document.getElementById('login-submit');
-    var spinner = document.getElementById('login-spinner');
     var label = document.getElementById('login-submit-label');
     var status = document.getElementById('login-status');
     var username = document.getElementById('username');
@@ -137,25 +161,35 @@
     }
 
     var submitting = false;
+    var slowTimer = null;
+    var unlockTimer = null;
     function lock() {
         submitting = true;
         button.disabled = true;
         button.setAttribute('aria-disabled', 'true');
         form.setAttribute('aria-busy', 'true');
-        if (spinner) spinner.hidden = false;
+        /* Robot berlari di awal proses; bila login lambat (>2,5 detik)
+           gerakannya melambat menjadi berjalan. */
+        button.classList.add('is-processing');
+        button.classList.remove('is-slow');
+        slowTimer = setTimeout(function () {
+            if (submitting) button.classList.add('is-slow');
+        }, 2500);
         if (label) label.textContent = 'Memproses...';
         if (status) status.textContent = 'Memproses login, mohon tunggu.';
         form.querySelectorAll('input').forEach(function (input) { input.readOnly = true; });
         if (toggle) toggle.disabled = true;
         /* Pengaman: bila server/koneksi menggantung, tombol hidup lagi. */
-        setTimeout(function () { if (submitting) unlock(); }, 20000);
+        unlockTimer = setTimeout(function () { if (submitting) unlock(); }, 20000);
     }
     function unlock() {
         submitting = false;
+        if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+        if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null; }
         button.disabled = false;
         button.removeAttribute('aria-disabled');
+        button.classList.remove('is-processing', 'is-slow');
         form.removeAttribute('aria-busy');
-        if (spinner) spinner.hidden = true;
         if (label) label.textContent = 'Masuk Kelas';
         if (status) status.textContent = '';
         form.querySelectorAll('input').forEach(function (input) { input.readOnly = false; });
