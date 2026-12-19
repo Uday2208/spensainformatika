@@ -21,6 +21,7 @@ class SiswaController extends Controller
         $periodeAktifId = $periodeAktif?->id;
         $totalAbsen = $hadir = $sakit = $izin = $dispen = $alpha = 0;
         $ujianAktifList = collect();
+        $ujianSelesaiPeriode = false;
         $tugasTerbaru = collect();
 
         if ($siswa) {
@@ -53,6 +54,18 @@ class SiswaController extends Controller
                         ->whereIn('status', ['selesai', 'dinilai']))
                     ->latest('tanggal')->get();
 
+                // Misi Ujian hanya centang bila siswa benar-benar sudah
+                // menyelesaikan ujian pada periode aktif (bukan karena
+                // tidak ada ujian aktif).
+                $ujianSelesaiPeriode = \App\Models\HasilUjian::where('siswa_id', $siswa->id)
+                    ->whereIn('status', ['selesai', 'dinilai'])
+                    ->whereHas('ujian', function ($q) use ($periodeAktifId) {
+                        if ($periodeAktifId && \Illuminate\Support\Facades\Schema::hasColumn('ujians', 'periode_id')) {
+                            $q->where('periode_id', $periodeAktifId);
+                        }
+                    })
+                    ->exists();
+
                 $tugasTerbaru = Tugas::query()
                     ->where(function ($q) use ($siswa) {
                         $q->where(function ($qKelas) use ($siswa) {
@@ -75,13 +88,9 @@ class SiswaController extends Controller
 
         $persentaseHadir = $totalAbsen > 0 ? (($hadir + $dispen) / $totalAbsen) * 100 : 0;
         $ujianAktifCount = $ujianAktifList->count();
-        // Pengumuman memakai artikel sekolah yang sudah ada; tanpa data, bagian ini tidak ditampilkan.
-        $pengumuman = \Illuminate\Support\Facades\Schema::hasTable('artikels')
-            ? \App\Models\Artikel::latest()->first()
-            : null;
 
         return view('siswa.dashboard', compact(
-            'siswa', 'periodeAktif', 'pengumuman', 'ujianAktifList', 'tugasTerbaru',
+            'siswa', 'periodeAktif', 'ujianAktifList', 'ujianSelesaiPeriode', 'tugasTerbaru',
             'totalAbsen', 'hadir', 'sakit', 'izin', 'dispen', 'alpha',
             'persentaseHadir', 'ujianAktifCount'
         ));
