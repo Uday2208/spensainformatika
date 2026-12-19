@@ -13,19 +13,31 @@ class LatihanSheetRumus
     private int $pos = 0;
     private array $petaSel = [];
 
+    /** Samakan spasi tak terlihat dari keyboard HP (NBSP, zero-width, dll). */
+    public static function normalisasi(string $rumus): string
+    {
+        $rumus = str_replace(
+            ["\u{00A0}", "\u{2000}", "\u{2001}", "\u{2002}", "\u{2003}", "\u{2004}",
+             "\u{2005}", "\u{2006}", "\u{2007}", "\u{2008}", "\u{2009}", "\u{200A}",
+             "\u{202F}", "\u{205F}", "\u{3000}", "\t"],
+            ' ', $rumus);
+        return str_replace(["\u{200B}", "\u{200C}", "\u{200D}", "\u{FEFF}"], '', $rumus);
+    }
+
     /** Hasil rumus (angka/teks) atau null bila rumus tidak bisa dinilai. */
     public static function nilai(string $rumus, array $petaSel): mixed
     {
-        $rumus = trim($rumus);
+        $rumus = trim(self::normalisasi($rumus));
         if ($rumus === '' || $rumus[0] !== '=') {
             return null;
         }
         $penilai = new self();
         $penilai->petaSel = $petaSel;
-        $penilai->token = $penilai->tokenisasi(substr($rumus, 1));
-        if ($penilai->token === null) {
+        $token = $penilai->tokenisasi(substr($rumus, 1));
+        if ($token === null) {
             return null;
         }
+        $penilai->token = $token;
         try {
             $hasil = $penilai->parsePerbandingan();
             if ($penilai->pos !== count($penilai->token)) {
@@ -40,7 +52,7 @@ class LatihanSheetRumus
     /** Rumus memakai fungsi yang diminta soal (atau alamat sel bila tanpa fungsi wajib). */
     public static function memakaiFungsi(string $rumus, ?string $fungsi): bool
     {
-        $atas = strtoupper($rumus);
+        $atas = strtoupper(self::normalisasi($rumus));
         if ($fungsi) {
             return (bool) preg_match('/(^|[^A-Z])' . preg_quote(strtoupper($fungsi), '/') . '\s*\(/', $atas);
         }
@@ -69,7 +81,7 @@ class LatihanSheetRumus
      */
     public static function referensi(string $rumus): array
     {
-        $tanpaTeks = preg_replace('/"[^"]*"/', '""', $rumus);
+        $tanpaTeks = preg_replace('/"[^"]*"/', '""', self::normalisasi($rumus));
         $hasil = [];
         if (preg_match_all('/(?<![A-Z0-9])\$?([A-Z]{1,3})\$?(\d{1,7})(?::\$?([A-Z]{1,3})\$?(\d{1,7}))?(?![0-9])/',
             strtoupper($tanpaTeks), $semua, PREG_SET_ORDER)) {
@@ -118,7 +130,7 @@ class LatihanSheetRumus
     public static function fungsiMembungkusSelData(string $rumus, ?string $fungsi, array $selData): bool
     {
         if (!$fungsi) return true;
-        $tanpaTeks = preg_replace('/"[^"]*"/', '""', strtoupper($rumus));
+        $tanpaTeks = preg_replace('/"[^"]*"/', '""', strtoupper(self::normalisasi($rumus)));
         if (!preg_match_all('/(?<![A-Z])' . preg_quote(strtoupper($fungsi), '/') . '\s*\(/',
             $tanpaTeks, $semua, PREG_OFFSET_CAPTURE)) {
             return false;
@@ -173,7 +185,8 @@ class LatihanSheetRumus
                 $token[] = ['op', $dua === '!=' ? '<>' : $dua];
                 $i += 2; continue;
             }
-            if (str_contains('+-*/%(),:<>=$', $c)) {
+            if (str_contains('+-*/%(),:<>=$;', $c)) {
+                if ($c === ';') $c = ',';
                 if ($c !== '$') $token[] = ['op', $c];
                 $i++; continue;
             }
