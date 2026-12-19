@@ -36,9 +36,7 @@
 
 <div class="max-w-2xl bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
     <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
-        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
-            
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0" aria-hidden="true"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
         <div>
             <h2 class="text-base sm:text-lg font-black text-slate-800">Pengaturan Akun & Profil</h2>
             <p class="text-xs text-slate-500">Perbarui foto profil, username login, atau ubah kata sandi akun Anda.</p>
@@ -66,7 +64,7 @@
         <!-- Upload Foto Profil -->
         <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Foto Profil Siswa</label>
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center gap-4">
                 @php $inisialProfil = collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn($k) => mb_strtoupper(mb_substr($k,0,1)))->implode(''); @endphp
                 <div class="relative w-20 h-20 rounded-2xl border-2 border-blue-500 overflow-hidden bg-[#17663B] text-white text-2xl font-extrabold flex items-center justify-center flex-shrink-0 shadow-xs" aria-hidden="true">
                     {{ $inisialProfil }}
@@ -92,11 +90,11 @@
         <div class="space-y-4 border border-slate-200 rounded-2xl p-4">
             <div>
                 <label for="current_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Lama</label>
-                <input type="password" id="current_password" name="current_password" placeholder="Wajib diisi bila mengganti username atau kata sandi" autocomplete="current-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
+                <input type="password" id="current_password" name="current_password" placeholder="Kata sandi lama" autocomplete="current-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
             </div>
             <div>
                 <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Baru (Opsional)</label>
-                <input type="password" id="password" name="password" minlength="8" placeholder="Kosongkan jika tidak ingin mengubah kata sandi" autocomplete="new-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
+                <input type="password" id="password" name="password" minlength="8" placeholder="Kosongkan bila tetap" autocomplete="new-password" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] text-sm border-slate-200 focus:bg-white">
                 <p class="text-[11px] text-slate-400 mt-1">Minimal 8 karakter.</p>
             </div>
             <div>

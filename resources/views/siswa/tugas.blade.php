@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Tugas Pembelajaran')
-@section('page_title', 'Tugas Pembelajaran')
+@section('title', 'Materi & Tugas')
+@section('page_title', 'Materi & Tugas')
 @section('content')
 
 <!-- Header Section -->
@@ -15,7 +15,7 @@
                     Kelas {{ $siswa->kelas->nama_kelas ?? '-' }}
                 </span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black">Daftar Tugas Pembelajaran</h1>
+            <h1 class="text-xl sm:text-2xl font-black">Materi &amp; Tugas Pembelajaran</h1>
             <p class="text-xs text-blue-200 mt-1">Pantau seluruh instruksi penugasan rombel dan tugas khusus individu dari Guru.</p>
         </div>
 
@@ -39,9 +39,7 @@
 <!-- Grid Daftar Tugas -->
 @if($tugasList->isEmpty())
 <div class="bg-white sp-radius-lg border border-dashed border-slate-300 p-12 text-center shadow-xs">
-    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100 text-2xl">
-        
-    </div>
+    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100" aria-hidden="true"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg></div>
     <h3 class="font-extrabold text-slate-800 text-base mb-1">
         {{ request('search') ? 'Tugas Tidak Ditemukan' : 'Belum Ada Tugas Aktif' }}
     </h3>
