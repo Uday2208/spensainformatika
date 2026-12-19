@@ -43,7 +43,7 @@
                 ['label' => 'Hadir', 'href' => route('siswa.kehadiran'), 'selesai' => $hadir > 0],
                 ['label' => 'Materi', 'href' => route('siswa.materi'), 'selesai' => $tugasTerbaru->isEmpty()],
                 ['label' => 'Latihan', 'href' => url('/app/latihan-sheet'), 'selesai' => false],
-                ['label' => 'Ujian', 'href' => route('siswa.ujian.index'), 'selesai' => $ujianAktifList->isEmpty()],
+                ['label' => 'Ujian', 'href' => route('siswa.ujian.index'), 'selesai' => $ujianSelesaiPeriode],
                 ['label' => 'Bintang', 'href' => null, 'selesai' => false],
             ];
             $misiTarget = collect($misiPos)->search(fn ($p) => ! $p['selesai']);
@@ -100,17 +100,6 @@
             @endforelse
         </section>
 
-        @if(!empty($pengumuman))
-        <section class="py-5 border-b border-[#DDE4D6]" aria-labelledby="pengumuman-sekolah">
-            <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Pengumuman Sekolah</p>
-            <h2 id="pengumuman-sekolah" class="sp-serif text-lg font-semibold text-[#17663B] mt-1">{{ $pengumuman->judul }}</h2>
-            <p class="text-sm text-[#52665A] mt-1">{{ \Illuminate\Support\Str::limit(strip_tags($pengumuman->konten), 160) }}</p>
-            <a href="{{ route('artikel.show', $pengumuman->slug ?: $pengumuman->id) }}"
-               class="mt-2 inline-flex min-h-[44px] items-center font-bold text-[#17663B] underline decoration-[#E8C547] decoration-2 underline-offset-4">
-                Baca pengumuman
-            </a>
-        </section>
-        @endif
 
         <section class="py-5 border-b border-[#DDE4D6]" aria-labelledby="materi-terbaru">
             <div class="flex items-center justify-between gap-4">
@@ -158,7 +147,7 @@
                 @if($persentaseHadir >= 90)
                 <span class="sp-lencana sp-lencana-kilau inline-flex items-center gap-1.5 rounded-full border border-[#E8C547] bg-[#FFF18A] px-3 py-1.5 text-xs font-black text-[#17365B]"><span aria-hidden="true">★</span> Rajin Hadir</span>
                 @endif
-                @if($ujianAktifList->isEmpty())
+                @if($ujianSelesaiPeriode)
                 <span class="sp-lencana inline-flex items-center gap-1.5 rounded-full border border-[#CBD8C4] bg-white px-3 py-1.5 text-xs font-black text-[#17663B]" style="animation-delay:.15s"><span aria-hidden="true">✓</span> Ujian Beres</span>
                 @endif
                 @if($tugasTerbaru->isNotEmpty())
