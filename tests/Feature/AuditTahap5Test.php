@@ -283,10 +283,14 @@ class AuditTahap5Test extends TestCase
         $csp = $respons->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("script-src 'self'", $csp);
         $this->assertStringContainsString("object-src 'none'", $csp);
+        // Alpine/Chart.js self-host lewat bundel Vite: tidak ada script
+        // eksternal/CDN di layout dan CSP tidak mengizinkan jsDelivr.
         $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
-        $this->assertStringContainsString('alpinejs@3.14.1', $layout);
-        $this->assertStringContainsString('integrity="sha384-', $layout);
-        $this->assertStringNotContainsString('alpinejs@3.x.x', $layout);
+        $this->assertStringNotContainsString('cdn.jsdelivr.net', $layout);
+        $this->assertStringNotContainsString('cdn.jsdelivr.net', $csp);
+        $paket = json_decode(file_get_contents(base_path('package.json')), true);
+        $this->assertSame('3.14.1', $paket['dependencies']['alpinejs'] ?? null);
+        $this->assertSame('4.5.1', $paket['dependencies']['chart.js'] ?? null);
     }
 
     public function test_import_batas_validasi_dan_edit_siswa_tidak_reset_diam_diam(): void
