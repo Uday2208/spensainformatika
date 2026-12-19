@@ -38,59 +38,17 @@
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6"
-     x-data="{ 
-         allSiswas: {{ json_encode($siswas->map(fn($s) => ['id' => $s->id, 'name' => $s->user->name ?? 'Tanpa Nama', 'kelas_id' => $s->kelas_id, 'nama_kelas' => $s->kelas->nama_kelas ?? '-', 'nisn' => $s->nisn])->values()) }},
-         activeFilterKelasId: '',
-         selectedSiswas: [],
-         
-         get currentFilteredSiswas() {
-             if (!this.activeFilterKelasId) return [];
-             return this.allSiswas.filter(s => s.kelas_id == this.activeFilterKelasId);
-         },
-         
-         isSiswaSelected(id) {
-             return this.selectedSiswas.some(s => s.id === id);
-         },
-         
-         toggleSiswa(siswa) {
-             const index = this.selectedSiswas.findIndex(s => s.id === siswa.id);
-             if (index > -1) {
-                 this.selectedSiswas.splice(index, 1);
-             } else {
-                 this.selectedSiswas.push({
-                     id: siswa.id,
-                     name: siswa.name,
-                     nama_kelas: siswa.nama_kelas,
-                     nisn: siswa.nisn
-                 });
-             }
-         },
-         
-         removeSelectedSiswa(id) {
-             this.selectedSiswas = this.selectedSiswas.filter(s => s.id !== id);
-         },
-         
-         selectAllInCurrentFilter() {
-             if (!this.activeFilterKelasId) return;
-             this.currentFilteredSiswas.forEach(siswa => {
-                 if (!this.isSiswaSelected(siswa.id)) {
-                     this.selectedSiswas.push({
-                         id: siswa.id,
-                         name: siswa.name,
-                         nama_kelas: siswa.nama_kelas,
-                         nisn: siswa.nisn
-                     });
-                 }
-             });
-         },
-
-         deselectAllInCurrentFilter() {
-             if (!this.activeFilterKelasId) return;
-             const currentIds = this.currentFilteredSiswas.map(s => s.id);
-             this.selectedSiswas = this.selectedSiswas.filter(s => !currentIds.includes(s.id));
-         }
-     }">
+@php
+    $configSiswaTugas = $siswas->map(fn ($s) => [
+        'id' => $s->id,
+        'name' => $s->user->name ?? 'Tanpa Nama',
+        'kelas_id' => $s->kelas_id,
+        'nama_kelas' => $s->kelas->nama_kelas ?? '-',
+        'nisn' => $s->nisn,
+    ])->values();
+@endphp
+<script type="application/json" id="tugas-individu-config">@json($configSiswaTugas)</script>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="tugasIndividu">
 
     <!-- Form Buat Tugas Individu -->
     <div class="lg:col-span-1">
@@ -129,14 +87,14 @@
                         <div class="flex items-center justify-between mb-1.5">
                             <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">2. Centang Siswa</label>
                             <div class="flex items-center gap-2" x-show="activeFilterKelasId">
-                                <button type="button" @click="selectAllInCurrentFilter()" class="text-[10px] font-bold text-blue-600 hover:underline">Semua Rombel Ini</button>
+                                <button type="button" @click="selectAllInCurrentFilter" class="text-[10px] font-bold text-blue-600 hover:underline">Semua Rombel Ini</button>
                                 <span class="text-slate-300">|</span>
-                                <button type="button" @click="deselectAllInCurrentFilter()" class="text-[10px] font-bold text-slate-400 hover:underline">Batal</button>
+                                <button type="button" @click="deselectAllInCurrentFilter" class="text-[10px] font-bold text-slate-400 hover:underline">Batal</button>
                             </div>
                         </div>
 
                         <!-- Belum memilih kelas -->
-                        <div x-show="!activeFilterKelasId" class="p-4 text-center text-slate-400 text-xs italic bg-white border border-dashed border-slate-200 rounded-xl">
+                        <div x-show="belumPilihKelas" class="p-4 text-center text-slate-400 text-xs italic bg-white border border-dashed border-slate-200 rounded-xl">
                             Silakan pilih kelas pada langkah 1 di atas untuk memuat daftar siswa.
                         </div>
 
@@ -145,14 +103,14 @@
                             <template x-for="siswa in currentFilteredSiswas" :key="siswa.id">
                                 <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer text-xs">
                                     <input type="checkbox" 
-                                           :checked="isSiswaSelected(siswa.id)" 
-                                           @change="toggleSiswa(siswa)" 
+                                           :checked="siswaTerpilih" 
+                                           @change="toggleSiswa" 
                                            class="rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5">
                                     <span class="font-medium text-slate-700" x-text="siswa.name"></span>
-                                    <span class="text-[10px] text-slate-400 ml-auto" x-text="siswa.nisn ? 'NISN: ' + siswa.nisn : ''"></span>
+                                    <span class="text-[10px] text-slate-400 ml-auto" x-text="labelNisnSiswa"></span>
                                 </label>
                             </template>
-                            <div x-show="currentFilteredSiswas.length === 0" class="p-3 text-center text-slate-400 italic text-xs">
+                            <div x-show="filterKosong" class="p-3 text-center text-slate-400 italic text-xs">
                                 Tidak ada siswa di rombel ini.
                             </div>
                         </div>
@@ -164,18 +122,18 @@
                             <label class="block text-[11px] font-bold text-amber-900 uppercase tracking-wider">
                                 Siswa Terpilih: <span x-text="selectedSiswas.length" class="font-black"></span> orang
                             </label>
-                            <button type="button" @click="selectedSiswas = []" x-show="selectedSiswas.length > 0" class="text-[10px] text-red-500 font-bold hover:underline">Kosongkan</button>
+                            <button type="button" @click="kosongkanTerpilih" x-show="adaTerpilih" class="text-[10px] text-red-500 font-bold hover:underline">Kosongkan</button>
                         </div>
 
                         <div class="flex flex-wrap gap-1.5 p-2 bg-white border border-amber-200 rounded-xl min-h-[48px] max-h-36 overflow-y-auto">
                             <template x-for="s in selectedSiswas" :key="s.id">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
                                     <span x-text="s.name"></span>
-                                    <span class="text-[9px] opacity-75" x-text="'(' + s.nama_kelas + ')'"></span>
-                                    <button type="button" @click="removeSelectedSiswa(s.id)" class="text-amber-700 hover:text-red-600 font-black text-xs leading-none">&times;</button>
+                                    <span class="text-[9px] opacity-75" x-text="labelKelasTerpilih"></span>
+                                    <button type="button" @click="removeSelectedSiswa" class="text-amber-700 hover:text-red-600 font-black text-xs leading-none">&times;</button>
                                 </span>
                             </template>
-                            <div x-show="selectedSiswas.length === 0" class="p-2 text-slate-400 text-xs italic">
+                            <div x-show="belumAdaTerpilih" class="p-2 text-slate-400 text-xs italic">
                                 Belum ada siswa yang dipilih.
                             </div>
                         </div>
@@ -196,22 +154,14 @@
                 </div>
 
                 <!-- Dokumen Lampiran -->
-                <div x-data="{
-                    checkFileSize(e) {
-                        const file = e.target.files[0];
-                        if (file && file.size > 4 * 1024 * 1024) {
-                            alert('Ukuran berkas terlalu besar (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB).\n\nBatas maksimal unggah langsung adalah 4 MB.\nUntuk berkas berukuran lebih besar, silakan gunakan kolom Tautan Referensi Eksternal (Google Drive).');
-                            e.target.value = '';
-                        }
-                    }
-                }">
+                <div x-data="cekUkuranFile">
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Soal</label>
                         <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
                     </div>
                     <input id="f-file-tugas" type="file" 
                            name="file_tugas" 
-                           @change="checkFileSize($event)"
+                           @change="checkFileSize"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png" 
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
                     <div class="mt-1.5 p-2 bg-blue-50/60 rounded-lg border border-blue-100 flex items-start gap-1.5">
@@ -229,8 +179,8 @@
                 </div>
                 
                 <button type="submit" 
-                        :disabled="selectedSiswas.length === 0"
-                        :class="selectedSiswas.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700'"
+                        :disabled="belumAdaTerpilih"
+                        :class="kelasTombolKirim"
                         class="btn-compact w-full bg-blue-600 text-white shadow-sm font-bold text-xs min-h-[44px] rounded-xl transition-all flex justify-center items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                     Terbitkan Tugas Individu

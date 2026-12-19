@@ -18,15 +18,7 @@
 </div>
 @endif
 
-<div x-data="{ 
-    settingModal: false,
-    addSoalModal: false,
-    editSoalModal: false,
-    tokenOption: 'keep',
-    soalTipe: 'pg',
-    soalModeEssay: 'otomatis',
-    editSoalData: { id: '', tipe: 'pg', mode_essay: 'otomatis', poin_wajib: '', poin_pendukung: '', pertanyaan: '', opsi_a: '', opsi_b: '', opsi_c: '', opsi_d: '', jawaban_benar: 'a', bobot: 5 }
-}">
+<div x-data="ujianShow" data-base-soal="{{ url('/app/ujian/' . $ujian->id . '/soal') }}">
 
     <!-- Top Action Bar -->
     <div class="mb-6 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
@@ -49,7 +41,7 @@
 
         <div class="flex items-center gap-2.5 flex-wrap">
             @if(!$ujian->isArchived())
-            <button @click="settingModal = true" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] flex items-center gap-2 border border-blue-700">
+            <button @click="bukaSetting" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-[0.98] flex items-center gap-2 border border-blue-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                  Setting Ujian & Kelas Aktif
             </button>
@@ -95,7 +87,7 @@
             <div class="flex justify-between items-center pb-3 border-b border-slate-100">
                 <h3 class="font-extrabold text-slate-800 text-base">Parameter Ujian</h3>
                     @if(!$ujian->isArchived())
-                <button @click="settingModal = true" class="text-blue-600 hover:text-blue-800 text-xs font-extrabold flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
+                <button @click="bukaSetting" class="text-blue-600 hover:text-blue-800 text-xs font-extrabold flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
                     Edit Setting
                 </button>
                     @endif
@@ -159,7 +151,7 @@
                     <p class="text-xs text-slate-400 font-medium">Total: {{ $ujian->soals->count() }} Soal (PG: {{ $ujian->soals->where('tipe', 'pg')->count() }}, Essay: {{ $ujian->soals->where('tipe', 'essay')->count() }})</p>
                 </div>
                 @if($ujian->isDraft())
-                <button @click="addSoalModal = true" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold flex items-center gap-1.5 text-xs py-2 px-3.5 rounded-xl shadow-md transition-all active:scale-[0.98]">
+                <button @click="bukaTambahSoal" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold flex items-center gap-1.5 text-xs py-2 px-3.5 rounded-xl shadow-md transition-all active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Tambah Soal
                 </button>
@@ -186,23 +178,7 @@
                         @if($ujian->isDraft())
                         <div class="flex items-center gap-1">
                             <button type="button" 
-                                @click="
-                                    editSoalData = { 
-                                        id: '{{ $soal->id }}', 
-                                        tipe: '{{ $soal->tipe }}',
-                                        mode_essay: '{{ $soal->mode_essay ?? 'otomatis' }}', 
-                                        poin_wajib: {{ json_encode($soal->poin_wajib ?? '') }}, 
-                                        poin_pendukung: {{ json_encode($soal->poin_pendukung ?? '') }}, 
-                                        pertanyaan: {{ json_encode($soal->pertanyaan ?? '') }}, 
-                                        opsi_a: {{ json_encode($soal->opsi_a ?? '') }}, 
-                                        opsi_b: {{ json_encode($soal->opsi_b ?? '') }}, 
-                                        opsi_c: {{ json_encode($soal->opsi_c ?? '') }}, 
-                                        opsi_d: {{ json_encode($soal->opsi_d ?? '') }}, 
-                                        jawaban_benar: '{{ $soal->jawaban_benar }}', 
-                                        bobot: '{{ $soal->bobot }}' 
-                                    }; 
-                                    editSoalModal = true;
-                                "
+                                @click="bukaEditSoal" data-soal="{{ json_encode(['id' => (string) $soal->id, 'tipe' => $soal->tipe, 'mode_essay' => $soal->mode_essay ?? 'otomatis', 'poin_wajib' => $soal->poin_wajib ?? '', 'poin_pendukung' => $soal->poin_pendukung ?? '', 'pertanyaan' => $soal->pertanyaan ?? '', 'opsi_a' => $soal->opsi_a ?? '', 'opsi_b' => $soal->opsi_b ?? '', 'opsi_c' => $soal->opsi_c ?? '', 'opsi_d' => $soal->opsi_d ?? '', 'jawaban_benar' => $soal->jawaban_benar, 'bobot' => (string) $soal->bobot]) }}"
                                 class="text-blue-600 hover:text-blue-800 p-1.5 hover:bg-white rounded-lg transition-all" title="Edit Soal">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             </button>
@@ -248,12 +224,12 @@
 
     <!-- Modal: SETTING UJIAN & AKTIVASI KELAS -->
     <div x-show="settingModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="settingModal = false">
+        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupSetting">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
                     Setting Ujian & Aktivasi Kelas
                 </h3>
-                <button @click="settingModal = false" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button @click="tutupSetting" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -312,7 +288,7 @@
                             <span>Ketik Token Custom Sendiri (6 Karakter)</span>
                         </label>
 
-                        <div x-show="tokenOption === 'custom'" class="pt-2 pl-6" style="display: none;">
+                        <div x-show="tokenCustom" class="pt-2 pl-6" style="display: none;">
                             <input type="text" name="custom_token" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="Contoh: K7M2PX" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
                             <p class="text-[11px] text-slate-500 mt-1">6 karakter campuran huruf dan angka, tidak berurutan/mudah ditebak. Token berlaku sampai akhir hari tanggal ujian.</p>
                         </div>
@@ -331,7 +307,7 @@
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                    <button type="button" @click="settingModal = false" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
+                    <button type="button" @click="tutupSetting" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white shadow-md px-5 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-[0.98]">
                         Simpan Setting Ujian 
                     </button>
@@ -342,7 +318,7 @@
 
     <!-- Modal: Tambah Soal -->
     <div x-show="addSoalModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="addSoalModal = false">
+        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupTambahSoal">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Tambah Soal Ujian</h3>
             <form action="{{ route('guru.ujian.soal.store', $ujian->id) }}" method="POST">
                 @csrf
@@ -368,7 +344,7 @@
 
 
                 <!-- Mode pengerjaan essay -->
-                <div x-show="soalTipe === 'essay'" class="mb-3 border-t border-slate-100 pt-3">
+                <div x-show="soalEssay" class="mb-3 border-t border-slate-100 pt-3">
                     <label for="f-mode-essay" class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
                     <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
@@ -383,10 +359,10 @@
                 </div>
 
 
-                    <div x-show="soalModeEssay === 'otomatis'" class="mt-3 space-y-3">
+                    <div x-show="modeOtomatis" class="mt-3 space-y-3">
                         <div>
                             <label for="f-poin-wajib" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
-                            <textarea id="f-poin-wajib" name="poin_wajib" rows="3" ::required="soalTipe === 'essay' && soalModeEssay === 'otomatis'" placeholder="Satu poin per baris. Contoh:&#10;Komputer terdiri dari perangkat keras dan lunak&#10;Perangkat keras adalah bagian fisik yang bisa disentuh" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                            <textarea id="f-poin-wajib" name="poin_wajib" rows="3" ::required="wajibPoinOtomatis" placeholder="Satu poin per baris. Contoh:&#10;Komputer terdiri dari perangkat keras dan lunak&#10;Perangkat keras adalah bagian fisik yang bisa disentuh" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                             <p class="text-[11px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama. Jawaban siswa dengan kalimat sendiri tetap dapat nilai bila maknanya benar.</p>
                         </div>
                         <div>
@@ -395,23 +371,23 @@
                         </div>
                     </div>
                 <!-- Fields for PG only -->
-                <div x-show="soalTipe === 'pg'" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
+                <div x-show="soalPg" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label for="f-opsi-a" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
-                            <input id="f-opsi-a" type="text" name="opsi_a" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-a" type="text" name="opsi_a" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
                             <label for="f-opsi-b" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
-                            <input id="f-opsi-b" type="text" name="opsi_b" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-b" type="text" name="opsi_b" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
                             <label for="f-opsi-c" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
-                            <input id="f-opsi-c" type="text" name="opsi_c" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-c" type="text" name="opsi_c" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
                             <label for="f-opsi-d" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
-                            <input id="f-opsi-d" type="text" name="opsi_d" ::required="soalTipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-d" type="text" name="opsi_d" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                     </div>
                     <div class="w-1/2">
@@ -426,7 +402,7 @@
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
-                    <button type="button" @click="addSoalModal = false" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
+                    <button type="button" @click="tutupTambahSoal" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-md transition-all active:scale-[0.98]">Simpan Soal</button>
                 </div>
             </form>
@@ -435,9 +411,9 @@
 
     <!-- Modal: Edit Soal -->
     <div x-show="editSoalModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="editSoalModal = false">
+        <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupEditSoal">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Ubah Soal Ujian</h3>
-            <form :action="`{{ url('/app/ujian') }}/${{{ $ujian->id }}}/soal/${editSoalData.id}`" method="POST">
+            <form :action="actionEditSoal" method="POST">
                 @csrf
                 @method('PUT')
                 
@@ -459,7 +435,7 @@
 
 
                 <!-- Mode pengerjaan essay -->
-                <div x-show="editSoalData.tipe === 'essay'" class="mb-3 border-t border-slate-100 pt-3">
+                <div x-show="editEssay" class="mb-3 border-t border-slate-100 pt-3">
                     <label for="f-mode-essay-2" class="block text-xs font-bold text-slate-700 mb-1">Pengerjaan Essay</label>
                     <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <label class="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-700">
@@ -474,10 +450,10 @@
                 </div>
 
 
-                    <div x-show="editSoalData.mode_essay === 'otomatis'" class="mt-3 space-y-3">
+                    <div x-show="editModeOtomatis" class="mt-3 space-y-3">
                         <div>
                             <label for="f-poin-wajib-2" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
-                            <textarea id="f-poin-wajib-2" name="poin_wajib" x-model="editSoalData.poin_wajib" rows="3" ::required="editSoalData.tipe === 'essay' && editSoalData.mode_essay === 'otomatis'" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
+                            <textarea id="f-poin-wajib-2" name="poin_wajib" x-model="editSoalData.poin_wajib" rows="3" ::required="editWajibPoinOtomatis" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
                             <p class="text-[11px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama.</p>
                         </div>
                         <div>
@@ -486,23 +462,23 @@
                         </div>
                     </div>
                 <!-- Fields for PG only -->
-                <div x-show="editSoalData.tipe === 'pg'" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
+                <div x-show="editPg" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                             <label for="f-opsi-a-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
-                            <input id="f-opsi-a-2" type="text" name="opsi_a" x-model="editSoalData.opsi_a" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-a-2" type="text" name="opsi_a" x-model="editSoalData.opsi_a" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
                             <label for="f-opsi-b-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
-                            <input id="f-opsi-b-2" type="text" name="opsi_b" x-model="editSoalData.opsi_b" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-b-2" type="text" name="opsi_b" x-model="editSoalData.opsi_b" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
                             <label for="f-opsi-c-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
-                            <input id="f-opsi-c-2" type="text" name="opsi_c" x-model="editSoalData.opsi_c" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-c-2" type="text" name="opsi_c" x-model="editSoalData.opsi_c" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
                             <label for="f-opsi-d-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
-                            <input id="f-opsi-d-2" type="text" name="opsi_d" x-model="editSoalData.opsi_d" ::required="editSoalData.tipe === 'pg'" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input id="f-opsi-d-2" type="text" name="opsi_d" x-model="editSoalData.opsi_d" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                     </div>
                     <div class="w-1/2">
@@ -517,7 +493,7 @@
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
-                    <button type="button" @click="editSoalModal = false" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
+                    <button type="button" @click="tutupEditSoal" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-md transition-all active:scale-[0.98]">Simpan Perubahan</button>
                 </div>
             </form>

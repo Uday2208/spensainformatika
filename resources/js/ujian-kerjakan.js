@@ -4,11 +4,11 @@ function ujianConfig() {
     var el = document.getElementById('ujian-config');
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
 }
-window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
-    return {
-        sisaWaktu: sisaDetik,
-        ujianId: ujianId,
-        siswaId: siswaId,
+document.addEventListener('alpine:init', () => {
+    Alpine.data('ujianState', () => ({
+        sisaWaktu: 0,
+        ujianId: 0,
+        siswaId: 0,
         timerText: '00:00:00',
         saveStatus: 'saved',
         saveStatusText: 'Semua jawaban tersimpan',
@@ -25,7 +25,10 @@ window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
             return 'ujian_answers_' + this.ujianId + '_' + this.siswaId;
         },
 
-        initUjian() {
+        init() {
+            this.sisaWaktu = parseInt(this.$el.dataset.sisaDetik || '0', 10);
+            this.ujianId = parseInt(this.$el.dataset.ujianId || '0', 10);
+            this.siswaId = parseInt(this.$el.dataset.siswaId || '0', 10);
             // Jawaban tersimpan server dari config Blade (anti-slop tahap 11).
             Object.assign(this.jawabanState, ujianConfig().jawabanTersimpan || {});
 
@@ -240,6 +243,21 @@ window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
             });
         },
 
+        get kelasStatusSimpan() {
+            return this.saveStatus === 'saved' ? 'text-green-600'
+                : (this.saveStatus === 'saving' ? 'text-blue-500' : 'text-red-500 font-bold');
+        },
+        get kelasTitikSimpan() {
+            return this.saveStatus === 'saved' ? 'bg-green-500'
+                : (this.saveStatus === 'saving' ? 'bg-blue-500' : 'bg-red-500');
+        },
+        get kelasTombolKumpul() {
+            return this.isSubmitting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-red-700';
+        },
+        get tidakSubmitting() { return !this.isSubmitting; },
+        batalKumpul() { this.showConfirmModal = false; },
+        submitManual() { this.submitUjian('manual'); },
+
         confirmSubmit() {
             this.isSubmitting = false;
             this.showConfirmModal = true;
@@ -305,8 +323,33 @@ window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
                 this.isSubmitting = false;
             });
         }
-    };
-}
+    }));
+
+    // Satu opsi pilihan ganda: membaca jawabanState komponen induk.
+    Alpine.data('opsiPg', () => ({
+        soalId: '',
+        kunci: '',
+        init() {
+            this.soalId = this.$el.dataset.soalId || '';
+            this.kunci = this.$el.dataset.kunci || '';
+        },
+        get terpilih() { return this.jawabanState[this.soalId] === this.kunci; },
+        get kelasOpsi() {
+            return this.terpilih
+                ? 'border-blue-500 bg-blue-50/20 font-bold text-blue-900'
+                : 'border-slate-200 hover:bg-slate-50 text-slate-700';
+        },
+        pilih() { this.saveJawabanPg(this.soalId, this.kunci); },
+    }));
+
+    // Satu textarea essay: membaca jawabanState komponen induk.
+    Alpine.data('essaySoal', () => ({
+        soalId: '',
+        init() { this.soalId = this.$el.dataset.soalId || ''; },
+        get teksJawaban() { return this.jawabanState[this.soalId] || ''; },
+        ketikEssay(e) { this.queueSaveEssay(this.soalId, e.target.value); },
+    }));
+});
 
 // Anti-bfcache listener: Jika siswa menekan tombol Back lalu kembali lagi, reload instan agar tombol & CSRF segar
 window.addEventListener('pageshow', function(event) {

@@ -56,7 +56,7 @@
                 throw new Error(text.includes('<!DOCTYPE') ? 'Sesi login telah berakhir atau URL tidak dapat diakses. Silakan refresh halaman dan pastikan Anda sudah login kembali.' : text);
             })
             .then(data => {
-                const el = document.querySelector('[x-data]');
+                const el = document.querySelector('[x-data="nilaiGuru"]');
                 if (el) {
                     if (window.Alpine && typeof Alpine.$data === 'function') {
                         const rootData = Alpine.$data(el);
@@ -131,7 +131,7 @@
                 return {};
             })
             .then(data => {
-                const el = document.querySelector('[x-data]');
+                const el = document.querySelector('[x-data="nilaiGuru"]');
                 if (el) {
                     if (window.Alpine && typeof Alpine.$data === 'function') {
                         const rootData = Alpine.$data(el);
@@ -183,7 +183,7 @@
     });
 
     function enableSertakanUlanganAndFetch(showToast = false) {
-        const el = document.querySelector('[x-data]');
+        const el = document.querySelector('[x-data="nilaiGuru"]');
         if (el) {
             if (window.Alpine && typeof Alpine.$data === 'function') {
                 const rootData = Alpine.$data(el);

@@ -19,13 +19,7 @@
     </div>
 @endif
 
-<div x-data="{ 
-    addModal: false, 
-    editModal: false, 
-    editGuru: { id: '', name: '', username: '' },
-    assignModal: false,
-    assignGuru: { id: '', name: '', kelas_ids: [] }
-}">
+<div x-data="dataGuru" data-base-assign="{{ url('/app/admin/guru') }}" data-base-edit="{{ url('/app/admin/data-guru') }}">
 
     {{-- Banner Info Card --}}
     <div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
@@ -69,7 +63,7 @@
             {{-- Tombol Tambah Guru --}}
             <div class="flex-shrink-0">
                 <button type="button" 
-                        @click="addModal = true" 
+                        @click="bukaTambah" 
                         class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -174,7 +168,7 @@
                                     <div class="flex items-center justify-center gap-1.5">
                                         {{-- Tombol Atur Kelas Pengampu --}}
                                         <button type="button" 
-                                                @click="assignGuru = { id: '{{ $guru->id }}', name: {{ json_encode($guru->name) }}, kelas_ids: {{ json_encode($guru->kelasMengajar->pluck('id')->toArray()) }} }; assignModal = true" 
+                                                @click="bukaAssign" data-guru="{{ json_encode(['id' => $guru->id, 'name' => $guru->name, 'kelas_ids' => $guru->kelasMengajar->pluck('id')->toArray()]) }}" 
                                                 class="sp-btn-aksi sp-btn-aksi-kelas"
                                                 title="Atur Kelas yang Diampu" aria-label="Atur kelas {{ $guru->name }}">
                                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -182,7 +176,7 @@
 
                                         {{-- Edit Button --}}
                                         <button type="button" 
-                                                @click="editGuru = { id: '{{ $guru->id }}', name: {{ json_encode($guru->name) }}, username: {{ json_encode($guru->username) }} }; editModal = true" 
+                                                @click="bukaEditGuru" data-guru="{{ json_encode(['id' => $guru->id, 'name' => $guru->name, 'username' => $guru->username]) }}" 
                                                 class="sp-btn-aksi sp-btn-aksi-ubah"
                                                 title="Edit Data Guru">
                                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -255,7 +249,7 @@
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
              class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-lg border border-slate-100" 
-             @click.outside="assignModal = false">
+             @click.outside="tutupAssign">
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
@@ -264,10 +258,10 @@
                         <p class="text-xs text-slate-500">Guru: <strong class="text-indigo-700" x-text="assignGuru.name"></strong></p>
                     </div>
                 </div>
-                <button type="button" @click="assignModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
+                <button type="button" @click="tutupAssign" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
             </div>
             
-            <form :action="`{{ url('/app/admin/guru') }}/${assignGuru.id}/pengampu`" method="POST" class="space-y-4">
+            <form :action="actionAssign" method="POST" class="space-y-4">
                 @csrf
                 
                 <div>
@@ -287,7 +281,7 @@
                                     <input type="checkbox" 
                                            name="kelas_ids[]" 
                                            value="{{ $k->id }}" 
-                                           :checked="assignGuru.kelas_ids.includes({{ $k->id }})"
+                                           x-data="kelasCheckbox" data-kelas-id="{{ $k->id }}" :checked="tercentang"
                                            class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
                                     <span>{{ $k->nama_kelas }}</span>
                                 </label>
@@ -302,7 +296,7 @@
 
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" 
-                            @click="assignModal = false" 
+                            @click="tutupAssign" 
                             class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors">
                         Batal
                     </button>
@@ -330,13 +324,13 @@
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
              class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md border border-slate-100" 
-             @click.outside="addModal = false">
+             @click.outside="tutupTambah">
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <h3 class="font-bold text-slate-800 text-base">Tambah Akun Guru Baru</h3>
                 </div>
-                <button type="button" @click="addModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
+                <button type="button" @click="tutupTambah" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
             </div>
             
             <form action="{{ route('admin.guru.store') }}" method="POST" class="space-y-4">
@@ -376,7 +370,7 @@
 
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" 
-                            @click="addModal = false" 
+                            @click="tutupTambah" 
                             class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors">
                         Batal
                     </button>
@@ -404,16 +398,16 @@
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
              class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md border border-slate-100" 
-             @click.outside="editModal = false">
+             @click.outside="tutupEditGuru">
             
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <h3 class="font-bold text-slate-800 text-base">Ubah Data Guru</h3>
                 </div>
-                <button type="button" @click="editModal = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
+                <button type="button" @click="tutupEditGuru" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
             </div>
             
-            <form :action="`{{ url('/app/admin/data-guru') }}/${editGuru.id}`" method="POST" class="space-y-4">
+            <form :action="actionEdit" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
                 
@@ -441,7 +435,7 @@
 
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" 
-                            @click="editModal = false" 
+                            @click="tutupEditGuru" 
                             class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition-colors">
                         Batal
                     </button>

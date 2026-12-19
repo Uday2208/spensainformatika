@@ -289,7 +289,8 @@ class AuditTahap5Test extends TestCase
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $layout);
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $csp);
         $paket = json_decode(file_get_contents(base_path('package.json')), true);
-        $this->assertSame('3.14.1', $paket['dependencies']['alpinejs'] ?? null);
+        $this->assertSame('3.17.6', $paket['dependencies']['alpinejs'] ?? null);
+        $this->assertSame('3.17.6', $paket['dependencies']['@alpinejs/csp'] ?? null);
         $this->assertSame('4.5.1', $paket['dependencies']['chart.js'] ?? null);
     }
 

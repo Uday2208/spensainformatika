@@ -87,19 +87,7 @@
 
                 {{-- Form Identitas --}}
                 <form id="form-identitas" action="{{ route('admin.pengaturan.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-6"
-                      x-data="{
-                          logoPreview: '{{ !empty($settings['app_logo']) ? \App\Services\FileStorageService::url($settings['app_logo'], 'logo') : '' }}',
-                          handleLogoPreview(e) {
-                              const file = e.target.files[0];
-                              if (file) {
-                                  const reader = new FileReader();
-                                  reader.onload = (event) => {
-                                      this.logoPreview = event.target.result;
-                                  };
-                                  reader.readAsDataURL(file);
-                              }
-                          }
-                      }">
+                      x-data="logoForm" data-logo="{{ !empty($settings['app_logo']) ? \App\Services\FileStorageService::url($settings['app_logo'], 'logo') : '' }}">
                     @csrf
 
                     {{-- Logo Upload Section with Live Preview --}}
@@ -112,7 +100,7 @@
                                         <img :src="logoPreview" class="w-full h-full object-contain" alt="Logo Preview">
                                     </div>
                                 </template>
-                                <template x-if="!logoPreview">
+                                <template x-if="tanpaLogo">
                                     <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-xl flex flex-col items-center justify-center border border-blue-200 shadow-sm text-center p-2">
                                         <svg class="w-8 h-8 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
@@ -122,7 +110,7 @@
                                 </template>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <input type="file" name="app_logo" accept=".png,.jpg,.jpeg" @change="handleLogoPreview($event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer border border-slate-200 rounded-xl p-1 bg-white focus:outline-none mb-2 transition-all">
+                                <input type="file" name="app_logo" accept=".png,.jpg,.jpeg" @change="handleLogoPreview" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer border border-slate-200 rounded-xl p-1 bg-white focus:outline-none mb-2 transition-all">
                                 <p class="text-[11px] text-slate-500 leading-relaxed">
                                     Format gambar yang didukung: <span class="font-semibold text-slate-700">PNG, JPG, JPEG</span>. Disarankan rasio 1:1 transparan dengan ukuran maksimal 2MB.
                                 </p>

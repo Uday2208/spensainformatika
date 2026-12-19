@@ -44,27 +44,27 @@
                         </div>
                     @else
                         <!-- Carousel Gambar -->
-                        <div x-data="{ activeSlide: 0, slides: {{ count($artikel->gambar) }} }" class="relative w-full rounded-2xl overflow-hidden mb-8 shadow-md max-h-[450px] bg-slate-900 group">
+                        <div x-data="sliderArtikel" data-slides="{{ count($artikel->gambar) }}" class="relative w-full rounded-2xl overflow-hidden mb-8 shadow-md max-h-[450px] bg-slate-900 group">
                             <div class="w-full h-[240px] sm:h-[450px] relative">
                                 @foreach($artikel->gambar as $index => $img)
-                                <div x-show="activeSlide === {{ $index }}" x-transition.opacity.duration.500ms class="absolute inset-0">
+                                <div x-data="slideItem" data-index="{{ $index }}" x-show="tampil" x-transition.opacity.duration.500ms class="absolute inset-0">
                                     <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover" alt="{{ $artikel->judul }}">
                                 </div>
                                 @endforeach
                             </div>
 
                             <!-- Buttons -->
-                            <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all">
+                            <button @click="sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                             </button>
-                            <button @click="activeSlide = activeSlide === slides - 1 ? 0 : activeSlide + 1" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all">
+                            <button @click="berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                             </button>
 
                             <!-- Indicators -->
                             <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
                                 @foreach($artikel->gambar as $index => $img)
-                                <button aria-label="Ke gambar {{ $index + 1 }}" @click="activeSlide = {{ $index }}" :class="activeSlide === {{ $index }} ? 'bg-white w-6' : 'bg-white/50 w-2.5'" class="h-2.5 rounded-full transition-all duration-300"></button>
+                                <button aria-label="Ke gambar {{ $index + 1 }}" @click="pilihSlide" x-data="slideItem" data-index="{{ $index }}" :class="kelasDot" class="h-2.5 rounded-full transition-all duration-300"></button>
                                 @endforeach
                             </div>
                         </div>

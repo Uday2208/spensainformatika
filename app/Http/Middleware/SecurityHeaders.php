@@ -22,29 +22,14 @@ class SecurityHeaders
             $response->header('X-Frame-Options', 'SAMEORIGIN');
             $response->header('Referrer-Policy', 'strict-origin-when-cross-origin');
             $response->header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-            // CSP: Alpine/Chart.js self-host lewat bundel Vite, tidak ada
-            // script eksternal. Handler inline dan script inline halaman
-            // sudah dihapus (tahap 21-22); 'unsafe-inline'/'unsafe-eval'
-            // tersisa hanya untuk ekspresi Alpine non-CSP (x-data/@click).
-            // Header Report-Only ketat di bawah mengobservasi pelanggaran
-            // yang tersisa sebelum enforcing diketatkan (migrasi Alpine
-            // CSP build), tanpa risiko menu/modal mati di produksi.
+            // CSP enforcing ketat: Alpine build CSP (@alpinejs/csp) +
+            // Chart.js self-host lewat bundel Vite, tidak ada script
+            // eksternal, handler inline, script inline, maupun ekspresi
+            // Alpine non-path. script-src 'self' tanpa 'unsafe-inline'
+            // dan tanpa 'unsafe-eval'. style-src masih 'unsafe-inline'
+            // karena atribut style= dan <style> halaman (mis. kerjakan
+            // ujian) masih dipakai.
             $response->header('Content-Security-Policy', implode('; ', [
-                "default-src 'self'",
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-                "style-src 'self' 'unsafe-inline'",
-                "font-src 'self' data:",
-                "img-src 'self' data: blob: https:",
-                "connect-src 'self'",
-                "media-src 'self' data: blob:",
-                "object-src 'none'",
-                "base-uri 'self'",
-                "form-action 'self'",
-                "frame-ancestors 'self'",
-                "worker-src 'self'",
-                "manifest-src 'self'",
-            ]));
-            $response->header('Content-Security-Policy-Report-Only', implode('; ', [
                 "default-src 'self'",
                 "script-src 'self'",
                 "style-src 'self' 'unsafe-inline'",
