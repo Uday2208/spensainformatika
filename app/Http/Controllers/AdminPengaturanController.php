@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\PeriodeAkademik;
 use App\Models\Setting;
+use App\Services\CloudinaryStorage;
+use App\Services\FileStorageService;
+use App\Services\MigrasiGambarCloudinary;
 use App\Services\NisnService;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -85,7 +88,22 @@ class AdminPengaturanController extends Controller
             && Schema::hasColumn('latihan_sheet_soal_gurus', 'bawaan_kode');
         $wajib_ganti_password_ada = Schema::hasColumn('users', 'must_change_password');
         $pembaruan_perlu = !$wajib_ganti_password_ada || !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || !$latihan_sheet_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
-        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi'));
+        $cloudinary_terkonfigurasi = CloudinaryStorage::terkonfigurasi();
+        try { $gambar_base64_sisa = MigrasiGambarCloudinary::sisa(); } catch (\Throwable) { $gambar_base64_sisa = 0; }
+        return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi', 'cloudinary_terkonfigurasi', 'gambar_base64_sisa'));
+    }
+
+    /** Pindahkan gambar base64 lama ke Cloudinary, bertahap per klik. */
+    public function migrasiGambarCloudinary()
+    {
+        if (!CloudinaryStorage::terkonfigurasi()) {
+            return back()->withErrors(['cloudinary' => 'Cloudinary belum terkonfigurasi. Isi CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, dan CLOUDINARY_API_SECRET di Vercel Environment Variables (Production), redeploy, lalu tekan tombol ini lagi. Gambar lama tetap aman sebagai data URI.']);
+        }
+        $hasil = MigrasiGambarCloudinary::jalankan(20);
+        Audit::catat('migrasi_gambar_cloudinary', null, null, "Berhasil {$hasil['berhasil']}, gagal {$hasil['gagal']}, sisa {$hasil['sisa']}");
+        $pesan = "Migrasi gambar ke Cloudinary: {$hasil['berhasil']} berhasil, {$hasil['gagal']} gagal, sisa base64 {$hasil['sisa']}."
+            . ($hasil['sisa'] > 0 ? ' Tekan tombol lagi untuk melanjutkan.' : ' Semua gambar lama sudah di object storage.');
+        return back()->with($hasil['gagal'] > 0 ? 'error' : 'success', $pesan);
     }
 
     /**
@@ -208,17 +226,16 @@ class AdminPengaturanController extends Controller
                     Log::warning('Pengaturan: gagal memastikan settings.value LONGTEXT', ['error' => $e->getMessage()]);
                 }
 
-                $oldLogo = Setting::where('key', 'app_logo')->first();
-                if ($oldLogo && $oldLogo->value && !str_starts_with($oldLogo->value, 'data:image')) {
-                    \App\Services\FileStorageService::delete($oldLogo->value, 'logo');
-                }
-
+                $oldLogo = Setting::where('key', 'app_logo')->first()?->value;
                 $logoFileName = \App\Services\FileStorageService::upload($request->file('app_logo'), 'logo');
 
                 Setting::updateOrCreate(
                     ['key' => 'app_logo'],
                     ['value' => $logoFileName]
                 );
+                if ($oldLogo && $oldLogo !== $logoFileName && !str_starts_with($oldLogo, 'data:image')) {
+                    \App\Services\FileStorageService::delete($oldLogo, 'logo');
+                }
                 Setting::lupakanCachePublik();
             } catch (\Throwable $e) {
                 Log::error('Pengaturan: gagal menyimpan logo', ['error' => $e->getMessage()]);

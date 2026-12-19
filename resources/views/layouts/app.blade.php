@@ -7,11 +7,7 @@
  <title>@yield('title', 'Dashboard') — {{ $app_settings['app_name'] ?? 'Sistem Akademik' }}</title>
  <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
-        @if(str_starts_with($app_settings['app_logo'], 'data:image'))
- <link rel="icon" type="image/png" href="{{ $app_settings['app_logo'] }}">
-        @else
- <link rel="icon" type="image/png" href="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}">
-        @endif
+        <link rel="icon" type="image/png" href="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}">
     @else
  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
@@ -56,11 +52,7 @@
  <a href="{{ url('/') }}" class="flex items-center gap-3 hover:opacity-90 transition-opacity" title="Menuju Halaman Utama">
                 @if(!empty($app_settings['app_logo']))
  <div class="w-8 h-8 rounded-lg overflow-hidden bg-white shadow-inner flex-shrink-0 flex items-center justify-center p-0.5">
-                        @if(str_starts_with($app_settings['app_logo'], 'data:image'))
- <img src="{{ $app_settings['app_logo'] }}" class="w-full h-full object-contain" alt="Logo">
-                        @else
- <img src="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
-                        @endif
+                        <img src="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
  </div>
                 @else
  <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-blue-900 font-bold text-xl shadow-inner flex-shrink-0">

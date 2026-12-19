@@ -14,11 +14,7 @@
  <meta name="twitter:card" content="summary">
  <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
-        @if(str_starts_with($app_settings['app_logo'], 'data:image'))
- <link rel="icon" type="image/png" href="{{ $app_settings['app_logo'] }}">
-        @else
- <link rel="icon" type="image/png" href="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}">
-        @endif
+        <link rel="icon" type="image/png" href="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}">
     @else
  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @endif
@@ -38,11 +34,7 @@
  <a href="{{ url('/') }}" class="flex items-center gap-3 group min-w-0 min-h-[44px]">
                         @if(!empty($app_settings['app_logo']))
  <div class="w-9 h-9 rounded-xl overflow-hidden bg-white shadow-sm border border-slate-100 flex-shrink-0 flex items-center justify-center p-0.5">
-                                @if(str_starts_with($app_settings['app_logo'], 'data:image'))
- <img src="{{ $app_settings['app_logo'] }}" class="w-full h-full object-contain" alt="Logo">
-                                @else
- <img src="{{ asset('uploads/logo/' . $app_settings['app_logo']) }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
-                                @endif
+                                <img src="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}" class="w-full h-full object-contain" alt="Logo" onerror="this.style.display='none'">
  </div>
                         @else
  <div class="w-9 h-9 bg-[#17663B] flex items-center justify-center text-white font-extrabold text-lg flex-shrink-0">
