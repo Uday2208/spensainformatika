@@ -8,14 +8,14 @@
         
  <div class="sp-rule pt-5 mb-10">
  <p class="sp-section-label">Arsip buletin</p>
- <h1 class="sp-serif text-4xl font-bold text-[#10294a] mt-2">Artikel &amp; informasi</h1>
- <p class="text-[#5d6b7a] mt-2 max-w-xl">Kumpulan kabar, wawasan, dan pengumuman seputar kegiatan pembelajaran.</p>
+ <h1 class="sp-serif text-4xl font-bold text-[#06472F] mt-2">Artikel &amp; informasi</h1>
+ <p class="text-[#52665A] mt-2 max-w-xl">Kumpulan kabar, wawasan, dan pengumuman seputar kegiatan pembelajaran.</p>
  </div>
 
         @if(isset($artikels) && $artikels->count() > 0)
  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @foreach($artikels as $artikel)
- <a href="{{ route('artikel.show', $artikel->slug) }}" class="group bg-white border border-[#e3ddd0] overflow-hidden flex flex-col h-full">
+ <a href="{{ route('artikel.show', $artikel->slug) }}" class="group bg-white border border-[#DDE4D6] overflow-hidden flex flex-col h-full">
                 
  <div class="w-full h-48 overflow-hidden bg-slate-100 relative">
                     @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
@@ -27,7 +27,7 @@
                 
  <div class="p-6 flex flex-col flex-grow justify-between">
  <div>
- <h3 class="sp-serif text-xl font-bold text-[#10294a] mb-2 group-hover:underline decoration-[#c07a12] decoration-2 underline-offset-4 line-clamp-2 leading-snug">
+ <h3 class="sp-serif text-xl font-bold text-[#06472F] mb-2 group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4 line-clamp-2 leading-snug">
                             {{ $artikel->judul }}
  </h3>
  <p class="text-slate-600 text-sm line-clamp-3 leading-relaxed">

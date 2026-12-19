@@ -68,7 +68,7 @@
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Foto Profil Siswa</label>
             <div class="flex items-center gap-4">
                 @php $inisialProfil = collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn($k) => mb_strtoupper(mb_substr($k,0,1)))->implode(''); @endphp
-                <div class="relative w-20 h-20 rounded-2xl border-2 border-blue-500 overflow-hidden bg-[#173a63] text-white text-2xl font-extrabold flex items-center justify-center flex-shrink-0 shadow-xs" aria-hidden="true">
+                <div class="relative w-20 h-20 rounded-2xl border-2 border-blue-500 overflow-hidden bg-[#17663B] text-white text-2xl font-extrabold flex items-center justify-center flex-shrink-0 shadow-xs" aria-hidden="true">
                     {{ $inisialProfil }}
                     @if(!empty($user->avatar))<img src="{{ $user->avatar_url }}" class="absolute inset-0 w-full h-full object-cover" alt="" onerror="this.remove()">@endif
                 </div>
@@ -120,7 +120,7 @@
 <div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
     <h2 class="text-base sm:text-lg font-black text-slate-800">Kesan &amp; Masukan</h2>
     <p class="text-xs text-slate-500 mt-1">Sampaikan kesan dan masukan pembelajaran Informatika kepada guru.</p>
-    <a href="{{ url('/app/kesan-masukan') }}" class="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[#173a63] px-5 py-2.5 text-xs font-extrabold text-white transition-all hover:opacity-90">Buka Kesan &amp; Masukan</a>
+    <a href="{{ url('/app/kesan-masukan') }}" class="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[#17663B] px-5 py-2.5 text-xs font-extrabold text-white transition-all hover:opacity-90">Buka Kesan &amp; Masukan</a>
 </div>
 
 <script>

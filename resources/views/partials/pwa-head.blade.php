@@ -1,6 +1,6 @@
 {{-- PWA Spensa Informatika: ikon logo SMP 1 Sumedang, layar penuh. --}}
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#173a63">
+<meta name="theme-color" content="#17663B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spensa Informatika">

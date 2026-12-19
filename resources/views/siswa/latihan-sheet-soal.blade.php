@@ -3,8 +3,8 @@
 @section('page_title', 'Latihan Sheet')
 @section('content')
 
-<div class="max-w-3xl mx-auto bg-[#faf8f3] border border-[#e3ddd0] rounded-md overflow-hidden">
-    <div class="bg-[#173a63] text-white px-5 py-5 sm:px-7 border-b-4 border-[#d9a441]">
+<div class="max-w-3xl mx-auto bg-[#FFFBE8] border border-[#DDE4D6] rounded-md overflow-hidden">
+    <div class="bg-[#17663B] text-white px-5 py-5 sm:px-7 border-b-4 border-[#E8C547]">
         <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">
             {{ $soal['kelompok'] }} · {{ $soal['tingkat'] }}@if($soal['fungsi']) · Fungsi {{ $soal['fungsi'] }}@endif
         </p>
@@ -15,13 +15,13 @@
     </div>
 
     <div class="px-5 sm:px-7 py-5">
-        <p class="text-[15px] leading-relaxed text-[#243447]">{{ $soal['cerita'] }}</p>
-        <p class="mt-3 text-[15px] leading-relaxed text-[#243447]"><strong>Tugasmu:</strong> {{ $soal['tugas'] }}</p>
+        <p class="text-[15px] leading-relaxed text-[#17365B]">{{ $soal['cerita'] }}</p>
+        <p class="mt-3 text-[15px] leading-relaxed text-[#17365B]"><strong>Tugasmu:</strong> {{ $soal['tugas'] }}</p>
         @php $tabelSoal = \App\Support\LatihanSheetSoal::tabel($soal); @endphp
         @if($tabelSoal)
-        <p class="mt-2 text-sm font-semibold text-[#5d6b7a]">Isi sel putih. Tulis rumus di sel kuning. Seret titik biru untuk menyalin rumus. Tabel geser ke samping →</p>
+        <p class="mt-2 text-sm font-semibold text-[#52665A]">Isi sel putih. Tulis rumus di sel kuning. Seret titik biru untuk menyalin rumus. Tabel geser ke samping →</p>
         @else
-        <p class="mt-2 text-sm text-[#5d6b7a]">Ketuk sel target <strong class="text-[#173a63]">{{ $selTarget }}</strong>, lalu tulis rumusmu langsung di sel itu, seperti di spreadsheet sungguhan.</p>
+        <p class="mt-2 text-sm text-[#52665A]">Ketuk sel target <strong class="text-[#17663B]">{{ $selTarget }}</strong>, lalu tulis rumusmu langsung di sel itu, seperti di spreadsheet sungguhan.</p>
         @endif
 
 
@@ -35,18 +35,18 @@
             }
         @endphp
         <div class="mt-4 flex items-stretch gap-2">
-            <span id="nama-sel-aktif" class="flex min-w-[52px] items-center justify-center rounded-md border border-[#d8d2c4] bg-white px-2 font-bold text-[#173a63]" aria-hidden="true">fx</span>
+            <span id="nama-sel-aktif" class="flex min-w-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-2 font-bold text-[#17663B]" aria-hidden="true">fx</span>
             <input id="rumus-fx-tabel" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
                    placeholder="Ketuk sel target, rumus tampil di sini" aria-label="Bilah rumus sel terpilih"
-                   class="min-h-[52px] w-full rounded-md border border-[#d8d2c4] bg-white px-4 text-base font-semibold text-[#173a63] focus:outline-none focus:ring-2 focus:ring-[#d9a441]">
+                   class="min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] focus:outline-none focus:ring-2 focus:ring-[#E8C547]">
         </div>
-        <div class="mt-5 overflow-x-auto border border-[#d8d2c4] bg-white">
+        <div class="mt-5 overflow-x-auto border border-[#CBD8C4] bg-white">
             <table class="border-collapse text-[15px]" aria-label="Tabel data soal">
                 <thead>
-                    <tr class="bg-[#173a63] text-white">
-                        <th class="border border-[#d8d2c4] px-2 py-2 text-center text-xs w-10"></th>
+                    <tr class="bg-[#17663B] text-white">
+                        <th class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
                         @foreach($tabelSoal['kolom'] as $ki => $kolom)
-                        <th class="border border-[#d8d2c4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap">
+                        <th class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap">
                             {{ \App\Support\LatihanSheetSoal::hurufKolom($ki) }} · {{ $kolom['judul'] }}@php $jenisKolom = \App\Support\LatihanSheetSoal::jenisKolom($kolom); @endphp@if($jenisKolom === 'hitung' && $kolom['fungsi']) ({{ $kolom['fungsi'] }})@endif
                         </th>
                         @endforeach
@@ -55,31 +55,31 @@
                 <tbody>
                     @foreach($tabelSoal['baris'] as $bi => $baris)
                     <tr>
-                        <td class="border border-[#e3ddd0] px-2 py-2.5 text-center text-xs font-bold text-[#5d6b7a] bg-[#faf8f3]">{{ $bi + 2 }}</td>
+                        <td class="border border-[#DDE4D6] px-2 py-2.5 text-center text-xs font-bold text-[#52665A] bg-[#FFFBE8]">{{ $bi + 2 }}</td>
                         @foreach($tabelSoal['kolom'] as $ki => $kolom)
                         @php $sel = \App\Support\LatihanSheetSoal::hurufKolom($ki) . ($bi + 2); $jenisSel = \App\Support\LatihanSheetSoal::jenisKolom($kolom); @endphp
                         @if($jenisSel === 'hitung')
-                        <td class="sel-hitung relative border-2 border-[#d9a441] bg-[#fdf6e0] p-0 min-w-[120px]" data-sel="{{ $sel }}">
+                        <td class="sel-hitung relative border-2 border-[#E8C547] bg-[#FFF8D6] p-0 min-w-[120px]" data-sel="{{ $sel }}">
                             <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                                   class="rumus-sel min-h-[56px] w-full bg-transparent px-3 pr-9 text-right text-base font-bold text-[#173a63] placeholder:text-xs placeholder:font-semibold placeholder:text-[#8a5708] focus:bg-white focus:outline-none"
+                                   class="rumus-sel min-h-[56px] w-full bg-transparent px-3 pr-9 text-right text-base font-bold text-[#17663B] placeholder:text-xs placeholder:font-semibold placeholder:text-[#A84B0B] focus:bg-white focus:outline-none"
                                    data-sel="{{ $sel }}" data-jenis="hitung" placeholder="Rumus"
                                    aria-label="Sel perhitungan {{ $sel }} kolom {{ $kolom['judul'] }}, tulis rumus di sini"
                                    value="{{ $jawabanTerakhir[$sel] ?? '' }}">
-                            <span class="tampil-sel pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#fdf6e0] px-3 pr-9 text-base font-bold text-[#173a63]" aria-hidden="true"></span>
+                            <span class="tampil-sel pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#FFF8D6] px-3 pr-9 text-base font-bold text-[#17663B]" aria-hidden="true"></span>
                             <span class="tanda-sel pointer-events-none absolute left-1 top-1 text-sm font-bold" aria-hidden="true"></span>
-                            <button type="button" class="pegangan-drag absolute bottom-0 right-0 flex h-9 w-9 touch-none items-end justify-end p-1" data-sel="{{ $sel }}" aria-label="Seret untuk menyalin rumus {{ $sel }} ke bawah atau ke samping"><span class="block h-4 w-4 rounded-sm border-2 border-white bg-[#173a63]"></span></button>
+                            <button type="button" class="pegangan-drag absolute bottom-0 right-0 flex h-9 w-9 touch-none items-end justify-end p-1" data-sel="{{ $sel }}" aria-label="Seret untuk menyalin rumus {{ $sel }} ke bawah atau ke samping"><span class="block h-4 w-4 rounded-sm border-2 border-white bg-[#17663B]"></span></button>
                         </td>
                         @elseif($jenisSel === 'isian')
-                        <td class="relative border-2 border-[#173a63] bg-white p-0 min-w-[100px]" data-sel="{{ $sel }}">
+                        <td class="relative border-2 border-[#17663B] bg-white p-0 min-w-[100px]" data-sel="{{ $sel }}">
                             <input type="text" autocomplete="off" spellcheck="false"
-                                   class="rumus-sel min-h-[56px] w-full bg-transparent px-3 text-right text-base font-bold text-[#173a63] placeholder:text-xs placeholder:font-semibold placeholder:text-[#5d6b7a] focus:bg-blue-50 focus:outline-none"
+                                   class="rumus-sel min-h-[56px] w-full bg-transparent px-3 text-right text-base font-bold text-[#17663B] placeholder:text-xs placeholder:font-semibold placeholder:text-[#52665A] focus:bg-blue-50 focus:outline-none"
                                    data-sel="{{ $sel }}" data-jenis="isian" placeholder="Isi"
                                    aria-label="Sel isian {{ $sel }} kolom {{ $kolom['judul'] }}"
                                    value="{{ $jawabanTerakhir[$sel] ?? '' }}">
                             <span class="tanda-sel pointer-events-none absolute left-1 top-1 text-sm font-bold" aria-hidden="true"></span>
                         </td>
                         @else
-                        <td class="border border-[#e3ddd0] px-3 py-2.5 whitespace-nowrap {{ is_numeric($baris[$ki] ?? null) ? 'text-right font-semibold' : '' }}">{{ is_numeric($baris[$ki] ?? null) ? number_format($baris[$ki], fmod((float) $baris[$ki], 1.0) === 0.0 ? 0 : 2, ',', '.') : ($baris[$ki] ?? '') }}</td>
+                        <td class="border border-[#DDE4D6] px-3 py-2.5 whitespace-nowrap {{ is_numeric($baris[$ki] ?? null) ? 'text-right font-semibold' : '' }}">{{ is_numeric($baris[$ki] ?? null) ? number_format($baris[$ki], fmod((float) $baris[$ki], 1.0) === 0.0 ? 0 : 2, ',', '.') : ($baris[$ki] ?? '') }}</td>
                         @endif
                         @endforeach
                     </tr>
@@ -87,17 +87,17 @@
                 </tbody>
             </table>
         </div>
-        <button type="button" id="btn-salin-bawah" class="mt-4 min-h-[56px] w-full rounded-md border-2 border-[#173a63] bg-white px-4 text-base font-bold text-[#173a63]">Salin Rumus ke Bawah</button>
+        <button type="button" id="btn-salin-bawah" class="mt-4 min-h-[56px] w-full rounded-md border-2 border-[#17663B] bg-white px-4 text-base font-bold text-[#17663B]">Salin Rumus ke Bawah</button>
         <div class="mt-3 grid grid-cols-2 gap-3">
-            <button type="button" id="btn-cek-tabel" class="min-h-[56px] rounded-md bg-[#173a63] px-4 text-base font-bold text-white">Cek Jawaban</button>
-            <button type="button" id="btn-reset-tabel" class="min-h-[56px] rounded-md border-2 border-[#173a63] bg-white px-4 text-base font-bold text-[#173a63]">Reset</button>
+            <button type="button" id="btn-cek-tabel" class="min-h-[56px] rounded-md bg-[#17663B] px-4 text-base font-bold text-white">Cek Jawaban</button>
+            <button type="button" id="btn-reset-tabel" class="min-h-[56px] rounded-md border-2 border-[#17663B] bg-white px-4 text-base font-bold text-[#17663B]">Reset</button>
         </div>
-        <button type="button" id="btn-petunjuk-tabel" class="mt-3 min-h-[52px] w-full rounded-md border border-[#d8d2c4] bg-white px-4 text-base font-semibold text-[#173a63]">Minta Petunjuk</button>
+        <button type="button" id="btn-petunjuk-tabel" class="mt-3 min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B]">Minta Petunjuk</button>
         <div id="umpan-balik-tabel" class="mt-5 hidden rounded-md border px-4 py-4 text-[15px]" role="status"></div>
-        <div id="petunjuk-tabel" class="mt-4 hidden rounded-md border border-[#d8d2c4] bg-white px-4 py-4 text-[15px] text-[#243447]"></div>
+        <div id="petunjuk-tabel" class="mt-4 hidden rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]"></div>
         <div id="pembahasan-tabel" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
         <a href="{{ url('/app/latihan-sheet/kelompok/' . \App\Support\LatihanSheetSoal::slugKelompok($soal['kelompok'])) }}"
-           class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#d8d2c4] bg-white px-4 font-bold text-[#173a63]">
+           class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-4 font-bold text-[#17663B]">
             Kembali ke {{ $soal['kelompok'] }}
         </a>
         <script>
@@ -157,11 +157,11 @@
                 var span = input.parentElement.querySelector('.tampil-sel');
                 if (!span) return;
                 if (v === null || v === undefined || document.activeElement === input) {
-                    span.className = 'tampil-sel pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#fdf6e0] px-3 text-base font-bold text-[#173a63]';
+                    span.className = 'tampil-sel pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#FFF8D6] px-3 text-base font-bold text-[#17663B]';
                     return;
                 }
                 span.textContent = format(v);
-                span.className = 'tampil-sel pointer-events-none absolute inset-0 flex items-center justify-end bg-[#fdf6e0] px-3 text-base font-bold text-[#173a63]';
+                span.className = 'tampil-sel pointer-events-none absolute inset-0 flex items-center justify-end bg-[#FFF8D6] px-3 text-base font-bold text-[#17663B]';
             }
             function segarkanData() {
                 dataSel = Object.assign({}, dataAwal);
@@ -232,7 +232,7 @@
                             var masuk = inp.dataset.jenis === 'hitung' && (keBawah
                                 ? (c.k === a.k && c.r > a.r && c.r <= b.r)
                                 : (c.r === a.r && c.k > a.k && c.k <= b.k));
-                            if (masuk) { terpilih.push(inp); inp.parentElement.style.outline = '3px solid #173a63'; }
+                            if (masuk) { terpilih.push(inp); inp.parentElement.style.outline = '3px solid #17663B'; }
                         });
                     }
                     function lepas() {
@@ -261,8 +261,8 @@
                     input.value = ''; tampil(input, null);
                     input.parentElement.querySelector('.tanda-sel').textContent = '';
                     input.parentElement.className = input.dataset.jenis === 'hitung'
-                        ? 'sel-hitung relative border-2 border-[#d9a441] bg-[#fdf6e0] p-0 min-w-[120px]'
-                        : 'relative border-2 border-[#173a63] bg-white p-0 min-w-[100px]';
+                        ? 'sel-hitung relative border-2 border-[#E8C547] bg-[#FFF8D6] p-0 min-w-[120px]'
+                        : 'relative border-2 border-[#17663B] bg-white p-0 min-w-[100px]';
                 });
                 fx.value = '';
                 segarkanData();
@@ -314,7 +314,7 @@
                     var p = document.getElementById('petunjuk-tabel');
                     p.innerHTML = '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
                     p.appendChild(document.createTextNode(j.petunjuk || ''));
-                    p.className = 'mt-4 rounded-md border border-[#d8d2c4] bg-white px-4 py-4 text-[15px] text-[#243447]';
+                    p.className = 'mt-4 rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]';
                 });
             });
         })();
@@ -325,44 +325,44 @@
 
         {{-- Bilah rumus fx: cermin rumus di sel target, seperti spreadsheet asli --}}
         <div class="mt-4 flex items-stretch gap-2">
-            <span class="flex min-w-[52px] items-center justify-center rounded-md border border-[#d8d2c4] bg-white px-2 font-bold text-[#173a63]" aria-hidden="true">{{ $selTarget }}</span>
-            <span class="flex items-center rounded-md border border-[#d8d2c4] bg-white px-3 font-bold text-[#173a63]" aria-hidden="true">fx</span>
+            <span class="flex min-w-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-2 font-bold text-[#17663B]" aria-hidden="true">{{ $selTarget }}</span>
+            <span class="flex items-center rounded-md border border-[#CBD8C4] bg-white px-3 font-bold text-[#17663B]" aria-hidden="true">fx</span>
             <input id="rumus-fx" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
                    spellcheck="false" placeholder="=SUM(B2:B5)" aria-label="Bilah rumus untuk sel {{ $selTarget }}"
                    value="{{ $progres->jawaban_terakhir ?? '' }}"
-                   class="min-h-[52px] w-full rounded-md border border-[#d8d2c4] bg-white px-4 text-base font-semibold text-[#173a63] focus:outline-none focus:ring-2 focus:ring-[#d9a441]">
+                   class="min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] focus:outline-none focus:ring-2 focus:ring-[#E8C547]">
         </div>
-        <p class="mt-2 text-sm text-[#5d6b7a]">Hasil sementara: <strong id="hasil-sementara" class="text-[#173a63]">—</strong></p>
+        <p class="mt-2 text-sm text-[#52665A]">Hasil sementara: <strong id="hasil-sementara" class="text-[#17663B]">—</strong></p>
 
         {{-- Tabel sheet sederhana, nyaman disentuh di HP --}}
-        <div class="mt-5 overflow-x-auto border border-[#d8d2c4] bg-white">
+        <div class="mt-5 overflow-x-auto border border-[#CBD8C4] bg-white">
             <table class="w-full border-collapse text-[15px]" aria-label="Tabel data soal">
                 <thead>
-                    <tr class="bg-[#173a63] text-white">
-                        <th class="border border-[#d8d2c4] px-2 py-2 text-center text-xs w-10"></th>
-                        <th class="border border-[#d8d2c4] px-3 py-2 text-left text-xs uppercase tracking-wide">A · {{ $soal['header'][0] }}</th>
-                        <th class="border border-[#d8d2c4] px-3 py-2 text-right text-xs uppercase tracking-wide">B · {{ $soal['header'][1] }}</th>
+                    <tr class="bg-[#17663B] text-white">
+                        <th class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
+                        <th class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide">A · {{ $soal['header'][0] }}</th>
+                        <th class="border border-[#CBD8C4] px-3 py-2 text-right text-xs uppercase tracking-wide">B · {{ $soal['header'][1] }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($soal['data'] as $i => $baris)
                     <tr>
-                        <td class="border border-[#e3ddd0] px-2 py-2.5 text-center text-xs font-bold text-[#5d6b7a] bg-[#faf8f3]">{{ $i + 2 }}</td>
-                        <td class="border border-[#e3ddd0] px-3 py-2.5">{{ $baris[0] }}</td>
-                        <td class="border border-[#e3ddd0] px-3 py-2.5 text-right font-semibold">{{ number_format($baris[1], 0, ',', '.') }}</td>
+                        <td class="border border-[#DDE4D6] px-2 py-2.5 text-center text-xs font-bold text-[#52665A] bg-[#FFFBE8]">{{ $i + 2 }}</td>
+                        <td class="border border-[#DDE4D6] px-3 py-2.5">{{ $baris[0] }}</td>
+                        <td class="border border-[#DDE4D6] px-3 py-2.5 text-right font-semibold">{{ number_format($baris[1], 0, ',', '.') }}</td>
                     </tr>
                     @endforeach
-                    <tr class="bg-[#fdf6e0]">
-                        <td class="border border-[#e3ddd0] px-2 py-2.5 text-center text-xs font-bold text-[#8a5708]">{{ count($soal['data']) + 2 }}</td>
-                        <td class="border border-[#e3ddd0] px-3 py-2.5 font-bold text-[#173a63]">{{ $soal['label_target'] }}</td>
-                        <td class="relative border-2 border-[#d9a441] bg-[#fdf6e0] p-0">
+                    <tr class="bg-[#FFF8D6]">
+                        <td class="border border-[#DDE4D6] px-2 py-2.5 text-center text-xs font-bold text-[#A84B0B]">{{ count($soal['data']) + 2 }}</td>
+                        <td class="border border-[#DDE4D6] px-3 py-2.5 font-bold text-[#17663B]">{{ $soal['label_target'] }}</td>
+                        <td class="relative border-2 border-[#E8C547] bg-[#FFF8D6] p-0">
                             <input id="rumus" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
                                    spellcheck="false" placeholder="Ketuk, tulis rumus"
                                    aria-label="Sel target {{ $selTarget }}, tulis rumus di sini"
                                    value="{{ $progres->jawaban_terakhir ?? '' }}"
-                                   class="min-h-[56px] w-full bg-transparent px-3 text-right text-lg font-bold text-[#173a63] placeholder:text-sm placeholder:font-semibold placeholder:text-[#8a5708] focus:bg-white focus:outline-none">
+                                   class="min-h-[56px] w-full bg-transparent px-3 text-right text-lg font-bold text-[#17663B] placeholder:text-sm placeholder:font-semibold placeholder:text-[#A84B0B] focus:bg-white focus:outline-none">
                             <span id="sel-target-tampil" aria-hidden="true"
-                                  class="pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#fdf6e0] px-3 text-lg font-bold text-[#173a63]"></span>
+                                  class="pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#FFF8D6] px-3 text-lg font-bold text-[#17663B]"></span>
                         </td>
                     </tr>
                 </tbody>
@@ -371,25 +371,25 @@
 
         <div class="mt-5 grid grid-cols-2 gap-3">
             <button type="button" id="btn-cek"
-                class="min-h-[56px] rounded-md bg-[#173a63] px-4 text-base font-bold text-white hover:bg-[#10294a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a5708]">
+                class="min-h-[56px] rounded-md bg-[#17663B] px-4 text-base font-bold text-white hover:bg-[#06472F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A84B0B]">
                 Cek Jawaban
             </button>
             <button type="button" id="btn-reset"
-                class="min-h-[56px] rounded-md border-2 border-[#173a63] bg-white px-4 text-base font-bold text-[#173a63] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a5708]">
+                class="min-h-[56px] rounded-md border-2 border-[#17663B] bg-white px-4 text-base font-bold text-[#17663B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A84B0B]">
                 Reset
             </button>
         </div>
         <button type="button" id="btn-petunjuk"
-            class="mt-3 min-h-[52px] w-full rounded-md border border-[#d8d2c4] bg-white px-4 text-base font-semibold text-[#173a63] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a5708]">
+            class="mt-3 min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A84B0B]">
             Minta Petunjuk
         </button>
 
         <div id="umpan-balik" class="mt-5 hidden rounded-md border px-4 py-4 text-[15px]" role="status"></div>
-        <div id="petunjuk" class="mt-4 hidden rounded-md border border-[#d8d2c4] bg-white px-4 py-4 text-[15px] text-[#243447]"></div>
+        <div id="petunjuk" class="mt-4 hidden rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]"></div>
         <div id="pembahasan" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
 
         <a href="{{ url('/app/latihan-sheet/kelompok/' . \App\Support\LatihanSheetSoal::slugKelompok($soal['kelompok'])) }}"
-           class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#d8d2c4] bg-white px-4 font-bold text-[#173a63]">
+           class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-4 font-bold text-[#17663B]">
             Kembali ke {{ $soal['kelompok'] }}
         </a>
     </div>
@@ -459,11 +459,11 @@
     // Bilah fx selalu mencerminkan rumus.
     function tampilHasil(v) {
         if (v === null || v === undefined || document.activeElement === input) {
-            tampil.className = 'pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#fdf6e0] px-3 text-lg font-bold text-[#173a63]';
+            tampil.className = 'pointer-events-none absolute inset-0 hidden items-center justify-end bg-[#FFF8D6] px-3 text-lg font-bold text-[#17663B]';
             return;
         }
         tampil.textContent = format(v);
-        tampil.className = 'pointer-events-none absolute inset-0 flex items-center justify-end bg-[#fdf6e0] px-3 text-lg font-bold text-[#173a63]';
+        tampil.className = 'pointer-events-none absolute inset-0 flex items-center justify-end bg-[#FFF8D6] px-3 text-lg font-bold text-[#17663B]';
     }
     function pratinjau() {
         var v = nilaiRumus(input.value);
@@ -526,7 +526,7 @@
             var p = document.getElementById('petunjuk');
             p.innerHTML = '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
             p.appendChild(document.createTextNode(j.petunjuk || ''));
-            p.className = 'mt-4 rounded-md border border-[#d8d2c4] bg-white px-4 py-4 text-[15px] text-[#243447]';
+            p.className = 'mt-4 rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]';
         });
     });
 })();

@@ -35,7 +35,7 @@
                 <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" required minlength="8"
                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
             </div>
-            <button type="submit" class="w-full min-h-[44px] px-5 py-2.5 bg-[#173a63] hover:bg-[#10294a] text-white text-sm font-bold rounded-xl">Simpan Password Baru</button>
+            <button type="submit" class="w-full min-h-[44px] px-5 py-2.5 bg-[#17663B] hover:bg-[#06472F] text-white text-sm font-bold rounded-xl">Simpan Password Baru</button>
         </form>
     </div>
 </div>

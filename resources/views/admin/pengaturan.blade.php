@@ -332,7 +332,7 @@
                     <label for="backup_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password Admin (konfirmasi backup)</label>
                     <input id="backup_password" type="password" name="password" autocomplete="current-password" required placeholder="Password admin Anda" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                 </div>
-                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#173a63] text-white text-sm font-bold rounded-xl">Unduh Backup Database Terenkripsi</button>
+                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#17663B] text-white text-sm font-bold rounded-xl">Unduh Backup Database Terenkripsi</button>
                 @error('password')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
                 @error('backup')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
                 <p class="w-full text-xs text-slate-500">File hasil unduhan terenkripsi (.json.gz.enc) dan hanya bisa dibuka dengan APP_KEY aplikasi. Simpan di luar server; cara membuka ada di docs/BACKUP-RESTORE.md.</p>
