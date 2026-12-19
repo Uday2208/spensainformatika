@@ -223,7 +223,7 @@
     </div>
 
     <!-- Modal: SETTING UJIAN & AKTIVASI KELAS -->
-    <div x-show="settingModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+    <div x-show="settingModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupSetting">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
@@ -288,7 +288,7 @@
                             <span>Ketik Token Custom Sendiri (6 Karakter)</span>
                         </label>
 
-                        <div x-show="tokenCustom" class="pt-2 pl-6" style="display: none;">
+                        <div x-show="tokenCustom" class="pt-2 pl-6" x-cloak>
                             <input type="text" name="custom_token" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="Contoh: K7M2PX" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
                             <p class="text-[11px] text-slate-500 mt-1">6 karakter campuran huruf dan angka, tidak berurutan/mudah ditebak. Token berlaku sampai akhir hari tanggal ujian.</p>
                         </div>
@@ -317,7 +317,7 @@
     </div>
 
     <!-- Modal: Tambah Soal -->
-    <div x-show="addSoalModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+    <div x-show="addSoalModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupTambahSoal">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Tambah Soal Ujian</h3>
             <form action="{{ route('guru.ujian.soal.store', $ujian->id) }}" method="POST">
@@ -410,7 +410,7 @@
     </div>
 
     <!-- Modal: Edit Soal -->
-    <div x-show="editSoalModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+    <div x-show="editSoalModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupEditSoal">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Ubah Soal Ujian</h3>
             <form :action="actionEditSoal" method="POST">

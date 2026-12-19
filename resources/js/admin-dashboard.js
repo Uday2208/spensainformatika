@@ -2,8 +2,9 @@
 // (anti-slop tahap 20); data lewat #chart-config (JSON).
     document.addEventListener("DOMContentLoaded", function() {
         const canvas = document.getElementById('chartKehadiran');
-        const cfg = JSON.parse(document.getElementById('chart-config').textContent);
-        if (!canvas) return;
+        const cfgEl = document.getElementById('chart-config');
+        if (!canvas || !cfgEl) return;
+        const cfg = JSON.parse(cfgEl.textContent);
 
         const ctx = canvas.getContext('2d');
         

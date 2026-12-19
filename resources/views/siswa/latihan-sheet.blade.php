@@ -26,7 +26,7 @@
                 </span>
                 <span class="mt-2 block h-2 w-44 max-w-full rounded bg-[#DDE4D6]" aria-hidden="true">
                     <span class="sp-progres-isi block h-2 rounded bg-[#E8C547]"
-                          style="width: {{ $kelompok['total'] ? round($kelompok['selesai'] / $kelompok['total'] * 100) : 0 }}%"></span>
+                          data-bar-persen="{{ $kelompok['total'] ? round($kelompok['selesai'] / $kelompok['total'] * 100) : 0 }}"></span>
                 </span>
             </span>
             @if($kelompok['selesai'] === $kelompok['total'])

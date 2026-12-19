@@ -14,21 +14,7 @@
  @include('partials.pwa-head')
  @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.design-system')
- <style>
-        /* Custom compact styling */
-        body { color: #1C2E24; }
-        [x-cloak] { display: none !important; }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        /* Custom slim scrollbar for sidebar */
-        .sidebar-scroll::-webkit-scrollbar { width: 5px; }
-        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
-        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
-        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
-        .sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
- </style>
-</head>
+ </head>
 <body class="antialiased flex h-screen overflow-hidden" x-data="layoutApp">
  <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
@@ -410,7 +396,7 @@
     $menuBawah[] = ['Kehadiran', url('/app/kehadiran-saya'), request()->is('app/kehadiran-saya*'), 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'];
     $menuBawah[] = ['Profil', url('/app/profil-saya'), request()->is('app/profil-saya*'), 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'];
 @endphp
-<nav aria-label="Menu bawah siswa" class="sp-bottom-nav fixed inset-x-0 bottom-0 z-40 grid border-t border-[#CBD8C4] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style="grid-template-columns: repeat({{ count($menuBawah) }}, minmax(0, 1fr))">
+<nav aria-label="Menu bawah siswa" class="sp-bottom-nav fixed inset-x-0 bottom-0 z-40 grid {{ count($menuBawah) >= 6 ? 'grid-cols-6' : 'grid-cols-5' }} border-t border-[#CBD8C4] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
   <span id="sp-robot-menu" class="sp-robot-menu" aria-hidden="true">@include('partials.robot-kapur', ['kelas' => 'h-9 w-9'])</span>
   @foreach($menuBawah as [$label, $href, $aktif, $ikon])
   <a href="{{ $href }}" @if($aktif) aria-current="page" @endif
@@ -457,7 +443,8 @@
                 @csrf
                 
  <div class="relative w-32 h-32 mx-auto group">
- <div class="w-full h-full rounded-full border-4 border-slate-100 shadow-md overflow-hidden bg-slate-100 text-slate-300 flex items-center justify-center bg-cover bg-center" @if(!empty(auth()->user()->avatar)) style="background-image: url('{{ auth()->user()->avatar_url }}')" @endif>
+ <div class="w-full h-full rounded-full border-4 border-slate-100 shadow-md overflow-hidden bg-slate-100 text-slate-300 flex items-center justify-center">
+ @if(!empty(auth()->user()->avatar))<img src="{{ auth()->user()->avatar_url }}" alt="Foto profil" class="w-full h-full object-cover">@endif
  </div>
                     
  <label class="absolute inset-0 w-full h-full bg-black/50 rounded-full flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity">

@@ -243,7 +243,7 @@
         <div x-show="openBankModal" 
              x-transition 
              class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" 
-             style="display: none;">
+             x-cloak>
             <div class="bg-white sp-radius-lg border border-slate-200 sp-shadow max-w-lg w-full overflow-hidden" @click.outside="tutupBank">
                 <div class="px-5 py-4 sp-solid-navy text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">

@@ -369,7 +369,7 @@ class AuditTahap5Test extends TestCase
         $view = file_get_contents(resource_path('js/latihan-sheet-soal.js'));
         $this->assertSame(1, substr_count($view, "getElementById('btn-salin-bawah').addEventListener"));
         $this->assertSame(1, substr_count($view, "querySelectorAll('.pegangan-drag')"));
-        $css = file_get_contents(resource_path('views/partials/design-system.blade.php'));
+        $css = file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('width: 44px; height: 44px', $css);
         $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
         $this->assertStringContainsString('aria-modal="true"', $layout);

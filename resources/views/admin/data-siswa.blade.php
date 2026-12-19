@@ -247,7 +247,7 @@
     {{-- ============================================================
          MODAL TAMBAH SISWA BARU
          ============================================================ --}}
-    <div x-show="createModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+    <div x-show="createModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupCreate">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
@@ -311,7 +311,7 @@
     {{-- ============================================================
          MODAL EDIT SISWA
          ============================================================ --}}
-    <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupEditSiswa">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
@@ -376,7 +376,7 @@
     {{-- ============================================================
          MODAL IMPORT CSV SISWA
          ============================================================ --}}
-    <div x-show="importModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+    <div x-show="importModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupImport">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">

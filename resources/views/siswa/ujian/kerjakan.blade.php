@@ -3,34 +3,8 @@
 @section('page_title', '')
 @section('content')
 
-<!-- Hide Sidebar & Header for distraction-free exam environment -->
-<style>
-    /* Desktop sidebar and layout overrides */
-    aside, 
-    div[class*="w-[260px]"],
-    [class*="translate-x-0"] {
-        display: none !important;
-    }
-    header, 
-    .h-\[60px\],
-    [class*="h-[60px]"] {
-        display: none !important;
-    }
-    main {
-        padding: 0 !important;
-    }
-    .max-w-7xl {
-        max-width: 100% !important;
-        padding-bottom: 0 !important;
-        padding: 0 !important;
-    }
-    body {
-        overflow: auto !important;
-        background-color: #f8fafc !important;
-    }
-</style>
 
-<div class="min-h-screen bg-slate-50 flex flex-col pb-20 relative select-none" 
+<div class="sp-ujian-fokus min-h-screen bg-slate-50 flex flex-col pb-20 relative select-none" 
      x-data="ujianState" data-sisa-detik="{{ $sisaDetik }}" data-ujian-id="{{ $ujian->id }}" data-siswa-id="{{ Auth::user()->siswa->id ?? 0 }}">
      
     <!-- Sticky Top Header -->
@@ -51,7 +25,7 @@
         <div class="flex items-center gap-3">
             <!-- Timer -->
             <div class="bg-blue-50 border border-blue-200 text-blue-800 font-mono font-extrabold px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-sm sm:text-base">
-                <svg class="w-4 h-4 text-blue-600 animate-spin" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <svg class="w-4 h-4 text-blue-600 animate-spin sp-spin-lambat" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <span x-text="timerText">00:00:00</span>
             </div>
 
@@ -120,7 +94,7 @@
     </div>
 
     <!-- Modal: Cheat Warning Overlay -->
-    <div x-show="showWarningModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-70 flex items-center justify-center p-4">
+    <div x-show="showWarningModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-70 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-sm text-center">
             <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-200">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
@@ -139,7 +113,7 @@
     </div>
 
     <!-- Modal: Submit Confirmation -->
-    <div x-show="showConfirmModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
+    <div x-show="showConfirmModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-sm text-center">
             <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-200">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

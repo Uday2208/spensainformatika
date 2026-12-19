@@ -2,12 +2,13 @@
    Cache HANYA ikon, manifest, dan halaman offline.
    Halaman login dan data (ujian, nilai, presensi) tidak pernah di-cache:
    selalu diambil segar dari server. */
-const CACHE = 'spensa-pwa-v1';
+const CACHE = 'spensa-pwa-v2';
 const ASET_DASAR = [
   '/manifest.webmanifest',
   '/pwa/icon-192.png',
   '/pwa/icon-512.png',
   '/pwa/offline',
+  '/css/statis.css',
 ];
 
 self.addEventListener('install', (event) => {

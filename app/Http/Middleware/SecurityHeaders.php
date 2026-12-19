@@ -25,14 +25,14 @@ class SecurityHeaders
             // CSP enforcing ketat: Alpine build CSP (@alpinejs/csp) +
             // Chart.js self-host lewat bundel Vite, tidak ada script
             // eksternal, handler inline, script inline, maupun ekspresi
-            // Alpine non-path. script-src 'self' tanpa 'unsafe-inline'
-            // dan tanpa 'unsafe-eval'. style-src masih 'unsafe-inline'
-            // karena atribut style= dan <style> halaman (mis. kerjakan
-            // ujian) masih dipakai.
+            // Alpine non-path. script-src dan style-src sama-sama
+            // 'self' tanpa 'unsafe-inline'/'unsafe-eval': semua CSS
+            // di bundel Vite (resources/css/app.css) atau file statis
+            // public/css/statis.css; nilai dinamis lewat data-* + JS.
             $response->header('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
                 "script-src 'self'",
-                "style-src 'self' 'unsafe-inline'",
+                "style-src 'self'",
                 "font-src 'self' data:",
                 "img-src 'self' data: blob: https:",
                 "connect-src 'self'",

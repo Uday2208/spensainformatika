@@ -70,47 +70,5 @@
   </form>
  </main>
 </div>
-<style>
-.rk-wrap{min-height:80vh;display:grid;place-items:center;padding:24px 12px;background:#0f3d24}
-.rk-board{width:min(460px,100%);background:#166534;border:12px solid #92400e;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);padding:24px 26px 34px;position:relative;overflow:hidden;color:#fefce8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.rk-doodle{opacity:.75;font-size:15px;letter-spacing:4px;text-align:right}
-.rk-top{display:flex;gap:14px;align-items:center}
-.rk-mascot{flex:0 0 118px}.rk-mascot svg{width:118px;height:118px;overflow:visible}
-.rk-arm-r{transform-box:fill-box;transform-origin:0% 100%;animation:rk-wave 1.15s ease-in-out infinite alternate}
-@keyframes rk-wave{from{transform:rotate(-7deg)}to{transform:rotate(24deg)}}
-.rk-eye{transition:transform .28s ease;transform-box:fill-box;transform-origin:center}
-.rk-cover .rk-eye{transform:scaleY(.08)}
-.rk-closed-lid{opacity:0;transition:opacity .18s ease .1s}
-.rk-cover .rk-closed-lid{opacity:1}
-.rk-title{margin:0;font-family:"Comic Sans MS","Segoe Print",cursive;font-size:30px;line-height:1.15;color:#fefce8;overflow:hidden;white-space:nowrap;width:0;border-right:3px solid #fefce8;animation:rk-write 2s steps(22) forwards}
-@keyframes rk-write{to{width:100%}}
-.rk-sub{margin:8px 0 0;opacity:.9;line-height:1.45}
-.rk-bubble{background:#fefce8;color:#14532d;border-radius:14px;padding:10px 13px;font-weight:700;margin:16px 0 4px}
-.rk-error{background:#fef2f2;color:#b91c1c;border-radius:12px;padding:11px 13px;font-weight:700;margin-top:14px}
-.rk-label{display:block;font-weight:700;margin:14px 0 6px;color:#fefce8}
-.rk-input{width:100%;min-height:50px;border-radius:13px;padding:12px 14px;font-size:16px;border:2px solid #bbf7d0;background:#fff;color:#111}
-.rk-input:focus{outline:3px solid #fde68a;outline-offset:2px}
-.rk-pw{position:relative}.rk-pw .rk-input{padding-right:92px}
-.rk-pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#dcfce7;color:#14532d;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;min-height:36px}
-.rk-submit{position:relative;overflow:hidden;width:100%;min-height:56px;border:0;border-radius:999px;background:#fef08a;color:#14532d;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;padding:0 56px}
-.rk-submit:hover{background:#fde047}
-.rk-back{margin-top:16px}.rk-back a{color:#fde68a;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
-#login-submit:disabled{opacity:.85;cursor:wait;pointer-events:none}
-.rk-btn-robot{position:absolute;left:12px;top:50%;width:38px;height:38px;transform:translateY(-50%);pointer-events:none}
-.rk-btn-robot svg{width:38px;height:38px;display:block;overflow:visible}
-.rk-btn-body{animation:rk-btn-idle 2.4s ease-in-out infinite alternate}
-@keyframes rk-btn-idle{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
-.rk-btn-leg,.rk-btn-arm{transform-box:fill-box;transform-origin:50% 0}
-.rk-submit.is-processing .rk-btn-body{animation:rk-btn-bob var(--rk-step,.38s) ease-in-out infinite alternate}
-.rk-submit.is-processing .rk-btn-leg-l,.rk-submit.is-processing .rk-btn-arm-r{animation:rk-btn-step var(--rk-step,.38s) ease-in-out infinite alternate}
-.rk-submit.is-processing .rk-btn-leg-r,.rk-submit.is-processing .rk-btn-arm-l{animation:rk-btn-step var(--rk-step,.38s) ease-in-out infinite alternate-reverse}
-@keyframes rk-btn-bob{from{transform:translateY(0) rotate(2deg)}to{transform:translateY(-3px) rotate(5deg)}}
-@keyframes rk-btn-step{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
-.rk-submit.is-processing.is-slow{--rk-step:.95s}
-.rk-submit.is-processing.is-slow .rk-btn-body{animation-name:rk-btn-bob-slow}
-@keyframes rk-btn-bob-slow{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
-@media(max-width:430px){.rk-board{padding:20px 18px 34px;border-width:9px}.rk-top{align-items:flex-start}.rk-mascot{flex-basis:92px}.rk-mascot svg{width:92px;height:92px}.rk-title{font-size:25px}}
-@media(prefers-reduced-motion:reduce){.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}}
-</style>
 
 @endsection
