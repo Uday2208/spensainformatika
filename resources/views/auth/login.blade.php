@@ -92,7 +92,7 @@
 .rk-input:focus{outline:3px solid #fde68a;outline-offset:2px}
 .rk-pw{position:relative}.rk-pw .rk-input{padding-right:92px}
 .rk-pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#dcfce7;color:#14532d;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;min-height:36px}
-.rk-submit{position:relative;width:100%;min-height:56px;border:0;border-radius:999px;background:#fef08a;color:#14532d;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;padding:0 56px}
+.rk-submit{position:relative;overflow:hidden;width:100%;min-height:56px;border:0;border-radius:999px;background:#fef08a;color:#14532d;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;padding:0 56px}
 .rk-submit:hover{background:#fde047}
 .rk-back{margin-top:16px}.rk-back a{color:#fde68a;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 #login-submit:disabled{opacity:.85;cursor:wait;pointer-events:none}
@@ -160,9 +160,46 @@
         });
     }
 
+    var robot = document.getElementById('login-robot');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var submitting = false;
     var slowTimer = null;
     var unlockTimer = null;
+    var robotFrame = null;
+    /* Robot melintasi tombol dari kiri ke kanan selama proses login.
+       Awal proses ia berlari cepat; bila login lambat (>2,5 detik)
+       kecepatannya turun menjadi berjalan. Di ujung kanan ia berbalik
+       arah (tetap di dalam tombol) selama proses masih berjalan.
+       Hanya transform yang digerakkan, pointer-events tetap none. */
+    function startRobot() {
+        if (!robot || reduceMotion) return;
+        stopRobot();
+        var travel = Math.max(0, button.clientWidth - 62);
+        if (travel <= 0) return;
+        var x = 0;
+        var dir = 1;
+        var start = null;
+        var last = null;
+        function frame() {
+            if (!submitting) return;
+            var now = performance.now();
+            if (start === null) { start = now; last = now; }
+            var dt = Math.min(64, now - last);
+            last = now;
+            var elapsed = now - start;
+            /* Lari: lintasan penuh ~1,4 detik. Berjalan: ~4,5 detik. */
+            var speed = travel / (elapsed > 2500 ? 4500 : 1400);
+            x += dir * speed * dt;
+            if (x >= travel) { x = travel; dir = -1; }
+            if (x <= 0) { x = 0; dir = 1; }
+            robot.style.transform = 'translateY(-50%) translateX(' + x.toFixed(1) + 'px) scaleX(' + dir + ')';
+        }
+        robotFrame = window.setInterval(frame, 16);
+    }
+    function stopRobot() {
+        if (robotFrame !== null) { window.clearInterval(robotFrame); robotFrame = null; }
+        if (robot) robot.style.transform = '';
+    }
     function lock() {
         submitting = true;
         button.disabled = true;
@@ -172,6 +209,7 @@
            gerakannya melambat menjadi berjalan. */
         button.classList.add('is-processing');
         button.classList.remove('is-slow');
+        startRobot();
         slowTimer = setTimeout(function () {
             if (submitting) button.classList.add('is-slow');
         }, 2500);
@@ -184,6 +222,7 @@
     }
     function unlock() {
         submitting = false;
+        stopRobot();
         if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
         if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null; }
         button.disabled = false;
