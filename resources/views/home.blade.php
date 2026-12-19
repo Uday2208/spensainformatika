@@ -25,10 +25,12 @@
  <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Kelas</dt>
  <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['kelas'] ?? 0 }}</dd>
  </div>
+ @if(($stats['materi'] ?? 0) > 0)
  <div>
  <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Materi</dt>
- <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['materi'] ?? 0 }}</dd>
+ <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['materi'] }}</dd>
  </div>
+ @endif
  </dl>
  </div>
  </div>
@@ -65,7 +67,12 @@
  <ul class="divide-y divide-[#DDE4D6]">
                         @forelse($lainnya as $artikel)
  <li>
- <a href="{{ route('artikel.show', $artikel->slug) }}" class="group flex gap-5 py-5">
+ <a href="{{ route('artikel.show', $artikel->slug) }}" class="group flex gap-4 py-5">
+ @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
+ <span class="block h-20 w-24 shrink-0 overflow-hidden border border-[#DDE4D6] bg-white"><img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="" class="h-full w-full object-cover"></span>
+ @else
+ <span class="sp-thumb-empty sp-thumb-kecil block h-20 w-24 shrink-0 border border-[#DDE4D6]"><span>{{ strtoupper(substr($artikel->judul, 0, 1)) }}</span></span>
+ @endif
  <div class="min-w-0">
  <h3 class="font-bold text-[#06472F] leading-snug group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4">
                                         {{ $artikel->judul }}

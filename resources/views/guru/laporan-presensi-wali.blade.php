@@ -69,7 +69,7 @@
             <div class="mt-1"><span class="text-xl font-extrabold text-purple-700">{{ $stats['total_dispen'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Alpha (A)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-red-700">{{ $stats['total_alpha'] }}</span></div>
         </div>
     </div>

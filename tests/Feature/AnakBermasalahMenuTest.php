@@ -40,7 +40,7 @@ class AnakBermasalahMenuTest extends TestCase
     {
         $this->actingAs($this->guru)->get('/app/absensi')
             ->assertOk()->assertSee('Presensi Kelas')->assertSee('Laporan Presensi')
-            ->assertSee('Anak Bermasalah')->assertDontSee('Rekap Presensi');
+            ->assertSee('Catatan Pendampingan Siswa')->assertDontSee('Rekap Presensi');
         $this->actingAs($this->guru)->get('/app/rekap-absensi')
             ->assertOk()->assertSee('Laporan Presensi');
         $this->actingAs($this->guru)->get('/app/anak-bermasalah')
@@ -105,7 +105,7 @@ class AnakBermasalahMenuTest extends TestCase
         ])->assertForbidden();
         $this->actingAs($guruLain)->get('/app/anak-bermasalah')->assertForbidden();
         $this->actingAs($guruLain)->get('/app/absensi')
-            ->assertOk()->assertDontSee('Anak Bermasalah');
+            ->assertOk()->assertDontSee('Catatan Pendampingan Siswa');
         $catatan = AnakBermasalah::firstOrFail();
         $this->actingAs($guruLain)->put('/app/anak-bermasalah/' . $catatan->id, [
             'tanggal' => now()->format('Y-m-d'), 'masalah' => 'Diubah guru lain', 'status' => 'selesai',

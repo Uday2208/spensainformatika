@@ -71,13 +71,13 @@
         </div>
     </div>
 
-    {{-- Alpha Hari Ini --}}
+    {{-- Alpa Hari Ini --}}
     <div class="sp-stat bg-red-50 rounded-2xl border border-red-200 shadow-sm p-4 flex items-center gap-3">
         <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center flex-shrink-0">
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
         </div>
         <div>
-            <p class="text-[10px] font-bold text-red-600 uppercase tracking-wide">Alpha Hari Ini</p>
+            <p class="text-[10px] font-bold text-red-600 uppercase tracking-wide">Alpa Hari Ini</p>
             <h3 class="text-2xl font-black text-red-700">{{ $alphaHariIni }}</h3>
         </div>
     </div>
@@ -104,7 +104,7 @@
     </div>
     <div class="flex-1">
         <p class="font-bold text-emerald-800 text-sm">Absensi hari ini sudah direkam </p>
-        <p class="text-emerald-700 text-xs">{{ $sudahDiabsen }} data tercatat — Hadir: {{ $hadirHariIni }}, Sakit: {{ $sakitHariIni }}, Izin: {{ $izinHariIni }}, Alpha: {{ $alphaHariIni }}</p>
+        <p class="text-emerald-700 text-xs">{{ $sudahDiabsen }} data tercatat — Hadir: {{ $hadirHariIni }}, Sakit: {{ $sakitHariIni }}, Izin: {{ $izinHariIni }}, Alpa: {{ $alphaHariIni }}</p>
     </div>
     <a href="{{ url('/app/absensi') }}" class="flex-shrink-0 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors">
         Edit / Tambah
@@ -119,6 +119,12 @@
         <div class="h-56">
             <canvas id="absensiChart"></canvas>
         </div>
+        @if(collect($chartData)->sum()==0)
+        <div class="mt-3 flex flex-wrap gap-2">
+            <a href="{{ url('/app/absensi') }}" class="inline-flex min-h-[44px] items-center rounded-xl bg-[#17663B] px-4 text-xs font-bold text-white">Langkah berikutnya: catat presensi</a>
+            <a href="{{ url('/app/daftar-nilai') }}" class="inline-flex min-h-[44px] items-center rounded-xl border border-[#CBD8C4] px-4 text-xs font-bold text-[#17663B]">Buka Daftar Nilai</a>
+        </div>
+        @endif
     </div>
 
     {{-- QUICK ACCESS --}}

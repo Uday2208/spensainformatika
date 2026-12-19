@@ -76,7 +76,7 @@
             <p class="text-2xl font-bold text-purple-600">{{ $dispen }}</p>
         </div>
         <div class="p-4 text-center col-span-2 md:col-span-1">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Alpha</p>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Alpa</p>
             <p class="text-2xl font-bold text-red-600">{{ $alpha }}</p>
         </div>
     </div>
@@ -118,7 +118,7 @@
                                     @elseif($absensi->status == 'dispen')
                                         <span class="inline-block px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">Dispen</span>
                                     @else
-                                        <span class="inline-block px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full">Alpha</span>
+                                        <span class="inline-block px-3 py-1 bg-red-100 text-red-800 text-xs font-bold rounded-full">Alpa</span>
                                     @endif
                                 </td>
                             </tr>

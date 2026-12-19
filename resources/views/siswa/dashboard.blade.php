@@ -54,6 +54,7 @@
             @empty
                 <h2 id="ujian-hari-ini" class="sp-serif text-xl font-semibold text-[#17663B] mt-1">Tidak ada ujian aktif</h2>
                 <p class="text-sm text-[#52665A] mt-1">Bila guru mengaktifkan ujian untuk kelasmu, tombol masuk ujian muncul di sini.</p>
+                <a href="{{ url('/app/latihan-sheet') }}" class="mt-4 flex min-h-[52px] w-full items-center justify-center rounded-md bg-[#17663B] px-5 text-base font-bold text-white hover:bg-[#06472F]">Mulai Latihan</a>
             @endforelse
         </section>
 
@@ -72,7 +73,7 @@
             @if($tugasTerbaru->count() > 1)
                 <ul class="mt-2 divide-y divide-[#E7EAD9]">
                     @foreach($tugasTerbaru->skip(1) as $tugas)
-                        <li><a href="{{ route('siswa.tugas') }}" class="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm font-semibold text-[#1C2E24]">
+                        <li><a href="{{ route('siswa.materi') }}" class="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm font-semibold text-[#1C2E24]">
                             <span>{{ $tugas->judul }}</span><span aria-hidden="true" class="text-[#17663B]">›</span>
                         </a></li>
                     @endforeach
@@ -85,7 +86,7 @@
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Kehadiran Bulan Ini</p>
                     <h2 id="kehadiran-bulan-ini" class="text-sm font-semibold text-[#1C2E24] mt-1">
-                        Hadir {{ $hadir }} · Sakit {{ $sakit }} · Izin {{ $izin }} · Dispen {{ $dispen }} · Alpha {{ $alpha }}
+                        Hadir {{ $hadir }} · Sakit {{ $sakit }} · Izin {{ $izin }} · Dispen (dispensasi) {{ $dispen }} · Alpa {{ $alpha }}
                     </h2>
                 </div>
                 <a href="{{ route('siswa.kehadiran') }}" aria-label="Lihat kehadiran saya"

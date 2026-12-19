@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Anak Bermasalah')
-@section('page_title', 'Anak Bermasalah')
+@section('title', 'Catatan Pendampingan Siswa')
+@section('page_title', 'Catatan Pendampingan Siswa')
 @section('content')
 
 @if(session('success'))
@@ -15,7 +15,7 @@
 @endif
 
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
-    <h2 class="font-bold text-slate-800 text-base">Catatan Anak Bermasalah</h2>
+    <h2 class="font-bold text-slate-800 text-base">Catatan Pendampingan Siswa</h2>
     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
         Diisi manual oleh wali kelas. Tambahkan siswa dari kelas wali Anda,
         tulis masalahnya, lalu pantau tindak lanjut dan statusnya.

@@ -116,6 +116,12 @@
 </div>
 
 <div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
+    <h2 class="text-base sm:text-lg font-black text-slate-800">Kesan &amp; Masukan</h2>
+    <p class="text-xs text-slate-500 mt-1">Ceritakan pengalamanmu belajar Informatika, atau beri saran untuk guru.</p>
+    <a href="{{ url('/app/kesan-masukan') }}" class="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#17663B] px-5 text-sm font-bold text-white hover:bg-[#06472F]">Tulis Kesan &amp; Masukan</a>
+</div>
+
+<div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
     <h2 class="text-base sm:text-lg font-black text-slate-800">Animasi</h2>
     <label for="sp-saklar-animasi" class="mt-3 flex min-h-[44px] cursor-pointer items-center justify-between gap-4">
         <span class="text-sm font-semibold text-slate-700">Kurangi animasi<span class="block text-xs font-medium text-slate-500">Robot Kapur dan gerakan lain berhenti bergerak.</span></span>

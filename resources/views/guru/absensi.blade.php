@@ -350,11 +350,11 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-100">
                         <th class="w-10 text-center px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">No</th>
-                        <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">NISN</th>
+                        <th class="sp-sembunyi-hp px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">NISN</th>
                         <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Siswa</th>
-                        <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas</th>
+                        <th class="sp-sembunyi-hp px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas</th>
                         <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide text-center w-56">Status Kehadiran</th>
-                        <th class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide text-center w-24">Data di DB</th>
+                        <th class="sp-sembunyi-hp px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide text-center w-24">Data di DB</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -373,9 +373,9 @@
                     <tr class="hover:bg-slate-50 transition-colors siswa-row {{ $adaData ? 'bg-white' : 'bg-slate-50/30' }}"
                         data-kelas="{{ $siswa->kelas_id }}">
                         <td class="text-center text-slate-400 text-sm px-3 py-3">{{ $index + 1 }}</td>
-                        <td class="font-mono text-slate-600 text-xs px-3 py-3">{{ $siswa->nisn }}</td>
+                        <td class="sp-sembunyi-hp font-mono text-slate-600 text-xs px-3 py-3">{{ $siswa->nisn }}</td>
                         <td class="font-semibold text-slate-800 text-sm px-3 py-3">{{ $siswa->user->name ?? '-' }}</td>
-                        <td class="text-slate-500 text-xs px-3 py-3">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
+                        <td class="sp-sembunyi-hp text-slate-500 text-xs px-3 py-3">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                         <td class="px-3 py-3">
                             <select name="absensi[{{ $siswa->id }}]"
                                 class="w-full text-sm font-semibold bg-white border-2 rounded-xl px-3 py-2 focus:outline-none transition-all cursor-pointer absensi-select min-h-[44px]
@@ -384,11 +384,11 @@
                                 <option value="hadir" {{ $existingStatus === 'hadir' ? 'selected' : '' }}> Hadir</option>
                                 <option value="sakit" {{ $existingStatus === 'sakit' ? 'selected' : '' }}> Sakit</option>
                                 <option value="izin" {{ $existingStatus === 'izin' ? 'selected' : '' }}> Izin</option>
-                                <option value="dispen" {{ $existingStatus === 'dispen' ? 'selected' : '' }}> Dispen</option>
-                                <option value="alpha" {{ $existingStatus === 'alpha' ? 'selected' : '' }}> Alpha</option>
+                                <option value="dispen" {{ $existingStatus === 'dispen' ? 'selected' : '' }}> Dispen (dispensasi)</option>
+                                <option value="alpha" {{ $existingStatus === 'alpha' ? 'selected' : '' }}> Alpa</option>
                             </select>
                         </td>
-                        <td class="text-center px-3 py-3">
+                        <td class="sp-sembunyi-hp text-center px-3 py-3">
                             @if($adaData)
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold {{ $statusColor }} border">
                                      Terisi

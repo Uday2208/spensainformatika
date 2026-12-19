@@ -135,7 +135,7 @@
         </div>
     </div>
 
-    {{-- Card 6: Alpha Hari Ini --}}
+    {{-- Card 6: Alpa Hari Ini --}}
     <div class="sp-stat bg-red-50 rounded-2xl border border-red-200 shadow-sm p-4 hover:shadow-md transition-shadow">
         <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-red-500 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
@@ -144,7 +144,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-red-700 uppercase tracking-wider">Alpha Hari Ini</p>
+                <p class="text-[11px] font-bold text-red-700 uppercase tracking-wider">Alpa Hari Ini</p>
                 <h3 class="text-2xl font-black text-red-800 leading-tight">{{ $alphaHariIni }}</h3>
                 <span class="text-[11px] text-red-600 font-semibold">Tanpa keterangan</span>
             </div>

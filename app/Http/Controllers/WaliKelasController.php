@@ -300,7 +300,7 @@ class WaliKelasController extends Controller
             ->flatMap(fn ($d) => array_keys($d['per_tanggal']))->unique()->count();
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
         $filename = 'laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.csv';
-        $columns = ['No', 'NISN', 'Nama Siswa', 'Kelas', 'Periode', 'Hadir (H)', 'Sakit (S)', 'Izin (I)', 'Dispen (D)', 'Alpha (A)', 'Total Hari Aktif'];
+        $columns = ['No', 'NISN', 'Nama Siswa', 'Kelas', 'Periode', 'Hadir (H)', 'Sakit (S)', 'Izin (I)', 'Dispen (D)', 'Alpa (A)', 'Total Hari Aktif'];
         $callback = function () use ($siswas, $columns, $periodeLabel, $namaKelas, $totalHariAktif) {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
