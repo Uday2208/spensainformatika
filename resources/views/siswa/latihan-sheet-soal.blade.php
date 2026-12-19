@@ -109,6 +109,19 @@
             var namaSel = document.getElementById('nama-sel-aktif');
             var umpan = document.getElementById('umpan-balik-tabel');
             var csrf = @json(csrf_token());
+            function fetchTimeout(url, opsi) {
+                opsi = opsi || {};
+                if (window.AbortController) {
+                    var kontrol = new AbortController();
+                    opsi.signal = kontrol.signal;
+                    setTimeout(function () { kontrol.abort(); }, 15000);
+                }
+                return fetch(url, opsi).then(function (r) {
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    return r;
+                });
+            }
+            function bersihRumus(v) { return (v || '').replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF]/g, ' '); }
             var aktif = null;
             function format(v) {
                 if (typeof v === 'number') return v.toLocaleString('id-ID', {maximumFractionDigits: 2});
@@ -269,10 +282,10 @@
                 umpan.className = 'mt-5 hidden rounded-md border px-4 py-4 text-[15px]';
             });
             document.getElementById('btn-cek-tabel').addEventListener('click', function () {
-                var btn = this; btn.disabled = true; btn.textContent = 'Memeriksa…';
+                var btn = this; btn.disabled = true; btn.textContent = 'Memeriksa…'; setTimeout(function () { if (btn.disabled) { btn.disabled = false; btn.textContent = 'Cek Jawaban'; } }, 16000);
                 var rumusSel = {};
-                inputs.forEach(function (input) { rumusSel[input.dataset.sel] = input.value; });
-                fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/cek')), {
+                inputs.forEach(function (input) { rumusSel[input.dataset.sel] = bersihRumus(input.value); });
+                fetchTimeout(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/cek')), {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
                     body: JSON.stringify({rumus_sel: rumusSel})
@@ -306,7 +319,7 @@
                 }).finally(function () { btn.disabled = false; btn.textContent = 'Cek Jawaban'; });
             });
             document.getElementById('btn-petunjuk-tabel').addEventListener('click', function () {
-                fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/petunjuk')), {
+                fetchTimeout(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/petunjuk')), {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
                     body: '{}'
@@ -315,6 +328,9 @@
                     p.innerHTML = '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
                     p.appendChild(document.createTextNode(j.petunjuk || ''));
                     p.className = 'mt-4 rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]';
+                }).catch(function () {
+                    var p = document.getElementById('petunjuk-tabel') || document.getElementById('petunjuk');
+                    if (p) { p.textContent = 'Koneksi bermasalah. Coba lagi.'; p.className = 'mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] text-amber-950'; }
                 });
             });
         })();
@@ -404,6 +420,19 @@
     var sementara = document.getElementById('hasil-sementara');
     var umpan = document.getElementById('umpan-balik');
     var csrf = @json(csrf_token());
+            function fetchTimeout(url, opsi) {
+                opsi = opsi || {};
+                if (window.AbortController) {
+                    var kontrol = new AbortController();
+                    opsi.signal = kontrol.signal;
+                    setTimeout(function () { kontrol.abort(); }, 15000);
+                }
+                return fetch(url, opsi).then(function (r) {
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    return r;
+                });
+            }
+            function bersihRumus(v) { return (v || '').replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF]/g, ' '); }
 
     function format(v) {
         if (typeof v === 'number') return v.toLocaleString('id-ID', {maximumFractionDigits: 2});
@@ -489,11 +518,11 @@
     });
 
     document.getElementById('btn-cek').addEventListener('click', function () {
-        var btn = this; btn.disabled = true; btn.textContent = 'Memeriksa…';
-        fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/cek')), {
+        var btn = this; btn.disabled = true; btn.textContent = 'Memeriksa…'; setTimeout(function () { if (btn.disabled) { btn.disabled = false; btn.textContent = 'Cek Jawaban'; } }, 16000);
+        fetchTimeout(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/cek')), {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
-            body: JSON.stringify({rumus: input.value})
+            body: JSON.stringify({rumus: bersihRumus(input.value)})
         }).then(function (r) { return r.json(); }).then(function (j) {
             umpan.textContent = j.pesan || 'Terjadi kesalahan. Coba lagi.';
             umpan.className = 'mt-5 rounded-md border px-4 py-4 text-[15px] font-semibold ' +
@@ -518,7 +547,7 @@
     });
 
     document.getElementById('btn-petunjuk').addEventListener('click', function () {
-        fetch(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/petunjuk')), {
+        fetchTimeout(@json(url('/app/latihan-sheet/' . $soal['kode'] . '/petunjuk')), {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
             body: '{}'

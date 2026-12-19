@@ -45,6 +45,7 @@
 
 /* ---------- Perayaan & umpan balik ---------- */
 .sp-raya{position:relative}
+.sp-bintang,.sp-pesawat,.sp-misi-jejak{pointer-events:none!important}
 .sp-bintang{position:absolute;pointer-events:none;font-size:15px;line-height:1;animation:sp-bintang-terbang 1.1s ease-out both;z-index:5}
 @keyframes sp-bintang-terbang{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}100%{opacity:0;transform:translate(var(--sp-dx),var(--sp-dy)) scale(1.15) rotate(140deg)}}
 .sp-umpan-benar{animation:sp-pop .35s ease-out both}
@@ -202,7 +203,9 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
     if (!el || !window.MutationObserver) return;
     var terakhir = '';
     new MutationObserver(function(){
-      var teks = el.textContent.trim();
+      /* Bintang perayaan ikut mengubah textContent: abaikan agar tidak
+         memicu perayaan berulang tanpa henti yang membekukan halaman. */
+      var teks = el.textContent.replace(/[★✦]/g, '').trim();
       if (!teks || teks === terakhir || el.classList.contains('hidden')) return;
       terakhir = teks;
       el.classList.remove('sp-umpan-benar','sp-umpan-salah');
