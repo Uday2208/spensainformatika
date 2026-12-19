@@ -15,7 +15,7 @@
         </div>
         <div class="flex-1 min-w-0">
             <h2 class="text-white font-bold text-xl leading-tight">Selamat Datang, {{ auth()->user()->name ?? 'Guru' }}!</h2>
-            <p class="text-blue-200 text-sm mt-0.5">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</p>
+            <p class="text-blue-200 text-sm mt-0.5">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
         </div>
         <a href="{{ url('/app/absensi') }}"
            class="flex w-full sm:w-auto justify-center items-center gap-2 bg-amber-400 min-h-[44px] hover:bg-amber-300 text-amber-900 font-black text-sm px-5 py-2.5 rounded-xl shadow-lg transition-all active:scale-95 flex-shrink-0">
@@ -213,7 +213,7 @@
                         grid: { color: 'rgba(0,0,0,0.04)' }
                     },
                     x: {
-                        ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: false },
+                        ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 7 },
                         grid: { display: false }
                     }
                 }

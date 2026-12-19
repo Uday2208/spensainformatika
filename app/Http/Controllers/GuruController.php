@@ -168,7 +168,7 @@ class GuruController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $dateObj = now()->subDays($i);
             $dateStr = $dateObj->toDateString();
-            $chartLabels[] = $dateObj->translatedFormat('D, d M');
+            $chartLabels[] = $dateObj->locale('id')->translatedFormat('D d');
             
             $stats = $agregasi7Hari->get($dateStr);
             if ($stats && $stats->total > 0) {

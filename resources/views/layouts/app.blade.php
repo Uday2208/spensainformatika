@@ -281,7 +281,7 @@
  </a>
  <a href="{{ url('/app/tugas-siswa') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/tugas-siswa*') || request()->is('app/materi-siswa*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                        Tugas
+                        Materi &amp; Tugas
  </a>
  @if(\App\Models\LatihanSheetPengaturan::menuAktif(auth()->user()->siswa?->kelas_id))
  <a href="{{ url('/app/latihan-sheet') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/latihan-sheet*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
@@ -318,7 +318,7 @@
             
  <div class="flex items-center gap-3">
  <div class="hidden sm:block text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
-                    {{ \Carbon\Carbon::now()->translatedFormat('d M Y') }}
+                    {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d M Y') }}
  </div>
                 
  <!-- Dropdown Profile User di Navbar (Pojok Kanan Atas) -->
@@ -410,7 +410,7 @@
     $latihanAktif = \App\Models\LatihanSheetPengaturan::menuAktif(auth()->user()->siswa?->kelas_id);
     $menuBawah = [
     ['Beranda', url('/app/dashboard-siswa'), request()->is('app/dashboard-siswa'), 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-    ['Materi', url('/app/materi-siswa'), request()->is('app/materi-siswa*') || request()->is('app/tugas-siswa*'), 'M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25'],
+    ['Materi & Tugas', url('/app/materi-siswa'), request()->is('app/materi-siswa*') || request()->is('app/tugas-siswa*'), 'M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25'],
     ['Ujian', url('/app/ujian-siswa'), request()->is('app/ujian-siswa*'), 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
     ];
     if ($latihanAktif) {

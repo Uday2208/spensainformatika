@@ -42,7 +42,7 @@
                 <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4 mt-2">Tampilkan</button>
             </div>
             @if($kelas_id)
-                <a href="{{ url('/app/rekap-jurnal') }}" class="btn-compact bg-slate-200 text-slate-700 hover:bg-slate-300 h-[30px] px-3 flex items-center justify-center"></a>
+                <a href="{{ url('/app/rekap-jurnal') }}" class="btn-compact bg-slate-200 text-slate-700 hover:bg-slate-300 h-[30px] px-3 flex items-center justify-center" title="Reset Filter" aria-label="Reset Filter"><span aria-hidden="true" class="text-base font-black leading-none">&times;</span></a>
             @endif
         </form>
 

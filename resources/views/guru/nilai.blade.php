@@ -337,7 +337,7 @@
                     @foreach($riwayat_nilai as $index => $rn)
                     <tr class="hover:bg-slate-50 riwayat-row" data-kelas="{{ $rn->siswa->kelas_id }}" data-bab="{{ strtolower($rn->bab) }}">
                         <td class="text-center text-slate-500">{{ $index + 1 }}</td>
-                        <td class="text-slate-600 text-xs">{{ $rn->created_at->format('d M Y H:i') }}</td>
+                        <td class="text-slate-600 text-xs">{{ $rn->created_at->locale('id')->translatedFormat('d M Y H:i') }}</td>
                         <td class="font-medium text-slate-800">{{ $rn->siswa->user->name ?? '-' }}</td>
                         <td class="text-slate-600">{{ $rn->siswa->kelas->nama_kelas ?? '-' }}</td>
                         <td class="font-bold text-slate-700">{{ $rn->bab }}</td>

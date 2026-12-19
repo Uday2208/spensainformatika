@@ -105,7 +105,7 @@
                 <div>
                     <label class="text-slate-400 text-xs font-semibold block">Tanggal Pelaksanaan</label>
                     <span class="font-bold text-slate-800">
-                        {{ $ujian->tanggal ? \Carbon\Carbon::parse($ujian->tanggal)->translatedFormat('l, d F Y') : 'Belum diatur (Atur di Setting)' }}
+                        {{ $ujian->tanggal ? \Carbon\Carbon::parse($ujian->tanggal)->locale('id')->translatedFormat('l, d F Y') : 'Belum diatur (Atur di Setting)' }}
                     </span>
                 </div>
                 

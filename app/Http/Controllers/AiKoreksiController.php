@@ -134,7 +134,7 @@ class AiKoreksiController extends Controller
             'confidence_percent' => round(((float) $aiKoreksi->confidence) * 100),
             'status' => $aiKoreksi->status,
             'model' => $aiKoreksi->model,
-            'created_at' => $aiKoreksi->created_at->format('d M Y H:i'),
+            'created_at' => $aiKoreksi->created_at->locale('id')->translatedFormat('d M Y H:i'),
         ];
     }
 
@@ -265,7 +265,7 @@ class AiKoreksiController extends Controller
                     'nilai_akhir' => $nilaiAkhir !== null ? round($nilaiAkhir, 2) : null,
                     'status' => 'approved',
                     'reviewed_by' => Auth::user()->name ?? 'Guru',
-                    'reviewed_at' => $aiKoreksi->reviewed_at?->format('d M Y H:i'),
+                    'reviewed_at' => $aiKoreksi->reviewed_at?->locale('id')->translatedFormat('d M Y H:i'),
                 ],
             ]);
 

@@ -112,7 +112,7 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($logs as $log)
                     <tr class="hover:bg-slate-50 transition-colors {{ in_array($log->event, ['tab_switch', 'minimize', 'blur', 'keluar']) ? 'bg-red-50/30' : '' }}">
-                        <td class="py-3 px-4 text-slate-500 font-mono text-xs w-40">{{ \Carbon\Carbon::parse($log->created_at)->format('d M Y H:i:s') }}</td>
+                        <td class="py-3 px-4 text-slate-500 font-mono text-xs w-40">{{ \Carbon\Carbon::parse($log->created_at)->locale('id')->translatedFormat('d M Y H:i:s') }}</td>
                         <td class="py-3 px-4 font-semibold text-slate-800">{{ $log->siswa->user->name ?? '-' }} ({{ $log->siswa->kelas->nama_kelas ?? '-' }})</td>
                         <td class="py-3 px-4 text-center">
                             @if(in_array($log->event, ['tab_switch', 'minimize', 'blur', 'keluar']))

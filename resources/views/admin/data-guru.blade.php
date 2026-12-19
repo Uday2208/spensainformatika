@@ -32,9 +32,7 @@
         <div class="absolute inset-0 opacity-10 pointer-events-none">
             <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
         </div>
-        <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-            ‍
-        </div>
+        <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8zm6-4a3 3 0 11-3-3"/></svg></div>
         <div class="relative flex-1 min-w-0">
             <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Manajemen Akun Guru & Penugasan Kelas</h2>
             <p class="text-blue-200 text-xs sm:text-sm mt-1 leading-relaxed">
@@ -64,9 +62,7 @@
                     Cari
                 </button>
                 @if(request('search'))
-                    <a href="{{ route('admin.guru.index') }}" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center" title="Reset Pencarian">
-                        
-                    </a>
+                    <a href="{{ route('admin.guru.index') }}" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center" title="Reset Pencarian" aria-label="Reset Pencarian"><span aria-hidden="true" class="text-base font-black leading-none">&times;</span></a>
                 @endif
             </form>
 
@@ -88,9 +84,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
         <div class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
-                    ‍
-                </div>
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8zm6-4a3 3 0 11-3-3"/></svg></div>
                 <div>
                     <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                         Daftar Guru Pengajar & Kelas yang Diampu
@@ -174,7 +168,7 @@
                                     @endif
                                 </td>
                                 <td class="sp-col-tgl py-3 px-4 text-slate-500 text-xs whitespace-nowrap">
-                                    {{ $guru->created_at ? $guru->created_at->translatedFormat('d M Y') : '-' }}
+                                    {{ $guru->created_at ? $guru->created_at->locale('id')->translatedFormat('d M Y') : '-' }}
                                 </td>
                                 <td class="sp-aksi py-3 px-3 sm:px-4 text-center">
                                     <div class="flex items-center justify-center gap-1.5">
