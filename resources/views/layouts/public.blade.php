@@ -135,7 +135,22 @@
         document.querySelectorAll('input[type="password"]').forEach(pasang);
     }
     pindai();
-    new MutationObserver(pindai).observe(document.body, { childList: true, subtree: true });
+    /* Hanya pindai bila simpul baru benar-benar memuat kolom password,
+       agar perubahan DOM lain (animasi, ketikan) tidak memicu pindaian
+       seluruh halaman berulang-ulang. */
+    var terjadwal = false;
+    new MutationObserver(function (mutasi) {
+        if (terjadwal) return;
+        var perlu = mutasi.some(function (m) {
+            return Array.prototype.some.call(m.addedNodes, function (n) {
+                return n.nodeType === 1 && (n.matches('input[type="password"]') ||
+                    (n.querySelector && n.querySelector('input[type="password"]')));
+            });
+        });
+        if (!perlu) return;
+        terjadwal = true;
+        setTimeout(function () { terjadwal = false; pindai(); }, 50);
+    }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>

@@ -128,6 +128,22 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
   if (kurangi) document.body.classList.add('sp-kurangi-animasi');
   var gerakOK = !kurangi && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* Semua fetch diberi batas 45 detik agar tombol/status tidak stuck
+     selamanya saat koneksi menggantung (ujian, profil, nilai, AI).
+     Fetch yang sudah punya signal sendiri (Latihan Sheet) dihormati. */
+  if (window.fetch && window.AbortController && !window.__spFetchTimeout) {
+    window.__spFetchTimeout = true;
+    var fetchAsli = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      init = init || {};
+      if (init.signal) return fetchAsli(input, init);
+      var ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      var timer = setTimeout(function(){ ctrl.abort(); }, 45000);
+      return fetchAsli(input, init).finally(function(){ clearTimeout(timer); });
+    };
+  }
+
   document.addEventListener('visibilitychange', function(){
     document.body.classList.toggle('sp-tab-sembunyi', document.hidden);
   });
@@ -176,6 +192,9 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
   /* Perayaan bintang singkat, maks 10 partikel lalu dibersihkan */
   function rayakan(el){
     if (!gerakOK || !el) return;
+    var kini = Date.now();
+    if (el.__spRayaTerakhir && kini - el.__spRayaTerakhir < 2000) return;
+    el.__spRayaTerakhir = kini;
     el.classList.add('sp-raya');
     for (var i=0;i<10;i++){
       var b = document.createElement('span');
@@ -224,7 +243,12 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
   document.querySelectorAll('form').forEach(function(form){
     var metode = (form.getAttribute('method') || 'get').toLowerCase();
     if (metode !== 'post' || form.id === 'logout-form' || form.hasAttribute('data-sp-tanpa-animasi-kirim')) return;
-    form.addEventListener('submit', function(){
+    form.addEventListener('submit', function(e){
+      /* Tunda sesaat: bila handler lain membatalkan kirim (konfirmasi
+         hapus dibatalkan, validasi, form AJAX Alpine), tombol TIDAK
+         boleh dinonaktifkan — itu membuat halaman terasa freeze. */
+      setTimeout(function(){
+      if (e.defaultPrevented) return;
       var tombol = form.querySelector('button[type="submit"], button:not([type])');
       if (!tombol || tombol.disabled) return;
       if (form.hasAttribute('data-sp-pesawat') && gerakOK) {
@@ -248,6 +272,7 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
         'Mengirim<span class="sp-titik-kapur"><span>.</span><span>.</span><span>.</span></span>';
       /* Jaga-jaga: hidupkan lagi bila halaman tidak berpindah (validasi gagal) */
       setTimeout(function(){ if (document.body.contains(tombol)) { tombol.disabled = false; tombol.innerHTML = labelAsli; } }, 15000);
+      }, 0);
     });
   });
 

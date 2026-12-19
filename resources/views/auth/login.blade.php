@@ -147,6 +147,8 @@
         if (status) status.textContent = 'Memproses login, mohon tunggu.';
         form.querySelectorAll('input').forEach(function (input) { input.readOnly = true; });
         if (toggle) toggle.disabled = true;
+        /* Pengaman: bila server/koneksi menggantung, tombol hidup lagi. */
+        setTimeout(function () { if (submitting) unlock(); }, 20000);
     }
     function unlock() {
         submitting = false;
