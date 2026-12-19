@@ -1,9 +1,6 @@
 {{-- Sistem desain SPENSA Informatika.
      Identitas: papan tulis hijau login, navy pendukung, kuning kapur, krem baca.
      Dipakai layout publik dan layout aplikasi agar konsisten. --}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
     :root {
         --color-primary: #17663B;
@@ -26,14 +23,14 @@
 
     html { scroll-behavior: smooth; }
     body {
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-family: 'Plus Jakarta Sans Variable','Plus Jakarta Sans', system-ui, sans-serif;
         background-color: var(--sp-paper);
         color: var(--sp-ink);
         font-size: 15px;
         line-height: 1.55;
     }
     h1, h2, h3 { letter-spacing: -0.015em; }
-    .sp-serif { font-family: 'Source Serif 4', Georgia, serif; }
+    .sp-serif { font-family: 'Source Serif 4 Variable','Source Serif 4', Georgia, serif; }
 
     ::selection { background: var(--color-accent); color: var(--color-primary-dark); }
 
@@ -87,7 +84,7 @@
         display: flex; align-items: center; justify-content: center;
     }
     .sp-thumb-empty span {
-        font-family: 'Source Serif 4', Georgia, serif;
+        font-family: 'Source Serif 4 Variable','Source Serif 4', Georgia, serif;
         font-size: 56px; font-weight: 700; color: rgba(6,71,47,.35);
         line-height: 1;
     }
@@ -254,7 +251,7 @@
     }
     .sp-stat.flex > div:first-child, .sp-stat > div.flex > div:first-child { border-radius: 6px; }
     .sp-stat h3, .sp-stat .sp-stat-num {
-        font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
+        font-family: 'Source Serif 4 Variable','Source Serif 4', Georgia, serif; font-weight: 700;
         font-size: clamp(1.35rem, 1.15rem + .8vw, 1.6rem); line-height: 1.1;
     }
     .sp-stat p { font-size: 11px; }
