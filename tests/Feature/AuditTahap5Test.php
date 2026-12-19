@@ -371,7 +371,9 @@ class AuditTahap5Test extends TestCase
         $this->assertStringContainsString('width: 44px; height: 44px', $css);
         $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
         $this->assertStringContainsString('aria-modal="true"', $layout);
-        $this->assertStringContainsString('Pengunci fokus modal', $layout);
+        // Pengunci fokus modal kini di JS terpisah (anti-slop tahap 5).
+        $jsLayout = file_get_contents(resource_path('js/layout-app.js'));
+        $this->assertStringContainsString('Pengunci fokus modal', $jsLayout);
     }
 
     public function test_tp_guru_lain_diperingatkan_di_daftar_nilai(): void
