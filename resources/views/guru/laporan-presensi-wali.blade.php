@@ -128,15 +128,15 @@
 </div>
 <script type="application/json" id="detail-presensi-config">@json($detailPresensi ?? [])</script>
 
-<div class="print-only" style="margin-top:36px;">
-    <table style="width:100%; border:none !important;">
+<div class="print-only sp-ttd">
+    <table>
         <tr>
-            <td style="border:none !important; width:60%;"></td>
-            <td style="border:none !important; text-align:left; font-size:11pt;">
+            <td class="sp-ttd-kosong"></td>
+            <td class="sp-ttd-isi">
                 {{ now()->translatedFormat('d F Y') }}<br>
                 Wali Kelas,
-                <div style="height:72px;"></div>
-                <div style="font-weight:700; text-decoration:underline;">{{ auth()->user()->name ?? 'Wali Kelas' }}</div>
+                <div class="sp-ttd-ruang"></div>
+                <div class="sp-ttd-nama">{{ auth()->user()->name ?? 'Wali Kelas' }}</div>
             </td>
         </tr>
     </table>

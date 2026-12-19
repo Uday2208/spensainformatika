@@ -21,6 +21,8 @@ class CspAntiSlopTest extends TestCase
         $csp = $respons->headers->get('Content-Security-Policy');
         $this->assertNotNull($csp);
         $this->assertMatchesRegularExpression("/script-src 'self'(;|$)/", $csp);
+        $this->assertMatchesRegularExpression("/style-src 'self'(;|$)/", $csp);
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
         $this->assertStringNotContainsString('unsafe-eval', $csp);
     }
 
@@ -72,6 +74,15 @@ class CspAntiSlopTest extends TestCase
             }
             if (preg_match('/<script(?![^>]*application\/json)[^>]*>\s*\S/', $isi)) {
                 $pelanggaran[] = $file->getFilename().': script inline';
+            }
+            // style-src 'self': tanpa blok <style> dan atribut style=
+            // (komentar Blade dibuang dulu agar penunjuk tidak kena).
+            $tanpaKomentar = preg_replace('/\{\{--.*?--\}\}/s', '', $isi);
+            if (preg_match('/<style[\s>]/', $tanpaKomentar)) {
+                $pelanggaran[] = $file->getFilename().': blok style inline';
+            }
+            if (preg_match('/\s:?style\s*=\s*"/', $tanpaKomentar)) {
+                $pelanggaran[] = $file->getFilename().': atribut style inline';
             }
         }
         $this->assertSame([], $pelanggaran);

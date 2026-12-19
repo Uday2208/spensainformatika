@@ -1,0 +1,19 @@
+/* Halaman statis SPENSA: error 404/500 + offline PWA.
+   File terpisah agar CSP style-src 'self' tanpa 'unsafe-inline';
+   halaman ini harus tetap tampil walau aplikasi/database gangguan. */
+body.sp-statis { font-family: system-ui, sans-serif; background: #FFFBE8; color: #1e293b; margin: 0;
+  display: flex; align-items: center; justify-content: center; min-height: 100dvh; padding: 1rem; box-sizing: border-box; }
+.sp-statis .kotak { background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid #17663B; border-radius: 10px;
+  max-width: 28rem; width: 100%; padding: 1.75rem; box-sizing: border-box; }
+.sp-statis h1 { font-size: 1.25rem; margin: 0 0 .5rem; color: #17663B; }
+.sp-statis p { font-size: .9rem; line-height: 1.6; color: #475569; margin: .5rem 0; }
+.sp-statis a.tombol { display: inline-block; margin-top: 1rem; background: #17663B; color: #fff; text-decoration: none;
+  font-weight: 700; font-size: .875rem; padding: .65rem 1.1rem; border-radius: 8px; }
+body.sp-offline { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: #FFFBE8; color: #1C2E24; font-family: system-ui, sans-serif; padding: 24px; box-sizing: border-box; }
+.sp-offline main { max-width: 420px; text-align: center; }
+.sp-offline img { width: 96px; height: 96px; }
+.sp-offline h1 { font-size: 24px; color: #17663B; margin: 16px 0 8px; }
+.sp-offline p { line-height: 1.6; margin: 0 0 20px; }
+.sp-offline button, .sp-offline a.tombol { background: #17663B; color: #fff; border: 0; border-bottom: 3px solid #06472F;
+  padding: 14px 28px; font-size: 16px; font-weight: 700; min-height: 52px; cursor: pointer; }

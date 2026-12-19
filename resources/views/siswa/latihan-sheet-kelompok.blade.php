@@ -9,7 +9,7 @@
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">{{ $judul }}</h1>
         <p class="text-blue-100 text-sm mt-1">Progresmu: {{ $selesai }} dari {{ count($soals) }} soal selesai.</p>
         <div class="mt-3 h-3 max-w-sm overflow-hidden rounded-full bg-white/25" role="img" aria-label="Progres {{ count($soals) ? round($selesai / count($soals) * 100) : 0 }} persen">
-            <div class="sp-progres-isi h-full rounded-full bg-[#E8C547]" style="width: {{ count($soals) ? round($selesai / count($soals) * 100) : 0 }}%"></div>
+            <div class="sp-progres-isi h-full rounded-full bg-[#E8C547]" data-bar-persen="{{ count($soals) ? round($selesai / count($soals) * 100) : 0 }}"></div>
         </div>
     </div>
 

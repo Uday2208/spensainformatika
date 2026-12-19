@@ -16,9 +16,9 @@
 {{-- Beranda Hari Ini siswa: identitas sekolah, kertas hangat, biru solid, aksen kunyit. --}}
 <div class="max-w-3xl mx-auto bg-[#FFFBE8] border border-[#DDE4D6] rounded-md overflow-hidden">
     <div class="sp-papan bg-[#17663B] text-white px-5 py-5 sm:px-7 border-b-4 border-[#E8C547]">
-        <span class="sp-papan-bintang" style="top:12px;right:18%" aria-hidden="true">✦</span>
-        <span class="sp-papan-bintang" style="top:44px;right:6%;animation-delay:1.6s" aria-hidden="true">★</span>
-        <span class="sp-papan-bintang" style="bottom:14px;right:34%;animation-delay:3.1s" aria-hidden="true">✦</span>
+        <span class="sp-papan-bintang sp-bintang-1" aria-hidden="true">✦</span>
+        <span class="sp-papan-bintang sp-bintang-2" aria-hidden="true">★</span>
+        <span class="sp-papan-bintang sp-bintang-3" aria-hidden="true">✦</span>
         <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">Halo, {{ auth()->user()->name }}</h1>
         <p class="text-blue-100 text-sm mt-1">
@@ -94,7 +94,7 @@
             @if($totalAbsen > 0)
             <div class="mt-3" role="img" aria-label="Kehadiran bulan ini {{ round($persentaseHadir) }} persen">
                 <div class="h-3 overflow-hidden rounded-full bg-[#DDE4D6]">
-                    <div class="sp-progres-isi h-full rounded-full bg-[#17663B]" style="width: {{ min(100, round($persentaseHadir)) }}%"></div>
+                    <div class="sp-progres-isi h-full rounded-full bg-[#17663B]" data-bar-persen="{{ min(100, round($persentaseHadir)) }}"></div>
                 </div>
                 <p class="mt-1.5 text-xs font-bold text-[#52665A]">{{ round($persentaseHadir) }}% hadir bulan ini
                     @if($persentaseHadir >= 100)· Sempurna, pertahankan!@elseif($persentaseHadir >= 75)· Sudah tiga perempat jalan.@elseif($persentaseHadir >= 50)· Sudah separuh jalan.@elseif($persentaseHadir >= 25)· Mulai bagus.@endif
@@ -105,10 +105,10 @@
                 <span class="sp-lencana sp-lencana-kilau inline-flex items-center gap-1.5 rounded-full border border-[#E8C547] bg-[#FFF18A] px-3 py-1.5 text-xs font-black text-[#17365B]"><span aria-hidden="true">★</span> Rajin Hadir</span>
                 @endif
                 @if($ujianSelesaiPeriode)
-                <span class="sp-lencana inline-flex items-center gap-1.5 rounded-full border border-[#CBD8C4] bg-white px-3 py-1.5 text-xs font-black text-[#17663B]" style="animation-delay:.15s"><span aria-hidden="true">✓</span> Ujian Beres</span>
+                <span class="sp-lencana inline-flex items-center gap-1.5 rounded-full border border-[#CBD8C4] bg-white px-3 py-1.5 text-xs font-black text-[#17663B] sp-delay-15"><span aria-hidden="true">✓</span> Ujian Beres</span>
                 @endif
                 @if($tugasTerbaru->isNotEmpty())
-                <span class="sp-lencana inline-flex items-center gap-1.5 rounded-full border border-[#CBD8C4] bg-white px-3 py-1.5 text-xs font-black text-[#17663B]" style="animation-delay:.3s"><span aria-hidden="true">✦</span> Penjelajah Materi</span>
+                <span class="sp-lencana inline-flex items-center gap-1.5 rounded-full border border-[#CBD8C4] bg-white px-3 py-1.5 text-xs font-black text-[#17663B] sp-delay-30"><span aria-hidden="true">✦</span> Penjelajah Materi</span>
                 @endif
             </div>
             @endif

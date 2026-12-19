@@ -230,3 +230,20 @@ window.handleAvatarUpload = handleAvatarUpload;
         else if (mode === 'remove') el.remove();
     }, true);
 })();
+
+// Nilai gaya dinamis dari server lewat data-* (CSP style-src 'self'
+// tanpa 'unsafe-inline': atribut style= dilarang, CSSOM dari JS boleh).
+(function () {
+    function terapkan() {
+        document.querySelectorAll('[data-bar-persen]').forEach(function (el) {
+            var n = parseFloat(el.getAttribute('data-bar-persen'));
+            el.style.width = (isNaN(n) ? 0 : Math.max(0, Math.min(100, n))) + '%';
+        });
+        document.querySelectorAll('[data-durasi-animasi]').forEach(function (el) {
+            var n = parseFloat(el.getAttribute('data-durasi-animasi'));
+            if (!isNaN(n) && n > 0) el.style.animationDuration = n + 's';
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', terapkan);
+    else terapkan();
+})();

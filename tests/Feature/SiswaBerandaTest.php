@@ -78,7 +78,12 @@ class SiswaBerandaTest extends TestCase
             ->assertOk()
             ->assertSee('sp-sidebar sp-sidebar-siswa')->assertSee('lg:hidden sp-hamburger-siswa')
             ->assertSee('lg:hidden sp-overlay-siswa')
-            ->assertSee('.sp-sidebar-siswa, .sp-overlay-siswa, .sp-hamburger-siswa { display: none !important; }', false);
+            ->assertSee('sp-bottom-nav', false);
+        // Aturan sembunyi sidebar siswa HP kini di bundel app.css.
+        $this->assertStringContainsString(
+            '.sp-sidebar-siswa, .sp-overlay-siswa, .sp-hamburger-siswa { display: none !important; }',
+            file_get_contents(resource_path('css/app.css'))
+        );
         $this->actingAs($user)->get('/app/profil-saya')
             ->assertOk()->assertSee('Kesan &amp; Masukan', false)
             ->assertSee('/app/kesan-masukan');

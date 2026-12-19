@@ -130,7 +130,7 @@
                         <input type="number" name="p_proyek" x-model.number="pProyek" min="0" max="100" x-show="useProyek"  :disabled="tidakUseProyek" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_proyek" value="0" :disabled="useProyek">
                     </div>
-                    <div class="flex flex-col items-center bg-amber-100/60 p-1 rounded border border-amber-200" x-show="sertakanUlangan" style="display: none;">
+                    <div class="flex flex-col items-center bg-amber-100/60 p-1 rounded border border-amber-200" x-show="sertakanUlangan" x-cloak>
                         <label for="f-p-ulangan" class="flex items-center gap-1 cursor-pointer mb-1" title="Bobot Persentase Nilai Ulangan / Ujian">
                             <span class="text-[10px] font-black text-amber-900">Ulangan (%)</span>
                         </label>
@@ -237,7 +237,7 @@
                     :class="kelasTombolSimpan" 
                     class="px-6 py-2.5 rounded-lg border text-sm flex items-center justify-center gap-2 transition-all w-full md:w-auto">
                 <svg x-show="tidakMenyimpan" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                <svg x-show="isSaving" style="display:none;" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <svg x-show="isSaving" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 <span x-text="teksSimpan"></span>
             </button>
         </div>
@@ -412,7 +412,7 @@
     </div>
 
     <!-- Edit Modal -->
-    <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
+    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
         <div class="bg-white rounded-lg p-6 sp-shadow w-full max-w-md mx-4" @click.away="tutupEditNilai">
             <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
                 <h3 class="font-bold text-slate-800 text-lg"> Ubah Nilai Siswa</h3>
@@ -484,7 +484,7 @@
     </div>
 
     <!-- KKM Modal -->
-    <div x-show="kkmModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
+    <div x-show="kkmModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
         <div class="bg-white rounded p-6 sp-shadow w-full max-w-sm mx-4" @click.away="tutupKkm">
             <h3 class="font-bold text-slate-800 text-lg mb-2">Pengaturan KKM</h3>
             <p class="text-xs text-slate-500 mb-4">Kriteria Ketuntasan Minimal akan digunakan untuk menentukan batas lulus nilai siswa pada tabel nilai dan rapor.</p>
