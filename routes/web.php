@@ -5,6 +5,7 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\GuruController;
+use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\UjianController;
 use App\Http\Controllers\UjianSiswaController;
@@ -157,11 +158,11 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/rekap-absensi/siswa/{id}', [GuruController::class, 'rekapAbsensiSiswa']);
         Route::get('/rekap-absensi/siswa/{id}/export', [GuruController::class, 'exportRekapAbsensiSiswa']);
         Route::get('/rekap-nilai', [GuruController::class, 'rekapNilai'])->name('guru.rekap-nilai');
-        Route::get('/rekap-jurnal', [GuruController::class, 'rekapJurnal']);
-        Route::get('/jurnal/get-template', [GuruController::class, 'getJurnalTemplate'])->name('guru.jurnal.get-template');
-        Route::post('/jurnal', [GuruController::class, 'storeJurnal'])->name('guru.jurnal.store');
-        Route::delete('/jurnal/{id}', [GuruController::class, 'destroyJurnal'])->name('guru.jurnal.destroy');
-        Route::get('/rekap-jurnal/export', [GuruController::class, 'exportRekapJurnal'])->name('guru.rekap-jurnal.export');
+        Route::get('/rekap-jurnal', [JurnalController::class, 'rekapJurnal']);
+        Route::get('/jurnal/get-template', [JurnalController::class, 'getJurnalTemplate'])->name('guru.jurnal.get-template');
+        Route::post('/jurnal', [JurnalController::class, 'storeJurnal'])->name('guru.jurnal.store');
+        Route::delete('/jurnal/{id}', [JurnalController::class, 'destroyJurnal'])->name('guru.jurnal.destroy');
+        Route::get('/rekap-jurnal/export', [JurnalController::class, 'exportRekapJurnal'])->name('guru.rekap-jurnal.export');
 
         // ============ UJIAN HARIAN (GURU) ============
         Route::get('/ujian', [UjianController::class, 'index'])->name('guru.ujian.index');
