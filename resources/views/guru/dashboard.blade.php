@@ -172,54 +172,6 @@
         </div>
     </div>
 </div>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const ctx = document.getElementById('absensiChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: @json($chartLabels),
-                datasets: [{
-                    label: 'Kehadiran (%)',
-                    data: @json($chartData),
-                    backgroundColor: function(context) {
-                        const value = context.dataset.data[context.dataIndex];
-                        if (value >= 90) return 'rgba(16, 185, 129, 0.85)';
-                        if (value >= 75) return 'rgba(59, 130, 246, 0.85)';
-                        if (value >= 50) return 'rgba(245, 158, 11, 0.85)';
-                        return value === 0 ? 'rgba(203, 213, 225, 0.6)' : 'rgba(239, 68, 68, 0.85)';
-                    },
-                    borderRadius: 8,
-                    borderSkipped: false,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => ctx.parsed.y === 0 ? 'Tidak ada data' : `Kehadiran: ${ctx.parsed.y}%`
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: { callback: v => v + '%', font: { size: 10 } },
-                        grid: { color: 'rgba(0,0,0,0.04)' }
-                    },
-                    x: {
-                        ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 7 },
-                        grid: { display: false }
-                    }
-                }
-            }
-        });
-    });
-</script>
+<script type="application/json" id="guru-chart-config">@json(['labels' => $chartLabels, 'data' => $chartData])</script>
 
 @endsection

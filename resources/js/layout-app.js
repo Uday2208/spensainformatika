@@ -170,3 +170,63 @@ document.addEventListener('keydown', function (e) {
 });
 
 window.handleAvatarUpload = handleAvatarUpload;
+
+// Delegasi aksi tanpa handler inline (anti-slop CSP tahap 21):
+// Blade memakai data-confirm/data-autosubmit/data-aksi/dll, bukan
+// onsubmit/onclick/onchange, agar 'unsafe-inline' bisa dihapus kelak.
+(function () {
+    function panggil(nama, arg, el) {
+        var fn = window[nama];
+        if (typeof fn !== 'function') return;
+        if (arg === undefined) fn(el);
+        else if (arg === 'true') fn(true);
+        else if (/^-?\d+$/.test(arg)) fn(parseInt(arg, 10));
+        else fn(arg);
+    }
+    // Konfirmasi sebelum kirim: batal = preventDefault, handler animasi
+    // kirim memeriksa defaultPrevented sehingga tombol tidak terkunci.
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        var pesan = form.getAttribute('data-confirm');
+        if (pesan !== null && !window.confirm(pesan)) { e.preventDefault(); return; }
+        var fn = form.getAttribute('data-confirm-fn');
+        if (fn && typeof window[fn] === 'function' && !window[fn]()) e.preventDefault();
+    }, true);
+    document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (el.hasAttribute && el.hasAttribute('data-autosubmit') && el.form) el.form.submit();
+        var ubah = el.getAttribute && el.getAttribute('data-aksi-ubah');
+        if (ubah) panggil(ubah, undefined, el);
+        var param = el.getAttribute && el.getAttribute('data-navigasi-param');
+        if (param) {
+            var url = el.getAttribute('data-navigasi-url') || window.location.pathname;
+            window.location.href = el.value ? url + '?' + param + '=' + encodeURIComponent(el.value) : url;
+        }
+    });
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-aksi],[data-dialog-buka],[data-dialog-tutup],[data-logout]');
+        if (!el) return;
+        if (el.hasAttribute('data-logout')) {
+            e.preventDefault();
+            var f = document.getElementById('logout-form');
+            if (f) f.submit();
+            return;
+        }
+        var buka = el.getAttribute('data-dialog-buka');
+        if (buka) { var d = document.getElementById(buka); if (d && d.showModal) d.showModal(); return; }
+        var tutup = el.getAttribute('data-dialog-tutup');
+        if (tutup) { var d2 = document.getElementById(tutup); if (d2 && d2.close) d2.close(); return; }
+        // Popup latar: hanya bila klik tepat pada latar, bukan isinya.
+        if (el.hasAttribute('data-aksi-latar') && e.target !== el) return;
+        panggil(el.getAttribute('data-aksi'), el.getAttribute('data-aksi-arg') ?? undefined, el);
+    });
+    // Gambar gagal muat: sembunyikan/hapus tanpa onerror inline.
+    document.addEventListener('error', function (e) {
+        var el = e.target;
+        if (!(el instanceof HTMLImageElement)) return;
+        var mode = el.getAttribute('data-img-error');
+        if (mode === 'hide') el.style.display = 'none';
+        else if (mode === 'remove') el.remove();
+    }, true);
+})();

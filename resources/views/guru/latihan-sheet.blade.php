@@ -66,7 +66,7 @@
                 <label for="filter-kelompok-soal" class="text-xs font-bold uppercase tracking-wide text-[#A84B0B]">Kelompok Soal</label>
                 <select id="filter-kelompok-soal" name="kelompok" aria-label="Pilih kelompok latihan"
                     class="mt-1 w-full min-h-[52px] rounded-sm border-2 border-[#17663B] bg-white px-3 text-base font-bold text-[#17663B]"
-                    onchange="this.form.submit()">
+                    data-autosubmit>
                     @foreach(\App\Support\LatihanSheetSoal::kelompok() as $slug => $judulKelompok)
                     @php $aktifDi = $kelasGuru->filter(fn ($k) => in_array($slug, $paketAktif[$k->id] ?? [], true)); @endphp
                     <option value="{{ $slug }}" @selected($slug === $kelompokTerpilih)>{{ $judulKelompok }}@if($aktifDi->isNotEmpty()) — aktif di {{ $aktifDi->pluck('nama_kelas')->implode(', ') }}@endif</option>
@@ -79,7 +79,7 @@
             <div class="mt-5 flex flex-wrap items-center gap-3 border-y-2 border-[#E8C547] bg-white px-4 py-3">
                 <p class="text-sm text-[#17365B]">Paket <strong class="text-[#17663B]">{{ $judulTerpilih }}</strong>
                     {{ $paketAktifDi->isEmpty() ? 'belum aktif di kelas mana pun.' : 'aktif di ' . $paketAktifDi->pluck('nama_kelas')->implode(', ') . '.' }}</p>
-                <button type="button" onclick="document.getElementById('popup-kelas-paket').showModal()"
+                <button type="button" data-dialog-buka="popup-kelas-paket"
                     class="ml-auto min-h-[48px] rounded-sm bg-[#17663B] px-5 font-bold text-white">Aktifkan Paket untuk Kelas</button>
             </div>
             <dialog id="popup-kelas-paket" aria-labelledby="popup-kelas-paket-judul"
@@ -102,7 +102,7 @@
                         @endforeach
                     </div>
                     <div class="flex gap-2 border-t border-[#DDE4D6] px-5 py-4">
-                        <button type="button" onclick="document.getElementById('popup-kelas-paket').close()"
+                        <button type="button" data-dialog-tutup="popup-kelas-paket"
                             class="min-h-[48px] flex-1 rounded-sm border-2 border-[#17663B] bg-white px-4 font-bold text-[#17663B]">Batal</button>
                         <button type="submit" class="min-h-[48px] flex-1 rounded-sm bg-[#17663B] px-4 font-bold text-white">Simpan</button>
                     </div>
@@ -129,7 +129,7 @@
                     <div class="mt-2 flex flex-wrap gap-2">
                         <a href="{{ url('/app/latihan-sheet-guru?kelompok=' . $kelompokTerpilih . '&edit_bawaan=' . $soal['kode']) }}#buat-soal"
                            class="inline-flex items-center min-h-[48px] rounded-md border-2 border-[#17663B] px-5 font-bold text-[#17663B] bg-white">Edit</a>
-                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-bawaan/' . $soal['kode']) }}" onsubmit="return confirm('Hapus soal bawaan &quot;{{ addslashes($soal['judul']) }}&quot; untuk Anda? Guru lain tidak berubah.')">
+                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-bawaan/' . $soal['kode']) }}" data-confirm="Hapus soal bawaan &quot;{{ addslashes($soal['judul']) }}&quot; untuk Anda? Guru lain tidak berubah.">
                             @csrf @method('DELETE')
                             <button class="min-h-[48px] rounded-md bg-red-700 px-5 font-bold text-white">Hapus</button>
                         </form>
@@ -160,7 +160,7 @@
                     </details>
                     @if($sg->terbit)
                     <div class="mt-3">
-                        <button type="button" onclick="document.getElementById('popup-kelas-soal-{{ $sg->id }}').showModal()"
+                        <button type="button" data-dialog-buka="popup-kelas-soal-{{ $sg->id }}"
                             class="min-h-[48px] rounded-sm border-2 border-[#17663B] bg-white px-5 font-bold text-[#17663B]">Pilih Kelas untuk Soal Ini</button>
                     </div>
                     <dialog id="popup-kelas-soal-{{ $sg->id }}" aria-labelledby="popup-kelas-soal-{{ $sg->id }}-judul"
@@ -183,7 +183,7 @@
                                 @endforeach
                             </div>
                             <div class="flex gap-2 border-t border-[#DDE4D6] px-5 py-4">
-                                <button type="button" onclick="document.getElementById('popup-kelas-soal-{{ $sg->id }}').close()"
+                                <button type="button" data-dialog-tutup="popup-kelas-soal-{{ $sg->id }}"
                                     class="min-h-[48px] flex-1 rounded-sm border-2 border-[#17663B] bg-white px-4 font-bold text-[#17663B]">Batal</button>
                                 <button type="submit" class="min-h-[48px] flex-1 rounded-sm bg-[#17663B] px-4 font-bold text-white">Simpan</button>
                             </div>
@@ -193,7 +193,7 @@
                     <div class="mt-2 flex flex-wrap gap-2">
                         <a href="{{ url('/app/latihan-sheet-guru?kelompok=' . $kelompokTerpilih . '&edit=' . $sg->id) }}#buat-soal"
                            class="inline-flex items-center min-h-[48px] rounded-md border-2 border-[#17663B] px-5 font-bold text-[#17663B] bg-white">Edit</a>
-                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-baru/' . $sg->id) }}" onsubmit="return confirm('Hapus soal &quot;{{ addslashes($sg->judul) }}&quot;? Progres siswa untuk soal ini ikut terhapus dan tidak bisa dikembalikan.')">
+                        <form method="POST" action="{{ url('/app/latihan-sheet-guru/soal-baru/' . $sg->id) }}" data-confirm="Hapus soal &quot;{{ addslashes($sg->judul) }}&quot;? Progres siswa untuk soal ini ikut terhapus dan tidak bisa dikembalikan.">
                             @csrf @method('DELETE')
                             <button class="min-h-[48px] rounded-md bg-red-700 px-5 font-bold text-white">Hapus</button>
                         </form>

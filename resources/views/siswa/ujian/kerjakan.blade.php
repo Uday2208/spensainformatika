@@ -167,10 +167,5 @@
 </div>
 
 <!-- AJAX and Anti-cheat Script -->
-<script>
-    window.__ujianConfig = {
-        jawabanTersimpan: @js(collect($jawabanTersimpan ?? [])->mapWithKeys(fn ($v, $k) => [(string) $k => $v])),
-        jawabanServerTs: {{ (int) ($jawabanServerTs ?? 0) }},
-    };
-</script>
+<script type="application/json" id="ujian-config">@json(['jawabanTersimpan' => collect($jawabanTersimpan ?? [])->mapWithKeys(fn ($v, $k) => [(string) $k => $v]), 'jawabanServerTs' => (int) ($jawabanServerTs ?? 0)])</script>
 @endsection

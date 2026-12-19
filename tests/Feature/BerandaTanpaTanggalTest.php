@@ -26,6 +26,10 @@ class BerandaTanpaTanggalTest extends TestCase
         $artikel->forceFill(['created_at' => '2026-08-07 10:00:00'])->save();
         Artikel::create(['judul' => 'Kabar Kedua', 'konten' => 'Isi kedua.']);
 
+        $this->assertStringContainsString(
+            "classList.toggle('sp-voices-paused')",
+            file_get_contents(resource_path('js/halaman.js'))
+        );
         for ($i = 1; $i <= 8; $i++) {
             Komentar::create([
                 'siswa_id' => $siswa->id,
@@ -48,7 +52,7 @@ class BerandaTanpaTanggalTest extends TestCase
             ->assertSee('sp-voices-track', false)
             ->assertSee('prefers-reduced-motion', false)
             ->assertSee('animation-play-state:paused', false)
-            ->assertSee("classList.toggle('sp-voices-paused')", false)
+            ->assertDontSee("classList.toggle('sp-voices-paused')", false)
             ->assertDontSee('.sp-voices:hover', false)
             ->assertDontSee('font-semibold text-white hover:underline">Masuk Sistem', false);
         for ($i = 1; $i <= 8; $i++) {

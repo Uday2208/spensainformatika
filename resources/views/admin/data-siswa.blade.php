@@ -61,7 +61,7 @@
                 </h3>
                 <form action="{{ url('/app/admin/data-siswa') }}" method="GET" id="formFilterKelas">
                     @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
-                    <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[44px]" onchange="this.form.submit()">
+                    <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[44px]" data-autosubmit>
                         <option value="">-- Pilih Kelas untuk Melihat Data --</option>
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }} ({{ $k->siswas_count }} Siswa)</option>
@@ -184,7 +184,7 @@
                         <td class="sp-aksi py-3 px-4 text-center">
                             <div class="flex items-center justify-center gap-1 flex-nowrap">
                                 {{-- Reset Password --}}
-                                <form action="{{ url('/app/admin/data-siswa/'.$siswa->id.'/reset-password') }}" method="POST" onsubmit="return confirm('Reset username dan password siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} ke default NISN ({{ $siswa->nisn }})?');">
+                                <form action="{{ url('/app/admin/data-siswa/'.$siswa->id.'/reset-password') }}" method="POST" data-confirm="Reset username dan password siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} ke default NISN ({{ $siswa->nisn }})?">
                                     @csrf
                                     <button type="submit" class="sp-btn-aksi sp-btn-aksi-reset" title="Reset Sandi Siswa ke NISN" aria-label="Reset sandi {{ $siswa->user->name ?? $siswa->nisn }} ke NISN">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -197,7 +197,7 @@
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 </button>
                                 {{-- Hapus Siswa --}}
-                                <form action="{{ url('/app/admin/data-siswa', $siswa->id) }}" method="POST" onsubmit="return confirm('Hapus siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} secara permanen?');">
+                                <form action="{{ url('/app/admin/data-siswa', $siswa->id) }}" method="POST" data-confirm="Hapus siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} secara permanen?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="sp-btn-aksi sp-btn-aksi-hapus" title="Hapus Siswa" aria-label="Hapus siswa {{ $siswa->user->name ?? $siswa->nisn }}">

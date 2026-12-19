@@ -365,28 +365,6 @@
                 <button type="submit" id="btn-pembaruan-database" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-xl">Jalankan Pembaruan Database</button>
                 <p id="hint-pembaruan-database" class="hidden text-xs font-semibold text-amber-900 mt-2">Klik sekali lagi untuk menjalankan. Tabel tahun ajaran dan semester dibuat; data lama tidak dihapus.</p>
             </form>
-            <script>
-            (function () {
-                var form = document.getElementById('form-pembaruan-database');
-                var btn = document.getElementById('btn-pembaruan-database');
-                var hint = document.getElementById('hint-pembaruan-database');
-                var armed = false, sent = false;
-                form.addEventListener('submit', function (e) {
-                    if (sent) { e.preventDefault(); return; }
-                    if (!armed) {
-                        e.preventDefault();
-                        armed = true;
-                        btn.textContent = 'Ya, Jalankan Sekarang';
-                        hint.classList.remove('hidden');
-                        return;
-                    }
-                    sent = true;
-                    btn.disabled = true;
-                    btn.textContent = 'Memproses pembaruan...';
-                    hint.textContent = 'Sedang membuat tabel. Jangan tutup halaman ini.';
-                });
-            })();
-            </script>
         </div>
         @endif
         @if($periode_tabel_ada ?? true)
@@ -414,56 +392,4 @@
     </div>
 
 </div>
-
-<script>
-(function () {
-    // Runtime server (Vercel) tidak punya ekstensi GD, jadi logo tidak
-    // bisa dikecilkan di server. Kecilkan di browser sebelum kirim:
-    // gambar ulang ke canvas maks 384px sebagai PNG (transparansi tetap),
-    // turun bertahap sampai <= 45 KB. Bila gagal, kirim file asli —
-    // server menyimpan ke kolom LONGTEXT sehingga tetap berhasil.
-    var form = document.getElementById('form-identitas');
-    if (!form) return;
-    var sudahDikecilkan = false;
-    form.addEventListener('submit', function (e) {
-        if (sudahDikecilkan) return;
-        var input = form.querySelector('input[name="app_logo"]');
-        var file = input && input.files && input.files[0];
-        if (!file || file.size <= 60 * 1024) return;
-        e.preventDefault();
-        var kirimAsli = function () { sudahDikecilkan = true; form.submit(); };
-        var url = URL.createObjectURL(file);
-        var img = new Image();
-        img.onload = function () {
-            URL.revokeObjectURL(url);
-            var ukuran = [384, 320, 256, 192, 160, 128];
-            var coba = function (i) {
-                if (i >= ukuran.length) { kirimAsli(); return; }
-                var maks = ukuran[i];
-                var skala = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
-                var canvas = document.createElement('canvas');
-                canvas.width = Math.max(1, Math.round(img.naturalWidth * skala));
-                canvas.height = Math.max(1, Math.round(img.naturalHeight * skala));
-                var ctx = canvas.getContext('2d');
-                if (!ctx) { kirimAsli(); return; }
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                canvas.toBlob(function (blob) {
-                    if (!blob) { kirimAsli(); return; }
-                    if (blob.size > 45 * 1024 && i < ukuran.length - 1) { coba(i + 1); return; }
-                    try {
-                        var dt = new DataTransfer();
-                        dt.items.add(new File([blob], 'logo-sekolah.png', { type: 'image/png' }));
-                        input.files = dt.files;
-                    } catch (err) { /* kirim asli bila DataTransfer tidak didukung */ }
-                    sudahDikecilkan = true;
-                    form.submit();
-                }, 'image/png');
-            };
-            coba(0);
-        };
-        img.onerror = function () { URL.revokeObjectURL(url); kirimAsli(); };
-        img.src = url;
-    });
-})();
-</script>
 @endsection

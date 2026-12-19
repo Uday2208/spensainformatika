@@ -1,5 +1,9 @@
 // State pengerjaan ujian siswa. Dipindah dari Blade kerjakan.blade.php
-// (anti-slop tahap 11); data server lewat window.__ujianConfig.
+// (anti-slop tahap 11); data server lewat #ujian-config (JSON, tahap 22).
+function ujianConfig() {
+    var el = document.getElementById('ujian-config');
+    try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
+}
 window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
     return {
         sisaWaktu: sisaDetik,
@@ -23,7 +27,7 @@ window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
 
         initUjian() {
             // Jawaban tersimpan server dari config Blade (anti-slop tahap 11).
-            Object.assign(this.jawabanState, (window.__ujianConfig || {}).jawabanTersimpan || {});
+            Object.assign(this.jawabanState, ujianConfig().jawabanTersimpan || {});
 
             // Restore from LocalStorage if it has newer/unsynced data
             this.restoreFromLocalStorage();
@@ -49,7 +53,7 @@ window.ujianState = function ujianState(sisaDetik, ujianId, siswaId) {
                     const localData = JSON.parse(localDataStr);
                     // Jawaban lokal lama tidak menimpa jawaban server
                     // yang lebih baru (audit butir 27).
-                    const serverTs = (window.__ujianConfig || {}).jawabanServerTs || 0;
+                    const serverTs = ujianConfig().jawabanServerTs || 0;
                     if (localData && localData.ujian_id === this.ujianId && localData.siswa_id === this.siswaId
                         && (localData.updated_at || 0) > serverTs) {
                         if (localData.answers && Object.keys(localData.answers).length > 0) {

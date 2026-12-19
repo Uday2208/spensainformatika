@@ -43,10 +43,14 @@ class AuditTahap3Test extends TestCase
 
     public function test_popup_presensi_nama_siswa_sebagai_teks_bukan_innerhtml(): void
     {
+        // Implementasi popup kini satu di resources/js/halaman.js
+        // (tahap 22); ketiga view hanya membawa config JSON.
+        $js = file_get_contents(resource_path('js/halaman.js'));
+        $this->assertStringNotContainsString("popupIsiPresensi').innerHTML", $js);
+        $this->assertStringContainsString('textContent = d.nama', $js);
         foreach (['wali-kelas', 'laporan-presensi-wali', 'rekap-absensi'] as $view) {
             $isi = file_get_contents(resource_path("views/guru/{$view}.blade.php"));
-            $this->assertStringNotContainsString("popupIsiPresensi').innerHTML", $isi, $view);
-            $this->assertStringContainsString('textContent = d.nama', $isi, $view);
+            $this->assertStringContainsString('detail-presensi-config', $isi, $view);
         }
     }
 

@@ -193,7 +193,7 @@
                                         {{-- Reset Password Form --}}
                                         <form action="{{ url('/app/admin/data-guru/' . $guru->id . '/reset-password') }}" 
                                               method="POST" 
-                                              onsubmit="return confirm('Reset password guru {{ addslashes($guru->name) }}? Password baru acak sekali pakai akan tampil sekali di layar ini untuk disampaikan ke guru; guru wajib menggantinya saat login dan perangkat lain dikeluarkan.');" 
+                                              data-confirm="Reset password guru {{ addslashes($guru->name) }}? Password baru acak sekali pakai akan tampil sekali di layar ini untuk disampaikan ke guru; guru wajib menggantinya saat login dan perangkat lain dikeluarkan." 
                                               class="inline-block">
                                             @csrf
                                             <button type="submit" 
@@ -208,7 +208,7 @@
                                         {{-- Hapus Form --}}
                                         <form action="{{ url('/app/admin/data-guru/' . $guru->id) }}" 
                                               method="POST" 
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun guru {{ addslashes($guru->name) }} secara permanen?');" 
+                                              data-confirm="Apakah Anda yakin ingin menghapus akun guru {{ addslashes($guru->name) }} secara permanen?" 
                                               class="inline-block">
                                             @csrf
                                             @method('DELETE')

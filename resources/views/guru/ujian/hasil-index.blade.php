@@ -26,7 +26,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Khusus ujian selesai. Pilih ujian untuk memeriksa hasil, koreksi essay, dan finalisasi nilai.</p>
         </div>
         <form action="{{ route('guru.hasil.index') }}" method="GET" class="flex gap-2">
-            <select name="arsip" onchange="this.form.submit()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer" aria-label="Filter arsip hasil ujian">
+            <select name="arsip" data-autosubmit class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer" aria-label="Filter arsip hasil ujian">
                 <option value="" {{ !request()->boolean('arsip') ? 'selected' : '' }}>Ujian Selesai</option>
                 <option value="1" {{ request()->boolean('arsip') ? 'selected' : '' }}>Arsip Ujian</option>
             </select>

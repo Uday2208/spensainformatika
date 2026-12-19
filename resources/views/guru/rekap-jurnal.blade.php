@@ -26,13 +26,13 @@
         <form action="{{ url('/app/rekap-jurnal') }}" method="GET" class="flex flex-col sm:flex-row items-end gap-3 w-full md:max-w-md">
             <div class="flex-1 w-full">
                 <label for="f-periode-id" class="block text-xs font-semibold text-slate-500 mb-1">Filter Berdasarkan Kelas</label>
-                <select id="f-periode-id" name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer mb-2" onchange="this.form.submit()">
+                <select id="f-periode-id" name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer mb-2" data-autosubmit>
                     <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
                     @foreach($daftar_periode ?? [] as $per)
                         <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
                     @endforeach
                 </select>
-                <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer" onchange="this.form.submit()">
+                <select name="kelas_id" class="input-compact bg-slate-50 w-full cursor-pointer" data-autosubmit>
                     <option value="">-- Semua Kelas --</option>
                     @foreach($kelas as $k)
                         <option value="{{ $k->id }}" {{ $kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -115,7 +115,7 @@
                         </div>
                     </td>
                     <td class="px-4 py-3 text-center no-print">
-                        <form action="{{ route('guru.jurnal.destroy', $j->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus jurnal pertemuan ini?');">
+                        <form action="{{ route('guru.jurnal.destroy', $j->id) }}" method="POST" data-confirm="Yakin ingin menghapus jurnal pertemuan ini?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-1 text-slate-400 hover:text-red-600 transition-colors" title="Hapus Jurnal">
@@ -153,7 +153,7 @@
 @include('partials.tanda-tangan-cetak')
 
 @if(!empty($cetak))
-<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+<span data-auto-print hidden></span>
 @endif
 
 @endsection

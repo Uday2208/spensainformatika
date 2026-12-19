@@ -249,7 +249,7 @@
             </div>
             
             <form action="{{ url('/app/tugas/individu') }}" method="GET" class="flex items-center gap-2">
-                <select name="kelas_id" onchange="this.form.submit()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-slate-700">
+                <select name="kelas_id" data-autosubmit class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-slate-700">
                     <option value="">Semua Rombel</option>
                     @foreach($kelas as $k)
                         <option value="{{ $k->id }}" {{ request('kelas_id') == $k->id ? 'selected' : '' }}>Kelas {{ $k->nama_kelas }}</option>
@@ -326,7 +326,7 @@
 
                     <!-- Tombol Hapus -->
                     <div class="sm:self-center flex-shrink-0">
-                        <form action="{{ url('/app/tugas/' . $tugas->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas individu ini?');">
+                        <form action="{{ url('/app/tugas/' . $tugas->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus tugas individu ini?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl transition-colors inline-flex items-center gap-1 text-xs font-bold" title="Hapus Tugas">

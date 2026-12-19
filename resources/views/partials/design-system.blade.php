@@ -349,19 +349,3 @@
         input[type="file"]{font-size:13px}
     }
 </style>
-<script>
-document.addEventListener("DOMContentLoaded",function(){
- document.querySelectorAll("div.overflow-x-auto > table").forEach(function(tb){
-  var wrap=tb.parentElement;
-  var ths=tb.querySelectorAll("thead th");
-  ths.forEach(function(th,i){ if(/aksi/i.test(th.textContent)){ th.classList.add("sp-aksi"); tb.querySelectorAll("tbody tr").forEach(function(tr){ if(tr.children[i]) tr.children[i].classList.add("sp-aksi"); }); }});
-  if((ths.length>4 || wrap.scrollWidth>wrap.clientWidth+8) && window.innerWidth<1024 && !wrap.previousElementSibling?.classList.contains("sp-geser-hint")){
-   var h=document.createElement("p"); h.className="sp-geser-hint"; h.textContent="Geser tabel ke samping untuk kolom lain \u2192"; wrap.parentNode.insertBefore(h,wrap);
-   wrap.addEventListener("scroll",function(){ if(wrap.scrollLeft>24) h.style.display="none"; },{passive:true});
-  }
- });
- document.querySelectorAll("div").forEach(function(d){ if(!d.children.length && !d.textContent.replace(/[\u200d\ufe0f\s]/g,"") && /w-(9|10|12|14|16)/.test(d.className) && d.className.includes("items-center") && d.className.includes("justify-center")){ d.innerHTML='<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg>'; }});
- document.querySelectorAll("button").forEach(function(b){ if(!b.children.length && !b.textContent.replace(/[\u200d\ufe0f\s]/g,"")){ b.textContent="\u00d7"; b.setAttribute("aria-label","Tutup"); }});
- document.querySelectorAll("a[title]").forEach(function(a){ if(!a.children.length && !a.textContent.replace(/[\u200d\ufe0f\s]/g,"")){ a.innerHTML="&times;"; a.setAttribute("aria-label",a.title); }});
-});
-</script>

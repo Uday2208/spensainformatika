@@ -129,7 +129,7 @@
                     </div>
                 </form>
                 <form action="{{ url('/app/anak-bermasalah/' . $c->id) }}" method="POST" class="mt-2"
-                    onsubmit="return confirm('Hapus catatan ini?')">
+                    data-confirm="Hapus catatan ini?">
                     @csrf @method('DELETE')
                     <button type="submit" class="text-red-600 text-xs font-bold min-h-[44px] px-2">Hapus Catatan</button>
                 </form>

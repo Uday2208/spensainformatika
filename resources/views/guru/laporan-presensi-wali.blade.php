@@ -15,7 +15,7 @@
             <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Filter Periode</h3>
             <form action="{{ url('/app/wali-kelas/laporan') }}" method="GET">
                 @if($nama_siswa) <input type="hidden" name="nama_siswa" value="{{ $nama_siswa }}"> @endif
-                <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700" onchange="this.form.submit()" aria-label="Periode">
+                <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700" data-autosubmit aria-label="Periode">
                     <option value="semua" {{ request('periode_id') === 'semua' ? 'selected' : '' }}>Semua Periode</option>
                     @foreach($daftar_periode ?? [] as $per)
                         <option value="{{ $per->id }}" {{ (string)($periode_id ?? '') === (string)$per->id ? 'selected' : '' }}>{{ $per->tahun_ajaran }} - Semester {{ ucfirst($per->semester) }}{{ $per->is_aktif ? ' (aktif)' : '' }}</option>
@@ -106,7 +106,7 @@
                             <td class="text-center font-bold text-purple-700 bg-purple-50/30">{{ $siswa->dispen_count ?? 0 }}</td>
                             <td class="text-center font-bold text-red-700 bg-red-50/30">{{ $siswa->alpha_count ?? 0 }}</td>
                             <td class="text-center no-print">
-                                <button type="button" onclick="bukaDetailPresensi({{ $siswa->id }})" class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors text-[11px] font-bold px-2.5 py-1 rounded-lg min-h-[44px]">Detail</button>
+                                <button type="button" data-aksi="bukaDetailPresensi" data-aksi-arg="{{ $siswa->id }}" class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors text-[11px] font-bold px-2.5 py-1 rounded-lg min-h-[44px]">Detail</button>
                             </td>
                         </tr>
                     @endforeach
@@ -116,64 +116,17 @@
     @endif
 </div>
 
-<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print" onclick="if(event.target===this)tutupDetailPresensi()">
+<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print" data-aksi="tutupDetailPresensi" data-aksi-latar>
     <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5" role="dialog" aria-modal="true" aria-labelledby="popupNamaSiswa">
         <div class="flex items-start justify-between gap-3">
             <h3 id="popupNamaSiswa" class="font-bold text-slate-900 text-base"></h3>
-            <button type="button" onclick="tutupDetailPresensi()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-2 min-h-[44px]" aria-label="Tutup">&times;</button>
+            <button type="button" data-aksi="tutupDetailPresensi" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-2 min-h-[44px]" aria-label="Tutup">&times;</button>
         </div>
         <div id="popupIsiPresensi" class="mt-3 text-sm text-slate-700 space-y-3"></div>
-        <button type="button" onclick="tutupDetailPresensi()" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4 mt-4 w-full min-h-[44px]">Tutup</button>
+        <button type="button" data-aksi="tutupDetailPresensi" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white px-4 mt-4 w-full min-h-[44px]">Tutup</button>
     </div>
 </div>
-<script>
-const detailPresensi = @json($detailPresensi ?? []);
-function bukaDetailPresensi(id) {
-    const d = detailPresensi[id];
-    if (!d) return;
-    document.getElementById('popupNamaSiswa').textContent = d.nama;
-    const bagian = [['Sakit', d.sakit || [], 'text-blue-700'], ['Izin', d.izin || [], 'text-amber-700'], ['Dispen', d.dispen || [], 'text-purple-700'], ['Alpha', d.alpha || [], 'text-red-700']];
-    // Nama dan hari ditampilkan sebagai teks (textContent), bukan HTML,
-    // agar nama siswa tidak bisa menjalankan script (XSS popup presensi).
-    const isi = document.getElementById('popupIsiPresensi');
-    isi.replaceChildren();
-    if (bagian.every(([, hari]) => !hari.length)) {
-        const p = document.createElement('p');
-        p.className = 'bg-green-50 border border-green-200 text-green-800 rounded-lg p-3';
-        const kuat = document.createElement('strong');
-        kuat.textContent = d.nama;
-        p.append('Siswa ini, ', kuat, ', selalu hadir. Tidak ada hari sakit, izin, dispen, maupun alpha.');
-        isi.appendChild(p);
-    } else {
-        bagian.forEach(([label, hari, warna]) => {
-            const div = document.createElement('div');
-            const p = document.createElement('p');
-            p.className = 'font-bold ' + warna;
-            p.textContent = label + ' (' + hari.length + ' hari)';
-            div.appendChild(p);
-            if (hari.length) {
-                const ul = document.createElement('ul');
-                ul.className = 'list-disc ml-5 mt-1 space-y-0.5';
-                hari.forEach(h => { const li = document.createElement('li'); li.textContent = h; ul.appendChild(li); });
-                div.appendChild(ul);
-            } else {
-                const kosong = document.createElement('p');
-                kosong.className = 'text-slate-400 mt-1';
-                kosong.textContent = 'Tidak ada.';
-                div.appendChild(kosong);
-            }
-            isi.appendChild(div);
-        });
-    }
-    const popup = document.getElementById('popupDetailPresensi');
-    popup.classList.remove('hidden'); popup.classList.add('flex');
-}
-function tutupDetailPresensi() {
-    const popup = document.getElementById('popupDetailPresensi');
-    popup.classList.add('hidden'); popup.classList.remove('flex');
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupDetailPresensi(); });
-</script>
+<script type="application/json" id="detail-presensi-config">@json($detailPresensi ?? [])</script>
 
 <div class="print-only" style="margin-top:36px;">
     <table style="width:100%; border:none !important;">
