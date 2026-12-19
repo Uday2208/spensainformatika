@@ -37,15 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
             if (!app()->environment('production') || $request->expectsJson()) {
                 return null;
             }
-            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
-                $status = $e->getStatusCode();
-                if ($status === 404) {
-                    return response()->view('errors.404', [], 404);
-                }
-                if ($status < 500) {
-                    return null;
-                }
-            }
             if ($e instanceof \Illuminate\Session\TokenMismatchException
                 || ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() === 419)) {
                 // Halaman lama (dibuka sebelum deploy/rotasi kunci) membawa
@@ -54,6 +45,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->route('login')
                     ->withErrors(['username' => 'Sesi kedaluwarsa karena halaman sudah lama terbuka. Silakan masuk lagi.'])
                     ->withInput($request->except('password', '_token'));
+            }
+            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                $status = $e->getStatusCode();
+                if ($status === 404) {
+                    return response()->view('errors.404', [], 404);
+                }
+                if ($status < 500) {
+                    return null;
+                }
             }
             if ($e instanceof \Illuminate\Validation\ValidationException
                 || $e instanceof \Illuminate\Auth\AuthenticationException) {
