@@ -364,7 +364,8 @@ class AuditTahap5Test extends TestCase
 
     public function test_script_latihan_tidak_terduplikasi_dan_aksesibilitas_dasar(): void
     {
-        $view = file_get_contents(resource_path('views/siswa/latihan-sheet-soal.blade.php'));
+        // Script latihan kini di JS terpisah (anti-slop tahap 15).
+        $view = file_get_contents(resource_path('js/latihan-sheet-soal.js'));
         $this->assertSame(1, substr_count($view, "getElementById('btn-salin-bawah').addEventListener"));
         $this->assertSame(1, substr_count($view, "querySelectorAll('.pegangan-drag')"));
         $css = file_get_contents(resource_path('views/partials/design-system.blade.php'));
