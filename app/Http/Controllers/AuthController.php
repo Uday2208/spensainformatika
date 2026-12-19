@@ -138,7 +138,7 @@ class AuthController extends Controller
                 $user->save();
 
                 // Hapus avatar lama SETELAH avatar baru berhasil tersimpan
-                if ($oldAvatar && !str_starts_with($oldAvatar, 'data:image') && !str_starts_with($oldAvatar, 'http')) {
+                if ($oldAvatar && !str_starts_with($oldAvatar, 'data:image')) {
                     \App\Services\FileStorageService::delete($oldAvatar, 'avatars');
                 }
 

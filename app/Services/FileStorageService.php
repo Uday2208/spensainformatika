@@ -15,6 +15,17 @@ class FileStorageService
      */
     public static function upload(UploadedFile $file, string $directory = 'uploads'): string
     {
+        // Object storage utama untuk gambar bila env Cloudinary terisi.
+        // Gagal/belum terkonfigurasi -> fallback aman di bawah (data URI
+        // serverless / file lokal), upload pengguna tidak putus.
+        $mimeAwal = $file->getMimeType() ?: '';
+        if (str_starts_with($mimeAwal, 'image/')) {
+            $url = CloudinaryStorage::uploadBytes((string) file_get_contents($file->getRealPath()), $mimeAwal, $directory);
+            if ($url !== null) {
+                return $url;
+            }
+        }
+
         // Deteksi apakah sedang berjalan di lingkungan Serverless Read-Only (Vercel / Lambda)
         $isServerless = isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || file_exists('/var/task');
 
@@ -114,6 +125,9 @@ class FileStorageService
         // Jika data adalah Base64 Data URI, tidak ada file fisik yang perlu dihapus
         if (Str::startsWith($filename, 'data:')) {
             return true;
+        }
+        if (Str::startsWith($filename, ['http://', 'https://'])) {
+            return CloudinaryStorage::deleteUrl($filename);
         }
 
         $disk = config('filesystems.default') ?: 'public';

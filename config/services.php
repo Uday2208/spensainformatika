@@ -35,6 +35,15 @@ return [
         ],
     ],
 
+    'cloudinary' => [
+        // Object storage gambar (paket gratis). Secret hanya di env
+        // server/Vercel; kosong = fallback data URI lama tetap jalan.
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+        'api_key' => env('CLOUDINARY_API_KEY'),
+        'api_secret' => env('CLOUDINARY_API_SECRET'),
+        'folder' => env('CLOUDINARY_FOLDER', 'spensainformatika'),
+    ],
+
     'ai' => [
         'provider' => env('AI_PROVIDER', 'gemini'),
         'enabled' => filter_var(env('AI_GRADING_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
