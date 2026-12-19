@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminPengaturanController;
 use App\Http\Controllers\GuruController;
 use App\Http\Controllers\WaliKelasController;
 use App\Http\Controllers\JurnalController;
@@ -87,13 +88,13 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::delete('/admin/artikel/{id}', [AdminController::class, 'destroyArtikel'])->name('admin.artikel.destroy');
 
         // Pengaturan
-        Route::get('/admin/pengaturan', [AdminController::class, 'pengaturan'])->name('admin.pengaturan');
-        Route::post('/admin/pengaturan', [AdminController::class, 'storePengaturan'])->name('admin.pengaturan.store');
-        Route::post('/admin/setting-kkm', [AdminController::class, 'updateSettingKkm'])->name('admin.setting-kkm');
-        Route::post('/admin/periode-akademik', [AdminController::class, 'storePeriodeAkademik'])->name('admin.periode.store');
-        Route::post('/admin/pembaruan-database', [AdminController::class, 'jalankanPembaruanDatabase'])->name('admin.pembaruan-database');
-        Route::post('/admin/setting-komentar', [AdminController::class, 'updateSettingKomentar'])->name('admin.setting-komentar');
-        Route::post('/admin/setting-ai', [AdminController::class, 'updateSettingAi'])->name('admin.setting-ai');
+        Route::get('/admin/pengaturan', [AdminPengaturanController::class, 'pengaturan'])->name('admin.pengaturan');
+        Route::post('/admin/pengaturan', [AdminPengaturanController::class, 'storePengaturan'])->name('admin.pengaturan.store');
+        Route::post('/admin/setting-kkm', [AdminPengaturanController::class, 'updateSettingKkm'])->name('admin.setting-kkm');
+        Route::post('/admin/periode-akademik', [AdminPengaturanController::class, 'storePeriodeAkademik'])->name('admin.periode.store');
+        Route::post('/admin/pembaruan-database', [AdminPengaturanController::class, 'jalankanPembaruanDatabase'])->name('admin.pembaruan-database');
+        Route::post('/admin/setting-komentar', [AdminPengaturanController::class, 'updateSettingKomentar'])->name('admin.setting-komentar');
+        Route::post('/admin/setting-ai', [AdminPengaturanController::class, 'updateSettingAi'])->name('admin.setting-ai');
         Route::get('/admin/audit-log', [AdminController::class, 'auditLog'])->name('admin.audit-log');
     });
 
