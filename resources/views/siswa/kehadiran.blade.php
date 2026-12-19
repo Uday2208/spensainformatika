@@ -82,6 +82,19 @@
         </div>
     </div>
 
+    @php
+        $rangkaianHadir = 0;
+        foreach ($absensis as $absenCek) {
+            if (strtolower(trim($absenCek->status)) === 'hadir') { $rangkaianHadir++; } else { break; }
+        }
+    @endphp
+    @if($rangkaianHadir >= 3)
+    <div class="flex items-center gap-3 rounded-2xl border border-[#E8C547] bg-[#FFFBE8] p-4">
+        <span class="sp-api text-2xl" aria-hidden="true">🔥</span>
+        <p class="text-sm font-bold text-[#17365B]">Hadir {{ $rangkaianHadir }} pertemuan berturut-turut. Pertahankan semangatmu!</p>
+    </div>
+    @endif
+
     <!-- C. TABEL KEHADIRAN (READ-ONLY BUKU ABSENSI) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
@@ -115,8 +128,8 @@
                         </td>
                         <td class="py-3.5 px-4 text-center">
                             @if($st === 'hadir')
-                                <span class="inline-block px-3 py-1 bg-green-100 text-green-800 border border-green-300 font-black rounded-full text-[11px] shadow-2xs">
-                                    Hadir
+                                <span class="{{ $index === 0 ? 'sp-stempel ' : '' }}inline-block px-3 py-1 bg-green-100 text-green-800 border border-green-300 font-black rounded-full text-[11px] shadow-2xs">
+                                    ✓ Hadir
                                 </span>
                             @elseif($st === 'sakit')
                                 <span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 border border-yellow-300 font-black rounded-full text-[11px] shadow-2xs">

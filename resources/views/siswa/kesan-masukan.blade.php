@@ -4,7 +4,7 @@
 @section('content')
 
 @if(session('success'))
-<div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
+<div data-sp-sukses class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
     <p class="font-semibold text-sm">{{ session('success') }}</p>
 </div>
 @endif
@@ -38,7 +38,7 @@
             </div>
 
             @if($canComment)
-            <form action="{{ url('/app/komentar') }}" method="POST" class="space-y-4">
+            <form action="{{ url('/app/komentar') }}" method="POST" class="space-y-4" data-sp-pesawat>
                 @csrf
                 
                 <div>
