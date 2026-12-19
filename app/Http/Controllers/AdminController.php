@@ -753,6 +753,7 @@ class AdminController extends Controller
             'database/migrations/2026_12_18_060000_latihan_sheet_tabel_fleksibel.php',
             'database/migrations/2026_12_18_070000_wajib_ganti_password_guru_admin.php',
             'database/migrations/2026_12_19_010000_lingkup_materi_manual_per_periode.php',
+            'database/migrations/2026_12_19_020000_settings_value_longtext.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.
@@ -818,18 +819,43 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('app_logo')) {
-            $oldLogo = Setting::where('key', 'app_logo')->first();
-            if ($oldLogo && $oldLogo->value && !str_starts_with($oldLogo->value, 'data:image')) {
-                \App\Services\FileStorageService::delete($oldLogo->value, 'logo');
+            try {
+                // Logo disimpan sebagai data URI di settings.value. Kolom
+                // lama bertipe TEXT (maks ~64 KB) dan runtime Vercel tidak
+                // punya ekstensi GD, jadi kompresi server tidak berjalan
+                // dan logo besar membuat query gagal ("Terjadi gangguan").
+                // Pastikan kolom LONGTEXT sebelum menyimpan, tanpa
+                // menunggu tombol Pembaruan Database ditekan.
+                try {
+                    $tipe = DB::selectOne(
+                        "SELECT DATA_TYPE AS tipe FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'settings' AND COLUMN_NAME = 'value'"
+                    );
+                    if ($tipe && strtolower((string) $tipe->tipe) !== 'longtext') {
+                        DB::statement('ALTER TABLE settings MODIFY value LONGTEXT NULL');
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Pengaturan: gagal memastikan settings.value LONGTEXT', ['error' => $e->getMessage()]);
+                }
+
+                $oldLogo = Setting::where('key', 'app_logo')->first();
+                if ($oldLogo && $oldLogo->value && !str_starts_with($oldLogo->value, 'data:image')) {
+                    \App\Services\FileStorageService::delete($oldLogo->value, 'logo');
+                }
+
+                $logoFileName = \App\Services\FileStorageService::upload($request->file('app_logo'), 'logo');
+
+                Setting::updateOrCreate(
+                    ['key' => 'app_logo'],
+                    ['value' => $logoFileName]
+                );
+                Setting::lupakanCachePublik();
+            } catch (\Throwable $e) {
+                Log::error('Pengaturan: gagal menyimpan logo', ['error' => $e->getMessage()]);
+                return back()->withInput()->withErrors([
+                    'app_logo' => 'Logo gagal disimpan. Coba gambar PNG yang lebih kecil, atau tekan Jalankan Pembaruan Database di halaman ini lalu ulangi.',
+                ]);
             }
-
-            $logoFileName = \App\Services\FileStorageService::upload($request->file('app_logo'), 'logo');
-
-            Setting::updateOrCreate(
-                ['key' => 'app_logo'],
-                ['value' => $logoFileName]
-            );
-            Setting::lupakanCachePublik();
         }
 
         if ($request->filled('app_name')) {
