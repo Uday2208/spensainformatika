@@ -259,7 +259,7 @@
         @endif
 
         <!-- Student Results Table Card with Instant Search -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5" x-data="{ searchQuery: '' }">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5" x-data="pencarianSiswa">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 mb-4 border-b border-slate-100 gap-3">
                 <div>
                     <h3 class="font-black text-slate-800 text-base flex items-center gap-2">
@@ -299,7 +299,7 @@
                             $sName = $h->siswa->user->name ?? 'Siswa';
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition-colors" 
-                            x-show="!searchQuery || '{{ strtolower(addslashes($sName)) }}'.includes(searchQuery.toLowerCase())">
+                            x-data="barisCari" data-nama="{{ strtolower($sName) }}" x-show="cocok">
                             <td class="py-4 px-4 text-center text-slate-400 font-bold text-xs">{{ $index + 1 }}</td>
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-2 flex-wrap">

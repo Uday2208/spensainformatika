@@ -105,7 +105,7 @@
             <p class="text-xs text-slate-500 mt-1">Belum ada siswa dari rombel ini yang menyelesaikan ujian.</p>
         </div>
     @else
-        <div x-data="{ searchQuery: '' }">
+        <div x-data="pencarianSiswa">
             <form action="{{ route('guru.ujian.koreksi.store', $ujian->id) }}" method="POST">
                 @csrf
                 <input type="hidden" name="kelas_id" value="{{ $kelas_id }}">
@@ -145,7 +145,7 @@
                             $siswaJawaban = $jawabanEssay->get($hasil->siswa_id) ?? collect();
                             $studentName = $hasil->siswa->user->name ?? 'Siswa';
                         @endphp
-                        <div x-show="!searchQuery || '{{ strtolower(addslashes($studentName)) }}'.includes(searchQuery.toLowerCase())" 
+                        <div x-data="barisCari" data-nama="{{ strtolower($studentName) }}" x-show="cocok" 
                              class="p-4 sm:p-5 rounded-xl border border-slate-200 hover:border-blue-300 transition-colors bg-slate-50/30">
                             
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-3 border-b border-slate-200/80 mb-4 gap-3">
@@ -193,36 +193,18 @@
                                 @endphp
                                 <div class="text-xs border-l-2 border-indigo-300 pl-3.5 py-1" 
                                      @if($hasAnswer)
-                                     x-data="aiKoreksiItem({
-                                         jawabanId: {{ $jwb->id }},
-                                         siswaId: {{ $hasil->siswa_id }},
-                                         ai: {{ $aiData ? json_encode([
-                                             'id' => $aiData->id,
-                                             'score' => $aiData->score,
-                                             'max_score' => $aiData->max_score,
-                                             'score_percentage' => (float)$aiData->score_percentage,
-                                             'reason' => $aiData->reason,
-                                             'strengths' => $aiData->strengths ?? [],
-                                             'weaknesses' => $aiData->weaknesses ?? [],
-                                             'feedback' => $aiData->feedback,
-                                             'confidence' => (float)$aiData->confidence,
-                                             'confidence_percent' => round(((float)$aiData->confidence) * 100),
-                                             'status' => $aiData->status,
-                                             'model' => $aiData->model,
-                                             'error_message' => $aiData->error_message
-                                         ]) : 'null' }}
-                                     })"
+                                     x-data="aiKoreksiItem" data-config="{{ json_encode(['jawabanId' => $jwb->id, 'siswaId' => $hasil->siswa_id, 'ai' => $aiData ? ['id' => $aiData->id, 'score' => $aiData->score, 'max_score' => $aiData->max_score, 'score_percentage' => (float) $aiData->score_percentage, 'reason' => $aiData->reason, 'strengths' => $aiData->strengths ?? [], 'weaknesses' => $aiData->weaknesses ?? [], 'feedback' => $aiData->feedback, 'confidence' => (float) $aiData->confidence, 'confidence_percent' => round(((float) $aiData->confidence) * 100), 'status' => $aiData->status, 'model' => $aiData->model, 'error_message' => $aiData->error_message] : null]) }}"
                                      @endif>
                                     
                                     <div class="flex items-center justify-between gap-2 mb-1.5">
                                         <span class="font-bold text-slate-700">Pertanyaan {{ $soalIdx + 1 }} <span class="text-slate-400 font-normal">(Bobot: {{ $soal->bobot }})</span>:</span>
                                         @if($hasAnswer)
                                         <button type="button" 
-                                                @click="runAiGrading()" 
+                                                @click="runAiGrading" 
                                                 :disabled="loading"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-2xs border transition-all cursor-pointer"
-                                                :class="loading ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : (ai && ai.status !== 'failed' ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200' : 'sp-solid-blue hover:from-blue-700 hover:to-indigo-700 text-white border-transparent')">
-                                            <span x-show="!loading" x-text="ai && ai.status !== 'failed' ? ' Koreksi Ulang AI' : ' Koreksi dengan AI'"></span>
+                                                :class="kelasTombolAi">
+                                            <span x-show="tidakLoading" x-text="teksTombolAi"></span>
                                             <span x-show="loading" class="inline-flex items-center gap-1">
                                                 <svg class="animate-spin h-3 w-3 text-slate-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                                 Menganalisis...
@@ -242,20 +224,20 @@
                                             <span class="font-bold"></span>
                                             <span x-text="errorMsg"></span>
                                         </div>
-                                        <button type="button" @click="errorMsg = ''" class="text-red-400 hover:text-red-600 font-bold"></button>
+                                        <button type="button" @click="tutupError" class="text-red-400 hover:text-red-600 font-bold"></button>
                                     </div>
 
-                                    <div x-cloak x-show="ai && ai.status !== 'failed'" class="mt-2.5 p-3.5 rounded-xl border border-indigo-200 sp-solid-soft via-white space-y-2.5 shadow-2xs">
+                                    <div x-cloak x-show="aiTampil" class="mt-2.5 p-3.5 rounded-xl border border-indigo-200 sp-solid-soft via-white space-y-2.5 shadow-2xs">
                                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-100">
                                             <div class="flex items-center gap-2">
                                                 <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider"> Koreksi AI</span>
-                                                <span class="text-[10px] text-slate-400 font-mono font-medium" x-text="'Model: ' + (ai ? ai.model : '')"></span>
+                                                <span class="text-[10px] text-slate-400 font-mono font-medium" x-text="teksModel"></span>
                                             </div>
                                             <div class="flex items-center gap-3">
                                                 <div class="text-[11px] font-bold text-slate-600">
-                                                    Confidence: <span class="text-indigo-700 font-extrabold" x-text="(ai ? ai.confidence_percent : 0) + '%'"></span>
+                                                    Confidence: <span class="text-indigo-700 font-extrabold" x-text="teksConfidence"></span>
                                                 </div>
-                                                <template x-if="ai && ai.status === 'approved'">
+                                                <template x-if="aiDisetujui">
                                                     <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold rounded-md text-[10px] flex items-center gap-1">
                                                          Skor AI Disetujui
                                                     </span>
@@ -267,19 +249,19 @@
                                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             <div class="bg-white p-2 rounded-lg border border-slate-200 text-center">
                                                 <span class="text-[10px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
-                                                <span class="text-base font-black text-indigo-700" x-text="(ai ? ai.score : 0) + ' / 20'"></span>
+                                                <span class="text-base font-black text-indigo-700" x-text="teksSkorAi"></span>
                                             </div>
                                             <div class="bg-white p-2 rounded-lg border border-indigo-200 text-center">
                                                 <span class="text-[10px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
-                                                <span class="text-base font-black text-blue-700" x-text="(ai ? ai.score_percentage : 0) + ' / 100'"></span>
+                                                <span class="text-base font-black text-blue-700" x-text="teksSkorPersen"></span>
                                             </div>
                                             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">
-                                                <template x-if="ai && ai.status !== 'approved'">
+                                                <template x-if="aiBelumDisetujui">
                                                     <button type="button" 
-                                                            @click="acceptAiScore()" 
+                                                            @click="acceptAiScore" 
                                                             :disabled="accepting"
                                                             class="w-full h-full min-h-[44px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs border border-emerald-700 transition-all flex items-center justify-center gap-1 cursor-pointer">
-                                                        <span x-show="!accepting"> Terima Skor AI</span>
+                                                        <span x-show="tidakAccepting"> Terima Skor AI</span>
                                                         <span x-show="accepting">Menerapkan...</span>
                                                     </button>
                                                 </template>
@@ -290,31 +272,31 @@
                                         <div class="space-y-1.5 text-xs">
                                             <div>
                                                 <span class="font-bold text-slate-600">Alasan Penilaian:</span>
-                                                <p class="text-slate-700 mt-0.5 leading-relaxed bg-white/80 p-2 rounded border border-slate-100" x-text="ai ? ai.reason : ''"></p>
+                                                <p class="text-slate-700 mt-0.5 leading-relaxed bg-white/80 p-2 rounded border border-slate-100" x-text="teksAlasan"></p>
                                             </div>
 
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" x-show="ai && ((ai.strengths && ai.strengths.length > 0) || (ai.weaknesses && ai.weaknesses.length > 0))">
-                                                <div class="bg-emerald-50/40 p-2 rounded-lg border border-emerald-100" x-show="ai && ai.strengths && ai.strengths.length > 0">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" x-show="aiAdaKelebihanKekurangan">
+                                                <div class="bg-emerald-50/40 p-2 rounded-lg border border-emerald-100" x-show="aiAdaKelebihan">
                                                     <span class="font-bold text-emerald-800 block mb-1"> Kelebihan:</span>
                                                     <ul class="list-disc list-inside space-y-0.5 text-slate-700">
-                                                        <template x-for="st in (ai ? ai.strengths : [])">
+                                                        <template x-for="st in daftarKelebihan">
                                                             <li x-text="st"></li>
                                                         </template>
                                                     </ul>
                                                 </div>
-                                                <div class="bg-amber-50/40 p-2 rounded-lg border border-amber-100" x-show="ai && ai.weaknesses && ai.weaknesses.length > 0">
+                                                <div class="bg-amber-50/40 p-2 rounded-lg border border-amber-100" x-show="aiAdaKekurangan">
                                                     <span class="font-bold text-amber-800 block mb-1"> Kekurangan:</span>
                                                     <ul class="list-disc list-inside space-y-0.5 text-slate-700">
-                                                        <template x-for="wk in (ai ? ai.weaknesses : [])">
+                                                        <template x-for="wk in daftarKekurangan">
                                                             <li x-text="wk"></li>
                                                         </template>
                                                     </ul>
                                                 </div>
                                             </div>
 
-                                            <div x-show="ai && ai.feedback">
+                                            <div x-show="aiAdaFeedback">
                                                 <span class="font-bold text-slate-600">Feedback Untuk Siswa:</span>
-                                                <p class="text-slate-700 mt-0.5 italic bg-white/80 p-2 rounded border border-slate-100" x-text="ai ? ai.feedback : ''"></p>
+                                                <p class="text-slate-700 mt-0.5 italic bg-white/80 p-2 rounded border border-slate-100" x-text="teksFeedback"></p>
                                             </div>
                                         </div>
                                     </div>

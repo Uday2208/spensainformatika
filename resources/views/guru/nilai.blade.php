@@ -39,57 +39,23 @@
 </div>
 @endif
 
-<div x-data="{ 
-    tab: 'input', 
-    pHarian: 20, 
-    pTugas: 20, 
-    pQuiz: 20, 
-    pProyek: 20, 
-    pUlangan: 20, 
-    useHarian: true, 
-    useTugas: true, 
-    useQuiz: true, 
-    useProyek: true, 
-    editModalOpen: false, 
-    kkmModalOpen: false, 
-    editData: { id: '', siswa_id: '', siswa_nama: '', bab: '', harian: 80, tugas: 0, quiz: 0, proyek: 0, ulangan: 0 }, 
-    sertakanUlangan: false, 
-    rataUjian: {}, 
-    isSaving: false,
-    totalBobotAktif() {
-        return (this.useHarian ? (parseFloat(this.pHarian) || 0) : 0)
-             + (this.useTugas ? (parseFloat(this.pTugas) || 0) : 0)
-             + (this.useQuiz ? (parseFloat(this.pQuiz) || 0) : 0)
-             + (this.useProyek ? (parseFloat(this.pProyek) || 0) : 0)
-             + (this.sertakanUlangan ? (parseFloat(this.pUlangan) || 0) : 0);
-    },
-    hitungNilai(harian, tugas, quiz, proyek, ulangan) {
-        const tot = this.totalBobotAktif();
-        if (tot <= 0) return '0.0';
-        const skor = (this.useHarian ? (parseFloat(harian || 0) * (parseFloat(this.pHarian) || 0)) : 0)
-                   + (this.useTugas ? (parseFloat(tugas || 0) * (parseFloat(this.pTugas) || 0)) : 0)
-                   + (this.useQuiz ? (parseFloat(quiz || 0) * (parseFloat(this.pQuiz) || 0)) : 0)
-                   + (this.useProyek ? (parseFloat(proyek || 0) * (parseFloat(this.pProyek) || 0)) : 0)
-                   + (this.sertakanUlangan ? (parseFloat(ulangan || 0) * (parseFloat(this.pUlangan) || 0)) : 0);
-        return (skor / tot).toFixed(1);
-    }
-}">
+<div x-data="nilaiGuru" data-base-edit="{{ url('/app/nilai') }}">
     
     <!-- Tabs -->
     <div class="flex flex-col sm:flex-row justify-between mb-4 border-b border-slate-200">
         <div class="flex overflow-x-auto">
-            <button @click="tab = 'input'" :class="tab === 'input' ? 'bg-white border-t-2 border-l border-r border-blue-600 text-blue-700 font-bold shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border-transparent'" class="px-5 py-3 text-sm transition-colors border-t-2 rounded-t mr-1 whitespace-nowrap">
+            <button @click="pilihTab" data-tab="input" :class="kelasTabInput" class="px-5 py-3 text-sm transition-colors border-t-2 rounded-t mr-1 whitespace-nowrap">
                 Input Nilai Baru
             </button>
-            <button @click="tab = 'riwayat'" :class="tab === 'riwayat' ? 'bg-white border-t-2 border-l border-r border-blue-600 text-blue-700 font-bold shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border-transparent'" class="px-5 py-3 text-sm transition-colors border-t-2 rounded-t mr-1 whitespace-nowrap">
+            <button @click="pilihTab" data-tab="riwayat" :class="kelasTabRiwayat" class="px-5 py-3 text-sm transition-colors border-t-2 rounded-t mr-1 whitespace-nowrap">
                 Riwayat & Edit Nilai
             </button>
-            <button @click="tab = 'rekap'" :class="tab === 'rekap' ? 'bg-white border-t-2 border-l border-r border-blue-600 text-blue-700 font-bold shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border-transparent'" class="px-5 py-3 text-sm transition-colors border-t-2 rounded-t whitespace-nowrap">
+            <button @click="pilihTab" data-tab="rekap" :class="kelasTabRekap" class="px-5 py-3 text-sm transition-colors border-t-2 rounded-t whitespace-nowrap">
                 Rekap Semester
             </button>
         </div>
         <div class="py-2 sm:py-0 flex items-center">
-            <button @click="kkmModalOpen = true" class="btn-compact bg-amber-100 text-amber-700 hover:bg-amber-200 border border-amber-300 shadow-sm flex items-center text-xs">
+            <button @click="bukaKkm" class="btn-compact bg-amber-100 text-amber-700 hover:bg-amber-200 border border-amber-300 shadow-sm flex items-center text-xs">
                 <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 Atur KKM ({{ $kkm }})
             </button>
@@ -97,8 +63,8 @@
     </div>
 
     <!-- Tab Input -->
-    <div x-show="tab === 'input'" class="bg-white rounded-b rounded-tr border border-slate-200 shadow-sm p-4">
-    <form action="{{ url('/app/nilai') }}" method="POST" id="nilaiForm" @submit="isSaving = true">
+    <div x-show="tabInput" class="bg-white rounded-b rounded-tr border border-slate-200 shadow-sm p-4">
+    <form action="{{ url('/app/nilai') }}" method="POST" id="nilaiForm" @submit="mulaiSimpan">
         @csrf
         <input type="hidden" name="force_update" id="inputForceUpdate" value="0">
         
@@ -134,34 +100,34 @@
                 <div class="flex space-x-2 bg-blue-50 p-1.5 rounded border border-blue-100">
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan komponen nilai harian">
-                            <input type="checkbox" x-model="useHarian" @change="if(!useHarian) { pHarian = 0; } else if(pHarian <= 0) { pHarian = 20; }" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+                            <input type="checkbox" x-model="useHarian" @change="ubahUseHarian" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
                             <span class="text-[10px] font-bold text-blue-800">Harian (%)</span>
                         </label>
-                        <input type="number" name="p_harian" x-model.number="pHarian" min="0" max="100" x-show="useHarian" :disabled="!useHarian" class="input-compact w-16 text-center text-xs">
+                        <input type="number" name="p_harian" x-model.number="pHarian" min="0" max="100" x-show="useHarian"  :disabled="tidakUseHarian" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_harian" value="0" :disabled="useHarian">
                     </div>
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan nilai Tugas">
-                            <input type="checkbox" x-model="useTugas" @change="if(!useTugas) { pTugas = 0; document.querySelectorAll('.input-tugas').forEach(el => el.value = 0); } else if(pTugas <= 0) { pTugas = 20; }" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+                            <input type="checkbox" x-model="useTugas" @change="ubahUseTugas" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
                             <span class="text-[10px] font-bold text-blue-800">Tugas (%)</span>
                         </label>
-                        <input type="number" name="p_tugas" x-model.number="pTugas" min="0" max="100" x-show="useTugas" :disabled="!useTugas" class="input-compact w-16 text-center text-xs">
+                        <input type="number" name="p_tugas" x-model.number="pTugas" min="0" max="100" x-show="useTugas"  :disabled="tidakUseTugas" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_tugas" value="0" :disabled="useTugas">
                     </div>
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan nilai Quiz">
-                            <input type="checkbox" x-model="useQuiz" @change="if(!useQuiz) { pQuiz = 0; document.querySelectorAll('.input-quiz').forEach(el => el.value = 0); } else if(pQuiz <= 0) { pQuiz = 20; }" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+                            <input type="checkbox" x-model="useQuiz" @change="ubahUseQuiz" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
                             <span class="text-[10px] font-bold text-blue-800">Quiz (%)</span>
                         </label>
-                        <input type="number" name="p_quiz" x-model.number="pQuiz" min="0" max="100" x-show="useQuiz" :disabled="!useQuiz" class="input-compact w-16 text-center text-xs">
+                        <input type="number" name="p_quiz" x-model.number="pQuiz" min="0" max="100" x-show="useQuiz"  :disabled="tidakUseQuiz" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_quiz" value="0" :disabled="useQuiz">
                     </div>
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan nilai Proyek">
-                            <input type="checkbox" x-model="useProyek" @change="if(!useProyek) { pProyek = 0; document.querySelectorAll('.input-proyek').forEach(el => el.value = 0); } else if(pProyek <= 0) { pProyek = 20; }" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+                            <input type="checkbox" x-model="useProyek" @change="ubahUseProyek" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
                             <span class="text-[10px] font-bold text-blue-800">Proyek (%)</span>
                         </label>
-                        <input type="number" name="p_proyek" x-model.number="pProyek" min="0" max="100" x-show="useProyek" :disabled="!useProyek" class="input-compact w-16 text-center text-xs">
+                        <input type="number" name="p_proyek" x-model.number="pProyek" min="0" max="100" x-show="useProyek"  :disabled="tidakUseProyek" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_proyek" value="0" :disabled="useProyek">
                     </div>
                     <div class="flex flex-col items-center bg-amber-100/60 p-1 rounded border border-amber-200" x-show="sertakanUlangan" style="display: none;">
@@ -176,12 +142,12 @@
                 <div class="flex items-center gap-2">
                     <div class="flex items-center bg-blue-50 px-3 py-2 rounded border border-blue-100 self-center">
                         <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" name="sertakan_ulangan" value="1" x-model="sertakanUlangan" @change="if(sertakanUlangan) { if(pUlangan <= 0) { pUlangan = 20; } fetchRataUjian(); } else { pUlangan = 0; }" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
+                            <input type="checkbox" name="sertakan_ulangan" value="1" x-model="sertakanUlangan" @change="ubahSertakanUlangan" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
                             <span class="text-xs font-bold text-blue-800">Sertakan Nilai Ulangan</span>
                         </label>
                     </div>
 
-                    <button type="button" @click="sertakanUlangan = true; if(pUlangan <= 0) { pUlangan = 20; } fetchRataUjian(true);" data-aksi="enableSertakanUlanganAndFetch" data-aksi-arg="true" class="btn-compact bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center gap-1 border border-amber-600 self-center py-2 px-3 rounded-lg cursor-pointer" title="Tarik dan tampilkan nilai ulangan siswa dari database">
+                    <button type="button" @click="tarikNilai" data-aksi="enableSertakanUlanganAndFetch" data-aksi-arg="true" class="btn-compact bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs whitespace-nowrap shadow-sm flex items-center gap-1 border border-amber-600 self-center py-2 px-3 rounded-lg cursor-pointer" title="Tarik dan tampilkan nilai ulangan siswa dari database">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                          Tarik Nilai
                     </button>
@@ -190,13 +156,13 @@
         </div>
 
         <!-- Info Formula -->
-        <div class="mb-3 text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5 p-2 rounded-lg border" :class="totalBobotAktif() > 0 ? 'bg-blue-50/70 border-blue-200 text-blue-900' : 'bg-red-50 border-red-200 text-red-600 font-bold'">
+        <div class="mb-3 text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5 p-2 rounded-lg border" :class="kelasInfoBobot">
             <span class="italic">
                 * <strong>Rumus Otomatis:</strong> Nilai Akhir dihitung proporsional dari 
                 <span class="font-bold text-blue-800 underline">komponen yang dicentang saja</span> 
-                (Total Bobot Aktif: <strong class="text-blue-950 font-black" x-text="totalBobotAktif() + '%'"></strong>).
+                (Total Bobot Aktif: <strong class="text-blue-950 font-black" x-text="totalBobotTeks"></strong>).
             </span>
-            <span x-show="totalBobotAktif() <= 0" class="text-red-600 font-extrabold"> Minimal centang 1 komponen penilaian!</span>
+            <span x-show="bobotKosong" class="text-red-600 font-extrabold"> Minimal centang 1 komponen penilaian!</span>
         </div>
 
         <!-- Compact Table -->
@@ -218,7 +184,7 @@
                 </thead>
                 <tbody>
                     @forelse($siswas as $index => $siswa)
-                    <tr class="hover:bg-slate-50 siswa-row" data-kelas="{{ $siswa->kelas_id }}" data-siswa="{{ $siswa->id }}" x-data="{ harian: {{ $siswa->rata_harian ?? 80 }}, tugas: 0, quiz: 0, proyek: 0, ulangan: 0 }">
+                    <tr class="hover:bg-slate-50 siswa-row" data-kelas="{{ $siswa->kelas_id }}" data-siswa="{{ $siswa->id }}" x-data="barisNilai" data-harian="{{ $siswa->rata_harian ?? 80 }}" data-kkm="{{ $kkm }}">
                         <td class="text-center text-slate-500">{{ $index + 1 }}</td>
                         <td class="font-mono text-slate-600">{{ $siswa->nisn }}</td>
                         <td class="font-medium text-slate-800">{{ $siswa->user->name ?? '-' }}</td>
@@ -236,14 +202,14 @@
                             <input type="number" x-model.number="proyek" name="nilai[{{ $siswa->id }}][proyek]" min="0" max="100" class="input-compact input-proyek w-full text-center bg-white" placeholder="0">
                         </td>
                         <td class="p-1 bg-amber-50/50 text-center font-bold text-amber-900" x-show="sertakanUlangan">
-                            <span class="input-ulangan-val inline-block py-1 px-2.5 rounded-lg font-mono font-black text-xs shadow-xs" :class="ulangan > 0 ? 'bg-green-100 border border-green-400 text-green-900' : 'bg-slate-100 border border-slate-300 text-slate-500'" x-text="parseFloat(ulangan).toFixed(1)">0.0</span>
+                            <span class="input-ulangan-val inline-block py-1 px-2.5 rounded-lg font-mono font-black text-xs shadow-xs" :class="kelasUlangan" x-text="ulanganTeks">0.0</span>
                             <input type="hidden" name="nilai[{{ $siswa->id }}][ulangan]" :value="ulangan">
                         </td>
-                        <td class="p-1" :class="parseFloat(hitungNilai(harian, tugas, quiz, proyek, ulangan)) < {{ $kkm }} ? 'bg-red-50/50' : 'bg-blue-50/50'">
+                        <td class="p-1" :class="kelasBarisAkhir">
                             <div class="w-full text-center font-bold py-1" 
                                  title="Prediksi Nilai Akhir"
-                                 :class="parseFloat(hitungNilai(harian, tugas, quiz, proyek, ulangan)) < {{ $kkm }} ? 'text-red-600' : 'text-blue-700'"
-                                 x-text="hitungNilai(harian, tugas, quiz, proyek, ulangan)">0.0</div>
+                                 :class="kelasTeksAkhir"
+                                 x-text="nilaiAkhir">0.0</div>
                         </td>
                     </tr>
                     @empty
@@ -267,19 +233,19 @@
                 <span class="font-bold text-slate-800"> Catatan Simpan Nilai:</span> Nilai akhir otomatis dihitung dari persentase komponen yang dicentang.
             </div>
             <button type="submit" 
-                    :disabled="totalBobotAktif() <= 0" 
-                    :class="totalBobotAktif() <= 0 ? 'bg-slate-300 border-slate-300 text-slate-500 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white font-black shadow-md cursor-pointer'" 
+                     :disabled="bobotKosong" 
+                    :class="kelasTombolSimpan" 
                     class="px-6 py-2.5 rounded-lg border text-sm flex items-center justify-center gap-2 transition-all w-full md:w-auto">
-                <svg x-show="!isSaving" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                <svg x-show="tidakMenyimpan" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                 <svg x-show="isSaving" style="display:none;" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                <span x-text="isSaving ? 'Menyimpan...' : ' Simpan Nilai Akhir'"></span>
+                <span x-text="teksSimpan"></span>
             </button>
         </div>
     </form>
     </div>
 
     <!-- Tab Riwayat -->
-    <div x-show="tab === 'riwayat'" x-cloak class="bg-white rounded-b rounded-tr border border-slate-200 shadow-sm p-4">
+    <div x-show="tabRiwayat" x-cloak class="bg-white rounded-b rounded-tr border border-slate-200 shadow-sm p-4">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
             <h3 class="font-bold text-slate-700 text-sm">Semua Riwayat Nilai</h3>
             
@@ -349,7 +315,7 @@
                         <td class="text-center">
                             <div class="flex items-center justify-center space-x-1">
                                 <button type="button" 
-                                    @click="editData = { id: '{{ $rn->id }}', siswa_id: '{{ $rn->siswa_id }}', siswa_nama: {{ json_encode($rn->siswa->user->name ?? '-') }}, bab: {{ json_encode($rn->bab) }}, tugas: '{{ $rn->tugas }}', quiz: '{{ $rn->quiz }}', proyek: '{{ $rn->proyek }}', ulangan: '{{ $rn->ulangan }}' }; editModalOpen = true; fetchRataUjianForEdit({{ json_encode($rn->bab) }})" 
+                                    @click="bukaEditNilai" data-nilai="{{ json_encode(['id' => (string) $rn->id, 'siswa_id' => (string) $rn->siswa_id, 'siswa_nama' => $rn->siswa->user->name ?? '-', 'bab' => $rn->bab, 'harian' => (float) ($rn->harian ?? 80), 'tugas' => (string) $rn->tugas, 'quiz' => (string) $rn->quiz, 'proyek' => (string) $rn->proyek, 'ulangan' => (string) $rn->ulangan]) }}"
                                     class="btn-compact bg-amber-500 hover:bg-amber-600 text-white text-xs">Ubah</button>
                                 <form action="{{ url('/app/nilai', $rn->id) }}" method="POST" data-confirm="Yakin ingin menghapus nilai ini?">
                                     @csrf
@@ -369,7 +335,7 @@
     </div>
 
     <!-- Tab Rekap Semester -->
-    <div x-show="tab === 'rekap'" x-cloak class="bg-white rounded-b rounded-tr border border-slate-200 shadow-sm p-4">
+    <div x-show="tabRekap" x-cloak class="bg-white rounded-b rounded-tr border border-slate-200 shadow-sm p-4">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
             <div>
                 <h3 class="font-bold text-slate-700 text-sm">Rekapitulasi Nilai Akhir Semester</h3>
@@ -447,13 +413,13 @@
 
     <!-- Edit Modal -->
     <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
-        <div class="bg-white rounded-lg p-6 sp-shadow w-full max-w-md mx-4" @click.away="editModalOpen = false">
+        <div class="bg-white rounded-lg p-6 sp-shadow w-full max-w-md mx-4" @click.away="tutupEditNilai">
             <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
                 <h3 class="font-bold text-slate-800 text-lg"> Ubah Nilai Siswa</h3>
-                <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 font-bold">&times;</button>
+                <button type="button" @click="tutupEditNilai" class="text-slate-400 hover:text-slate-600 font-bold">&times;</button>
             </div>
             
-            <form :action="`{{ url('/app/nilai') }}/${editData.id}`" method="POST">
+            <form :action="actionEdit" method="POST">
                 @csrf
                 @method('PUT')
                 
@@ -465,7 +431,7 @@
 
                 <div class="mb-3 bg-blue-50 p-2.5 rounded-md border border-blue-100">
                     <div class="text-xs text-blue-700 font-semibold mb-0.5">Nama Siswa:</div>
-                    <div class="text-sm font-bold text-blue-950" x-text="editData.siswa_nama || 'Siswa'"></div>
+                    <div class="text-sm font-bold text-blue-950" x-text="namaEditSiswa"></div>
                 </div>
 
                 <div class="mb-3">
@@ -506,11 +472,11 @@
 
                 <div class="mb-4 text-xs text-blue-800 bg-blue-50/80 p-3 rounded-lg border border-blue-100 flex justify-between items-center">
                     <span class="font-semibold" title="Prediksi Nilai Akhir">Prediksi Nilai Akhir Baru:</span>
-                    <strong class="text-base text-blue-900 font-black" x-text="hitungNilai(editData.harian, editData.tugas, editData.quiz, editData.proyek, editData.ulangan)">0.0</strong>
+                    <strong class="text-base text-blue-900 font-black" x-text="nilaiEditAkhir">0.0</strong>
                 </div>
                 
                 <div class="flex justify-end gap-2">
-                    <button type="button" @click="editModalOpen = false" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700">Batal</button>
+                    <button type="button" @click="tutupEditNilai" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700">Batal</button>
                     <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">Simpan Perubahan</button>
                 </div>
             </form>
@@ -519,7 +485,7 @@
 
     <!-- KKM Modal -->
     <div x-show="kkmModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
-        <div class="bg-white rounded p-6 sp-shadow w-full max-w-sm mx-4" @click.away="kkmModalOpen = false">
+        <div class="bg-white rounded p-6 sp-shadow w-full max-w-sm mx-4" @click.away="tutupKkm">
             <h3 class="font-bold text-slate-800 text-lg mb-2">Pengaturan KKM</h3>
             <p class="text-xs text-slate-500 mb-4">Kriteria Ketuntasan Minimal akan digunakan untuk menentukan batas lulus nilai siswa pada tabel nilai dan rapor.</p>
             
@@ -531,7 +497,7 @@
                 </div>
                 
                 <div class="flex justify-end gap-2">
-                    <button type="button" @click="kkmModalOpen = false" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2">Batal</button>
+                    <button type="button" @click="tutupKkm" class="btn-compact bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2">Batal</button>
                     <button type="submit" class="btn-compact bg-amber-500 hover:bg-amber-600 text-white shadow-sm px-4 py-2 font-medium">Simpan KKM</button>
                 </div>
             </form>

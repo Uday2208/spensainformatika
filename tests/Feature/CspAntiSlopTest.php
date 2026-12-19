@@ -7,20 +7,53 @@ use RecursiveIteratorIterator;
 use Tests\TestCase;
 
 /**
- * Gerbang CSP anti-slop tahap 21-22: tidak ada handler inline
- * (onclick/onsubmit/...) dan tidak ada script inline yang dieksekusi
- * di Blade; data server lewat script application/json.
+ * Gerbang CSP anti-slop: tidak ada handler inline (onclick/onsubmit/...),
+ * tidak ada script inline yang dieksekusi di Blade (data server lewat
+ * script application/json), dan ekspresi Alpine hanya path titik agar
+ * build CSP (@alpinejs/csp) jalan dengan script-src 'self' enforcing
+ * tanpa 'unsafe-inline'/'unsafe-eval'.
  */
 class CspAntiSlopTest extends TestCase
 {
-    public function test_csp_report_only_ketat_terpasang(): void
+    public function test_csp_enforcing_ketat_terpasang(): void
     {
         $respons = $this->get('/login')->assertOk();
-        $reportOnly = $respons->headers->get('Content-Security-Policy-Report-Only');
-        $this->assertNotNull($reportOnly);
-        $this->assertStringContainsString("script-src 'self'", $reportOnly);
-        $this->assertStringNotContainsString('unsafe-eval', $reportOnly);
-        $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $reportOnly);
+        $csp = $respons->headers->get('Content-Security-Policy');
+        $this->assertNotNull($csp);
+        $this->assertMatchesRegularExpression("/script-src 'self'(;|$)/", $csp);
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
+    }
+
+    public function test_ekspresi_alpine_hanya_path_titik(): void
+    {
+        $pelanggaran = [];
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(resource_path('views'))
+        );
+        foreach ($iterator as $file) {
+            if (! $file->isFile() || ! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $isi = file_get_contents($file->getPathname());
+            preg_match_all('/(@[\w.\-]+|x-[\w.\-:]+|:[a-zA-Z][\w\-]*)\s*=\s*"([^"]*)"/s', $isi, $cocok, PREG_SET_ORDER);
+            foreach ($cocok as $m) {
+                [$penuh, $nama, $expr] = $m;
+                $expr = trim($expr);
+                if (str_starts_with($nama, 'x-transition') || $nama === 'x-cloak') {
+                    continue;
+                }
+                if ($nama === 'x-for') {
+                    if (! preg_match('/^\w+ in [\w.]+$/', $expr)) {
+                        $pelanggaran[] = $file->getFilename().": x-for \"$expr\"";
+                    }
+                    continue;
+                }
+                if (! preg_match('/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/', $expr)) {
+                    $pelanggaran[] = $file->getFilename().": $nama=\"$expr\"";
+                }
+            }
+        }
+        $this->assertSame([], $pelanggaran);
     }
 
     public function test_tidak_ada_handler_dan_script_inline_di_blade(): void

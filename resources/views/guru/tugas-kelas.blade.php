@@ -42,17 +42,7 @@
     <!-- Form Buat Tugas Kelas -->
     <div class="lg:col-span-1">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-6"
-             x-data="{ 
-                 allKelasIds: {{ json_encode($kelas->pluck('id')) }},
-                 selectedKelas: [],
-                 toggleAll() {
-                     if (this.selectedKelas.length === this.allKelasIds.length) {
-                         this.selectedKelas = [];
-                     } else {
-                         this.selectedKelas = [...this.allKelasIds];
-                     }
-                 }
-             }">
+             x-data="tugasKelas" data-kelas-ids="{{ json_encode($kelas->pluck('id')) }}">
             <h3 class="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-3 flex items-center gap-2 text-sm">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                 Buat Tugas Kelas Baru
@@ -70,8 +60,8 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Target Kelas <span class="text-red-500">*</span></label>
-                        <button type="button" @click="toggleAll()" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors">
-                            <span x-text="selectedKelas.length === allKelasIds.length ? 'Batal Pilih Semua' : 'Pilih Semua Kelas'"></span>
+                        <button type="button" @click="toggleAll" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                            <span x-text="teksPilihSemua"></span>
                         </button>
                     </div>
 
@@ -99,22 +89,14 @@
                 </div>
 
                 <!-- Dokumen Lampiran -->
-                <div x-data="{
-                    checkFileSize(e) {
-                        const file = e.target.files[0];
-                        if (file && file.size > 4 * 1024 * 1024) {
-                            alert('Ukuran berkas terlalu besar (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB).\n\nBatas maksimal unggah langsung adalah 4 MB.\nUntuk berkas berukuran lebih besar, silakan gunakan kolom Tautan Referensi Eksternal (Google Drive).');
-                            e.target.value = '';
-                        }
-                    }
-                }">
+                <div x-data="cekUkuranFile">
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Modul</label>
                         <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
                     </div>
                     <input id="f-file-tugas" type="file" 
                            name="file_tugas" 
-                           @change="checkFileSize($event)"
+                           @change="checkFileSize"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png" 
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
                     <div class="mt-1.5 p-2 bg-blue-50/60 rounded-lg border border-blue-100 flex items-start gap-1.5">
@@ -132,8 +114,8 @@
                 </div>
                 
                 <button type="submit" 
-                        :disabled="selectedKelas.length === 0"
-                        :class="selectedKelas.length === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700'"
+                        :disabled="belumAdaKelas"
+                        :class="kelasTombolKirim"
                         class="btn-compact w-full bg-blue-600 text-white shadow-sm font-bold text-xs min-h-[44px] rounded-xl transition-all flex justify-center items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                     Terbitkan Tugas Kelas

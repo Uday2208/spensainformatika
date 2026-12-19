@@ -26,19 +26,19 @@
     </div>
 </div>
 
-<div x-data="{ activeTab: 'peserta' }">
+<div x-data="tabMonitoring">
     <!-- Tabs -->
     <div class="flex border-b border-slate-200 mb-4">
-        <button @click="activeTab = 'peserta'" :class="activeTab === 'peserta' ? 'border-b-2 border-blue-600 text-blue-700 font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-2.5 text-sm transition-all focus:outline-none">
+        <button @click="pilihTab" data-tab="peserta" :class="kelasTabPeserta" class="px-4 py-2.5 text-sm transition-all focus:outline-none">
             Status Peserta ({{ $hasilUjians->count() }})
         </button>
-        <button @click="activeTab = 'logs'" :class="activeTab === 'logs' ? 'border-b-2 border-blue-600 text-blue-700 font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-2.5 text-sm transition-all focus:outline-none">
+        <button @click="pilihTab" data-tab="logs" :class="kelasTabLogs" class="px-4 py-2.5 text-sm transition-all focus:outline-none">
             Log Aktivitas / Kecurangan ({{ $logs->count() }})
         </button>
     </div>
 
     <!-- Tab: Status Peserta -->
-    <div x-show="activeTab === 'peserta'" class="bg-white rounded border border-slate-200 shadow-sm p-4">
+    <div x-show="tabPeserta" class="bg-white rounded border border-slate-200 shadow-sm p-4">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
@@ -98,7 +98,7 @@
     </div>
 
     <!-- Tab: Log Aktivitas -->
-    <div x-show="activeTab === 'logs'" x-cloak class="bg-white rounded border border-slate-200 shadow-sm p-4">
+    <div x-show="tabLogs" x-cloak class="bg-white rounded border border-slate-200 shadow-sm p-4">
         <div class="max-h-[500px] overflow-y-auto overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>

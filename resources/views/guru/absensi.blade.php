@@ -93,56 +93,10 @@
         ->unique('pertemuan')
         ->values();
 @endphp
-<div x-data="{ 
-        openJurnal: {{ ($currentJurnal || $errors->any()) ? 'true' : 'false' }},
-        openBankModal: false,
-        templateFound: false,
-        templateData: null,
-        loadingTemplate: false,
-        copySuccess: false,
-        checkTemplate(p) {
-            if (!p || p.trim() === '') {
-                this.templateFound = false;
-                this.templateData = null;
-                return;
-            }
-            this.loadingTemplate = true;
-            fetch('{{ route('guru.jurnal.get-template') }}?pertemuan=' + encodeURIComponent(p) + '&exclude_kelas_id={{ $kelas_id }}')
-                .then(res => res.json())
-                .then(data => {
-                    this.loadingTemplate = false;
-                    if (data.found) {
-                        this.templateFound = true;
-                        this.templateData = data;
-                    } else {
-                        this.templateFound = false;
-                        this.templateData = null;
-                    }
-                })
-                .catch(() => {
-                    this.loadingTemplate = false;
-                    this.templateFound = false;
-                });
-        },
-        applyTemplate(t) {
-            const data = t || this.templateData;
-            if (!data) return;
-            if (document.getElementById('input_jurnal_materi')) document.getElementById('input_jurnal_materi').value = data.materi || '';
-            if (document.getElementById('input_jurnal_tujuan')) document.getElementById('input_jurnal_tujuan').value = data.tujuan_pembelajaran || '';
-            if (document.getElementById('input_jurnal_kegiatan')) document.getElementById('input_jurnal_kegiatan').value = data.kegiatan || '';
-            if (document.getElementById('input_jurnal_tindak_lanjut')) document.getElementById('input_jurnal_tindak_lanjut').value = data.tindak_lanjut || '';
-            if (data.pertemuan && document.getElementById('input_jurnal_pertemuan')) {
-                document.getElementById('input_jurnal_pertemuan').value = data.pertemuan;
-            }
-            this.copySuccess = true;
-            setTimeout(() => this.copySuccess = false, 4000);
-            this.openBankModal = false;
-        }
-     }" 
-     x-init="checkTemplate(document.getElementById('input_jurnal_pertemuan') ? document.getElementById('input_jurnal_pertemuan').value : '1')"
+<div x-data="jurnalAbsensi" data-open="{{ ($currentJurnal || $errors->any()) ? '1' : '0' }}" data-url-template="{{ route('guru.jurnal.get-template') }}" data-kelas-id="{{ $kelas_id }}"
      class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5 overflow-hidden">
      
-    <div class="flex items-center justify-between cursor-pointer" @click="openJurnal = !openJurnal">
+    <div class="flex items-center justify-between cursor-pointer" @click="toggleJurnal">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center font-bold">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
@@ -160,7 +114,7 @@
             </div>
         </div>
         <button type="button" class="text-slate-400 hover:text-blue-600 transition-colors">
-            <svg :class="openJurnal ? 'rotate-180' : ''" class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            <svg :class="kelasPanah" class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
         </button>
     </div>
 
@@ -175,20 +129,20 @@
         </div>
 
         {{-- Banner Pintar: Rekomendasi Template dari Kelas Lain --}}
-        <div x-show="templateFound && templateData" x-transition class="mb-4 p-3 sp-solid-soft border border-blue-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+        <div x-show="templateTampil" x-transition class="mb-4 p-3 sp-solid-soft border border-blue-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
             <div class="flex items-start gap-2.5">
                 <div>
                     <p class="text-xs font-bold text-blue-900 leading-tight">
-                        Ditemukan template <span x-text="'Pertemuan ' + (templateData ? templateData.pertemuan || '' : '')"></span> dari <span class="text-indigo-700 font-extrabold" x-text="templateData ? templateData.kelas_asal : ''"></span>
-                        <span class="text-[10px] text-slate-500 font-normal" x-text="templateData ? '(' + templateData.tanggal_asal + ')' : ''"></span>
+                        Ditemukan template <span x-text="teksPertemuan"></span> dari <span class="text-indigo-700 font-extrabold" x-text="teksKelasAsal"></span>
+                        <span class="text-[10px] text-slate-500 font-normal" x-text="teksTanggalAsal"></span>
                     </p>
                     <p class="text-[11px] text-blue-700 mt-0.5 line-clamp-1">
-                        Materi: <strong x-text="templateData ? templateData.materi : ''"></strong>
+                        Materi: <strong x-text="teksMateriTemplate"></strong>
                     </p>
                 </div>
             </div>
             <button type="button" 
-                    @click="applyTemplate()" 
+                    @click="applyTemplate" 
                     class="btn-compact bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-all">
                 <span> Salin & Gunakan Data Ini</span>
             </button>
@@ -210,7 +164,7 @@
                            id="input_jurnal_pertemuan"
                            required 
                            value="{{ $currentJurnal->pertemuan ?? 1 }}" 
-                           @input.debounce.400ms="checkTemplate($event.target.value)"
+                           @input.debounce.400ms="checkTemplateDariInput"
                            placeholder="Contoh: 1 atau Bab 1" 
                            class="input-compact w-full bg-slate-50 font-bold min-h-[44px]">
                 </div>
@@ -219,7 +173,7 @@
                         <label for="input_jurnal_materi" class="block text-xs font-semibold text-slate-600">Materi / Topik Pembelajaran *</label>
                         @if($bankJurnals->count() > 0)
                         <button type="button" 
-                                @click="openBankModal = true"
+                                @click="bukaBank"
                                 class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1">
                             <span> Bank Riwayat Pertemuan</span>
                         </button>
@@ -290,13 +244,13 @@
              x-transition 
              class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" 
              style="display: none;">
-            <div class="bg-white sp-radius-lg border border-slate-200 sp-shadow max-w-lg w-full overflow-hidden" @click.outside="openBankModal = false">
+            <div class="bg-white sp-radius-lg border border-slate-200 sp-shadow max-w-lg w-full overflow-hidden" @click.outside="tutupBank">
                 <div class="px-5 py-4 sp-solid-navy text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">
                         <span class="text-base"></span>
                         <h4 class="font-bold text-sm">Pilih Dari Bank Riwayat Jurnal</h4>
                     </div>
-                    <button type="button" @click="openBankModal = false" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs"></button>
+                    <button type="button" @click="tutupBank" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs"></button>
                 </div>
                 <div class="p-4 max-h-80 overflow-y-auto divide-y divide-slate-100">
                     @forelse($bankJurnals as $bj)
@@ -312,7 +266,7 @@
                             @endif
                         </div>
                         <button type="button" 
-                                @click="applyTemplate({{ json_encode($bj) }})" 
+                                @click="applyTemplateBank" data-jurnal="{{ json_encode($bj) }}" 
                                 class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex-shrink-0">
                             Pilih
                         </button>
@@ -322,7 +276,7 @@
                     @endforelse
                 </div>
                 <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end">
-                    <button type="button" @click="openBankModal = false" class="px-4 py-1.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300 transition-colors">Tutup</button>
+                    <button type="button" @click="tutupBank" class="px-4 py-1.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-300 transition-colors">Tutup</button>
                 </div>
             </div>
         </div>

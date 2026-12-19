@@ -31,8 +31,7 @@
 </style>
 
 <div class="min-h-screen bg-slate-50 flex flex-col pb-20 relative select-none" 
-     x-data="ujianState({{ $sisaDetik }}, {{ $ujian->id }}, {{ Auth::user()->siswa->id ?? 0 }})" 
-     x-init="initUjian()">
+     x-data="ujianState" data-sisa-detik="{{ $sisaDetik }}" data-ujian-id="{{ $ujian->id }}" data-siswa-id="{{ Auth::user()->siswa->id ?? 0 }}">
      
     <!-- Sticky Top Header -->
     <div class="sticky top-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-3 shadow-sm z-40 flex flex-wrap items-center justify-between gap-2">
@@ -41,8 +40,8 @@
             <div class="flex items-center gap-2 mt-0.5">
                 <span class="text-[10px] bg-slate-100 border border-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold uppercase">{{ $ujian->bab }}</span>
                 <!-- Auto save status indicator -->
-                <span class="text-xs flex items-center gap-1.5" :class="saveStatus === 'saved' ? 'text-green-600' : (saveStatus === 'saving' ? 'text-blue-500' : 'text-red-500 font-bold')">
-                    <span class="w-1.5 h-1.5 rounded-full" :class="saveStatus === 'saved' ? 'bg-green-500' : (saveStatus === 'saving' ? 'bg-blue-500' : 'bg-red-500')"></span>
+                <span class="text-xs flex items-center gap-1.5" :class="kelasStatusSimpan">
+                    <span class="w-1.5 h-1.5 rounded-full" :class="kelasTitikSimpan"></span>
                     <span x-text="saveStatusText"></span>
                 </span>
             </div>
@@ -57,9 +56,9 @@
             </div>
 
             <!-- Submit -->
-            <button @click="confirmSubmit()" 
+            <button @click="confirmSubmit" 
                     :disabled="isSubmitting"
-                    :class="{'opacity-50 cursor-not-allowed': isSubmitting, 'hover:bg-red-700': !isSubmitting}"
+                    :class="kelasTombolKumpul"
                     class="bg-red-600 text-white font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base active:scale-[0.98] transition-all shadow-md">
                 Kumpulkan
             </button>
@@ -88,13 +87,13 @@
                     $valTersimpan = $jawabanTersimpan[$soal->id] ?? null;
                 @endphp
                 @foreach(['a' => $soal->opsi_a, 'b' => $soal->opsi_b, 'c' => $soal->opsi_c, 'd' => $soal->opsi_d] as $key => $opsiText)
-                <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer select-none transition-all active:bg-blue-50" 
-                       :class="jawabanState['{{ $soal->id }}'] === '{{ $key }}' ? 'border-blue-500 bg-blue-50/20 font-bold text-blue-900' : 'border-slate-200 hover:bg-slate-50 text-slate-700'">
+                <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer select-none transition-all active:bg-blue-50"
+                       x-data="opsiPg" data-soal-id="{{ $soal->id }}" data-kunci="{{ $key }}" :class="kelasOpsi">
                     <input type="radio" 
                            name="jawaban_{{ $soal->id }}" 
                            value="{{ $key }}" 
-                           @change="saveJawabanPg({{ $soal->id }}, '{{ $key }}')"
-                           :checked="jawabanState['{{ $soal->id }}'] === '{{ $key }}'"
+                           @change="pilih"
+                           :checked="terpilih"
                            class="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer">
                     <span class="text-xs sm:text-sm font-bold uppercase text-slate-400">{{ $key }}.</span>
                     <span class="text-xs sm:text-sm leading-tight">{{ $opsiText }}</span>
@@ -111,9 +110,9 @@
             <div>
                 <textarea rows="4" 
                           placeholder="Ketik jawaban uraian Anda di sini..." 
-                          @input="queueSaveEssay({{ $soal->id }}, $event.target.value)"
+                          x-data="essaySoal" data-soal-id="{{ $soal->id }}" @input="ketikEssay"
                           class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                          x-text="jawabanState['{{ $soal->id }}'] || ''">{{ $jawabanTersimpan[$soal->id] ?? '' }}</textarea>
+                          x-text="teksJawaban">{{ $jawabanTersimpan[$soal->id] ?? '' }}</textarea>
             </div>
             @endif
         </div>
@@ -133,7 +132,7 @@
             <div class="bg-red-50 text-red-700 text-xs font-bold py-2 px-3 rounded-lg mb-5 border border-red-100">
                 Jumlah Pelanggaran: <span x-text="switchCount">0</span>
             </div>
-            <button @click="dismissWarning()" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98] text-sm">
+            <button @click="dismissWarning" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98] text-sm">
                 Lanjutkan Ujian
             </button>
         </div>
@@ -150,14 +149,14 @@
                 Apakah Anda yakin ingin menyelesaikan dan mengumpulkan hasil ujian ini? Jawaban tidak dapat diubah lagi setelah dikirim.
             </p>
             <div class="flex gap-2">
-                <button @click="showConfirmModal = false" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition-all active:scale-[0.98] text-sm">
+                <button @click="batalKumpul" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition-all active:scale-[0.98] text-sm">
                     Batal
                 </button>
-                <button @click="submitUjian('manual')" 
+                <button @click="submitManual" 
                         :disabled="isSubmitting"
-                        :class="{'opacity-50 cursor-not-allowed': isSubmitting, 'hover:bg-red-700': !isSubmitting}"
+                        :class="kelasTombolKumpul"
                         class="flex-1 bg-red-600 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98] text-sm">
-                    <span x-show="!isSubmitting">Kumpulkan</span>
+                    <span x-show="tidakSubmitting">Kumpulkan</span>
                     <span x-show="isSubmitting">Loading...</span>
                 </button>
             </div>

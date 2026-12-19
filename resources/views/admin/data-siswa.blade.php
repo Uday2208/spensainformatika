@@ -41,12 +41,7 @@
 @endif
 
 
-<div x-data="{ 
-    editModalOpen: false, 
-    editData: { id: '', nisn: '', name: '', kelas_id: '', jenis_kelamin: '', tempat_lahir: '', tanggal_lahir: '' },
-    createModalOpen: false,
-    importModalOpen: false
-}">
+<div x-data="dataSiswa" data-base-edit="{{ url('/app/admin/data-siswa') }}">
 
     {{-- ============================================================
          FILTER & ACTION CONTROLS
@@ -93,11 +88,11 @@
                     Aksi Data
                 </h3>
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="createModalOpen = true" class="btn-compact flex-1 bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm text-xs min-h-[44px] font-bold rounded-xl active:scale-95 transition-all">
+                    <button type="button" @click="bukaCreate" class="btn-compact flex-1 bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm text-xs min-h-[44px] font-bold rounded-xl active:scale-95 transition-all">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         Tambah Siswa
                     </button>
-                    <button type="button" @click="importModalOpen = true" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Import CSV">
+                    <button type="button" @click="bukaImport" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Import CSV">
                          Import
                     </button>
                     @if($kelas_id)
@@ -192,7 +187,7 @@
                                 </form>
                                 {{-- Edit Siswa --}}
                                 <button type="button" 
-                                    @click="editData = { id: '{{ $siswa->id }}', nisn: '{{ $siswa->nisn }}', name: {{ json_encode($siswa->user->name ?? '') }}, kelas_id: '{{ $siswa->kelas_id }}', jenis_kelamin: '{{ $siswa->jenis_kelamin ?? '' }}', tempat_lahir: {{ json_encode($siswa->tempat_lahir ?? '') }}, tanggal_lahir: '{{ $siswa->tanggal_lahir ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->format('Y-m-d') : '' }}' }; editModalOpen = true" 
+                                    @click="bukaEditSiswa" data-siswa="{{ json_encode(['id' => (string) $siswa->id, 'nisn' => (string) $siswa->nisn, 'name' => $siswa->user->name ?? '', 'kelas_id' => (string) $siswa->kelas_id, 'jenis_kelamin' => $siswa->jenis_kelamin ?? '', 'tempat_lahir' => $siswa->tempat_lahir ?? '', 'tanggal_lahir' => $siswa->tanggal_lahir ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->format('Y-m-d') : '']) }}" 
                                     class="sp-btn-aksi sp-btn-aksi-ubah" title="Ubah Data Siswa" aria-label="Ubah data {{ $siswa->user->name ?? $siswa->nisn }}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 </button>
@@ -253,13 +248,13 @@
          MODAL TAMBAH SISWA BARU
          ============================================================ --}}
     <div x-show="createModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="createModalOpen = false">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupCreate">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Tambah Siswa Baru</h3>
                 </div>
-                <button type="button" @click="createModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
+                <button type="button" @click="tutupCreate" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
             
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
@@ -306,7 +301,7 @@
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" @click="createModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
+                    <button type="button" @click="tutupCreate" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
                     <button type="submit" class="btn-compact px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">Simpan Siswa</button>
                 </div>
             </form>
@@ -317,15 +312,15 @@
          MODAL EDIT SISWA
          ============================================================ --}}
     <div x-show="editModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="editModalOpen = false">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupEditSiswa">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Ubah Data Siswa</h3>
                 </div>
-                <button type="button" @click="editModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
+                <button type="button" @click="tutupEditSiswa" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
-            <form :action="`{{ url('/app/admin/data-siswa') }}/${editData.id}`" method="POST" class="space-y-3.5">
+            <form :action="actionEdit" method="POST" class="space-y-3.5">
                 @csrf
                 @method('PUT')
                 
@@ -371,7 +366,7 @@
                 </label>
 
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="editModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
+                    <button type="button" @click="tutupEditSiswa" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
                     <button type="submit" class="btn-compact px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">Simpan Perubahan</button>
                 </div>
             </form>
@@ -382,13 +377,13 @@
          MODAL IMPORT CSV SISWA
          ============================================================ --}}
     <div x-show="importModalOpen" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="importModalOpen = false">
+        <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupImport">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Import Data Siswa (CSV)</h3>
                 </div>
-                <button type="button" @click="importModalOpen = false" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
+                <button type="button" @click="tutupImport" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
             <form action="{{ url('/app/admin/import-siswa') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
@@ -407,7 +402,7 @@
                     <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>NISN;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" @click="importModalOpen = false" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
+                    <button type="button" @click="tutupImport" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
                     <button type="submit" class="btn-compact px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">Mulai Import</button>
                 </div>
             </form>

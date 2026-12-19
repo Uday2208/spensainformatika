@@ -3,7 +3,7 @@
 @section('page_title', 'Kelola Artikel & Berita Web')
 @section('content')
 
-<div x-data="{ editModalOpen: false, editId: null, editJudul: '', editKonten: '', editActionUrl: '' }">
+<div x-data="editArtikel">
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-xs">
@@ -119,7 +119,7 @@
 
                     <div class="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
                         <button type="button" 
-                                @click="editModalOpen = true; editId = {{ $artikel->id }}; editJudul = {{ json_encode($artikel->judul) }}; editKonten = {{ json_encode($artikel->konten) }}; editActionUrl = '{{ url('/app/admin/artikel/' . $artikel->id) }}'" 
+                                @click="bukaEdit" data-artikel="{{ json_encode(['id' => $artikel->id, 'judul' => $artikel->judul, 'konten' => $artikel->konten, 'url' => url('/app/admin/artikel/' . $artikel->id)]) }}" 
                                 class="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors font-semibold text-xs inline-flex items-center gap-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             <span>Edit</span>
@@ -150,10 +150,10 @@
 
 <!-- Modal Edit Artikel -->
 <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sp-shadow relative" @click.away="editModalOpen = false">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sp-shadow relative" @click.away="tutupEdit">
         <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
             <h3 class="font-bold text-slate-800 text-sm">Edit Artikel</h3>
-            <button @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+            <button @click="tutupEdit" class="text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
         </div>
         
         <form :action="editActionUrl" method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -177,7 +177,7 @@
             </div>
             
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" @click="editModalOpen = false" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                <button type="button" @click="tutupEdit" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
                 <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm">Simpan Perubahan</button>
             </div>
         </form>

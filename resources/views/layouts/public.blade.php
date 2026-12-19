@@ -20,14 +20,13 @@
     @endif
  @include('partials.pwa-head')
  @vite(['resources/css/app.css', 'resources/js/app.js'])
- <!-- Alpine.js (CDN) -->
     @include('partials.design-system')
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
  <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
  <!-- Navigation -->
- <nav x-data="{ open: false }" class="bg-[#FFFBE8] fixed w-full z-50 border-b-2 border-[#17663B]">
+ <nav x-data="navPublic" class="bg-[#FFFBE8] fixed w-full z-50 border-b-2 border-[#17663B]">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
  <div class="flex justify-between h-16 items-center">
  <div class="flex items-center min-w-0">
@@ -57,9 +56,9 @@
  </div>
  <!-- Mobile menu button -->
  <div class="md:hidden flex items-center">
- <button @click="open = !open" aria-label="Menu" class="text-slate-600 hover:text-brand focus:outline-none p-2 min-w-[44px] min-h-[44px] flex items-center justify-center">
+ <button @click="toggle" aria-label="Menu" class="text-slate-600 hover:text-brand focus:outline-none p-2 min-w-[44px] min-h-[44px] flex items-center justify-center">
  <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
- <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+ <path x-show="tertutup" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
  <path x-show="open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
  </svg>
  </button>

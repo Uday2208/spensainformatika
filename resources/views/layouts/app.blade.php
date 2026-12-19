@@ -29,7 +29,7 @@
         .sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
  </style>
 </head>
-<body class="antialiased flex h-screen overflow-hidden" x-data="{ sidebarOpen: false, avatarModalOpen: false }">
+<body class="antialiased flex h-screen overflow-hidden" x-data="layoutApp">
  <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
  <!-- Overlay -->
@@ -40,11 +40,11 @@
          x-transition:leave="transition-opacity ease-linear duration-300"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         @click="sidebarOpen = false" 
+         @click="tutupSidebar" 
          class="fixed inset-0 bg-black/50 z-40 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-overlay-siswa' : '' }}"></div>
 
  <!-- Sidebar -->
- <div id="sidebar-utama" aria-label="Sidebar navigasi" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
+ <div id="sidebar-utama" aria-label="Sidebar navigasi" :class="kelasSidebar" 
          class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar {{ auth()->user()->role === 'siswa' ? 'sp-sidebar-siswa' : '' }} text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col sp-shadow">
         
  <!-- Sidebar Header -->
@@ -65,7 +65,7 @@
  </div>
  </a>
  <!-- Close button for mobile -->
- <button @click="sidebarOpen = false" aria-label="Tutup menu" class="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-md text-blue-200 hover:text-white hover:bg-white/10 transition-colors">
+ <button @click="tutupSidebar" aria-label="Tutup menu" class="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-md text-blue-200 hover:text-white hover:bg-white/10 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
  </button>
  </div>
@@ -172,17 +172,17 @@
  <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Tugas &amp; Latihan</p>
  <div class="space-y-1">
  <!-- Dropdown Tugas -->
- <div x-data="{ openTugas: {{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? 'true' : 'false' }} }" class="space-y-1">
- <button @click="openTugas = !openTugas" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <div x-data="menuDropdown" data-open="{{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? '1' : '0' }}" class="space-y-1">
+ <button @click="toggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <div class="flex items-center gap-3">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                                 Tugas Siswa
  </div>
- <svg :class="openTugas ? 'rotate-180' : ''" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+ <svg :class="kelasPanah" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
  </button>
                         
  <!-- Sub menu Tugas -->
- <div x-show="openTugas" x-collapse class="pl-11 pr-3 py-1 space-y-1">
+ <div x-show="open" x-collapse class="pl-11 pr-3 py-1 space-y-1">
  <a href="{{ url('/app/tugas/kelas') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/tugas/kelas*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
                                 Tugas Kelas
  </a>
@@ -200,15 +200,15 @@
  @php $waliSaya = \App\Models\WaliKelas::aktifUntuk((int) auth()->id()); @endphp
  @if($waliSaya)
  <div>
- <div x-data="{ openKelasSaya: {{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? 'true' : 'false' }} }" class="space-y-1">
- <button @click="openKelasSaya = !openKelasSaya" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <div x-data="menuDropdown" data-open="{{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? '1' : '0' }}" class="space-y-1">
+ <button @click="toggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <div class="flex items-center gap-3">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/></svg>
                                 Kelas Saya
  </div>
- <svg :class="openKelasSaya ? 'rotate-180' : ''" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+ <svg :class="kelasPanah" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
  </button>
- <div x-show="openKelasSaya" x-collapse class="pl-11 pr-3 py-1 space-y-1">
+ <div x-show="open" x-collapse class="pl-11 pr-3 py-1 space-y-1">
  <a href="{{ url('/app/wali-kelas') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/wali-kelas') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
                                 Presensi Kelas
  </a>
@@ -228,17 +228,17 @@
  <p class="px-3 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-2">Laporan Akademik</p>
  <div class="space-y-1">
  <!-- Dropdown Laporan -->
- <div x-data="{ openLaporan: {{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? 'true' : 'false' }} }" class="space-y-1">
- <button @click="openLaporan = !openLaporan" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <div x-data="menuDropdown" data-open="{{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? '1' : '0' }}" class="space-y-1">
+ <button @click="toggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <div class="flex items-center gap-3">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                 Laporan
  </div>
- <svg :class="openLaporan ? 'rotate-180' : ''" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+ <svg :class="kelasPanah" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
  </button>
                         
  <!-- Sub menu Laporan -->
- <div x-show="openLaporan" x-collapse class="pl-11 pr-3 py-1 space-y-1">
+ <div x-show="open" x-collapse class="pl-11 pr-3 py-1 space-y-1">
  <a href="{{ url('/app/rekap-absensi') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/rekap-absensi*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
                                 Laporan Presensi
  </a>
@@ -301,7 +301,7 @@
  <!-- Header Atas Navbar -->
  <header class="h-[60px] bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 flex-shrink-0 shadow-sm z-30 relative">
  <div class="flex items-center gap-2 sm:gap-4 min-w-0">
- <button @click="sidebarOpen = true" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-hamburger-siswa' : '' }} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+ <button @click="bukaSidebar" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-hamburger-siswa' : '' }} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
  </button>
  <h1 class="text-base sm:text-lg font-bold text-slate-800 tracking-tight truncate min-w-0">@yield('page_title', 'Dashboard')</h1>
@@ -313,8 +313,8 @@
  </div>
                 
  <!-- Dropdown Profile User di Navbar (Pojok Kanan Atas) -->
- <div x-data="{ userMenuOpen: false }" class="relative">
- <button @click="userMenuOpen = !userMenuOpen" @click.outside="userMenuOpen = false" aria-label="Menu akun" aria-haspopup="true" :aria-expanded="userMenuOpen" class="flex min-h-[44px] items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+ <div x-data="userMenu" class="relative">
+ <button @click="toggleUserMenu" @click.outside="tutupUserMenu" aria-label="Menu akun" aria-haspopup="true" :aria-expanded="userMenuOpen" class="flex min-h-[44px] items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20">
  @php $inisial = collect(explode(' ', trim(Auth::user()->name)))->filter()->take(2)->map(fn($k) => mb_strtoupper(mb_substr($k,0,1)))->implode(''); @endphp
  <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#A84B0B] bg-[#17663B] text-xs font-extrabold text-white shadow-sm" aria-hidden="true">{{ $inisial }}@if(!empty(Auth::user()->avatar))<img src="{{ Auth::user()->avatar_url }}" class="absolute inset-0 h-full w-full object-cover" alt="" data-img-error="remove">@endif</span>
  <span class="hidden md:inline-block font-semibold text-slate-700 text-sm truncate max-w-[180px]">{{ Auth::user()->name }}</span>
@@ -361,7 +361,7 @@
  </a>
                             @endif
 
- <button @click="avatarModalOpen = true; userMenuOpen = false" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors text-left">
+ <button @click="bukaAvatarDariMenu" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors text-left">
  <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
  </svg>
@@ -432,7 +432,7 @@
              x-transition:leave="ease-in duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             @click="avatarModalOpen = false" 
+             @click="tutupAvatar" 
              class="fixed inset-0 bg-black/60 transition-opacity"></div>
         
  <!-- Modal Content -->
@@ -446,7 +446,7 @@
              class="relative bg-white rounded-2xl sp-shadow w-full max-w-sm p-6 overflow-hidden transform transition-all text-center">
              
  <!-- Close Button -->
- <button @click="avatarModalOpen = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors bg-slate-100 rounded-full p-1">
+ <button @click="tutupAvatar" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors bg-slate-100 rounded-full p-1">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
  </button>
 
