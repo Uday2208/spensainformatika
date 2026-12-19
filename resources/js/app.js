@@ -14,3 +14,5 @@ import './guru-nilai';
 import './animasi-siswa';
 import './login';
 import './siswa-profil';
+import './guru-latihan-sheet';
+import './admin-dashboard';
