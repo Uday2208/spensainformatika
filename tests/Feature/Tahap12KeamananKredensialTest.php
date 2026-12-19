@@ -154,9 +154,9 @@ class Tahap12KeamananKredensialTest extends TestCase
         $dok = file_get_contents(base_path('docs/ROTASI-APP-KEY.md'));
         $this->assertStringContainsString('APP_PREVIOUS_KEYS', $dok);
         $this->assertStringContainsString('Jangan kirim nilai kunci', $dok);
-        // Transisi aman: APP_KEY di vercel.json belum dicabut sebelum
-        // environment Vercel terisi (situs tidak boleh mati).
-        $this->assertStringContainsString('"APP_KEY"', file_get_contents(base_path('vercel.json')));
+        // Rotasi selesai: APP_KEY lama sudah dicabut dari vercel.json,
+        // kunci hanya hidup di environment Vercel.
+        $this->assertStringNotContainsString('"APP_KEY"', file_get_contents(base_path('vercel.json')));
     }
 
     public function test_backup_post_konfirmasi_terenkripsi_dan_bisa_dibuka(): void

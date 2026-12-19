@@ -193,6 +193,13 @@ class AiKoreksiTest extends TestCase
                 'weaknesses' => ['Contoh penggunaan konkret belum dituliskan'],
                 'feedback' => 'Bagus, tambahkan contoh seperti BIOS pada ROM.',
                 'confidence' => 0.92,
+                // Format rubrik poin kunci: 1 terpenuhi + 1 sebagian dari
+                // 2 poin wajib = skor deterministik 15/20.
+                'poin_wajib' => [
+                    ['poin' => 'Poin kunci satu', 'status' => 'terpenuhi'],
+                    ['poin' => 'Poin kunci dua', 'status' => 'sebagian'],
+                ],
+                'poin_pendukung' => [],
                 'raw_response' => ['mock' => true],
             ]);
 

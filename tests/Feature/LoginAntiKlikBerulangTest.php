@@ -18,7 +18,7 @@ class LoginAntiKlikBerulangTest extends TestCase
             // Form dan tombol yang dikunci skrip anti klik berulang.
             ->assertSee('id="login-form"', false)
             ->assertSee('id="login-submit"', false)
-            ->assertSee('id="login-spinner"', false)
+            ->assertSee('id="login-robot"', false)
             // Indikator proses + pengumuman untuk pembaca layar.
             ->assertSee('Memproses...', false)
             ->assertSee('Memproses login, mohon tunggu.', false)

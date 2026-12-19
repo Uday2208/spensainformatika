@@ -32,9 +32,9 @@ class AdminPengaturanDashboardTest extends TestCase
             ->assertSee('grid-cols-2', false);
 
         // Simulasi produksi: kode baru ter-deploy, migrasi belum jalan.
-        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        Schema::disableForeignKeyConstraints();
         Schema::dropIfExists('periode_akademiks');
-        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        Schema::enableForeignKeyConstraints();
         DB::table('migrations')->where('migration', 'like', '%periode_akademik%')->delete();
 
         $this->actingAs($admin)->get('/app/admin/pengaturan')
