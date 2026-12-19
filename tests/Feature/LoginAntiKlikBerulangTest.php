@@ -19,15 +19,13 @@ class LoginAntiKlikBerulangTest extends TestCase
             ->assertSee('id="login-form"', false)
             ->assertSee('id="login-submit"', false)
             ->assertSee('id="login-robot"', false)
-            // Indikator proses + pengumuman untuk pembaca layar.
-            ->assertSee('Memproses...', false)
-            ->assertSee('Memproses login, mohon tunggu.', false)
-            // Submit ganda dicegah, termasuk Enter berulang.
-            ->assertSee('if (submitting)', false)
-            ->assertSee("event.key === 'Enter'", false)
-            // Tombol hidup lagi saat kembali lewat Back (bfcache).
-            ->assertSee('pageshow', false)
-            ->assertSee('event.persisted', false);
+            ->assertSee('data-ada-error=', false);
+        // Skrip anti klik berulang kini di JS terpisah (anti-slop tahap 19).
+        $js = file_get_contents(resource_path('js/login.js'));
+        foreach (['Memproses...', 'Memproses login, mohon tunggu.', 'if (submitting)',
+                  "event.key === 'Enter'", 'pageshow', 'event.persisted'] as $teks) {
+            $this->assertStringContainsString($teks, $js);
+        }
     }
 
     public function test_login_gagal_kembali_ke_form_dengan_tombol_hidup(): void
