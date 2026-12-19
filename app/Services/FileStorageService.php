@@ -26,7 +26,37 @@ class FileStorageService
             // maks 1200px JPEG q75, lalu diperkecil bertahap sampai
             // <= 600 KB agar Base64 tidak membengkakkan database
             // (audit butir 16).
-            if (str_starts_with($mime, 'image/') && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
+            if ($directory === 'logo' && str_starts_with($mime, 'image/') && function_exists('imagecreatefromstring')) {
+                // Logo disimpan di settings.value. Kolom lama bertipe TEXT
+                // (maks ~64 KB) sehingga data URI logo besar membuat query
+                // gagal dan halaman menampilkan "Terjadi gangguan".
+                // Perkecil bertahap sampai data <= 48 KB (base64 <= ~64 KB,
+                // muat kolom TEXT lama maupun LONGTEXT baru), dan pertahankan
+                // transparansi PNG (jangan diubah ke JPEG yang berlatar putih).
+                $img = @imagecreatefromstring($data);
+                if ($img) {
+                    $terbaik = null;
+                    foreach ([640, 512, 384, 256, 192, 128] as $maksSisi) {
+                        $w = imagesx($img); $h = imagesy($img);
+                        $scale = min(1, $maksSisi / max($w, $h));
+                        $nw = max(1, (int) round($w * $scale));
+                        $nh = max(1, (int) round($h * $scale));
+                        $salinan = imagecreatetruecolor($nw, $nh);
+                        imagealphablending($salinan, false);
+                        imagesavealpha($salinan, true);
+                        $transparan = imagecolorallocatealpha($salinan, 0, 0, 0, 127);
+                        imagefill($salinan, 0, 0, $transparan);
+                        imagecopyresampled($salinan, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                        ob_start(); imagepng($salinan, null, 9); $png = ob_get_clean();
+                        imagedestroy($salinan);
+                        if ($png) {
+                            $terbaik = $png;
+                            if (strlen($png) <= 48 * 1024) break;
+                        }
+                    }
+                    if ($terbaik) { $data = $terbaik; $mime = 'image/png'; }
+                }
+            } elseif (str_starts_with($mime, 'image/') && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
                 $img = @imagecreatefromstring($data);
                 if ($img) {
                     foreach ([[1200, 75], [1000, 65], [800, 55], [640, 45]] as [$maksSisi, $kualitas]) {
