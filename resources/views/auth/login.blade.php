@@ -54,7 +54,6 @@
     <a href="{{ url('/') }}">&larr; Kembali ke Beranda</a>
    </div>
   </form>
-  <div class="rk-eraser" aria-hidden="true">Penghapus</div>
  </main>
 </div>
 <style>
@@ -83,7 +82,6 @@
 .rk-submit{width:100%;min-height:52px;border:0;border-radius:999px;background:#fef08a;color:#14532d;font-size:17px;font-weight:800;cursor:pointer;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px}
 .rk-submit:hover{background:#fde047}
 .rk-back{margin-top:16px}.rk-back a{color:#fde68a;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
-.rk-eraser{position:absolute;right:20px;bottom:14px;background:#78350f;color:#fff;border-radius:8px;padding:7px 11px;font-weight:800;font-size:13px}
 #login-submit:disabled{opacity:.65;cursor:wait;pointer-events:none}
 .login-spinner{width:1rem;height:1rem;flex:none;border-radius:9999px;border:2px solid rgba(20,83,45,.3);border-top-color:#14532d;animation:login-spin .7s linear infinite}
 @keyframes login-spin{to{transform:rotate(360deg)}}
