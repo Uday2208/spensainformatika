@@ -40,7 +40,7 @@
     "src": "../repo-alpine-csp/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DA2f7SGQ.css",
+    "file": "assets/app-HW4A45No.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -49,7 +49,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-C8SmQDGe.js",
+    "file": "assets/app-4D6jeMXq.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

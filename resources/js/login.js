@@ -12,10 +12,56 @@
     var mouth = document.getElementById('rk-mouth');
     if (!form || !button) return;
 
+    var board = document.getElementById('rk-board');
+    var pupils = mascot ? mascot.querySelectorAll('.rk-pupil') : [];
+    function gerakPupil(x, y) {
+        pupils.forEach(function (pupil) {
+            pupil.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        });
+    }
+    function pupilIkutiUsername() {
+        if (!username) return;
+        var panjang = Math.min(username.value.length, 18);
+        /* Pupil menyapu kiri ke kanan mengikuti panjang ketikan,
+           sambil menunduk melihat kolom username. */
+        gerakPupil(-3 + (panjang / 18) * 6, 1.8);
+    }
+    function tandaiField(input) {
+        var field = input.closest('.rk-field');
+        if (!field) return;
+        field.classList.toggle('is-filled', input.value.length > 0);
+    }
+    [username, password].forEach(function (input) {
+        if (!input) return;
+        tandaiField(input);
+        input.addEventListener('focus', function () {
+            var field = input.closest('.rk-field');
+            if (field) field.classList.add('is-active');
+        });
+        input.addEventListener('blur', function () {
+            var field = input.closest('.rk-field');
+            if (field) field.classList.remove('is-active');
+            tandaiField(input);
+        });
+        input.addEventListener('input', function () { tandaiField(input); });
+    });
+    var goyangTerakhir = 0;
+    function goyangSalah() {
+        if (!board) return;
+        var kini = Date.now();
+        if (kini - goyangTerakhir < 600) return;
+        goyangTerakhir = kini;
+        board.classList.remove('rk-shake');
+        void board.offsetWidth;
+        board.classList.add('rk-shake');
+        setTimeout(function () { board.classList.remove('rk-shake'); }, 550);
+    }
     if (form.dataset.adaError === '1') {
         if (mouth) mouth.setAttribute('d', 'M54 88 Q66 78 78 88');
         if (bubble) bubble.textContent = 'Tidak apa-apa, periksa lagi pelan-pelan.';
+        goyangSalah();
     }
+    form.addEventListener('invalid', goyangSalah, true);
 
     if (toggle && password) {
         toggle.addEventListener('click', function () {
@@ -23,21 +69,34 @@
             password.type = show ? 'text' : 'password';
             toggle.textContent = show ? 'Sembunyi' : 'Lihat';
             toggle.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Lihat password');
+            if (mascot) mascot.classList.toggle('rk-peek', show);
             password.focus();
         });
     }
     if (password && mascot) {
         password.addEventListener('focus', function () {
+            gerakPupil(0, 0);
+            mascot.classList.remove('rk-look');
             mascot.classList.add('rk-cover');
             if (bubble) bubble.textContent = 'Aku tutup mata, kata sandimu rahasia.';
         });
         password.addEventListener('blur', function () {
-            mascot.classList.remove('rk-cover');
+            mascot.classList.remove('rk-cover', 'rk-peek');
             if (bubble) bubble.textContent = 'Sudah selesai? Yuk masuk!';
         });
     }
     if (username && mascot) {
+        username.addEventListener('focus', function () {
+            mascot.classList.add('rk-look');
+            pupilIkutiUsername();
+            if (bubble) bubble.textContent = 'Tulis username atau NISN kamu, aku lihat.';
+        });
+        username.addEventListener('blur', function () {
+            mascot.classList.remove('rk-look');
+            gerakPupil(0, 0);
+        });
         username.addEventListener('input', function () {
+            pupilIkutiUsername();
             if (username.value.trim().length >= 6) {
                 mascot.classList.add('rk-wave');
                 if (bubble) bubble.textContent = 'Bagus! Tinggal kata sandinya.';

@@ -533,7 +533,21 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
 .rk-sub{margin:8px 0 0;opacity:.9;line-height:1.45}
 .rk-bubble{background:#fefce8;color:#14532d;border-radius:14px;padding:10px 13px;font-weight:700;margin:16px 0 4px}
 .rk-error{background:#fef2f2;color:#b91c1c;border-radius:12px;padding:11px 13px;font-weight:700;margin-top:14px}
-.rk-label{display:block;font-weight:700;margin:14px 0 6px;color:#fefce8}
+.rk-label{display:block;font-weight:700;margin:14px 0 6px;color:#fefce8;transform-origin:0 100%;transition:transform .25s ease,color .25s ease,letter-spacing .25s ease}
+.rk-field{position:relative}
+.rk-line{position:absolute;left:14px;right:14px;bottom:-3px;height:4px;border-radius:999px;background:#fde047;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease;pointer-events:none}
+.rk-field.is-active .rk-label{transform:translateY(-3px) scale(1.06);color:#fde047;letter-spacing:.02em}
+.rk-field.is-active .rk-line{transform:scaleX(1)}
+.rk-field.is-filled .rk-label{color:#bbf7d0}
+.rk-field.is-active .rk-input{border-color:#fde047}
+.rk-pupil{transition:transform .18s ease}
+.rk-mascot{transition:transform .3s ease}
+.rk-mascot.rk-look{transform:rotate(2deg) translateY(2px)}
+.rk-cover.rk-peek .rk-eye{transform:scaleY(.45)}
+.rk-cover.rk-peek .rk-closed-lid{opacity:.35}
+@keyframes rk-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.rk-board.rk-shake{animation:rk-shake .45s ease}
+.rk-board.rk-shake .rk-error{outline:3px solid #fca5a5;outline-offset:2px}
 .rk-input{width:100%;min-height:50px;border-radius:13px;padding:12px 14px;font-size:16px;border:2px solid #bbf7d0;background:#fff;color:#111}
 .rk-input:focus{outline:3px solid #fde68a;outline-offset:2px}
 .rk-pw{position:relative}.rk-pw .rk-input{padding-right:92px}
@@ -556,7 +570,7 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
 .rk-submit.is-processing.is-slow .rk-btn-body{animation-name:rk-btn-bob-slow}
 @keyframes rk-btn-bob-slow{from{transform:translateY(0)}to{transform:translateY(-1.5px)}}
 @media(max-width:430px){.rk-board{padding:20px 18px 34px;border-width:9px}.rk-top{align-items:flex-start}.rk-mascot{flex-basis:92px}.rk-mascot svg{width:92px;height:92px}.rk-title{font-size:25px}}
-@media(prefers-reduced-motion:reduce){.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}}
+@media(prefers-reduced-motion:reduce){.rk-board,.rk-board *{animation:none!important;transition:none!important}.rk-title{width:100%}.rk-board.rk-shake{outline:4px solid #fca5a5;outline-offset:-4px}}
 
 /* ===== Wali kelas: segmen presensi ===== */
 .wk-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid #EDF5EE}

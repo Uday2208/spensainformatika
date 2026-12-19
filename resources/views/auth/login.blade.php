@@ -10,8 +10,8 @@
      <circle cx="65" cy="14" r="8" fill="#fbbf24"/><rect x="62" y="20" width="6" height="10" fill="#0f766e"/>
      <rect x="24" y="30" width="82" height="68" rx="12" fill="#14532d" stroke="#f59e0b" stroke-width="7"/>
      <text x="36" y="50" fill="#fefce8" font-size="13" font-family="monospace">&lt;/&gt;</text>
-     <g class="rk-eye"><circle cx="52" cy="66" r="7" fill="#fff"/><circle cx="52" cy="66" r="3" fill="#14532d"/></g>
-     <g class="rk-eye"><circle cx="80" cy="66" r="7" fill="#fff"/><circle cx="80" cy="66" r="3" fill="#14532d"/></g>
+     <g class="rk-eye"><circle cx="52" cy="66" r="7" fill="#fff"/><circle class="rk-pupil" cx="52" cy="66" r="3" fill="#14532d"/></g>
+     <g class="rk-eye"><circle cx="80" cy="66" r="7" fill="#fff"/><circle class="rk-pupil" cx="80" cy="66" r="3" fill="#14532d"/></g>
      <path class="rk-closed-lid" d="M44 65 Q52 71 60 65" stroke="#fefce8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
      <path class="rk-closed-lid" d="M72 65 Q80 71 88 65" stroke="#fefce8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
      <path id="rk-mouth" d="M54 82 Q66 92 78 82" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -35,13 +35,19 @@
     <div class="rk-error" role="alert">{{ $errors->first() }}</div>
    @endif
 
-   <label class="rk-label" for="username">Username / NISN</label>
-   <input class="rk-input" id="username" name="username" type="text" required value="{{ old('username') }}" placeholder="Contoh: NISN kamu" autocomplete="username">
+   <div class="rk-field" id="rk-field-username">
+    <label class="rk-label" for="username">Username / NISN</label>
+    <input class="rk-input" id="username" name="username" type="text" required value="{{ old('username') }}" placeholder="Contoh: NISN kamu" autocomplete="username">
+    <span class="rk-line" aria-hidden="true"></span>
+   </div>
 
-   <label class="rk-label" for="password">Password</label>
-   <div class="rk-pw">
-    <input class="rk-input" id="password" name="password" type="password" required placeholder="Password Anda" autocomplete="current-password">
-    <button type="button" id="rk-toggle-pw" aria-label="Lihat password">Lihat</button>
+   <div class="rk-field" id="rk-field-password">
+    <label class="rk-label" for="password">Password</label>
+    <div class="rk-pw">
+     <input class="rk-input" id="password" name="password" type="password" required placeholder="Password Anda" autocomplete="current-password">
+     <button type="button" id="rk-toggle-pw" aria-label="Lihat password">Lihat</button>
+    </div>
+    <span class="rk-line" aria-hidden="true"></span>
    </div>
 
    <button id="login-submit" type="submit" class="rk-submit">
