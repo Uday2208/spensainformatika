@@ -8,3 +8,4 @@ window.Alpine = Alpine;
 window.Chart = Chart;
 Alpine.start();
 import './layout-app';
+import './ujian-kerjakan';
