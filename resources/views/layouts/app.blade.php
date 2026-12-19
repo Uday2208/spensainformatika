@@ -16,6 +16,8 @@
     @include('partials.design-system')
  </head>
 <body class="antialiased flex h-screen overflow-hidden" x-data="layoutApp">
+ <div id="sp-nav-bilah" aria-hidden="true"></div>
+ <div id="sp-nav-pil" role="status" aria-live="polite"><span class="sp-nav-pil-robot" aria-hidden="true"></span>Memuat…</div>
  <a href="#konten" class="sp-skip">Lewati ke konten</a>
 
  <!-- Overlay -->
@@ -290,7 +292,7 @@
  <button @click="bukaSidebar" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-hamburger-siswa' : '' }} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
  </button>
- <h1 class="text-base sm:text-lg font-bold text-slate-800 tracking-tight truncate min-w-0">@yield('page_title', 'Dashboard')</h1>
+ <h1 id="judul-halaman" class="text-base sm:text-lg font-bold text-slate-800 tracking-tight truncate min-w-0">@yield('page_title', 'Dashboard')</h1>
  </div>
             
  <div class="flex items-center gap-3">
@@ -373,7 +375,7 @@
 
  <!-- Main Scrollable Content -->
  <main id="konten" class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4 sm:p-6 lg:p-8 scroll-smooth">
- <div class="max-w-7xl mx-auto {{ auth()->user()->role === 'siswa' ? 'pb-24 lg:pb-16' : 'pb-16' }}">
+ <div id="konten-isi" class="max-w-7xl mx-auto {{ auth()->user()->role === 'siswa' ? 'pb-24 lg:pb-16' : 'pb-16' }}">
                 @yield('content')
  </div>
  </main>

@@ -16,6 +16,7 @@ document.addEventListener('alpine:init', () => {
         showConfirmModal: false,
         switchCount: 0,
         timerInterval: null,
+        autosaveInterval: null,
         jawabanState: {},
         isSubmitting: false,
         isDirty: false,
@@ -42,11 +43,21 @@ document.addEventListener('alpine:init', () => {
             this.startTimer();
 
             // Start Batched Autosave
-            setInterval(() => {
+            this.autosaveInterval = setInterval(() => {
                 if (this.isDirty && !this.isSaving && !this.isSubmitting) {
                     this.kirimBatchAutosave();
                 }
             }, 15000);
+        },
+
+        // Dipanggil Alpine saat halaman ujian ditinggalkan (termasuk
+        // navigasi tanpa refresh): timer/autosave tidak boleh jalan
+        // terus di halaman lain.
+        destroy() {
+            if (this.timerInterval) clearInterval(this.timerInterval);
+            if (this.autosaveInterval) clearInterval(this.autosaveInterval);
+            this.timerInterval = null;
+            this.autosaveInterval = null;
         },
 
         restoreFromLocalStorage() {
@@ -214,7 +225,7 @@ document.addEventListener('alpine:init', () => {
                     this.saveStatus = 'saved';
                     this.saveStatusText = 'Ujian sudah ditutup';
                     // Keep isDirty true so it doesn't try to clear things incorrectly, just redirect manually
-                    window.location.href = `/app/ujian-siswa/${this.ujianId}/hasil`;
+                    if (window.spensaNav) window.spensaNav(`/app/ujian-siswa/${this.ujianId}/hasil`); else window.location.href = `/app/ujian-siswa/${this.ujianId}/hasil`;
                     return;
                 }
                 
@@ -307,7 +318,7 @@ document.addEventListener('alpine:init', () => {
                 if (data.success) {
                     // Clean up localStorage because submit is successful
                     localStorage.removeItem(this.localStorageKey());
-                    window.location.href = data.redirect;
+                    if (window.spensaNav) window.spensaNav(data.redirect); else window.location.href = data.redirect;
                 } else {
                     alert('Gagal mengumpulkan ujian: ' + (data.message || 'Terjadi kendala'));
                     this.saveStatus = 'error';

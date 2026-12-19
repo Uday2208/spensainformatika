@@ -1,3 +1,4 @@
+function spInitNilaiGuru() {
 // Halaman nilai guru. Dipindah dari Blade guru/nilai.blade.php
 // (anti-slop tahap 16); data server lewat #nilai-config (JSON).
 // Fungsi diekspos ke window karena dipanggil onchange/onclick inline
@@ -175,12 +176,12 @@
             .catch(err => console.error('Error fetching exam averages:', err));
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(() => {
+    setTimeout(() => {
+        if (document.getElementById('inputBabUtama')) {
             fetchRataUjian(false);
             checkBabExistsWarning();
-        }, 300);
-    });
+        }
+    }, 300);
 
     function enableSertakanUlanganAndFetch(showToast = false) {
         const el = document.querySelector('[x-data="nilaiGuru"]');
@@ -375,3 +376,7 @@ window.exportRekapNilai = exportRekapNilai;
         }
     });
 })();
+
+}
+document.addEventListener('DOMContentLoaded', spInitNilaiGuru);
+document.addEventListener('spensa:halaman', spInitNilaiGuru);

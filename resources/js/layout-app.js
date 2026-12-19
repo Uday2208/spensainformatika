@@ -32,7 +32,21 @@
                 if (data.status === 'success') {
                     if (textLabel) textLabel.innerText = 'Berhasil!';
                     setTimeout(() => {
-                        window.location.reload();
+                        // Tanpa refresh penuh: perbarui foto di header/modal,
+                        // tutup modal, muat ulang isi halaman saja.
+                        var adaFoto = false;
+                        if (data.avatar_url) {
+                            document.querySelectorAll('header img, #avatarUploadForm img').forEach(function (img) {
+                                img.src = data.avatar_url; adaFoto = true;
+                            });
+                        }
+                        if (!adaFoto || !window.spensaMuatUlang) { window.location.reload(); return; }
+                        if (window.Alpine && Alpine.$data) {
+                            try { Alpine.$data(document.body).avatarModalOpen = false; } catch (e) {}
+                        }
+                        if (textLabel) textLabel.innerText = 'Pilih Foto';
+                        input.value = '';
+                        window.spensaMuatUlang();
                     }, 500);
                 } else {
                     alert(data.message || 'Gagal menyimpan foto profil.');
@@ -195,13 +209,14 @@ window.handleAvatarUpload = handleAvatarUpload;
     }, true);
     document.addEventListener('change', function (e) {
         var el = e.target;
-        if (el.hasAttribute && el.hasAttribute('data-autosubmit') && el.form) el.form.submit();
+        if (el.hasAttribute && el.hasAttribute('data-autosubmit') && el.form) { if (el.form.requestSubmit) el.form.requestSubmit(); else el.form.submit(); }
         var ubah = el.getAttribute && el.getAttribute('data-aksi-ubah');
         if (ubah) panggil(ubah, undefined, el);
         var param = el.getAttribute && el.getAttribute('data-navigasi-param');
         if (param) {
             var url = el.getAttribute('data-navigasi-url') || window.location.pathname;
-            window.location.href = el.value ? url + '?' + param + '=' + encodeURIComponent(el.value) : url;
+            var tujuan = el.value ? url + '?' + param + '=' + encodeURIComponent(el.value) : url;
+            if (window.spensaNav) window.spensaNav(tujuan); else window.location.href = tujuan;
         }
     });
     document.addEventListener('click', function (e) {
@@ -246,4 +261,5 @@ window.handleAvatarUpload = handleAvatarUpload;
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', terapkan);
     else terapkan();
+    document.addEventListener('spensa:halaman', terapkan);
 })();

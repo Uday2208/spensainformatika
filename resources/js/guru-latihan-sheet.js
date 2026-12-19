@@ -1,3 +1,4 @@
+function spInitLatihanGuru() {
 // Editor Latihan Sheet guru. Dipindah dari Blade guru/latihan-sheet
 // (anti-slop tahap 20); data awal lewat #latihan-guru-config (JSON).
 (function(){
@@ -96,3 +97,7 @@
   render(); terapkanMode();
 })();
 
+
+}
+document.addEventListener('DOMContentLoaded', spInitLatihanGuru);
+document.addEventListener('spensa:halaman', spInitLatihanGuru);

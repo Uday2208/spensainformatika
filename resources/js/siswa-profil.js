@@ -40,9 +40,10 @@ function compressSiswaAvatar(input) {
     reader.readAsDataURL(file);
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+function spInitProfilSiswa() {
     const profileForm = document.getElementById('siswaProfilForm');
-    if (profileForm) {
+    if (profileForm && !profileForm.dataset.spIkat) {
+        profileForm.dataset.spIkat = '1';
         profileForm.addEventListener('submit', function(e) {
             const usernameInput = document.getElementById('siswaUsernameInput');
             const keterangan = document.getElementById('siswaProfilKeterangan');
@@ -91,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 })
                 .then(response => {
                     if (response.status === 200 || response.type === 'opaqueredirect' || response.status === 0) {
-                        window.location.reload();
+                        if (window.spensaMuatUlang) window.spensaMuatUlang(); else window.location.reload();
                     } else {
                         alert('Gagal menyimpan profil. Silakan coba lagi.');
                         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Simpan Perubahan'; }
@@ -104,6 +105,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-});
+}
+document.addEventListener('DOMContentLoaded', spInitProfilSiswa);
+document.addEventListener('spensa:halaman', spInitProfilSiswa);
 
 window.compressSiswaAvatar = compressSiswaAvatar;

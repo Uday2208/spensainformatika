@@ -326,6 +326,7 @@
 
     /* Nav bawah selalu 5 kolom sebaris, tidak ikut runtuh grid padat */
     .sp-bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .sp-bottom-nav.grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .sp-bottom-nav a { min-width: 0; }
     .sp-bottom-nav span { white-space: normal; text-align:center; line-height:1.1; overflow-wrap:anywhere; }
 
@@ -666,3 +667,32 @@ body:has(.sp-ujian-fokus) { overflow: auto !important; background-color: #f8fafc
 .sp-ttd .sp-ttd-isi { text-align: left; font-size: 11pt; }
 .sp-ttd-ruang { height: 72px; }
 .sp-ttd-nama { font-weight: 700; text-decoration: underline; }
+
+/* ===== Navigasi tanpa refresh penuh (19 Des 2026) =====
+   Menu/header tetap diam; hanya isi yang berganti. Bilah progres
+   hijau-kuning di atas + pil Memuat + isi muncul bertahap seperti
+   form login. Hanya transform/opacity, ringan di HP. */
+#sp-nav-bilah{position:fixed;top:0;left:0;height:3px;width:0;z-index:120;background:linear-gradient(90deg,#17663B,#13B8A5,#E8C547);opacity:0;pointer-events:none}
+#sp-nav-bilah.sp-nav-bilah-jalan{opacity:1;animation:sp-nav-bilah 1.1s ease-out forwards}
+@keyframes sp-nav-bilah{0%{width:0}55%{width:68%}100%{width:92%}}
+#sp-nav-pil{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:120;display:flex;align-items:center;gap:.5rem;background:#06472F;color:#FFFBE8;font-size:.8rem;font-weight:700;padding:.5rem .9rem;border-radius:999px;box-shadow:0 8px 24px rgba(6,71,47,.35);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+@media(min-width:1024px){#sp-nav-pil{bottom:28px}}
+#sp-nav-pil.sp-nav-pil-tampil{opacity:1;transform:translate(-50%,0)}
+.sp-nav-pil-robot{width:18px;height:18px;border-radius:5px;background:#FFFBE8;border:2px solid #E8C547;position:relative;animation:sp-nav-robot-lari .45s ease-in-out infinite alternate}
+.sp-nav-pil-robot::before,.sp-nav-pil-robot::after{content:"";position:absolute;top:5px;width:3px;height:3px;border-radius:50%;background:#17365B}
+.sp-nav-pil-robot::before{left:3px}.sp-nav-pil-robot::after{right:3px}
+@keyframes sp-nav-robot-lari{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
+#konten-isi{transition:opacity .16s ease,transform .16s ease}
+#konten-isi.sp-nav-keluar{opacity:.35;transform:translateY(6px)}
+#konten-isi.sp-nav-masuk{animation:sp-nav-masuk .38s ease both}
+@keyframes sp-nav-masuk{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+body.sp-nav-memuat #konten{cursor:progress}
+@media(prefers-reduced-motion:reduce){
+  #sp-nav-bilah.sp-nav-bilah-jalan{animation:none;width:100%}
+  .sp-nav-pil-robot{animation:none}
+  #konten-isi{transition:none}
+  #konten-isi.sp-nav-keluar{opacity:1;transform:none}
+  #konten-isi.sp-nav-masuk{animation:none}
+}
+body.sp-kurangi-animasi #konten-isi.sp-nav-masuk,body.sp-kurangi-animasi .sp-nav-pil-robot{animation:none}
+body.sp-kurangi-animasi #konten-isi.sp-nav-keluar{opacity:1;transform:none}

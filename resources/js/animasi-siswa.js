@@ -27,10 +27,12 @@
     document.body.classList.toggle('sp-tab-sembunyi', document.hidden);
   });
 
+  function spInitAnimasiHalaman(){
   /* Robot disentuh: lompat + kata semangat bergantian */
   var kata = ['Sedikit-sedikit jadi bisa.','Salah itu bagian dari belajar.','Fokus satu langkah dulu.','Kamu sudah sejauh ini, lanjut!','Bertanya itu berani.'];
   var kataKe = 0;
-  document.querySelectorAll('[data-sp-robot-sentuh]').forEach(function(robot){
+  document.querySelectorAll('[data-sp-robot-sentuh]:not([data-sp-ikat])').forEach(function(robot){
+    robot.dataset.spIkat='1';
     function sapa(){
       if (gerakOK) {
         robot.classList.remove('sp-robot-lompat');
@@ -66,7 +68,8 @@
   }
 
   /* Banner sukses (tugas terkumpul, masukan terkirim, dll) */
-  document.querySelectorAll('[data-sp-sukses]').forEach(function(el){
+  document.querySelectorAll('[data-sp-sukses]:not([data-sp-ikat])').forEach(function(el){
+    el.dataset.spIkat='1';
     el.classList.add('sp-umpan-benar');
     rayakan(el);
   });
@@ -74,7 +77,8 @@
   /* Umpan balik Latihan Sheet: benar = pop + bintang, salah = goyang lembut */
   ['umpan-balik','umpan-balik-tabel'].forEach(function(id){
     var el = document.getElementById(id);
-    if (!el || !window.MutationObserver) return;
+    if (!el || !window.MutationObserver || el.dataset.spIkat) return;
+    el.dataset.spIkat='1';
     var terakhir = '';
     new MutationObserver(function(){
       /* Bintang perayaan ikut mengubah textContent: abaikan agar tidak
@@ -88,6 +92,10 @@
       else { el.classList.add('sp-umpan-salah'); }
     }).observe(el, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class']});
   });
+
+  }
+  document.addEventListener('DOMContentLoaded', spInitAnimasiHalaman);
+  document.addEventListener('spensa:halaman', spInitAnimasiHalaman);
 
   /* Robot berlari di atas menu bawah menuju menu yang dipilih.
      Posisi menu sebelumnya diingat (sessionStorage) agar saat halaman
@@ -127,6 +135,10 @@
         pindahRobot(a, true);
       });
     });
+    document.addEventListener('spensa:menu-aktif', function(){
+      var aktifBaru = navBawah.querySelector('a[aria-current="page"]');
+      if (aktifBaru) { aktif = aktifBaru; pindahRobot(aktifBaru, true); }
+    });
     var ubahUkuran;
     window.addEventListener('resize', function(){
       clearTimeout(ubahUkuran);
@@ -138,8 +150,10 @@
     });
   }
 
+  function spInitFormSiswa(){
   /* Kirim formulir: robot berlari + "Mengirim…" (bukan logout/pencarian) */
-  document.querySelectorAll('form').forEach(function(form){
+  document.querySelectorAll('form:not([data-sp-ikat])').forEach(function(form){
+    form.dataset.spIkat='1';
     var metode = (form.getAttribute('method') || 'get').toLowerCase();
     if (metode !== 'post' || form.id === 'logout-form' || form.hasAttribute('data-sp-tanpa-animasi-kirim')) return;
     form.addEventListener('submit', function(e){
@@ -147,7 +161,7 @@
          hapus dibatalkan, validasi, form AJAX Alpine), tombol TIDAK
          boleh dinonaktifkan — itu membuat halaman terasa freeze. */
       setTimeout(function(){
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented && !e.__spNav) return;
       var tombol = form.querySelector('button[type="submit"], button:not([type])');
       if (!tombol || tombol.disabled) return;
       if (form.hasAttribute('data-sp-pesawat') && gerakOK) {
@@ -177,11 +191,15 @@
 
   /* Pilihan kurangi animasi di Profil */
   var saklar = document.getElementById('sp-saklar-animasi');
-  if (saklar) {
+  if (saklar && !saklar.dataset.spIkat) {
+    saklar.dataset.spIkat='1';
     saklar.checked = kurangi;
     saklar.addEventListener('change', function(){
       try { localStorage.setItem('sp-kurangi-animasi', saklar.checked ? '1' : '0'); } catch(e){}
       document.body.classList.toggle('sp-kurangi-animasi', saklar.checked);
     });
   }
+  }
+  document.addEventListener('DOMContentLoaded', spInitFormSiswa);
+  document.addEventListener('spensa:halaman', spInitFormSiswa);
 })();
