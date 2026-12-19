@@ -18,6 +18,7 @@ use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\AiKoreksiController;
 use App\Http\Controllers\DaftarNilaiController;
 use App\Http\Controllers\LatihanSheetController;
+use App\Http\Controllers\LatihanSheetSiswaController;
 use App\Http\Controllers\PwaController;
 
 // PWA Spensa Informatika (ikon logo SMP 1 Sumedang, layar penuh)
@@ -230,11 +231,11 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/materi-siswa', [SiswaController::class, 'tugas'])->name('siswa.materi');
         Route::get('/kesan-masukan', [SiswaController::class, 'kesanMasukan'])->name('siswa.kesan-masukan');
         // Latihan Sheet kelas 7 (menu tampil bila diaktifkan guru kelasnya).
-        Route::get('/latihan-sheet', [LatihanSheetController::class, 'siswaIndex'])->name('siswa.latihan-sheet');
-        Route::get('/latihan-sheet/kelompok/{slug}', [LatihanSheetController::class, 'siswaKelompok'])->name('siswa.latihan-sheet.kelompok');
-        Route::get('/latihan-sheet/{kode}', [LatihanSheetController::class, 'siswaSoal'])->name('siswa.latihan-sheet.soal');
-        Route::post('/latihan-sheet/{kode}/cek', [LatihanSheetController::class, 'siswaCek'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.cek');
-        Route::post('/latihan-sheet/{kode}/petunjuk', [LatihanSheetController::class, 'siswaPetunjuk'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.petunjuk');
+        Route::get('/latihan-sheet', [LatihanSheetSiswaController::class, 'siswaIndex'])->name('siswa.latihan-sheet');
+        Route::get('/latihan-sheet/kelompok/{slug}', [LatihanSheetSiswaController::class, 'siswaKelompok'])->name('siswa.latihan-sheet.kelompok');
+        Route::get('/latihan-sheet/{kode}', [LatihanSheetSiswaController::class, 'siswaSoal'])->name('siswa.latihan-sheet.soal');
+        Route::post('/latihan-sheet/{kode}/cek', [LatihanSheetSiswaController::class, 'siswaCek'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.cek');
+        Route::post('/latihan-sheet/{kode}/petunjuk', [LatihanSheetSiswaController::class, 'siswaPetunjuk'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.petunjuk');
         Route::get('/profil-saya', [SiswaController::class, 'profilSaya'])->name('siswa.profil');
         Route::put('/profil', [SiswaController::class, 'updateProfil'])->name('siswa.profil.update');
         Route::post('/komentar', [SiswaController::class, 'storeKomentar'])->name('siswa.komentar.store');
