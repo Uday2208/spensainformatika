@@ -97,6 +97,9 @@ class LatihanSheetTest extends TestCase
             ->assertSee('placeholder="Ketuk di sini"', false)
             ->assertDontSee('placeholder="Ketuk, tulis rumus"', false)
             ->assertSee('uppercase tracking-wide text-white', false)
+            // Judul kolom tabel fleksibel siswa: putih di atas hijau, latar
+            // hijau di th agar tidak tertimpa header lengket warna kertas.
+            ->assertSee('bg-[#17663B] text-white', false)
             // Tombol Berikutnya ke soal tema sama tersedia.
             ->assertSee('id="btn-berikutnya"', false);
 
@@ -548,5 +551,18 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
             array_merge($payload, ['aksi' => 'terbit']))
             ->assertRedirect()->assertSessionHasErrors();
+    }
+
+    public function test_judul_kolom_tabel_siswa_putih_di_atas_hijau(): void
+    {
+        // Header lengket overflow-x-auto berlatar kertas menimpa hijau baris
+        // judul sehingga teks putih tak terlihat (Wahyu 20 Des 2026); CSS
+        // harus memasang latar hijau langsung di th baris judul.
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString(
+            'div.overflow-x-auto > table thead tr.text-white th', $css);
+        $this->assertStringContainsString(
+            'table thead tr.text-white th { color: #FFFFFF; background: #17663B; }', $css);
+        $this->assertStringContainsString('#tabel-editor thead th', $css);
     }
 }

@@ -132,9 +132,22 @@
         border-bottom: 2px solid var(--color-primary);
         background: transparent;
     }
-    /* Judul kolom di baris hijau harus putih: aturan global di atas tanpa
-       layer mengalahkan utility text-white Tailwind yang ber-layer. */
-    table thead tr.text-white th { color: #FFFFFF; }
+    /* Judul kolom di baris hijau harus putih di atas hijau: aturan global
+       di atas tanpa layer mengalahkan utility Tailwind yang ber-layer, dan
+       aturan header lengket overflow-x-auto di bawah menimpa latar hijau
+       baris dengan warna kertas sehingga judul putih tak terlihat di tabel
+       fleksibel siswa (Wahyu 20 Des 2026). Latar hijau dipasang di th. */
+    table thead tr.text-white th { color: #FFFFFF; background: #17663B; }
+    div.overflow-x-auto > table thead tr.text-white th,
+    div.overflow-x-auto > table thead tr.text-white th:first-child,
+    div.overflow-x-auto > table thead tr.text-white th.sp-aksi {
+        color: #FFFFFF; background: #17663B;
+    }
+    /* Editor tabel guru: kepala hijau yang sama, label kolom putih terbaca. */
+    #tabel-editor thead th,
+    div.overflow-x-auto > table#tabel-editor thead th:first-child {
+        color: #FFFFFF; background: #17663B;
+    }
     table tbody tr { border-bottom: 1px solid #E7EAD9; }
     table tbody tr:hover { background: var(--color-cream); }
 
