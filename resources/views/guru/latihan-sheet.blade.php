@@ -32,13 +32,13 @@
   <div class="bg-white border rounded-xl px-4 py-3" data-kartu-soal>
    <div class="flex items-center justify-between gap-3">
     <div class="min-w-0"><b class="block truncate">{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ ucfirst($s->tingkat) }} · {{ $s->fungsi }}@if(!$s->aktif) · <span class="text-red-700 font-semibold">Nonaktif</span>@endif</span></div>
-    <div class="relative shrink-0">
-     <button type="button" data-menu-aksi aria-label="Aksi soal {{ $s->judul }}" aria-haspopup="menu" aria-expanded="false" class="w-10 h-10 border rounded-full font-bold text-lg leading-none">⋮</button>
-     <div data-panel-aksi hidden role="menu" class="absolute right-0 top-11 z-30 w-44 bg-white border rounded-xl shadow-lg p-2">
+    <details class="relative shrink-0" data-menu-aksi>
+     <summary aria-label="Aksi soal {{ $s->judul }}" class="w-10 h-10 border rounded-full font-bold text-lg leading-10 text-center cursor-pointer list-none select-none">⋮</summary>
+     <div data-panel-aksi role="menu" class="absolute right-0 top-11 z-30 w-44 bg-white border rounded-xl shadow-lg p-2">
       <button type="button" data-buka-edit role="menuitem" class="block w-full text-left px-3 py-2 rounded-lg font-semibold">Edit</button>
       @if($s->aktif)<form method="POST" action="{{ route('guru.latihan-sheet.toggle',$s->id) }}">@csrf<button role="menuitem" class="block w-full text-left px-3 py-2 rounded-lg font-semibold">Nonaktifkan</button></form>@endif
      </div>
-    </div>
+    </details>
    </div>
    <form method="POST" action="{{ route('guru.latihan-sheet.update',$s->id) }}" class="mt-3 space-y-2 w-full min-w-0 border-t pt-3" data-form-edit hidden>@csrf
      <label class="block text-sm font-semibold">Judul soal<input name="judul" value="{{ $s->judul }}" required class="w-full border rounded p-2"></label>
@@ -108,22 +108,30 @@
  @if($ringkasKelas)<div class="bg-white border rounded-xl p-4"><h2 class="font-bold">Ringkasan kelas</h2>
  <p class="text-sm mt-1">{{ $ringkasKelas['belum'] }} anak belum mengerjakan · {{ $ringkasKelas['selesai_semua'] }} anak selesai semua {{ $ringkasKelas['total_aktif'] }} latihan aktif
  @if($ringkasKelas['fungsi_salah'])· fungsi paling banyak salah: {{ $ringkasKelas['fungsi_salah'] }} ({{ $ringkasKelas['fungsi_salah_n'] }} kali)@endif</p></div>@endif
- <div class="overflow-x-auto ls-tabel-geser"><table class="w-full bg-white border ls-tabel-soal">
-  <thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Nama</th><th scope="col" class="p-2 text-left">Ringkasan</th><th scope="col" class="p-2">Detail</th></tr></thead>
+ <div class="overflow-x-auto"><table class="w-full bg-white border ls-tabel-hasil">
+  <colgroup><col class="ls-kolom-nama"><col class="ls-kolom-ringkas"><col class="ls-kolom-tanda"></colgroup>
+  <thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Nama</th><th scope="col" class="p-2 text-left">Ringkasan</th><th scope="col" class="p-2"><span class="sr-only">Sudah atau belum mengerjakan</span></th></tr></thead>
   <tbody>
-  @forelse($siswaKelas as $sw)@php $benar=$sw->hasil_latihan->where('benar',true)->count(); @endphp<tr class="border-t">
-   <td class="p-2"><span aria-label="{{ $sw->hasil_latihan->isNotEmpty()?'Sudah mengerjakan':'Belum mengerjakan' }}" class="{{ $sw->hasil_latihan->isNotEmpty()?'text-emerald-700':'text-gray-400' }} font-bold">{{ $sw->hasil_latihan->isNotEmpty()?'✓':'○' }}</span> {{ $sw->user?->name }}<span class="block text-sm">{{ $sw->kelas?->nama_kelas }}</span></td>
-   <td class="p-2">Selesai {{ $benar }} dari {{ $ringkasKelas['total_aktif'] ?? 0 }}, benar {{ $benar }}</td>
-   <td class="p-2"><details class="min-w-0 flex-1"><summary class="border rounded px-3 py-1 cursor-pointer font-semibold">Detail</summary>
-    @if($sw->hasil_latihan->isEmpty())<p class="text-sm mt-2">Belum mengerjakan latihan.</p>@else
-    <div class="overflow-x-auto ls-tabel-geser mt-2"><table class="border w-full ls-tabel-soal"><thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Latihan</th><th scope="col" class="p-2">Benar</th><th scope="col" class="p-2">Percobaan</th><th scope="col" class="p-2">Petunjuk</th><th scope="col" class="p-2 text-left">Rumus Siswa</th></tr></thead><tbody>
-    @foreach($sw->hasil_latihan as $h)<tr class="border-t"><td class="p-2">{{ $h->soal?->judul }}<span class="block text-sm">{{ $h->soal?->tingkat }} · {{ $h->soal?->fungsi }}</span></td>
-     <td class="p-2 text-center">{{ $h->benar?'✓':'✗' }}</td><td class="p-2 text-center">{{ $h->percobaan }}</td>
-     <td class="p-2 text-center {{ $h->petunjuk_dipakai===0?'text-emerald-700':($h->petunjuk_dipakai>=3?'text-orange-600':'text-amber-600') }}">{{ $h->petunjuk_dipakai }}</td>
-     <td class="p-2">{{ $h->rumus_siswa }}</td></tr>@endforeach
-    </tbody></table></div>@endif</details></td></tr>
+  @forelse($siswaKelas as $i=>$sw)@php $benar=$sw->hasil_latihan->where('benar',true)->count(); @endphp<tr class="border-t">
+   <td class="p-2"><button type="button" data-detail-siswa="detail-siswa-{{ $sw->id }}" class="text-left font-medium ls-nama-siswa">{{ $i+1 }}. {{ $sw->user?->name }}</button></td>
+   <td class="p-2 text-sm whitespace-nowrap">Selesai {{ $benar }} dari {{ $ringkasKelas['total_aktif'] ?? 0 }}, benar {{ $benar }}</td>
+   <td class="p-2 text-center"><button type="button" data-detail-siswa="detail-siswa-{{ $sw->id }}" aria-label="Detail {{ $sw->user?->name }}" class="w-8 h-8 border rounded-full font-bold {{ $sw->hasil_latihan->isNotEmpty()?'text-emerald-700':'text-gray-400' }}">{{ $sw->hasil_latihan->isNotEmpty()?'✓':'○' }}</button></td></tr>
   @empty<tr><td colspan="3" class="p-4">Tidak ada siswa di kelas ini.</td></tr>@endforelse
   </tbody></table></div>
+ @foreach($siswaKelas as $i=>$sw)
+ <dialog id="detail-siswa-{{ $sw->id }}" class="ls-dialog-detail" aria-label="Detail latihan {{ $sw->user?->name }}">
+  <div class="flex items-start justify-between gap-3"><h2 class="font-bold">{{ $i+1 }}. {{ $sw->user?->name }}</h2>
+  <button type="button" data-tutup-detail class="border rounded-full w-9 h-9 font-bold shrink-0" aria-label="Tutup detail">×</button></div>
+  @if($sw->hasil_latihan->isEmpty())<p class="text-sm mt-3">Belum mengerjakan latihan.</p>@else
+  <div class="overflow-x-auto mt-3"><table class="border w-full text-sm"><thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Latihan</th><th scope="col" class="p-2">Tingkat</th><th scope="col" class="p-2">Benar</th><th scope="col" class="p-2">Percobaan</th><th scope="col" class="p-2">Petunjuk</th><th scope="col" class="p-2 text-left">Rumus Siswa</th></tr></thead><tbody>
+  @foreach($sw->hasil_latihan as $h)<tr class="border-t"><td class="p-2">{{ $h->soal?->judul }}</td>
+   <td class="p-2 text-center">{{ $h->soal?->tingkat }} · {{ $h->soal?->fungsi }}</td>
+   <td class="p-2 text-center">{{ $h->benar?'✓':'✗' }}</td><td class="p-2 text-center">{{ $h->percobaan }}</td>
+   <td class="p-2 text-center {{ $h->petunjuk_dipakai===0?'text-emerald-700':($h->petunjuk_dipakai>=3?'text-orange-600':'text-amber-600') }}">{{ $h->petunjuk_dipakai }}</td>
+   <td class="p-2">{{ $h->rumus_siswa }}</td></tr>@endforeach
+  </tbody></table></div>@endif
+ </dialog>
+ @endforeach
  @endif
 </div>
 @endsection
