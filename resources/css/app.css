@@ -824,28 +824,38 @@ select option{color:#1C2E24;background:#fff}
 .ls-dialog-detail::backdrop{background:rgba(0,0,0,.45)}
 details[data-menu-aksi]>summary::-webkit-details-marker{display:none}
 
-/* Editor tabel soal guru seperti gambar Wahyu 20 Des 2026: header hijau
-   A · Judul, nomor baris kiri, angka kanan, baris target kuning. */
-.ls-tabel-geser>table.ls-editor-grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;background:#fff}
-.ls-editor-grid th,.ls-editor-grid td{border-right:1px solid #d8d2bd;border-bottom:1px solid #d8d2bd;padding:0}
-.ls-tabel-geser>table.ls-editor-grid thead th{background:#14532d;color:#fff;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden}
-.ls-editor-grid thead th.ls-corner,.ls-editor-grid thead th.ls-aksi-head{background:#14532d;width:2.2rem;min-width:2.2rem;max-width:2.2rem}
-.ls-editor-grid thead th:not(.ls-corner):not(.ls-aksi-head){width:7rem;min-width:7rem;max-width:7rem}
-.ls-editor-grid thead th:nth-child(2){width:8.5rem;min-width:8.5rem;max-width:8.5rem}
-.ls-huruf-kolom{font-weight:800;letter-spacing:.04em;padding-left:.6rem;white-space:nowrap}
-.ls-editor-grid thead input{box-sizing:border-box;background:transparent;border:0;color:#fff;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.8rem .3rem .8rem .3rem;width:calc(100% - 2.3rem);min-width:4rem;font-size:.85rem}
+/* Editor tabel soal guru persis gambar Wahyu 20 Des 2026: header hijau
+   tua tulisan putih "A \u00b7 JUDUL", nomor baris krem, garis sel jelas,
+   angka kanan, baris total/target kuning. Selektor sengaja lebih kuat
+   dari aturan tabel global (header lengket kertas, input form HP 100%)
+   yang membuat tampilan pucat dan judul kolom turun baris. */
+div.overflow-x-auto.ls-tabel-geser>table.ls-tabel-soal.ls-editor-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;background:#fff;border:1px solid #14532d;border-radius:10px;overflow:hidden}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid th,div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td{border-right:1px solid #d8d2bd;border-bottom:1px solid #d8d2bd;padding:0;vertical-align:middle}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead th{background:#14532d;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;font-size:.9rem;letter-spacing:.03em;border-bottom:1px solid #14532d}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead th.ls-corner{background:#14532d;width:2.2rem;min-width:2.2rem;max-width:2.2rem}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead th.ls-aksi-head{background:#14532d;width:1.8rem;min-width:1.8rem;max-width:1.8rem}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead th:not(.ls-corner):not(.ls-aksi-head){width:9.5rem;min-width:9.5rem;max-width:9.5rem}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead th:nth-child(2){width:7.9rem;min-width:7.9rem;max-width:7.9rem}
+.ls-editor-grid .ls-huruf-kolom{display:inline-block;font-weight:800;letter-spacing:.04em;padding-left:.55rem;white-space:nowrap;color:#fff;vertical-align:middle}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead input{display:inline-block;vertical-align:middle;box-sizing:border-box;background:transparent;border:0;color:#fff;font-weight:800;letter-spacing:.01em;text-transform:uppercase;padding:.85rem .2rem .85rem .25rem;width:calc(100% - 2.35rem)!important;min-width:0!important;font-size:.78rem!important}
+.ls-editor-grid thead input::placeholder{color:rgba(255,255,255,.75)}
 .ls-editor-grid thead input:focus{outline:2px solid #facc15;outline-offset:-2px}
-.ls-editor-grid tbody th.ls-nomor-baris{background:#f7f1df;color:#57534e;text-align:center;font-weight:700;width:2.2rem;min-width:2.2rem;max-width:2.2rem;padding:.7rem .1rem}
-.ls-tabel-geser>table.ls-editor-grid tbody td{width:7rem;min-width:7rem;max-width:7rem}
-.ls-tabel-geser>table.ls-editor-grid tbody td:nth-child(2){width:8.5rem;min-width:8.5rem;max-width:8.5rem}
-.ls-tabel-geser>table.ls-editor-grid tbody td:last-child{min-width:7rem}
-.ls-tabel-geser>table.ls-editor-grid tbody td.ls-aksi-sel{width:2.2rem;min-width:2.2rem;max-width:2.2rem;text-align:center;background:#fffdf4}
-.ls-editor-grid tbody input{background:transparent;border:0;width:100%;min-width:0;box-sizing:border-box;padding:.8rem .9rem;font-size:1rem;color:#1c2e24}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody th.ls-nomor-baris{background:#f7f1df;color:#57534e;text-align:center;font-weight:700;width:2.2rem;min-width:2.2rem;max-width:2.2rem;padding:.65rem .1rem;font-size:.95rem}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody td{width:9.5rem;min-width:9.5rem;max-width:9.5rem;background:#fff}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody td:nth-child(2){width:7.9rem;min-width:7.9rem;max-width:7.9rem}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody td.ls-aksi-sel{width:1.8rem;min-width:1.8rem;max-width:1.8rem;text-align:center;background:#fffdf4}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody input{display:block;background:transparent;border:0;width:100%!important;min-width:0!important;box-sizing:border-box;padding:.7rem .65rem;font-size:.98rem;color:#1c2e24}
 .ls-editor-grid tbody input.ls-angka{text-align:right;font-variant-numeric:tabular-nums}
 .ls-editor-grid tbody input:focus{outline:2px solid #f59e0b;outline-offset:-2px;background:#fef9c3}
-.ls-editor-grid tr.ls-baris-target th.ls-nomor-baris{background:#fef3c7;color:#b45309}
-.ls-editor-grid tr.ls-baris-target td{background:#fef9c3}
-.ls-editor-grid tr.ls-baris-target td:nth-child(2) input{font-weight:800;color:#14532d}
-.ls-editor-grid td.ls-sel-target{box-shadow:inset 0 0 0 2px #eab308}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tr.ls-baris-target th.ls-nomor-baris{background:#fef3c7;color:#b45309}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tr.ls-baris-target td{background:#fef9c3}
+.ls-editor-grid tr.ls-baris-target td:nth-child(2) input{font-weight:800;color:#14532d;font-size:.88rem!important}
+div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td.ls-sel-target{box-shadow:inset 0 0 0 2px #eab308;background:#fef9c3}
 .ls-editor-grid td.ls-sel-target input{text-align:center;color:#57534e}
-.ls-editor-grid .ls-aksi-sel button{border:0;background:transparent;color:#b91c1c;font-size:1.25rem;font-weight:800;width:2.4rem;height:2.4rem;cursor:pointer}
+.ls-editor-grid td.ls-sel-target input::placeholder{color:#78716c;font-size:.92rem}
+.ls-editor-grid .ls-aksi-sel button{border:0;background:transparent;color:#b91c1c;font-size:1.15rem;font-weight:800;width:1.8rem;height:2.4rem;cursor:pointer;padding:0}
+@media (max-width:1023px){
+ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid thead th:first-child{background:#14532d}
+ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody th.ls-nomor-baris:first-child{background:#f7f1df;position:sticky;left:0;z-index:4}
+ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tr.ls-baris-target th.ls-nomor-baris:first-child{background:#fef3c7}
+}
