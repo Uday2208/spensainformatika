@@ -68,6 +68,9 @@ class LatihanSheetBaruTest extends TestCase {
   foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[0][]"','ls-tabel-geser','ls-tabel-soal','Geser tabel ke samping'] as $t)
    $this->assertStringContainsString($t,$html);
   $this->assertStringNotContainsString('Tabel JSON',$html);
+  // Editor seperti gambar Wahyu: header hijau A · Judul, nomor baris, target kuning.
+  foreach(['ls-editor-grid','ls-huruf-kolom','A ·','B ·','ls-nomor-baris','ls-baris-target','ls-sel-target','ls-angka','placeholder="Ketuk di sini"'] as $t)
+   $this->assertStringContainsString($t,$html);
   $this->assertGreaterThanOrEqual(13,substr_count($html,'<label'));
   $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal',[
    'judul'=>'Soal Editor','kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>'Total?',
@@ -85,6 +88,7 @@ class LatihanSheetBaruTest extends TestCase {
   $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
   $this->assertStringContainsString('Mudah SUM kelas 7: 5 soal',$html);
   $this->assertStringContainsString('Tampilkan Soal',$html);
+  $this->assertStringNotContainsString('>Ringkasan<',$html);
   $this->assertStringContainsString('Tambah Soal',$html);
   $this->assertStringNotContainsString('Saring tingkat',$html);
   $this->assertStringNotContainsString('Belanja Alat Tulis',$html);

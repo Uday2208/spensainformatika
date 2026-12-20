@@ -70,7 +70,7 @@ class LatihanSheetController extends Controller {
  public function siswaBebas(){ return view('siswa.latihan-sheet-soal',['soal'=>null,'hasil'=>null,'berikutnya'=>null]); }
  // GURU
  public function guruIndex(Request $r){
-  $tab=$r->query('tab','ringkasan'); $siap=$this->siap();
+  $tab=in_array($r->query('tab'),['kelola','hasil'],true)?$r->query('tab'):'kelola'; $siap=$this->siap();
   $kelasList=Kelas::orderBy('nama_kelas')->get();
   $semua=$siap?LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])->get():collect();
   if($siap) $this->pulihkanTabelRata($semua);
@@ -94,11 +94,7 @@ class LatihanSheetController extends Controller {
    $fungsiSalah=$hasilsKelas->flatten()->where('benar',false)->groupBy(fn($h)=>$h->soal?->fungsi)->map->count()->sortDesc();
    $ringkasKelas=['belum'=>$belum,'selesai_semua'=>$selesaiSemua,'fungsi_salah'=>$fungsiSalah->keys()->first(),'fungsi_salah_n'=>$fungsiSalah->first()??0,'total_aktif'=>$totalAktif];
   }
-  $paling=$semua->filter(fn($x)=>$x->hasils_count>0)->sortByDesc(fn($x)=>$x->hasils_count-$x->benar_count)->first();
-  $ringkasan=['total_soal'=>$semua->count(),'total_hasil'=>$semua->sum('hasils_count'),
-   'hari_ini'=>$siap?LatihanSheetHasil::whereDate('updated_at',today())->distinct('siswa_id')->count('siswa_id'):0,
-   'paling_salah'=>$paling,'rata_selesai'=>$kelasList->count()&&$siap?round(LatihanSheetHasil::where('benar',true)->count()/max(1,$kelasList->count()),1):0];
-  return view('guru.latihan-sheet',compact('tab','soals','ringkasan','kelasList','kelompok','tampil','siswaKelas','ringkasKelas','kelasId'));
+  return view('guru.latihan-sheet',compact('tab','soals','kelasList','kelompok','tampil','siswaKelas','ringkasKelas','kelasId'));
  }
  private function dataSoal(Request $r){
   $d=$r->validate(['judul'=>'required|string|max:255','kelas'=>'required|in:7,8,9','tingkat'=>'required|in:mudah,sedang,sulit',

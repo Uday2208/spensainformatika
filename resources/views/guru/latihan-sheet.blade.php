@@ -7,19 +7,10 @@
  @if(session('success'))<p role="status" class="bg-emerald-100 p-3 rounded">{{ session('success') }}</p>@endif
  @if($errors->any())<p role="alert" class="bg-red-100 p-3 rounded">{{ $errors->first() }}</p>@endif
  <div class="flex gap-2 flex-wrap">
-  <a class="border rounded px-4 py-2 {{ $tab==='ringkasan'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet') }}">Ringkasan</a>
   <a class="border rounded px-4 py-2 {{ $tab==='kelola'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet',['tab'=>'kelola']) }}">Kelola Soal</a>
   <a class="border rounded px-4 py-2 {{ $tab==='hasil'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet',['tab'=>'hasil']) }}">Hasil Siswa</a>
  </div>
- @if($tab==='ringkasan')
- <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['total_soal'] }}</b><span class="block">Total soal</span><p class="text-sm mt-1">Semua soal di database, semua kelas dan tingkat.</p><a class="underline font-semibold" href="{{ route('guru.latihan-sheet',['tab'=>'kelola']) }}">Kelola Soal</a></div>
-  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['hari_ini'] }}</b><span class="block">Siswa mengerjakan hari ini</span><p class="text-sm mt-1">Anak yang tercatat mengerjakan latihan hari ini.</p><a class="underline font-semibold" href="{{ route('guru.latihan-sheet',['tab'=>'hasil']) }}">Hasil Siswa</a></div>
-  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['rata_selesai'] }}</b><span class="block">Rata-rata selesai per kelas</span><p class="text-sm mt-1">Total latihan benar dibagi jumlah kelas. Total hasil: {{ $ringkasan['total_hasil'] }}.</p></div>
-  <div class="bg-white border rounded-xl p-4"><b>{{ $ringkasan['paling_salah']?->judul ?? 'Belum ada percobaan' }}</b><span class="block">Soal paling banyak salah</span>@if($ringkasan['paling_salah'])<p class="text-sm mt-1">{{ $ringkasan['paling_salah']->hasils_count-$ringkasan['paling_salah']->benar_count }} dari {{ $ringkasan['paling_salah']->hasils_count }} percobaan belum benar ({{ round(($ringkasan['paling_salah']->hasils_count-$ringkasan['paling_salah']->benar_count)/$ringkasan['paling_salah']->hasils_count*100) }}%).</p>@endif</div>
- </div>
- <p>Angka di atas dari database soal dan hasil siswa. Buka Kelola Soal untuk menyaring dan mengedit soal, atau Hasil Siswa untuk melihat anak per kelas.</p>
- @elseif($tab==='kelola')
+ @if($tab==='kelola')
  <div class="bg-white border rounded-xl p-4"><h2 class="font-bold">Jumlah soal tiap kelompok</h2>
  <ul class="mt-2 space-y-1">@forelse($kelompok as $nama=>$n)<li>{{ $nama }}: {{ $n }} soal</li>@empty<li>Belum ada soal.</li>@endforelse</ul></div>
  <form method="GET" class="flex gap-2 flex-wrap items-end"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
@@ -47,8 +38,10 @@
       <label class="block text-sm font-semibold">Tingkat<select name="tingkat" class="block border rounded p-2">@foreach(['mudah','sedang','sulit'] as $t)<option @selected($s->tingkat===$t)>{{ $t }}</option>@endforeach</select></label>
       <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected($s->fungsi===$f)>{{ $f }}</option>@endforeach</select></label></div>
      <label class="block text-sm font-semibold">Cerita soal<textarea name="cerita" required class="w-full border rounded p-2">{{ $s->cerita }}</textarea></label>
-     <fieldset class="border rounded p-2 min-w-0 max-w-full"><legend class="text-sm font-semibold">Tabel data soal</legend><p class="text-sm mb-2">Geser tabel ke samping bila kolomnya banyak.</p><div class="overflow-x-auto ls-tabel-geser"><table class="ls-tabel-soal">
-      @foreach($s->tabel as $ri=>$baris)<tr>@foreach($baris as $sel)<td class="p-1"><input name="tabel_sel[{{ $ri }}][]" value="{{ $sel }}" class="w-full border rounded p-2" aria-label="Sel tabel data"></td>@endforeach</tr>@endforeach
+     <fieldset class="border rounded p-2 min-w-0 max-w-full"><legend class="text-sm font-semibold">Tabel data soal</legend><p class="text-sm mb-2">Geser tabel ke samping bila kolomnya banyak.</p><div class="overflow-x-auto ls-tabel-geser"><table class="ls-tabel-soal ls-editor-grid">
+      @php preg_match('/^([A-Z]+)(\d+)$/',strtoupper($s->sel_target),$mt); $kolomTarget=isset($mt[1])?ord($mt[1])-65:-1; $barisTarget=isset($mt[2])?(int)$mt[2]-1:-1; @endphp
+      <thead><tr><th class="ls-corner" aria-hidden="true"></th>@foreach($s->tabel[0]??[] as $ci=>$sel)<th scope="col"><span class="ls-huruf-kolom">{{ chr(65+$ci) }} ·</span><input name="tabel_sel[0][]" value="{{ $sel }}" aria-label="Judul kolom {{ chr(65+$ci) }}"></th>@endforeach</tr></thead>
+      <tbody>@foreach(array_slice($s->tabel,1) as $bi=>$baris)@php $ri=$bi+1; @endphp<tr class="{{ $ri===$barisTarget?'ls-baris-target':'' }}"><th scope="row" class="ls-nomor-baris">{{ $ri+1 }}</th>@foreach($baris as $ci=>$sel)<td class="{{ $ri===$barisTarget&&$ci===$kolomTarget?'ls-sel-target':'' }}"><input name="tabel_sel[{{ $ri }}][]" value="{{ $sel }}" class="{{ is_numeric(str_replace(['.',','],'',$sel))&&$sel!==''?'ls-angka':'' }}" @if($ri===$barisTarget&&$ci===$kolomTarget)placeholder="Ketuk di sini" @endif aria-label="Sel {{ chr(65+$ci) }}{{ $ri+1 }}"></td>@endforeach</tr>@endforeach</tbody>
      </table></div></fieldset>
      <label class="block text-sm font-semibold">Sel target<input name="sel_target" value="{{ $s->sel_target }}" required class="border rounded p-2"></label>
      <label class="block text-sm font-semibold">Rumus yang diharapkan<input name="rumus_diharapkan" value="{{ $s->rumus_diharapkan }}" required class="w-full border rounded p-2"></label>
@@ -74,11 +67,14 @@
   <fieldset class="border rounded-xl p-2 sm:p-3 min-w-0 max-w-full" data-editor-tabel>
    <legend class="text-sm font-semibold px-1">Tabel data soal</legend>
    <p class="text-sm mb-2">Baris pertama judul kolom. Sel target dikosongkan. Angka diketik tanpa titik ribuan, contoh 8000. Geser tabel ke samping bila kolomnya banyak.</p>
-   <div class="overflow-x-auto ls-tabel-geser"><table class="border-collapse ls-tabel-soal" data-editor-grid>
-    @foreach([['Barang','Harga'],['Buku tulis','8000'],['Pensil','4000'],['Total bayar','']] as $ri=>$baris)
-    <tr>@foreach($baris as $sel)<td class="border p-1"><input name="tabel_sel[{{ $ri }}][]" value="{{ $sel }}" class="w-full border rounded p-2" aria-label="Sel tabel data"></td>@endforeach
-     <td class="p-1"><button type="button" class="border rounded px-2 py-1" data-hapus-baris aria-label="Hapus baris ini">Hapus baris</button></td></tr>
+   <div class="overflow-x-auto ls-tabel-geser"><table class="ls-tabel-soal ls-editor-grid" data-editor-grid>
+    <thead><tr><th class="ls-corner" aria-hidden="true"></th>@foreach(['Barang','Harga'] as $ci=>$sel)<th scope="col"><span class="ls-huruf-kolom">{{ chr(65+$ci) }} ·</span><input name="tabel_sel[0][]" value="{{ $sel }}" aria-label="Judul kolom {{ chr(65+$ci) }}"></th>@endforeach<th class="ls-aksi-head" aria-hidden="true"></th></tr></thead>
+    <tbody>
+    @foreach([['Buku tulis','8000'],['Pensil','4000'],['Total bayar','']] as $bi=>$baris)@php $ri=$bi+1; @endphp
+    <tr class="{{ $ri===3?'ls-baris-target':'' }}"><th scope="row" class="ls-nomor-baris">{{ $ri+1 }}</th>@foreach($baris as $ci=>$sel)<td class="{{ $ri===3&&$ci===1?'ls-sel-target':'' }}"><input name="tabel_sel[{{ $ri }}][]" value="{{ $sel }}" class="{{ is_numeric($sel)?'ls-angka':'' }}" @if($ri===3&&$ci===1)placeholder="Ketuk di sini" @endif aria-label="Sel {{ chr(65+$ci) }}{{ $ri+1 }}"></td>@endforeach
+     <td class="ls-aksi-sel"><button type="button" data-hapus-baris aria-label="Hapus baris ini" title="Hapus baris">×</button></td></tr>
     @endforeach
+    </tbody>
    </table></div>
    <div class="flex gap-2 mt-2 flex-wrap">
     <button type="button" class="border rounded px-3 py-2" data-tambah-baris>+ Baris</button>
