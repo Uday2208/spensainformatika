@@ -40,12 +40,12 @@ class ChecklistAjengTest extends TestCase
         $this->assertStringContainsString('Tulis Kesan', $profil);
     }
 
-    public function test_p2_alamat_materi_satu_dan_tombol_latihan(): void
+    public function test_p2_alamat_materi_satu(): void
     {
         $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
         $this->assertStringNotContainsString("url('/app/tugas-siswa')", $layout);
         $dash = file_get_contents(resource_path('views/siswa/dashboard.blade.php'));
-        $this->assertStringContainsString('Mulai Latihan', $dash);
+        $this->assertStringNotContainsString('Mulai Latihan', $dash);
         $this->assertStringContainsString('Alpa', $dash);
         $this->assertStringNotContainsString('Alpha', $dash);
     }

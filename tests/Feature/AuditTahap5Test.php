@@ -10,7 +10,6 @@ use App\Models\HasilUjian;
 use App\Models\JawabanSiswa;
 use App\Models\JurnalMengajar;
 use App\Models\Kelas;
-use App\Models\LatihanSheetPengaturan;
 use App\Models\LogUjian;
 use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
@@ -346,37 +345,7 @@ class AuditTahap5Test extends TestCase
         $this->assertSame('username-baru', $user->fresh()->username);
     }
 
-    public function test_tabrakan_paket_latihan_antar_guru(): void
-    {
-        LatihanSheetPengaturan::create([
-            'kelas_id' => $this->siswa->kelas_id,
-            'guru_id' => $this->guruLain->id, 'aktif' => true,
-        ]);
-        $kelompok = array_key_first(\App\Support\LatihanSheetSoal::kelompok());
-        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok', [
-            'kelas_id' => $this->siswa->kelas_id, 'kelompok' => $kelompok, 'aktif' => 1,
-        ])->assertSessionHas('peringatan_tabrakan_latihan');
-        // Konfirmasi menerapkan.
-        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/kelompok', [
-            'kelas_id' => $this->siswa->kelas_id, 'kelompok' => $kelompok,
-            'aktif' => 1, 'konfirmasi_tabrakan' => 1,
-        ])->assertSessionHas('success');
-    }
 
-    public function test_script_latihan_tidak_terduplikasi_dan_aksesibilitas_dasar(): void
-    {
-        // Script latihan kini di JS terpisah (anti-slop tahap 15).
-        $view = file_get_contents(resource_path('js/latihan-sheet-soal.js'));
-        $this->assertSame(1, substr_count($view, "getElementById('btn-salin-bawah').addEventListener"));
-        $this->assertSame(1, substr_count($view, "querySelectorAll('.pegangan-drag')"));
-        $css = file_get_contents(resource_path('css/app.css'));
-        $this->assertStringContainsString('width: 44px; height: 44px', $css);
-        $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
-        $this->assertStringContainsString('aria-modal="true"', $layout);
-        // Pengunci fokus modal kini di JS terpisah (anti-slop tahap 5).
-        $jsLayout = file_get_contents(resource_path('js/layout-app.js'));
-        $this->assertStringContainsString('Pengunci fokus modal', $jsLayout);
-    }
 
     public function test_tp_guru_lain_diperingatkan_di_daftar_nilai(): void
     {

@@ -17,8 +17,6 @@ use App\Http\Controllers\UjianSiswaController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\AiKoreksiController;
 use App\Http\Controllers\DaftarNilaiController;
-use App\Http\Controllers\LatihanSheetController;
-use App\Http\Controllers\LatihanSheetSiswaController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\TugasFileController;
 
@@ -153,16 +151,8 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::post('/daftar-nilai/tp', [DaftarNilaiController::class, 'storeTp'])->name('guru.daftar-nilai.tp.store');
         Route::put('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'updateTp'])->name('guru.daftar-nilai.tp.update');
         Route::delete('/daftar-nilai/tp/{id}', [DaftarNilaiController::class, 'destroyTp'])->name('guru.daftar-nilai.tp.destroy');
-        // Latihan Sheet kelas 7: guru mengatur aktif/nonaktif per kelas & soal.
-        Route::get('/latihan-sheet-guru', [LatihanSheetController::class, 'guruIndex'])->name('guru.latihan-sheet');
-        Route::post('/latihan-sheet-guru/soal', [LatihanSheetController::class, 'guruToggleSoal'])->name('guru.latihan-sheet.soal');
-        Route::post('/latihan-sheet-guru/kelompok', [LatihanSheetController::class, 'guruToggleKelompok'])->name('guru.latihan-sheet.kelompok');
-        Route::post('/latihan-sheet-guru/kelompok-kelas', [LatihanSheetController::class, 'guruSimpanKelompokKelas'])->name('guru.latihan-sheet.kelompok-kelas');
-        Route::post('/latihan-sheet-guru/soal-kelas', [LatihanSheetController::class, 'guruSimpanSoalKelas'])->name('guru.latihan-sheet.soal-kelas');
-        Route::post('/latihan-sheet-guru/soal-baru', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-baru');
-        Route::post('/latihan-sheet-guru/soal-baru/{id}', [LatihanSheetController::class, 'guruSimpanSoal'])->name('guru.latihan-sheet.soal-edit');
-        Route::delete('/latihan-sheet-guru/soal-bawaan/{kode}', [LatihanSheetController::class, 'guruHapusSoalBawaan'])->name('guru.latihan-sheet.soal-bawaan-hapus');
-        Route::delete('/latihan-sheet-guru/soal-baru/{id}', [LatihanSheetController::class, 'guruHapusSoal'])->name('guru.latihan-sheet.soal-hapus');
+        // Menu Latihan Sheet dipertahankan, halaman kosong (fitur dihapus 20 Des 2026).
+        Route::view('/latihan-sheet-guru', 'guru.latihan-sheet')->name('guru.latihan-sheet');
         Route::get('/wali-kelas', [WaliKelasController::class, 'waliKelas'])->name('guru.wali-kelas');
         Route::post('/wali-kelas/presensi', [WaliKelasController::class, 'storePresensiWaliKelas'])->name('guru.wali-kelas.presensi');
         Route::delete('/wali-kelas/presensi', [WaliKelasController::class, 'destroyPresensiWaliKelas'])->name('guru.wali-kelas.presensi.hapus');
@@ -245,12 +235,8 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/tugas-siswa', [SiswaController::class, 'tugas'])->name('siswa.tugas');
         Route::get('/materi-siswa', [SiswaController::class, 'tugas'])->name('siswa.materi');
         Route::get('/kesan-masukan', [SiswaController::class, 'kesanMasukan'])->name('siswa.kesan-masukan');
-        // Latihan Sheet kelas 7 (menu tampil bila diaktifkan guru kelasnya).
-        Route::get('/latihan-sheet', [LatihanSheetSiswaController::class, 'siswaIndex'])->name('siswa.latihan-sheet');
-        Route::get('/latihan-sheet/kelompok/{slug}', [LatihanSheetSiswaController::class, 'siswaKelompok'])->name('siswa.latihan-sheet.kelompok');
-        Route::get('/latihan-sheet/{kode}', [LatihanSheetSiswaController::class, 'siswaSoal'])->name('siswa.latihan-sheet.soal');
-        Route::post('/latihan-sheet/{kode}/cek', [LatihanSheetSiswaController::class, 'siswaCek'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.cek');
-        Route::post('/latihan-sheet/{kode}/petunjuk', [LatihanSheetSiswaController::class, 'siswaPetunjuk'])->middleware('throttle:60,1')->name('siswa.latihan-sheet.petunjuk');
+        // Menu Latihan Sheet dipertahankan, halaman kosong (fitur dihapus 20 Des 2026).
+        Route::view('/latihan-sheet', 'siswa.latihan-sheet')->name('siswa.latihan-sheet');
         Route::get('/profil-saya', [SiswaController::class, 'profilSaya'])->name('siswa.profil');
         Route::put('/profil', [SiswaController::class, 'updateProfil'])->name('siswa.profil.update');
         Route::post('/komentar', [SiswaController::class, 'storeKomentar'])->name('siswa.komentar.store');

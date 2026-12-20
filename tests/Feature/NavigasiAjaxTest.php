@@ -66,8 +66,7 @@ class NavigasiAjaxTest extends TestCase
         $this->assertStringNotContainsString('sp-nav-keluar{opacity:.35', $css);
 
         // Modul halaman bisa inisialisasi ulang setelah isi berganti.
-        foreach (['halaman.js', 'guru-nilai.js', 'latihan-sheet-soal.js',
-            'guru-latihan-sheet.js', 'admin-dashboard.js', 'siswa-profil.js',
+        foreach (['halaman.js', 'guru-nilai.js', 'admin-dashboard.js', 'siswa-profil.js',
             'animasi-siswa.js'] as $modul) {
             $isi = file_get_contents(resource_path('js/'.$modul));
             $this->assertStringContainsString('spensa:halaman', $isi, $modul);
