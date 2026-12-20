@@ -97,21 +97,18 @@ class LatihanSheetController extends Controller {
     ->when($r->fungsi,fn($q)=>$q->where('fungsi',$r->fungsi))
     ->sortBy([['kelas','asc'],['tingkat','asc'],['fungsi','asc'],['urutan','asc']])->values():collect();
   $kelasId=$r->kelas_id?:$kelasList->first()?->id;
-  $siswaKelas=collect(); $ringkasKelas=null;
-  if($siap&&$kelasId){
+  // Hasil Siswa kosong dulu: data kelas hanya dimuat setelah guru menekan Tampilkan.
+  $tampilHasil=$tab==='hasil'&&$r->boolean('tampil_hasil');
+  $siswaKelas=collect(); $totalAktif=$semua->where('aktif',true)->count();
+  if($tampilHasil&&$siap&&$kelasId){
    $siswaKelas=Siswa::with(['user','kelas'])->where('kelas_id',$kelasId)
     ->join('users','users.id','=','siswas.user_id')->orderByRaw('LOWER(users.name) ASC')->select('siswas.*')->get();
    $hasilsKelas=LatihanSheetHasil::with('soal')->whereIn('siswa_id',$siswaKelas->pluck('id'))
     ->when($r->fungsi,fn($q)=>$q->whereHas('soal',fn($x)=>$x->where('fungsi',$r->fungsi)))
     ->when($r->tanggal,fn($q)=>$q->whereDate('updated_at',$r->tanggal))->latest('updated_at')->get()->groupBy('siswa_id');
    foreach($siswaKelas as $sw) $sw->hasil_latihan=$hasilsKelas->get($sw->id,collect());
-   $totalAktif=$semua->where('aktif',true)->count();
-   $selesaiSemua=$siswaKelas->filter(fn($sw)=>$totalAktif&&$sw->hasil_latihan->where('benar',true)->count()>=$totalAktif)->count();
-   $belum=$siswaKelas->filter(fn($sw)=>$sw->hasil_latihan->isEmpty())->count();
-   $fungsiSalah=$hasilsKelas->flatten()->where('benar',false)->groupBy(fn($h)=>$h->soal?->fungsi)->map->count()->sortDesc();
-   $ringkasKelas=['belum'=>$belum,'selesai_semua'=>$selesaiSemua,'fungsi_salah'=>$fungsiSalah->keys()->first(),'fungsi_salah_n'=>$fungsiSalah->first()??0,'total_aktif'=>$totalAktif];
   }
-  return view('guru.latihan-sheet',compact('tab','soals','kelasList','kelompok','tampil','siswaKelas','ringkasKelas','kelasId'));
+  return view('guru.latihan-sheet',compact('tab','soals','kelasList','kelompok','tampil','tampilHasil','siswaKelas','totalAktif','kelasId'));
  }
  private function dataSoal(Request $r){
   $d=$r->validate(['judul'=>'required|string|max:255','kelas'=>'required|in:7,8,9','tingkat'=>'required|in:mudah,sedang,sulit',
