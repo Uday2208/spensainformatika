@@ -104,6 +104,10 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString('Ringkasan kelas',$html);
   $this->assertStringContainsString('Selesai 0 dari 30, benar 0',$html);
   $this->assertStringContainsString('Detail',$html);
+  $this->assertStringContainsString('data-detail-siswa',$html);
+  $this->assertStringContainsString('<dialog',$html);
+  $this->assertStringContainsString('ls-nama-siswa',$html);
+  $this->assertMatchesRegularExpression('/>1\. /',$html);
   $this->assertStringContainsString('○',$html);
  }
 }

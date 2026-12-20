@@ -819,3 +819,11 @@ select option{color:#1C2E24;background:#fff}
  .excel-mini{padding:8px}
  .excel-mini .card{padding:10px;border-radius:16px}
 }
+
+/* Hasil Siswa Latihan Sheet: nama lebar font kecil 1-2 baris, detail pop up. */
+.ls-tabel-hasil{table-layout:fixed}
+.ls-kolom-nama{width:58%}.ls-kolom-ringkas{width:32%}.ls-kolom-tanda{width:10%}
+.ls-nama-siswa{font-size:13px;line-height:1.3;overflow-wrap:break-word}
+.ls-dialog-detail{border:0;border-radius:16px;padding:16px;width:min(94vw,640px);max-height:86vh;overflow:auto}
+.ls-dialog-detail::backdrop{background:rgba(0,0,0,.45)}
+details[data-menu-aksi]>summary::-webkit-details-marker{display:none}
