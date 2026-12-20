@@ -31,7 +31,21 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString('Data siswa belum ditampilkan',$kosongHtml);
   $this->assertStringNotContainsString('ls-tabel-hasil',$kosongHtml);
   $this->assertStringNotContainsString('Ringkasan kelas',$kosongHtml);
-  $hasilHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&tampil_hasil=1')->assertOk()->getContent();
+  // Filter kelas awal "Pilih Kelas", belum ada kelas terpilih.
+  $this->assertMatchesRegularExpression('/<option value="" selected>Pilih Kelas<\/option>/',$kosongHtml);
+  // Tampilkan tanpa memilih kelas tetap kosong.
+  $tanpaKelas=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&tampil_hasil=1')->assertOk()->getContent();
+  $this->assertStringNotContainsString('ls-tabel-hasil',$tanpaKelas);
+  $hasilHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&tampil_hasil=1&kelas_id='.$siswa->kelas_id)->assertOk()->getContent();
+  // Tabel muat HP tanpa geser: wadah bukan overflow-x-auto, ringkasan tidak nowrap.
+  $this->assertStringContainsString('ls-hasil-wrap',$hasilHtml);
+  $this->assertStringContainsString('ls-ringkas-siswa',$hasilHtml);
+  $this->assertStringNotContainsString('whitespace-nowrap">Selesai',$hasilHtml);
+  $css=file_get_contents(__DIR__.'/../../resources/css/app.css');
+  foreach(['table.ls-tabel-hasil{width:100%;max-width:100%;table-layout:fixed',
+   '.ls-kolom-nama{width:52%}','.ls-kolom-ringkas{width:36%}',
+   '.ls-ringkas-siswa{font-size:12.5px;line-height:1.35;white-space:normal}'] as $t)
+   $this->assertStringContainsString($t,$css);
   // Judul tabel wajib di thead agar hover tbody tidak memutihkan judul; data di tbody.
   $this->assertMatchesRegularExpression('/<thead><tr class="bg-emerald-800 text-white"><th scope="col"[^>]*>Nama<\/th>/',$hasilHtml);
   $this->assertStringContainsString('</thead>',$hasilHtml);

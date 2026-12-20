@@ -97,20 +97,20 @@
 </details>
  @elseif($tab==='hasil')
  <form method="GET" class="flex gap-2 flex-wrap items-end"><input type="hidden" name="tab" value="hasil"><input type="hidden" name="tampil_hasil" value="1">
-  <label class="block text-sm font-semibold">Kelas<select name="kelas_id" class="block border rounded p-2 font-normal" aria-label="Pilih kelas">@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select></label>
+  <label class="block text-sm font-semibold">Kelas<select name="kelas_id" required class="block border rounded p-2 font-normal" aria-label="Pilih kelas"><option value="" @selected(!$kelasId)>Pilih Kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select></label>
   <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
   <label class="block text-sm font-semibold">Tanggal<input type="date" name="tanggal" value="{{ request('tanggal') }}" class="block border rounded p-2 font-normal" aria-label="Saring tanggal"></label>
   <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Tampilkan</button>
   <a class="border rounded px-4 py-2" href="{{ route('guru.latihan-sheet.export') }}">Unduh Excel (CSV)</a></form>
  @if(!$tampilHasil)<p class="bg-white border rounded-xl p-4">Pilih kelas lalu tekan Tampilkan. Data siswa belum ditampilkan.</p>
  @else
- <div class="overflow-x-auto"><table class="w-full bg-white border ls-tabel-hasil">
+ <div class="ls-hasil-wrap"><table class="bg-white border ls-tabel-hasil">
   <colgroup><col class="ls-kolom-nama"><col class="ls-kolom-ringkas"><col class="ls-kolom-tanda"></colgroup>
   <thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Nama</th><th scope="col" class="p-2 text-left">Ringkasan</th><th scope="col" class="p-2"><span class="sr-only">Sudah atau belum mengerjakan</span></th></tr></thead>
   <tbody>
   @forelse($siswaKelas as $i=>$sw)@php $benar=$sw->hasil_latihan->where('benar',true)->count(); @endphp<tr class="border-t">
    <td class="p-2"><button type="button" data-detail-siswa="detail-siswa-{{ $sw->id }}" class="text-left font-medium ls-nama-siswa">{{ $i+1 }}. {{ $sw->user?->name }}</button></td>
-   <td class="p-2 text-sm whitespace-nowrap">Selesai {{ $benar }} dari {{ $totalAktif }}, benar {{ $benar }}</td>
+   <td class="p-2 ls-ringkas-siswa">Selesai {{ $benar }} dari {{ $totalAktif }}, benar {{ $benar }}</td>
    <td class="p-2 text-center"><button type="button" data-detail-siswa="detail-siswa-{{ $sw->id }}" aria-label="Detail {{ $sw->user?->name }}" class="w-8 h-8 border rounded-full font-bold {{ $sw->hasil_latihan->isNotEmpty()?'text-emerald-700':'text-gray-400' }}">{{ $sw->hasil_latihan->isNotEmpty()?'✓':'○' }}</button></td></tr>
   @empty<tr><td colspan="3" class="p-4">Tidak ada siswa di kelas ini.</td></tr>@endforelse
   </tbody></table></div>

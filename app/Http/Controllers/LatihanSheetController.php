@@ -96,9 +96,11 @@ class LatihanSheetController extends Controller {
   $soals=$tampil?$semua->when($r->kelas,fn($q)=>$q->where('kelas',(int)$r->kelas))
     ->when($r->fungsi,fn($q)=>$q->where('fungsi',$r->fungsi))
     ->sortBy([['kelas','asc'],['tingkat','asc'],['fungsi','asc'],['urutan','asc']])->values():collect();
-  $kelasId=$r->kelas_id?:$kelasList->first()?->id;
-  // Hasil Siswa kosong dulu: data kelas hanya dimuat setelah guru menekan Tampilkan.
-  $tampilHasil=$tab==='hasil'&&$r->boolean('tampil_hasil');
+  // Filter kelas awal "Pilih Kelas": belum ada kelas terpilih sampai guru memilih.
+  $kelasId=$r->filled('kelas_id')?(int)$r->kelas_id:null;
+  // Hasil Siswa kosong dulu: data kelas hanya dimuat setelah guru memilih
+  // kelas lalu menekan Tampilkan.
+  $tampilHasil=$tab==='hasil'&&$r->boolean('tampil_hasil')&&$kelasId;
   $siswaKelas=collect(); $totalAktif=$semua->where('aktif',true)->count();
   if($tampilHasil&&$siap&&$kelasId){
    $siswaKelas=Siswa::with(['user','kelas'])->where('kelas_id',$kelasId)
