@@ -212,6 +212,10 @@ function spInitLatihanSoal() {
                             (h.benar ? 'border-emerald-600 bg-emerald-50' : 'border-red-600 bg-red-50');
                         if (input.dataset.jenis === 'hitung') tampil(input, h.hasil !== null && h.hasil !== undefined ? h.hasil : nilaiRumus(input.value));
                     });
+                    if (j.benar) {
+                        var nb = document.getElementById('btn-berikutnya-tabel');
+                        if (nb) { nb.classList.remove('hidden'); nb.classList.add('flex'); }
+                    }
                     if (j.benar && j.pembahasan) {
                         var p = document.getElementById('pembahasan-tabel');
                         p.innerHTML = '<strong>Pembahasan:</strong> ';
@@ -365,6 +369,10 @@ function spInitLatihanSoal() {
                 if (document.activeElement) document.activeElement.blur();
                 tampilHasil(j.hasil !== undefined ? j.hasil : nilaiRumus(input.value));
                 sementara.textContent = j.hasil !== undefined ? format(j.hasil) : sementara.textContent;
+            }
+            if (j.benar) {
+                var nb = document.getElementById('btn-berikutnya');
+                if (nb) { nb.classList.remove('hidden'); nb.classList.add('flex'); }
             }
             if (j.benar && j.pembahasan) {
                 var p = document.getElementById('pembahasan');

@@ -88,7 +88,12 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/sum-uang-jajan')
             ->assertOk()->assertSee('Ketuk sel target')
             ->assertSee('id="rumus-fx"', false)->assertSee('id="sel-target-tampil"', false)
-            ->assertSee('tulis rumus di sini')->assertDontSee('>?</td>', false);
+            ->assertSee('tulis rumus di sini')->assertDontSee('>?</td>', false)
+            // Formula bar tidak boleh membocorkan jawaban sebagai placeholder.
+            ->assertDontSee('placeholder="=SUM(B2:B5)"', false)
+            ->assertSee('placeholder="Tulis rumusmu di sini"', false)
+            // Tombol Berikutnya ke soal tema sama tersedia.
+            ->assertSee('id="btn-berikutnya"', false);
 
         // Jawaban statis ditolak, fungsi salah ditolak, rumus benar diterima.
         $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/sum-uang-jajan/cek', [
