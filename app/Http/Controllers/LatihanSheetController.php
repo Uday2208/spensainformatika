@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\Kelas;
+use App\Models\Siswa;
 use App\Models\LatihanSheetHasil;
 use App\Models\LatihanSheetSoal;
 use App\Support\RumusSheet;
@@ -53,23 +54,36 @@ class LatihanSheetController extends Controller {
  public function siswaBebas(){ return view('siswa.latihan-sheet-soal',['soal'=>null,'hasil'=>null,'berikutnya'=>null]); }
  // GURU
  public function guruIndex(Request $r){
-  $tab=$r->query('tab','ringkasan');
-  $soals=$this->siap()?LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])
-    ->when($r->kelas,fn($q)=>$q->where('kelas',$r->kelas))->when($r->tingkat,fn($q)=>$q->where('tingkat',$r->tingkat))
-    ->when($r->fungsi,fn($q)=>$q->where('fungsi',$r->fungsi))->orderBy('kelas')->orderBy('tingkat')->orderBy('fungsi')->orderBy('urutan')->get():collect();
-  $hasils=$this->siap()?LatihanSheetHasil::with(['soal','siswa.user','siswa.kelas'])
-    ->when($r->tingkat,fn($q)=>$q->whereHas('soal',fn($s)=>$s->where('tingkat',$r->tingkat)))
-    ->when($r->fungsi,fn($q)=>$q->whereHas('soal',fn($s)=>$s->where('fungsi',$r->fungsi)))
-    ->when($r->kelas_id,fn($q)=>$q->whereHas('siswa',fn($s)=>$s->where('kelas_id',$r->kelas_id)))
-    ->when($r->tanggal,fn($q)=>$q->whereDate('updated_at',$r->tanggal))
-    ->latest('updated_at')->paginate(50)->withQueryString():collect();
-  $ringkasan=['total_soal'=>$soals->count(),
-   'hari_ini'=>$this->siap()?LatihanSheetHasil::whereDate('updated_at',today())->distinct('siswa_id')->count('siswa_id'):0,
-   'paling_salah'=>$soals->sortByDesc(fn($s)=>$s->hasils_count-$s->benar_count)->first()];
+  $tab=$r->query('tab','ringkasan'); $siap=$this->siap();
   $kelasList=Kelas::orderBy('nama_kelas')->get();
-  return view('guru.latihan-sheet',compact('tab','soals','hasils','ringkasan','kelasList'));
+  $semua=$siap?LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])->get():collect();
+  $kelompok=$semua->groupBy(fn($x)=>ucfirst($x->tingkat).' '.$x->fungsi.' kelas '.$x->kelas)->map->count()->sortKeys();
+  $tampil=$r->boolean('tampil')||$r->filled('kelas')||$r->filled('fungsi');
+  $soals=$tampil?$semua->when($r->kelas,fn($q)=>$q->where('kelas',(int)$r->kelas))
+    ->when($r->fungsi,fn($q)=>$q->where('fungsi',$r->fungsi))
+    ->sortBy([['kelas','asc'],['tingkat','asc'],['fungsi','asc'],['urutan','asc']])->values():collect();
+  $kelasId=$r->kelas_id?:$kelasList->first()?->id;
+  $siswaKelas=collect(); $ringkasKelas=null;
+  if($siap&&$kelasId){
+   $siswaKelas=Siswa::with(['user','kelas'])->where('kelas_id',$kelasId)
+    ->join('users','users.id','=','siswas.user_id')->orderByRaw('LOWER(users.name) ASC')->select('siswas.*')->get();
+   $hasilsKelas=LatihanSheetHasil::with('soal')->whereIn('siswa_id',$siswaKelas->pluck('id'))
+    ->when($r->fungsi,fn($q)=>$q->whereHas('soal',fn($x)=>$x->where('fungsi',$r->fungsi)))
+    ->when($r->tanggal,fn($q)=>$q->whereDate('updated_at',$r->tanggal))->latest('updated_at')->get()->groupBy('siswa_id');
+   foreach($siswaKelas as $sw) $sw->hasil_latihan=$hasilsKelas->get($sw->id,collect());
+   $totalAktif=$semua->where('aktif',true)->count();
+   $selesaiSemua=$siswaKelas->filter(fn($sw)=>$totalAktif&&$sw->hasil_latihan->where('benar',true)->count()>=$totalAktif)->count();
+   $belum=$siswaKelas->filter(fn($sw)=>$sw->hasil_latihan->isEmpty())->count();
+   $fungsiSalah=$hasilsKelas->flatten()->where('benar',false)->groupBy(fn($h)=>$h->soal?->fungsi)->map->count()->sortDesc();
+   $ringkasKelas=['belum'=>$belum,'selesai_semua'=>$selesaiSemua,'fungsi_salah'=>$fungsiSalah->keys()->first(),'fungsi_salah_n'=>$fungsiSalah->first()??0,'total_aktif'=>$totalAktif];
+  }
+  $paling=$semua->filter(fn($x)=>$x->hasils_count>0)->sortByDesc(fn($x)=>$x->hasils_count-$x->benar_count)->first();
+  $ringkasan=['total_soal'=>$semua->count(),'total_hasil'=>$semua->sum('hasils_count'),
+   'hari_ini'=>$siap?LatihanSheetHasil::whereDate('updated_at',today())->distinct('siswa_id')->count('siswa_id'):0,
+   'paling_salah'=>$paling,'rata_selesai'=>$kelasList->count()&&$siap?round(LatihanSheetHasil::where('benar',true)->count()/max(1,$kelasList->count()),1):0];
+  return view('guru.latihan-sheet',compact('tab','soals','ringkasan','kelasList','kelompok','tampil','siswaKelas','ringkasKelas','kelasId'));
  }
- public function guruStore(Request $r){
+ private function dataSoal(Request $r){
   $d=$r->validate(['judul'=>'required|string|max:255','kelas'=>'required|in:7,8,9','tingkat'=>'required|in:mudah,sedang,sulit',
    'fungsi'=>'required|string|max:20','cerita'=>'required|string','tabel'=>'nullable|string','tabel_sel'=>'nullable|array|max:20','tabel_sel.*'=>'array|max:10','tabel_sel.*.*'=>'nullable|string|max:255','sel_target'=>'required|string|max:10',
    'rumus_diharapkan'=>'required|string|max:255','pemeriksaan'=>'required|in:wajib_fungsi,bebas',
@@ -81,11 +95,19 @@ class LatihanSheetController extends Controller {
   if(!is_array($tabel)||count($tabel)<2) return back()->withErrors(['tabel'=>'Tabel data minimal dua baris.'])->withInput();
   unset($d['tabel_sel']);
   $d['tabel']=$tabel; $d['guru_id']=$r->user()->id; $d['urutan']=(int)LatihanSheetSoal::where('kelas',$d['kelas'])->where('tingkat',$d['tingkat'])->where('fungsi',$d['fungsi'])->max('urutan')+1;
-  LatihanSheetSoal::create($d);
-  return redirect()->route('guru.latihan-sheet',['tab'=>'kelola'])->with('success','Soal tersimpan.');
+  return $d;
  }
- public function guruToggle(int $id){ $s=LatihanSheetSoal::findOrFail($id); $s->aktif=!$s->aktif; $s->save();
-  return back()->with('success',$s->aktif?'Soal diaktifkan.':'Soal dinonaktifkan, riwayat hasil tetap utuh.'); }
+ public function guruStore(Request $r){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
+  LatihanSheetSoal::create($d);
+  return redirect()->route('guru.latihan-sheet',['tab'=>'kelola'])->with('success','Soal tersimpan.'); }
+ public function guruUpdate(Request $r,int $id){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
+  unset($d['guru_id'],$d['urutan']); LatihanSheetSoal::findOrFail($id)->update($d);
+  return redirect()->route('guru.latihan-sheet',['tab'=>'kelola','tampil'=>1])->with('success','Soal diperbarui.'); }
+ public function guruPreview(Request $r){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
+  $soal=new LatihanSheetSoal($d); $soal->id=0;
+  return view('siswa.latihan-sheet-soal',['soal'=>$soal,'hasil'=>null,'berikutnya'=>null,'pratinjau'=>true]); }
+ public function guruToggle(int $id){ $s=LatihanSheetSoal::findOrFail($id); $s->aktif=false; $s->save();
+  return back()->with('success','Soal dinonaktifkan, riwayat hasil tetap utuh.'); }
  public function guruExport(){
   $rows=LatihanSheetHasil::with(['soal','siswa.user','siswa.kelas'])->latest('updated_at')->get();
   return response()->streamDownload(function()use($rows){ $o=fopen('php://output','w');
