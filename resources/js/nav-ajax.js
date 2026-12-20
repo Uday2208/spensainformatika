@@ -266,7 +266,10 @@
         if (form.hasAttribute('data-no-ajax')) return;
         if (form.target && form.target !== '_self') return;
         var url;
-        try { url = new URL(form.action || window.location.href, window.location.href); } catch (err) { return; }
+        // Tombol dengan formaction (mis. Coba Sebagai Siswa) harus ke alamat tombol itu,
+        // bukan action form utama, kalau tidak pratinjau malah menyimpan soal.
+        var alamatForm = (e.submitter && e.submitter.formAction) || form.action || window.location.href;
+        try { url = new URL(alamatForm, window.location.href); } catch (err) { return; }
         if (!layak(url)) return;
 
         var metode = (form.getAttribute('method') || 'get').toLowerCase();
