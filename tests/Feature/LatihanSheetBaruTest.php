@@ -181,4 +181,17 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString(json_encode($tiga->tabel[0]),$html);
   $this->assertStringContainsString('data-target="'.$tiga->sel_target.'"',$html);
  }
+
+ public function test_editor_soal_header_hijau_garis_sel_persis_gambar(): void {
+  // CSS editor harus mengalahkan aturan tabel global: header hijau tua
+  // tulisan putih, garis sel, nomor krem, target kuning (gambar Wahyu).
+  $css=file_get_contents(__DIR__.'/../../resources/css/app.css');
+  foreach(['thead th{background:#14532d;color:#fff',
+   'border-right:1px solid #d8d2bd;border-bottom:1px solid #d8d2bd',
+   'tbody th.ls-nomor-baris{background:#f7f1df',
+   'tr.ls-baris-target td{background:#fef9c3}',
+   'td.ls-sel-target{box-shadow:inset 0 0 0 2px #eab308',
+   'thead input{display:inline-block'] as $t)
+   $this->assertStringContainsString($t,$css);
+ }
 }
