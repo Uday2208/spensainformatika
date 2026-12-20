@@ -44,9 +44,9 @@
             <table class="border-collapse text-[15px]" aria-label="Tabel data soal">
                 <thead>
                     <tr class="bg-[#17663B] text-white">
-                        <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
+                        <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs text-white w-10"></th>
                         @foreach($tabelSoal['kolom'] as $ki => $kolom)
-                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap">
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap text-white">
                             {{ \App\Support\LatihanSheetSoal::hurufKolom($ki) }} · {{ $kolom['judul'] }}@php $jenisKolom = \App\Support\LatihanSheetSoal::jenisKolom($kolom); @endphp@if($jenisKolom === 'hitung' && $kolom['fungsi']) ({{ $kolom['fungsi'] }})@endif
                         </th>
                         @endforeach
@@ -128,9 +128,9 @@
                 <colgroup><col class="w-10"><col><col class="w-[120px]"></colgroup>
                 <thead>
                     <tr class="bg-[#17663B] text-white">
-                        <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
-                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide">A · {{ $soal['header'][0] }}</th>
-                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-right text-xs uppercase tracking-wide">B · {{ $soal['header'][1] }}</th>
+                        <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs text-white w-10"></th>
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide text-white">A · {{ $soal['header'][0] }}</th>
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-right text-xs uppercase tracking-wide text-white">B · {{ $soal['header'][1] }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -146,7 +146,7 @@
                         <td class="border border-[#DDE4D6] px-3 py-2.5 font-bold text-[#17663B]">{{ $soal['label_target'] }}</td>
                         <td class="relative border-2 border-[#E8C547] bg-[#FFF8D6] p-0">
                             <input id="rumus" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
-                                   spellcheck="false" placeholder="Ketuk, tulis rumus"
+                                   spellcheck="false" placeholder="Ketuk di sini"
                                    aria-label="Sel target {{ $selTarget }}, tulis rumus di sini"
                                    value="{{ $progres->jawaban_terakhir ?? '' }}"
                                    class="min-h-[56px] w-full bg-transparent px-3 text-right text-lg font-bold text-[#17663B] placeholder:text-sm placeholder:font-semibold placeholder:text-[#A84B0B] focus:bg-white focus:outline-none">
