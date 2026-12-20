@@ -52,7 +52,7 @@ class LatihanSheetBaruTest extends TestCase {
     ?? LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
   $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
   // Struktur kartu v8: bar fx, Hasil, tabel di antara kotak rumus dan +Baris.
-  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Contoh Kantin','Kosongkan','Tarik titik hijau'] as $penanda)
+  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Tarik titik hijau'] as $penanda)
    $this->assertStringContainsString($penanda,$html);
   // Soal: tanpa tombol tambah baris/kolom, grid sesuai tabel soal saja.
   $this->assertStringNotContainsString('+ Baris',$html);
@@ -226,5 +226,32 @@ class LatihanSheetBaruTest extends TestCase {
   $this->actingAs($siswa->user)->from($url)->followingRedirects()
    ->post($url.'/cek',['rumus'=>'=SUM(B2:B2)','petunjuk_dipakai'=>0])
    ->assertOk()->assertSee('belum tepat');
+ }
+
+ public function test_soal_tanpa_contoh_kantin_dan_cek_json_rumus_tidak_hilang(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $siswa=Siswa::firstOrFail();
+  $soal=LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
+  $url='/app/latihan-sheet/soal/'.$soal->id;
+  // Soal siswa: tanpa Contoh Kantin/Kosongkan. Excel Mini bebas: tetap ada.
+  $html=$this->actingAs($siswa->user)->get($url)->assertOk()->getContent();
+  $this->assertStringNotContainsString('Contoh Kantin',$html);
+  $this->assertStringNotContainsString('>Kosongkan<',$html);
+  $bebas=$this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
+  $this->assertStringContainsString('Contoh Kantin',$bebas);
+  $this->assertStringContainsString('>Kosongkan<',$bebas);
+  // Cek lewat JSON (tanpa tukar halaman): kosong/salah/benar ada pesan.
+  $this->actingAs($siswa->user)->postJson($url.'/cek',['rumus'=>'','petunjuk_dipakai'=>0])
+   ->assertOk()->assertJson(['benar'=>false])->assertJsonPath('pesan',fn($p)=>str_contains($p,'masih kosong'));
+  $this->actingAs($siswa->user)->postJson($url.'/cek',['rumus'=>'=SUM(B2:B2)','petunjuk_dipakai'=>0])
+   ->assertOk()->assertJson(['benar'=>false])->assertJsonPath('pesan',fn($p)=>str_contains($p,'belum tepat'));
+  $this->actingAs($siswa->user)->postJson($url.'/cek',['rumus'=>$soal->rumus_diharapkan,'petunjuk_dipakai'=>0])
+   ->assertOk()->assertJson(['benar'=>true])->assertJsonPath('pesan',fn($p)=>str_contains($p,'Benar'));
+  // Rumus terakhir dipulihkan saat halaman soal dibuka lagi.
+  $html2=$this->actingAs($siswa->user)->get($url)->assertOk()->getContent();
+  $this->assertStringContainsString('data-rumus-awal="'.$soal->rumus_diharapkan.'"',$html2);
+  $js=file_get_contents(resource_path('js/latihan-sheet.js'));
+  $this->assertStringContainsString("headers:{'Accept':'application/json'",$js);
+  $this->assertStringContainsString('e.stopPropagation()',$js);
  }
 }

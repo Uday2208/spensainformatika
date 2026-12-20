@@ -107,21 +107,41 @@ function spInitLatihanSheet(){
  document.addEventListener('pointerdown',e=>{if(e.target.id==='handle'){e.preventDefault();drag=aktif}});
  document.addEventListener('pointerup',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null,dari=drag;drag=null;
   if(td){const a=pa(dari),b=pa(td.dataset.a);if(b.c===a.c&&b.r>a.r){for(let r=a.r+1;r<=b.r;r++)data[COLS[a.c]+r]=geser(data[dari]||'',r-a.r);aktif=td.dataset.a;sedangEdit=false}}render()});
- $('contoh').onclick=()=>{data={...contoh};aktif='D2';sedangEdit=false;render()};
+ // Contoh Kantin/Kosongkan hanya Excel Mini bebas, bukan soal siswa.
+ if($('contoh'))$('contoh').onclick=()=>{data={...contoh};aktif='D2';sedangEdit=false;render()};
  if($('tambahbaris'))$('tambahbaris').onclick=()=>{ROWS++;render()};
  if($('tambahkolom'))$('tambahkolom').onclick=()=>{if(COLS.length<26)COLS.push(String.fromCharCode(65+COLS.length));render()};
- $('kosong').onclick=()=>{data={};aktif='A1';sedangEdit=false;render()};
+ if($('kosong'))$('kosong').onclick=()=>{data={};aktif='A1';sedangEdit=false;render()};
  // Sambungan soal/database (di luar kartu v8): Cek Jawaban + petunjuk.
  const form=$('ls-form');
  if(form)form.addEventListener('submit',e=>{
-  // Sinkronkan isi kotak rumus yang sedang diketik, lalu periksa sel target.
+  // Cek Jawaban TIDAK menukar halaman: kirim fetch, keterangan tampil
+  // di bawah tombol, isian rumus siswa tetap utuh. (Alur lama lewat
+  // flash + tukar halaman AJAX membuat keterangan tak terlihat dan
+  // rumus kosong lagi karena halaman soal dimuat ulang dari awal.)
+  e.preventDefault();e.stopPropagation();
   if(sedangEdit)data[aktif]=f.value;
   const rumus=(data[root.dataset.target]||'').trim();
   $('ls-rumus-kirim').value=rumus;
-  if(!rumus){e.preventDefault();
-   const ket=$('ls-keterangan');
-   if(ket){ket.hidden=false;ket.textContent='Sel target '+root.dataset.target+' masih kosong. Ketuk sel kuning '+root.dataset.target+', tulis rumusmu di kotak rumus, lalu Cek Jawaban lagi.';ket.scrollIntoView({block:'center'});}
-   aktif=root.dataset.target;sedangEdit=false;render();f.focus();}
+  const ket=$('ls-keterangan');
+  const tampilKet=(pesan,benar)=>{if(!ket)return;ket.hidden=false;
+   ket.className=benar?'ls-sukses':'ls-gagal';ket.textContent=pesan;
+   ket.scrollIntoView({block:'center'});};
+  if(!rumus){
+   tampilKet('Sel target '+root.dataset.target+' masih kosong. Ketuk sel kuning '+root.dataset.target+', tulis rumusmu di kotak rumus, lalu Cek Jawaban lagi.',false);
+   aktif=root.dataset.target;sedangEdit=false;render();f.focus();return;}
+  const tombol=form.querySelector('.ls-cek-tombol');
+  if(tombol){tombol.disabled=true;tombol.textContent='Memeriksa…';}
+  fetch(form.action,{method:'POST',body:new FormData(form),credentials:'same-origin',
+   headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}})
+  .then(res=>{if(!res.ok)throw Error(res.status);return res.json();})
+  .then(hasil=>{
+   tampilKet(hasil.pesan,!!hasil.benar);
+   const berikut=$('ls-berikutnya');
+   if(berikut&&hasil.benar){if(hasil.berikutnya_url)berikut.href=hasil.berikutnya_url;berikut.hidden=false;}
+  })
+  .catch(()=>tampilKet('Koneksi bermasalah, jawaban belum terkirim. Rumusmu tetap tersimpan di layar, ketuk Cek Jawaban lagi.',false))
+  .finally(()=>{if(tombol){tombol.disabled=false;tombol.textContent='Cek Jawaban';}});
  });
  const petunjuk=JSON.parse(root.dataset.petunjuk||'[]');
  let dipakai=+($('ls-petunjuk-kirim')?.value||0);
@@ -136,7 +156,10 @@ function spInitLatihanSheet(){
   if(dipakai>=3)return;const kotak=$('ls-petunjuk-kotak');
   kotak.classList.remove('hidden');kotak.textContent='💡 '+petunjuk[dipakai];dipakai++;segarkanPetunjuk();};
  segarkanPetunjuk();
- data=adaSoal?{...dataSoal}:{...contoh};render();
+ data=adaSoal?{...dataSoal}:{...contoh};
+ // Rumus terakhir siswa dipulihkan, tidak kosong lagi setelah muat ulang.
+ if(adaSoal&&root.dataset.rumusAwal)data[root.dataset.target]=root.dataset.rumusAwal;
+ render();
 }
 spInitLatihanSheet();
 document.addEventListener('spensa:halaman',spInitLatihanSheet);

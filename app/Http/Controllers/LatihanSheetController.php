@@ -61,8 +61,10 @@ class LatihanSheetController extends Controller {
   $soal=LatihanSheetSoal::where('aktif',true)->findOrFail($id); $siswa=$this->siswa($r);
   // Sel target kosong (belum diisi / rumus ditulis di sel lain) wajib
   // diberi keterangan jelas, bukan ditolak validasi diam-diam.
-  if(!trim((string)($data['rumus']??'')))
-   return back()->with('error','Sel target '.$soal->sel_target.' masih kosong. Ketuk sel kuning '.$soal->sel_target.', tulis rumusmu di kotak rumus, lalu Cek Jawaban lagi.');
+  if(!trim((string)($data['rumus']??''))){
+   $pesan='Sel target '.$soal->sel_target.' masih kosong. Ketuk sel kuning '.$soal->sel_target.', tulis rumusmu di kotak rumus, lalu Cek Jawaban lagi.';
+   return $r->wantsJson()?response()->json(['benar'=>false,'pesan'=>$pesan]):back()->with('error',$pesan);
+  }
   $benar=RumusSheet::benar($data['rumus'],$soal);
   if($siswa){ $h=LatihanSheetHasil::firstOrCreate(['siswa_id'=>$siswa->id,'soal_id'=>$soal->id],
      ['mulai_at'=>now(),'percobaan'=>0,'petunjuk_dipakai'=>0,'benar'=>false]);
@@ -70,9 +72,17 @@ class LatihanSheetController extends Controller {
    // gagal NOT NULL (500) pada percobaan pertama tanpa petunjuk.
    $h->percobaan=(int)$h->percobaan+1; $h->petunjuk_dipakai=max((int)$h->petunjuk_dipakai,(int)($data['petunjuk_dipakai']??0));
    $h->rumus_siswa=$data['rumus']; if($benar){$h->benar=true;$h->selesai_at=now();} $h->save(); }
-  return back()->with($benar?'success':'error',$benar
+  $pesan=$benar
     ?((int)($data['petunjuk_dipakai']??0)>0?'Benar dengan petunjuk. Kerja bagus!':'Benar! Kerja bagus, tanpa petunjuk.')
-    :'Hasilnya belum tepat, periksa rentang selnya.');
+    :'Hasilnya belum tepat, periksa rentang selnya.';
+  if($r->wantsJson()){
+   $berikutnya=$benar?LatihanSheetSoal::where('aktif',true)->where('tingkat',$soal->tingkat)
+     ->where(fn($q)=>$q->where('fungsi','>',$soal->fungsi)->orWhere(fn($q2)=>$q2->where('fungsi',$soal->fungsi)->where('urutan','>',$soal->urutan)))
+     ->orderBy('fungsi')->orderBy('urutan')->first():null;
+   return response()->json(['benar'=>$benar,'pesan'=>$pesan,
+     'berikutnya_url'=>$berikutnya?route('siswa.latihan-sheet.soal',$berikutnya->id):null]);
+  }
+  return back()->with($benar?'success':'error',$pesan);
  }
  public function siswaBebas(){ return view('siswa.latihan-sheet-soal',['soal'=>null,'hasil'=>null,'berikutnya'=>null]); }
  // GURU
