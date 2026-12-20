@@ -132,6 +132,9 @@
         border-bottom: 2px solid var(--color-primary);
         background: transparent;
     }
+    /* Judul kolom di baris hijau harus putih: aturan global di atas tanpa
+       layer mengalahkan utility text-white Tailwind yang ber-layer. */
+    table thead tr.text-white th { color: #FFFFFF; }
     table tbody tr { border-bottom: 1px solid #E7EAD9; }
     table tbody tr:hover { background: var(--color-cream); }
 
