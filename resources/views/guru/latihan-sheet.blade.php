@@ -6,35 +6,65 @@
  <h1 class="text-2xl font-bold">Latihan Sheet</h1>
  @if(session('success'))<p role="status" class="bg-emerald-100 p-3 rounded">{{ session('success') }}</p>@endif
  @if($errors->any())<p role="alert" class="bg-red-100 p-3 rounded">{{ $errors->first() }}</p>@endif
- <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['total_soal'] }}</b><span class="block">Total soal</span></div>
-  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['hari_ini'] }}</b><span class="block">Siswa mengerjakan hari ini</span></div>
-  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $soals->sum('hasils_count') }}</b><span class="block">Total hasil</span></div>
-  <div class="bg-white border rounded-xl p-4"><b>{{ $ringkasan['paling_salah']?->judul ?? '—' }}</b><span class="block">Soal paling banyak salah</span></div>
- </div>
- <div class="flex gap-2">
+ <div class="flex gap-2 flex-wrap">
   <a class="border rounded px-4 py-2 {{ $tab==='ringkasan'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet') }}">Ringkasan</a>
   <a class="border rounded px-4 py-2 {{ $tab==='kelola'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet',['tab'=>'kelola']) }}">Kelola Soal</a>
   <a class="border rounded px-4 py-2 {{ $tab==='hasil'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet',['tab'=>'hasil']) }}">Hasil Siswa</a>
  </div>
- @if($tab==='kelola')
- <form method="GET" class="flex gap-2 flex-wrap"><input type="hidden" name="tab" value="kelola">
+ @if($tab==='ringkasan')
+ <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['total_soal'] }}</b><span class="block">Total soal</span><p class="text-sm mt-1">Semua soal di database, semua kelas dan tingkat.</p><a class="underline font-semibold" href="{{ route('guru.latihan-sheet',['tab'=>'kelola']) }}">Kelola Soal</a></div>
+  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['hari_ini'] }}</b><span class="block">Siswa mengerjakan hari ini</span><p class="text-sm mt-1">Anak yang tercatat mengerjakan latihan hari ini.</p><a class="underline font-semibold" href="{{ route('guru.latihan-sheet',['tab'=>'hasil']) }}">Hasil Siswa</a></div>
+  <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['rata_selesai'] }}</b><span class="block">Rata-rata selesai per kelas</span><p class="text-sm mt-1">Total latihan benar dibagi jumlah kelas. Total hasil: {{ $ringkasan['total_hasil'] }}.</p></div>
+  <div class="bg-white border rounded-xl p-4"><b>{{ $ringkasan['paling_salah']?->judul ?? 'Belum ada percobaan' }}</b><span class="block">Soal paling banyak salah</span>@if($ringkasan['paling_salah'])<p class="text-sm mt-1">{{ $ringkasan['paling_salah']->hasils_count-$ringkasan['paling_salah']->benar_count }} dari {{ $ringkasan['paling_salah']->hasils_count }} percobaan belum benar ({{ round(($ringkasan['paling_salah']->hasils_count-$ringkasan['paling_salah']->benar_count)/$ringkasan['paling_salah']->hasils_count*100) }}%).</p>@endif</div>
+ </div>
+ <p>Angka di atas dari database soal dan hasil siswa. Buka Kelola Soal untuk menyaring dan mengedit soal, atau Hasil Siswa untuk melihat anak per kelas.</p>
+ @elseif($tab==='kelola')
+ <div class="bg-white border rounded-xl p-4"><h2 class="font-bold">Jumlah soal tiap kelompok</h2>
+ <ul class="mt-2 space-y-1">@forelse($kelompok as $nama=>$n)<li>{{ $nama }}: {{ $n }} soal</li>@empty<li>Belum ada soal.</li>@endforelse</ul></div>
+ <form method="GET" class="flex gap-2 flex-wrap items-end"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
   <label class="block text-sm font-semibold">Kelas<select name="kelas" class="block border rounded p-2 font-normal" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select></label>
-  <label class="block text-sm font-semibold">Tingkat<select name="tingkat" class="block border rounded p-2 font-normal" aria-label="Saring tingkat"><option value="">Semua tingkat</option>@foreach(['mudah','sedang','sulit'] as $t)<option @selected(request('tingkat')==$t)>{{ $t }}</option>@endforeach</select></label>
   <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
-  <button class="border rounded px-4">Saring</button></form>
- <div class="space-y-2">@foreach($soals as $s)
-  <div class="bg-white border rounded-xl p-4 flex justify-between gap-3">
-   <div><b>{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ $s->tingkat }} · {{ $s->fungsi }} · {{ $s->hasils_count }} siswa · {{ $s->hasils_count?round($s->benar_count/$s->hasils_count*100):0 }}% benar
+  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Tampilkan Soal</button></form>
+ @if(!$tampil)<p class="bg-white border rounded-xl p-4">Pilih saringan lalu tekan Tampilkan Soal. Daftar soal belum ditampilkan agar halaman tetap ringkas.</p>
+ @elseif($soals->isEmpty())<p class="bg-amber-50 border rounded-xl p-4" role="status">Tidak ada soal untuk saringan ini. Coba kelas, tingkat, atau fungsi lain.</p>
+ @else<div class="space-y-2">@foreach($soals as $s)
+  <div class="bg-white border rounded-xl p-4">
+   <div class="flex justify-between gap-3 flex-wrap"><div><b>{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ $s->tingkat }} · {{ $s->fungsi }} · {{ $s->hasils_count }} siswa ·
+   {{ $s->hasils_count ? round($s->benar_count/$s->hasils_count*100).'% benar' : 'Belum ada percobaan' }}
+   @if(!$s->aktif)<span class="text-red-700 font-semibold">Nonaktif</span>@endif
    @if($s->tingkat==='sedang'&&$s->hasils_count>=5&&$s->benar_count/$s->hasils_count>=0.9)<span class="text-amber-700">Pertimbangkan turun ke Mudah</span>@endif</span></div>
-   <form method="POST" action="{{ route('guru.latihan-sheet.toggle',$s->id) }}">@csrf<button class="border rounded px-3 py-1">{{ $s->aktif?'Nonaktifkan':'Aktifkan' }}</button></form>
-  </div>@endforeach</div>
+   <div class="flex gap-2 items-start">
+   <details><summary class="border rounded px-3 py-1 cursor-pointer font-semibold">Edit</summary>
+    <form method="POST" action="{{ route('guru.latihan-sheet.update',$s->id) }}" class="mt-3 space-y-2 min-w-72">@csrf
+     <label class="block text-sm font-semibold">Judul soal<input name="judul" value="{{ $s->judul }}" required class="w-full border rounded p-2"></label>
+     <div class="grid grid-cols-3 gap-2">
+      <label class="block text-sm font-semibold">Kelas<select name="kelas" class="block border rounded p-2">@foreach([7,8,9] as $k)<option @selected($s->kelas==$k)>{{ $k }}</option>@endforeach</select></label>
+      <label class="block text-sm font-semibold">Tingkat<select name="tingkat" class="block border rounded p-2">@foreach(['mudah','sedang','sulit'] as $t)<option @selected($s->tingkat===$t)>{{ $t }}</option>@endforeach</select></label>
+      <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected($s->fungsi===$f)>{{ $f }}</option>@endforeach</select></label></div>
+     <label class="block text-sm font-semibold">Cerita soal<textarea name="cerita" required class="w-full border rounded p-2">{{ $s->cerita }}</textarea></label>
+     <fieldset class="border rounded p-2"><legend class="text-sm font-semibold">Tabel data soal</legend><div class="overflow-x-auto"><table>
+      @foreach($s->tabel as $baris)<tr>@foreach($baris as $sel)<td class="p-1"><input name="tabel_sel[][]" value="{{ $sel }}" class="w-28 border rounded p-2" aria-label="Sel tabel data"></td>@endforeach</tr>@endforeach
+     </table></div></fieldset>
+     <label class="block text-sm font-semibold">Sel target<input name="sel_target" value="{{ $s->sel_target }}" required class="border rounded p-2"></label>
+     <label class="block text-sm font-semibold">Rumus yang diharapkan<input name="rumus_diharapkan" value="{{ $s->rumus_diharapkan }}" required class="w-full border rounded p-2"></label>
+     <label class="block text-sm font-semibold">Cara pemeriksaan<select name="pemeriksaan" class="border rounded p-2"><option value="wajib_fungsi" @selected($s->pemeriksaan==='wajib_fungsi')>Wajib fungsi tertentu</option><option value="bebas" @selected($s->pemeriksaan==='bebas')>Bebas asal hasil benar</option></select></label>
+     <label class="block text-sm font-semibold">Petunjuk 1<input name="petunjuk1" value="{{ $s->petunjuk1 }}" required class="w-full border rounded p-2"></label>
+     <label class="block text-sm font-semibold">Petunjuk 2<input name="petunjuk2" value="{{ $s->petunjuk2 }}" required class="w-full border rounded p-2"></label>
+     <label class="block text-sm font-semibold">Petunjuk 3<input name="petunjuk3" value="{{ $s->petunjuk3 }}" required class="w-full border rounded p-2"></label>
+     <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Simpan Edit</button>
+     <button formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded px-4 py-2 font-bold">Coba Sebagai Siswa</button>
+    </form></details>
+   @if($s->aktif)<form method="POST" action="{{ route('guru.latihan-sheet.toggle',$s->id) }}">@csrf<button class="border rounded px-3 py-1">Nonaktifkan</button></form>@endif
+   </div></div>
+  </div>@endforeach</div>@endif
+ <details @if($errors->any())open @endif class="bg-white border rounded-xl p-4">
+  <summary class="font-bold text-lg cursor-pointer">Tambah Soal ▾</summary>
  <form method="POST" action="{{ route('guru.latihan-sheet.store') }}" class="bg-white border rounded-xl p-4 space-y-3">
   @csrf <h2 class="font-bold text-lg">Tambah Soal</h2>
   <label class="block text-sm font-semibold">Judul soal<input name="judul" required placeholder="Judul soal" class="w-full border rounded p-2" aria-label="Judul soal"></label>
   <div class="grid grid-cols-3 gap-2">
    <label class="block text-sm font-semibold">Kelas<select name="kelas" class="block border rounded p-2 font-normal" aria-label="Saring kelas">@foreach([7,8,9] as $k)<option>{{ $k }}</option>@endforeach</select></label>
-   <label class="block text-sm font-semibold">Tingkat<select name="tingkat" class="block border rounded p-2 font-normal" aria-label="Saring tingkat">@foreach(['mudah','sedang','sulit'] as $t)<option>{{ $t }}</option>@endforeach</select></label>
    <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option>{{ $f }}</option>@endforeach</select></label></label>
   </div>
   <label class="block text-sm font-semibold">Cerita soal<textarea name="cerita" required placeholder="Cerita soal" class="w-full border rounded p-2" aria-label="Cerita soal"></textarea></label>
@@ -62,30 +92,36 @@
   <label class="block text-sm font-semibold">Petunjuk 1 — arahkan ke data<input name="petunjuk1" required placeholder="Petunjuk 1 arahkan ke data" class="w-full border rounded p-2" aria-label="Petunjuk 1"></label>
   <label class="block text-sm font-semibold">Petunjuk 2 — ingatkan konsep<input name="petunjuk2" required placeholder="Petunjuk 2 ingatkan konsep" class="w-full border rounded p-2" aria-label="Petunjuk 2"></label>
   <label class="block text-sm font-semibold">Petunjuk 3 — bentuk umum, contoh berbeda<input name="petunjuk3" required placeholder="Petunjuk 3 bentuk umum contoh berbeda" class="w-full border rounded p-2" aria-label="Petunjuk 3"></label>
-  <button class="bg-emerald-700 text-white rounded-xl px-5 py-3 font-bold">Simpan Soal</button>
+  <div class="flex gap-2 flex-wrap"><button class="bg-emerald-700 text-white rounded-xl px-5 py-3 font-bold">Simpan Soal</button>
+  <button formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded-xl px-5 py-3 font-bold">Coba Sebagai Siswa</button></div>
  </form>
+</details>
  @elseif($tab==='hasil')
- <form method="GET" class="flex gap-2 flex-wrap"><input type="hidden" name="tab" value="hasil">
-  <label class="block text-sm font-semibold">Kelas<select name="kelas_id" class="block border rounded p-2 font-normal" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected(request('kelas_id')==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select>
-  <label class="block text-sm font-semibold">Tingkat<select name="tingkat" class="block border rounded p-2 font-normal" aria-label="Saring tingkat"><option value="">Semua tingkat</option>@foreach(['mudah','sedang','sulit'] as $t)<option @selected(request('tingkat')==$t)>{{ $t }}</option>@endforeach</select>
-  <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
+ <form method="GET" class="flex gap-2 flex-wrap items-end"><input type="hidden" name="tab" value="hasil">
+  <label class="block text-sm font-semibold">Kelas<select name="kelas_id" class="block border rounded p-2 font-normal" aria-label="Pilih kelas">@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select></label>
+  <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
   <label class="block text-sm font-semibold">Tanggal<input type="date" name="tanggal" value="{{ request('tanggal') }}" class="block border rounded p-2 font-normal" aria-label="Saring tanggal"></label>
-  <button class="border rounded px-4">Saring</button>
+  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Tampilkan</button>
   <a class="border rounded px-4 py-2" href="{{ route('guru.latihan-sheet.export') }}">Unduh Excel (CSV)</a></form>
+ @if($ringkasKelas)<div class="bg-white border rounded-xl p-4"><h2 class="font-bold">Ringkasan kelas</h2>
+ <p class="text-sm mt-1">{{ $ringkasKelas['belum'] }} anak belum mengerjakan · {{ $ringkasKelas['selesai_semua'] }} anak selesai semua {{ $ringkasKelas['total_aktif'] }} latihan aktif
+ @if($ringkasKelas['fungsi_salah'])· fungsi paling banyak salah: {{ $ringkasKelas['fungsi_salah'] }} ({{ $ringkasKelas['fungsi_salah_n'] }} kali)@endif</p></div>@endif
  <div class="overflow-x-auto"><table class="w-full bg-white border">
-  <thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Nama</th><th scope="col" class="p-2 text-left">Latihan</th><th scope="col" class="p-2">Benar</th><th scope="col" class="p-2">Percobaan</th><th scope="col" class="p-2">Petunjuk</th><th scope="col" class="p-2 text-left">Rumus Siswa</th><th scope="col" class="p-2">Selesai</th></tr></thead>
+  <thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Nama</th><th scope="col" class="p-2 text-left">Ringkasan</th><th scope="col" class="p-2">Detail</th></tr></thead>
   <tbody>
-  @foreach($hasils as $h)<tr class="border-t">
-   <td class="p-2">{{ $h->siswa?->user?->name }}<span class="block text-sm">{{ $h->siswa?->kelas?->nama_kelas }}</span></td>
-   <td class="p-2">{{ $h->soal?->judul }}<span class="block text-sm">{{ $h->soal?->tingkat }} · {{ $h->soal?->fungsi }}</span></td>
-   <td class="p-2 text-center">{{ $h->benar?'✓':'✗' }}</td><td class="p-2 text-center">{{ $h->percobaan }}</td>
-   <td class="p-2 text-center {{ $h->petunjuk_dipakai===0?'text-emerald-700':($h->petunjuk_dipakai>=3?'text-orange-600':'text-amber-600') }}">{{ $h->petunjuk_dipakai }}</td>
-   <td class="p-2">{{ $h->rumus_siswa }}</td><td class="p-2">{{ $h->selesai_at?->format('d-m-Y H:i') }}</td></tr>@endforeach
-  </tbody>
- </table></div>
- @if(method_exists($hasils,'links')){{ $hasils->links() }}@endif
- @else
- <p>Pilih Kelola Soal untuk menambah/menonaktifkan soal, atau Hasil Siswa untuk melihat hasil, percobaan, petunjuk, dan rumus siswa.</p>
+  @forelse($siswaKelas as $sw)@php $benar=$sw->hasil_latihan->where('benar',true)->count(); @endphp<tr class="border-t">
+   <td class="p-2"><span aria-label="{{ $sw->hasil_latihan->isNotEmpty()?'Sudah mengerjakan':'Belum mengerjakan' }}" class="{{ $sw->hasil_latihan->isNotEmpty()?'text-emerald-700':'text-gray-400' }} font-bold">{{ $sw->hasil_latihan->isNotEmpty()?'✓':'○' }}</span> {{ $sw->user?->name }}<span class="block text-sm">{{ $sw->kelas?->nama_kelas }}</span></td>
+   <td class="p-2">Selesai {{ $benar }} dari {{ $ringkasKelas['total_aktif'] ?? 0 }}, benar {{ $benar }}</td>
+   <td class="p-2"><details><summary class="border rounded px-3 py-1 cursor-pointer font-semibold">Detail</summary>
+    @if($sw->hasil_latihan->isEmpty())<p class="text-sm mt-2">Belum mengerjakan latihan.</p>@else
+    <div class="overflow-x-auto mt-2"><table class="border w-full"><thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Latihan</th><th scope="col" class="p-2">Benar</th><th scope="col" class="p-2">Percobaan</th><th scope="col" class="p-2">Petunjuk</th><th scope="col" class="p-2 text-left">Rumus Siswa</th></tr></thead><tbody>
+    @foreach($sw->hasil_latihan as $h)<tr class="border-t"><td class="p-2">{{ $h->soal?->judul }}<span class="block text-sm">{{ $h->soal?->tingkat }} · {{ $h->soal?->fungsi }}</span></td>
+     <td class="p-2 text-center">{{ $h->benar?'✓':'✗' }}</td><td class="p-2 text-center">{{ $h->percobaan }}</td>
+     <td class="p-2 text-center {{ $h->petunjuk_dipakai===0?'text-emerald-700':($h->petunjuk_dipakai>=3?'text-orange-600':'text-amber-600') }}">{{ $h->petunjuk_dipakai }}</td>
+     <td class="p-2">{{ $h->rumus_siswa }}</td></tr>@endforeach
+    </tbody></table></div>@endif</details></td></tr>
+  @empty<tr><td colspan="3" class="p-4">Tidak ada siswa di kelas ini.</td></tr>@endforelse
+  </tbody></table></div>
  @endif
 </div>
 @endsection

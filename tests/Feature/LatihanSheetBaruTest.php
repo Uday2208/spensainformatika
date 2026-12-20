@@ -63,12 +63,12 @@ class LatihanSheetBaruTest extends TestCase {
  }
  public function test_form_guru_label_terlihat_dan_editor_tabel_tanpa_json(): void {
   $this->withoutVite(); $this->artisan('db:seed');
-  $guru=User::where('role','guru')->firstOrFail();
+  $guru=User::where('role','guru')->firstOrFail(); LatihanSheetHasil::query()->delete();
   $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
   foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[][]"'] as $t)
    $this->assertStringContainsString($t,$html);
   $this->assertStringNotContainsString('Tabel JSON',$html);
-  $this->assertGreaterThanOrEqual(15,substr_count($html,'<label'));
+  $this->assertGreaterThanOrEqual(13,substr_count($html,'<label'));
   $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal',[
    'judul'=>'Soal Editor','kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>'Total?',
    'tabel_sel'=>[['Barang','Harga'],['Buku','8000'],['Total','']],'sel_target'=>'B3',
@@ -77,5 +77,29 @@ class LatihanSheetBaruTest extends TestCase {
    ->assertSessionHas('success');
   $soal=LatihanSheetSoal::where('judul','Soal Editor')->firstOrFail();
   $this->assertSame([['Barang','Harga'],['Buku',8000],['Total','']],$soal->tabel);
+ }
+
+ public function test_audit_guru_kelola_dan_hasil_per_kelas(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $guru=User::where('role','guru')->firstOrFail(); LatihanSheetHasil::query()->delete();
+  $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
+  $this->assertStringContainsString('Mudah SUM kelas 7: 5 soal',$html);
+  $this->assertStringContainsString('Tampilkan Soal',$html);
+  $this->assertStringContainsString('Tambah Soal',$html);
+  $this->assertStringNotContainsString('Saring tingkat',$html);
+  $this->assertStringNotContainsString('Belanja Alat Tulis',$html);
+  $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1&fungsi=SUM')->assertOk()->getContent();
+  $this->assertStringContainsString('Belum ada percobaan',$html);
+  $this->assertStringNotContainsString('0% benar',$html);
+  $this->assertStringContainsString('Nonaktifkan',$html);
+  $this->assertStringNotContainsString('>Aktifkan<',$html);
+  $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1&kelas=9')
+   ->assertOk()->assertSee('Tidak ada soal untuk saringan ini');
+  $siswa=Siswa::firstOrFail();
+  $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&kelas_id='.$siswa->kelas_id)->assertOk()->getContent();
+  $this->assertStringContainsString('Ringkasan kelas',$html);
+  $this->assertStringContainsString('Selesai 0 dari 30, benar 0',$html);
+  $this->assertStringContainsString('Detail',$html);
+  $this->assertStringContainsString('○',$html);
  }
 }

@@ -155,6 +155,8 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         // Menu Latihan Sheet dipertahankan, halaman kosong (fitur dihapus 20 Des 2026).
         Route::get('/latihan-sheet-guru', [LatihanSheetController::class, 'guruIndex'])->name('guru.latihan-sheet');
         Route::post('/latihan-sheet-guru/soal', [LatihanSheetController::class, 'guruStore'])->name('guru.latihan-sheet.store');
+        Route::post('/latihan-sheet-guru/soal/pratinjau', [LatihanSheetController::class, 'guruPreview'])->name('guru.latihan-sheet.preview');
+        Route::post('/latihan-sheet-guru/soal/{id}', [LatihanSheetController::class, 'guruUpdate'])->name('guru.latihan-sheet.update');
         Route::post('/latihan-sheet-guru/soal/{id}/aktif', [LatihanSheetController::class, 'guruToggle'])->name('guru.latihan-sheet.toggle');
         Route::get('/latihan-sheet-guru/export', [LatihanSheetController::class, 'guruExport'])->name('guru.latihan-sheet.export');
         Route::get('/wali-kelas', [WaliKelasController::class, 'waliKelas'])->name('guru.wali-kelas');
