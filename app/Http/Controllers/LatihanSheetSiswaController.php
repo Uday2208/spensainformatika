@@ -114,10 +114,23 @@ class LatihanSheetSiswaController extends Controller
         }
         $progres = LatihanSheetProgres::where('siswa_id', $siswa->id)
             ->where('soal_kode', $kode)->first();
+        // Soal berikutnya dalam kelompok/tema yang sama (aktif untuk kelas).
+        $aktif = LatihanSheetPengaturan::soalAktifKode((int) $siswa->kelas_id);
+        $sekelompok = array_values(array_filter(
+            LatihanSheetSoal::semua((int) $siswa->kelas_id),
+            fn ($x) => $x['kelompok'] === $soal['kelompok'] && in_array($x['kode'], $aktif, true)
+        ));
+        $soalBerikutnya = null;
+        foreach ($sekelompok as $i => $x) {
+            if ($x['kode'] === $kode && isset($sekelompok[$i + 1])) {
+                $soalBerikutnya = $sekelompok[$i + 1];
+            }
+        }
         return view('siswa.latihan-sheet-soal', [
             'soal' => $soal,
             'selTarget' => LatihanSheetSoal::selTarget($soal),
             'progres' => $progres,
+            'soalBerikutnya' => $soalBerikutnya,
         ]);
     }
 
@@ -211,7 +224,7 @@ class LatihanSheetSiswaController extends Controller
         if (!str_starts_with($rumus, '=')) {
             $progres->save();
             return response()->json(['benar' => false,
-                'pesan' => 'Jawaban harus berupa rumus yang diawali tanda =. Contoh: =SUM(B2:B5).']);
+                'pesan' => 'Jawaban harus berupa rumus yang diawali tanda =, ditulis memakai alamat sel pada tabel soal.']);
         }
         if (!LatihanSheetRumus::memakaiFungsi($rumus, $soal['fungsi'])) {
             $progres->save();

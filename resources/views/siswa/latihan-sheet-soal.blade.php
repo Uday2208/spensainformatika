@@ -96,6 +96,12 @@
         <div id="umpan-balik-tabel" class="mt-5 hidden rounded-md border px-4 py-4 text-[15px]" role="status"></div>
         <div id="petunjuk-tabel" class="mt-4 hidden rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]"></div>
         <div id="pembahasan-tabel" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
+        @if(!empty($soalBerikutnya))
+        <a id="btn-berikutnya-tabel" href="{{ url('/app/latihan-sheet/' . $soalBerikutnya['kode']) }}"
+           class="mt-5 {{ ($progres && $progres->selesai) ? 'flex' : 'hidden' }} min-h-[56px] items-center justify-center rounded-md bg-[#17663B] px-4 text-base font-bold text-white">
+            Berikutnya: {{ $soalBerikutnya['judul'] }} →
+        </a>
+        @endif
         <a href="{{ url('/app/latihan-sheet/kelompok/' . \App\Support\LatihanSheetSoal::slugKelompok($soal['kelompok'])) }}"
            class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-4 font-bold text-[#17663B]">
             Kembali ke {{ $soal['kelompok'] }}
@@ -110,15 +116,16 @@
             <span class="flex min-w-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-2 font-bold text-[#17663B]" aria-hidden="true">{{ $selTarget }}</span>
             <span class="flex items-center rounded-md border border-[#CBD8C4] bg-white px-3 font-bold text-[#17663B]" aria-hidden="true">fx</span>
             <input id="rumus-fx" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
-                   spellcheck="false" placeholder="=SUM(B2:B5)" aria-label="Bilah rumus untuk sel {{ $selTarget }}"
+                   spellcheck="false" placeholder="Tulis rumusmu di sini" aria-label="Bilah rumus untuk sel {{ $selTarget }}"
                    value="{{ $progres->jawaban_terakhir ?? '' }}"
                    class="min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] focus:outline-none focus:ring-2 focus:ring-[#E8C547]">
         </div>
         <p class="mt-2 text-sm text-[#52665A]">Hasil sementara: <strong id="hasil-sementara" class="text-[#17663B]">—</strong></p>
 
         {{-- Tabel sheet sederhana, nyaman disentuh di HP --}}
-        <div class="mt-5 overflow-x-auto border border-[#CBD8C4] bg-white">
-            <table class="w-full border-collapse text-[15px]" aria-label="Tabel data soal">
+        <div class="mt-5 border border-[#CBD8C4] bg-white">
+            <table class="w-full table-fixed border-collapse text-[15px]" aria-label="Tabel data soal">
+                <colgroup><col class="w-10"><col><col class="w-[120px]"></colgroup>
                 <thead>
                     <tr class="bg-[#17663B] text-white">
                         <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
@@ -170,6 +177,12 @@
         <div id="petunjuk" class="mt-4 hidden rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]"></div>
         <div id="pembahasan" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
 
+        @if(!empty($soalBerikutnya))
+        <a id="btn-berikutnya" href="{{ url('/app/latihan-sheet/' . $soalBerikutnya['kode']) }}"
+           class="mt-5 {{ ($progres && $progres->selesai) ? 'flex' : 'hidden' }} min-h-[56px] items-center justify-center rounded-md bg-[#17663B] px-4 text-base font-bold text-white">
+            Berikutnya: {{ $soalBerikutnya['judul'] }} →
+        </a>
+        @endif
         <a href="{{ url('/app/latihan-sheet/kelompok/' . \App\Support\LatihanSheetSoal::slugKelompok($soal['kelompok'])) }}"
            class="mt-7 flex min-h-[52px] items-center justify-center rounded-md border border-[#CBD8C4] bg-white px-4 font-bold text-[#17663B]">
             Kembali ke {{ $soal['kelompok'] }}
