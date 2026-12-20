@@ -11,12 +11,10 @@
   <a class="border rounded px-4 py-2 {{ $tab==='hasil'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet',['tab'=>'hasil']) }}">Hasil Siswa</a>
  </div>
  @if($tab==='kelola')
- <div class="bg-white border rounded-xl p-4"><h2 class="font-bold">Jumlah soal tiap kelompok</h2>
- <ul class="mt-2 space-y-1">@forelse($kelompok as $nama=>$n)<li>{{ $nama }}: {{ $n }} soal</li>@empty<li>Belum ada soal.</li>@endforelse</ul></div>
- <form method="GET" class="flex gap-2 flex-wrap items-end"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
-  <label class="block text-sm font-semibold">Kelas<select name="kelas" class="block border rounded p-2 font-normal" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select></label>
-  <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
-  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Tampilkan Soal</button></form>
+ <form method="GET" class="flex gap-2 items-end"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
+  <label class="block text-sm font-semibold flex-1 min-w-0">Kelas<select name="kelas" class="block w-full border rounded p-2 font-normal" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select></label>
+  <label class="block text-sm font-semibold flex-1 min-w-0">Fungsi<select name="fungsi" class="block w-full border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
+  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold shrink-0 ml-auto">Tampilkan Soal</button></form>
  @if(!$tampil)<p class="bg-white border rounded-xl p-4">Pilih saringan lalu tekan Tampilkan Soal. Daftar soal belum ditampilkan agar halaman tetap ringkas.</p>
  @elseif($soals->isEmpty())<p class="bg-amber-50 border rounded-xl p-4" role="status">Tidak ada soal untuk saringan ini. Coba kelas, tingkat, atau fungsi lain.</p>
  @else<div class="space-y-2">@foreach($soals as $s)
