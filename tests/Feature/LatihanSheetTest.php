@@ -565,4 +565,61 @@ class LatihanSheetTest extends TestCase
             'table thead tr.text-white th { color: #FFFFFF; background: #17663B; }', $css);
         $this->assertStringContainsString('#tabel-editor thead th', $css);
     }
+
+    public function test_sum_ke_kanan_mencakup_semua_ulangan_tidak_ditandai_salah(): void
+    {
+        // Kasus Wahyu 20 Des 2026: ulangan isian bebas B-F, Jumlah G,
+        // kunci guru tersimpan sempit =SUM(B2:E2); siswa =SUM(B2:F2)
+        // hasil 368 dst benar tetapi ditandai salah semua baris.
+        $payload = [
+            'kelompok' => 'Latihan SUM', 'judul' => 'Jumlah Nilai Ulangan',
+            'cerita' => 'Ketik nama dan nilai ulanganmu.',
+            'tugas' => 'Gunakan rumus SUM dan AVERAGE untuk menghitungnya.',
+            'mode_tabel' => 1,
+            'kolom_judul' => ['Nama Siswa', 'Ulangan TP 1', 'Ulangan TP 2', 'Ulangan TP 3',
+                'Ulangan TP 4', 'Ulangan TP 5', 'Jumlah Nilai (SUM)', 'Rata-rata (AVERAGE)'],
+            'kolom_jenis' => ['data', 'isian', 'isian', 'isian', 'isian', 'isian', 'hitung', 'hitung'],
+            'kolom_fungsi' => ['', '', '', '', '', '', 'SUM', 'AVERAGE'],
+            'kolom_rumus' => ['', '', '', '', '', '', '=SUM(B2:F2)', '=AVERAGE(B2:F2)'],
+            'sel_data' => array_fill(0, 5, ['Siswa', '', '', '', '', '', '', '']),
+            'petunjuk' => 'Jumlahkan semua ulangan.',
+            'pembahasan' => 'Jumlah =SUM(B2:F2).',
+        ];
+        // Kunci sempit B2:E2 kini ditolak saat guru menyimpan.
+        $sempit = $payload;
+        $sempit['kolom_rumus'] = ['', '', '', '', '', '', '=SUM(B2:E2)', '=AVERAGE(B2:E2)'];
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($sempit, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHasErrors('mode_tabel');
+        // Soal lama yang kuncinya sudah terlanjur sempit: simulasikan
+        // dengan mengubah tabel tersimpan langsung.
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('success');
+        $soal = \App\Models\LatihanSheetSoalGuru::where('judul', 'Jumlah Nilai Ulangan')->firstOrFail();
+        $tabel = $soal->tabel();
+        $tabel['kolom'][6]['rumus'] = '=SUM(B2:E2)';
+        $tabel['kolom'][7]['rumus'] = '=AVERAGE(B2:E2)';
+        $soal->tabel_json = json_encode($tabel);
+        $soal->save();
+        $this->aktifkanPaket(['latihan-sum']);
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-kelas', [
+            'soal_kode' => $soal->kode(), 'kelas_ids' => [$this->siswa->kelas_id],
+        ])->assertRedirect()->assertSessionHas('success');
+        $nilai = [[70, 80, 78, 80, 60], [80, 85, 84, 81, 79], [82, 86, 85, 80, 80],
+            [65, 70, 67, 60, 78], [72, 73, 70, 70, 70]];
+        $jawaban = [];
+        foreach ($nilai as $i => $barisNilai) {
+            $r = $i + 2;
+            foreach ($barisNilai as $j => $n) $jawaban[chr(66 + $j) . $r] = (string) $n;
+            $jawaban['G' . $r] = "=SUM(B{$r}:F{$r})";
+            $jawaban['H' . $r] = "=AVERAGE(B{$r}:F{$r})";
+        }
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
+            ['rumus_sel' => $jawaban])
+            ->assertOk()->assertJson(['benar' => true])
+            ->assertJsonPath('hasil_sel.G2.benar', true)
+            ->assertJsonPath('hasil_sel.G2.hasil', 368)
+            ->assertJsonPath('hasil_sel.H6.benar', true);
+    }
 }

@@ -213,6 +213,13 @@ class LatihanSheetSiswaController extends Controller
                             ? abs((float) $hasil - (float) $kunci) < 0.01
                             : mb_strtolower(trim((string) $hasil)) === mb_strtolower(trim((string) $kunci));
                     }
+                    // Kunci guru bisa lebih sempit dari kolom isian bebas
+                    // (mis. kunci B2:E2, ulangan B2:F2): rumus siswa yang
+                    // mencakup semua isian bebas tetap benar.
+                    if (!$benarSel && $hasil !== null
+                        && LatihanSheetSoal::rumusMencakupIsianBebas($tabel, $target, $rumus)) {
+                        $benarSel = true;
+                    }
                 }
                 if ($benarSel) $benarCount++;
                 $hasilSel[$target['sel']] = ['benar' => $benarSel, 'hasil' => $hasil];

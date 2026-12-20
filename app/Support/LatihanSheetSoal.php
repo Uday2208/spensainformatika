@@ -437,6 +437,56 @@ class LatihanSheetSoal
         return $hasil;
     }
 
+    /**
+     * Rentang mendatar satu fungsi: [kolomAwalIdx, baris, kolomAkhirIdx]
+     * atau null. Contoh =SUM(B2:F2) -> [1, 2, 5].
+     */
+    public static function rentangMendatar(string $rumus, ?string $fungsi): ?array
+    {
+        if (!$fungsi) return null;
+        $pola = '/^=\s*' . preg_quote(strtoupper($fungsi), '/')
+            . '\s*\(\s*\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)\s*\)$/';
+        if (!preg_match($pola, strtoupper(trim($rumus)), $m) || $m[2] !== $m[4]) return null;
+        $idx = fn (string $h) => array_reduce(str_split($h),
+            fn ($n, $c) => $n * 26 + (ord($c) - 64), 0) - 1;
+        return [$idx($m[1]), (int) $m[2], $idx($m[3])];
+    }
+
+    /**
+     * Kasus Wahyu 20 Des 2026: kunci guru =SUM(B2:E2) padahal kolom
+     * ulangan isian bebas B sampai F, siswa menulis =SUM(B2:F2) hasil
+     * benar tetapi ditandai salah karena dibandingkan ke kunci sempit.
+     * Rumus siswa diterima bila fungsi sama, awal rentang sama, dan
+     * rentangnya diperpanjang sampai kolom isian bebas terakhir
+     * sebelum kolom Perhitungan ini.
+     */
+    public static function rumusMencakupIsianBebas(array $tabel, array $target, string $rumusSiswa): bool
+    {
+        $fungsi = $target['fungsi'] ?? null;
+        $siswa = self::rentangMendatar($rumusSiswa, $fungsi);
+        $kunci = self::rentangMendatar((string) ($target['rumus'] ?? ''), $fungsi);
+        if (!$siswa || !$kunci) return false;
+        $baris = (int) $target['baris'] + 2;
+        if ($siswa[1] !== $baris || $kunci[1] !== $baris
+            || $siswa[0] !== $kunci[0] || $siswa[2] <= $kunci[2]
+            || $siswa[2] >= (int) $target['kolom']) return false;
+        $terakhirBebas = null;
+        foreach ($tabel['kolom'] as $ki => $kolom) {
+            if ($ki >= (int) $target['kolom']) break;
+            if (self::jenisKolom($kolom) !== 'isian') continue;
+            $isi = $tabel['baris'][$target['baris']][$ki] ?? null;
+            if ($isi === null || $isi === '') $terakhirBebas = $ki;
+        }
+        if ($terakhirBebas === null || $siswa[2] !== $terakhirBebas) return false;
+        for ($ki = $kunci[2] + 1; $ki <= $siswa[2]; $ki++) {
+            $kolom = $tabel['kolom'][$ki] ?? null;
+            if (!$kolom || self::jenisKolom($kolom) !== 'isian') return false;
+            $isi = $tabel['baris'][$target['baris']][$ki] ?? null;
+            if ($isi !== null && $isi !== '') return false;
+        }
+        return true;
+    }
+
     /** Peta sel data tabel (bukan target): ['B2' => 75, ...] */
     public static function petaDataTabel(array $t): array
     {

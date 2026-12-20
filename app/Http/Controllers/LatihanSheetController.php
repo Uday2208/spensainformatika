@@ -573,6 +573,24 @@ class LatihanSheetController extends Controller
                 if (($b[$ki] ?? null) === null) $selIsianBebas[] = LatihanSheetSoal::hurufKolom($ki) . ($bi + 2);
             }
         }
+        // Kunci mendatar wajib mencakup kolom isian bebas sebelum kolom
+        // Perhitungan (kasus kunci =SUM(B2:E2) padahal ulangan B2:F2
+        // membuat jawaban siswa benar ditandai salah).
+        foreach ($kolom as $ki => $k) {
+            if ($k['jenis'] !== 'hitung') continue;
+            $rentang = LatihanSheetSoal::rentangMendatar((string) $k['rumus'], $k['fungsi']);
+            if (!$rentang || $rentang[1] !== 2) continue;
+            for ($kj = $rentang[2] + 1; $kj < $ki; $kj++) {
+                if ($kolom[$kj]['jenis'] !== 'isian') continue;
+                $bebas = collect($baris)->contains(fn ($b) => ($b[$kj] ?? null) === null);
+                if ($bebas) {
+                    $gagal('Rumus kunci kolom "' . $k['judul'] . '" belum mencakup kolom '
+                        . LatihanSheetSoal::hurufKolom($kj) . ' "' . $kolom[$kj]['judul']
+                        . '". Perpanjang rentangnya, misalnya sampai '
+                        . LatihanSheetSoal::hurufKolom($kj) . '2, agar jawaban siswa tidak ditandai salah.');
+                }
+            }
+        }
         foreach (LatihanSheetSoal::selTargetSemua(['tabel' => $tabel]) as $target) {
             if (($target['jenis'] ?? 'hitung') !== 'hitung') continue;
             if ($target['jawaban'] === null
