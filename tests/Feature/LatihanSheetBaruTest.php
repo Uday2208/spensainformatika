@@ -26,7 +26,12 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertSame($soal->rumus_diharapkan,$h->rumus_siswa);
   $guru=User::where('role','guru')->firstOrFail();
   $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->assertSee('Tambah Soal');
-  $hasilHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil')->assertOk()->assertSee('Hasil Siswa')->getContent();
+  // Klik tab Hasil Siswa: kosong dulu, data kelas belum ditampilkan.
+  $kosongHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil')->assertOk()->assertSee('Hasil Siswa')->getContent();
+  $this->assertStringContainsString('Data siswa belum ditampilkan',$kosongHtml);
+  $this->assertStringNotContainsString('ls-tabel-hasil',$kosongHtml);
+  $this->assertStringNotContainsString('Ringkasan kelas',$kosongHtml);
+  $hasilHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&tampil_hasil=1')->assertOk()->getContent();
   // Judul tabel wajib di thead agar hover tbody tidak memutihkan judul; data di tbody.
   $this->assertMatchesRegularExpression('/<thead><tr class="bg-emerald-800 text-white"><th scope="col"[^>]*>Nama<\/th>/',$hasilHtml);
   $this->assertStringContainsString('</thead>',$hasilHtml);
@@ -106,8 +111,8 @@ class LatihanSheetBaruTest extends TestCase {
   $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1&kelas=9')
    ->assertOk()->assertSee('Tidak ada soal untuk saringan ini');
   $siswa=Siswa::firstOrFail();
-  $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&kelas_id='.$siswa->kelas_id)->assertOk()->getContent();
-  $this->assertStringContainsString('Ringkasan kelas',$html);
+  $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil&tampil_hasil=1&kelas_id='.$siswa->kelas_id)->assertOk()->getContent();
+  $this->assertStringNotContainsString('Ringkasan kelas',$html);
   $this->assertStringContainsString('Selesai 0 dari 30, benar 0',$html);
   $this->assertStringContainsString('Detail',$html);
   $this->assertStringContainsString('data-detail-siswa',$html);
