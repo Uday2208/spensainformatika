@@ -91,7 +91,6 @@ class LatihanSheetController extends Controller {
   $kelasList=Kelas::orderBy('nama_kelas')->get();
   $semua=$siap?LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])->get():collect();
   if($siap) $this->pulihkanTabelRata($semua);
-  $kelompok=$semua->groupBy(fn($x)=>ucfirst($x->tingkat).' '.$x->fungsi.' kelas '.$x->kelas)->map->count()->sortKeys();
   $tampil=$r->boolean('tampil')||$r->filled('kelas')||$r->filled('fungsi');
   $soals=$tampil?$semua->when($r->kelas,fn($q)=>$q->where('kelas',(int)$r->kelas))
     ->when($r->fungsi,fn($q)=>$q->where('fungsi',$r->fungsi))
@@ -110,7 +109,7 @@ class LatihanSheetController extends Controller {
     ->latest('updated_at')->get()->groupBy('siswa_id');
    foreach($siswaKelas as $sw) $sw->hasil_latihan=$hasilsKelas->get($sw->id,collect());
   }
-  return view('guru.latihan-sheet',compact('tab','soals','kelasList','kelompok','tampil','tampilHasil','siswaKelas','totalAktif','kelasId'));
+  return view('guru.latihan-sheet',compact('tab','soals','kelasList','tampil','tampilHasil','siswaKelas','totalAktif','kelasId'));
  }
  private function dataSoal(Request $r){
   $d=$r->validate(['judul'=>'required|string|max:255','kelas'=>'required|in:7,8,9','tingkat'=>'required|in:mudah,sedang,sulit',

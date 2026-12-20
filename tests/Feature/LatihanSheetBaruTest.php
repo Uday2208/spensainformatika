@@ -111,8 +111,11 @@ class LatihanSheetBaruTest extends TestCase {
   $this->withoutVite(); $this->artisan('db:seed');
   $guru=User::where('role','guru')->firstOrFail(); LatihanSheetHasil::query()->delete();
   $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
-  $this->assertStringContainsString('Mudah SUM kelas 7: 5 soal',$html);
+  $this->assertStringNotContainsString('Jumlah soal tiap kelompok',$html);
+  $this->assertStringNotContainsString('Mudah SUM kelas 7: 5 soal',$html);
   $this->assertStringContainsString('Tampilkan Soal',$html);
+  // Tombol Tampilkan Soal paling kanan setelah Fungsi, satu baris di HP.
+  $this->assertMatchesRegularExpression('/Fungsi.*ml-auto[^>]*>Tampilkan Soal/s',$html);
   $this->assertStringNotContainsString('>Ringkasan<',$html);
   $this->assertStringContainsString('Tambah Soal',$html);
   $this->assertStringNotContainsString('Saring tingkat',$html);
