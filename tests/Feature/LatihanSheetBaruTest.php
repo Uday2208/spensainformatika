@@ -1,0 +1,44 @@
+<?php
+namespace Tests\Feature;
+use App\Models\LatihanSheetHasil;
+use App\Models\LatihanSheetSoal;
+use App\Models\Siswa;
+use App\Models\User;
+use App\Support\RumusSheet;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+class LatihanSheetBaruTest extends TestCase {
+ use RefreshDatabase;
+ public function test_30_soal_mudah_dan_alur_siswa_guru(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $this->assertSame(30,LatihanSheetSoal::where('kelas',7)->where('tingkat','mudah')->count());
+  $this->assertSame(5,LatihanSheetSoal::where('fungsi','IF')->count());
+  $siswa=Siswa::firstOrFail();
+  $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet')->assertOk()->getContent();
+  $this->assertStringContainsString('Mudah',$html);
+  $this->actingAs($siswa->user)->get('/app/latihan-sheet/mudah')->assertOk()->assertSee('SUM');
+  $soal=LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
+  $this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->assertSee($soal->judul);
+  $this->actingAs($siswa->user)->post('/app/latihan-sheet/soal/'.$soal->id.'/cek',
+    ['rumus'=>$soal->rumus_diharapkan,'petunjuk_dipakai'=>1])->assertSessionHas('success');
+  $h=LatihanSheetHasil::where('siswa_id',$siswa->id)->where('soal_id',$soal->id)->firstOrFail();
+  $this->assertTrue($h->benar); $this->assertSame(1,$h->percobaan); $this->assertSame(1,$h->petunjuk_dipakai);
+  $this->assertSame($soal->rumus_diharapkan,$h->rumus_siswa);
+  $guru=User::where('role','guru')->firstOrFail();
+  $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->assertSee('Tambah Soal');
+  $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil')->assertOk()->assertSee('Hasil Siswa');
+  $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal',[
+   'judul'=>'Soal Guru','kelas'=>7,'tingkat'=>'sedang','fungsi'=>'SUM','cerita'=>'Total?',
+   'tabel'=>'[["Barang","Harga"],["Buku",8000],["Total",""]]','sel_target'=>'B3',
+   'rumus_diharapkan'=>'=SUM(B2:B2)','pemeriksaan'=>'wajib_fungsi',
+   'petunjuk1'=>'Harga di B2.','petunjuk2'=>'SUM menjumlahkan.','petunjuk3'=>'Bentuk =SUM(A1:A2).'])
+   ->assertSessionHas('success');
+  $this->assertDatabaseHas('latihan_sheet_soals',['judul'=>'Soal Guru']);
+ }
+ public function test_evaluator_if_dan_rentang(): void {
+  $soal=LatihanSheetSoal::make(['fungsi'=>'IF','pemeriksaan'=>'wajib_fungsi',
+   'tabel'=>[['Nama','Nilai','Ket'],['Andi',80,'']],'rumus_diharapkan'=>'=IF(B2>=75;"Lulus";"Remedial")']);
+  $this->assertTrue(RumusSheet::benar('=IF(B2>=75;"Lulus";"Remedial")',$soal));
+  $this->assertFalse(RumusSheet::benar('=IF(B2>=90;"Lulus";"Remedial")',$soal));
+ }
+}

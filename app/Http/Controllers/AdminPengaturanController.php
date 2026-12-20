@@ -81,10 +81,11 @@ class AdminPengaturanController extends Controller
         $daftar_nilai_ada = Schema::hasTable('tujuan_pembelajarans') && Schema::hasTable('nilai_formatifs')
             && Schema::hasTable('nilai_sumatif_lingkups') && Schema::hasTable('nilai_sumatif_akhirs')
             && Schema::hasColumn('babs', 'periode_id');
+        $latihan_sheet_baru_ada = Schema::hasTable('latihan_sheet_soals') && Schema::hasTable('latihan_sheet_hasils');
         $latihan_sheet_tabel_masih_ada = Schema::hasTable('latihan_sheet_pengaturans') || Schema::hasTable('latihan_sheet_soal_kelas') || Schema::hasTable('latihan_sheet_kelompok_kelas') || Schema::hasTable('latihan_sheet_progres') || Schema::hasTable('latihan_sheet_soal_gurus');
         $wajib_ganti_password_ada = Schema::hasColumn('users', 'must_change_password');
         $sesi_aktif_ujian_ada = Schema::hasTable('hasil_ujians') && Schema::hasColumn('hasil_ujians', 'sesi_aktif');
-        $pembaruan_perlu = !$sesi_aktif_ujian_ada || !$wajib_ganti_password_ada || !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || $latihan_sheet_tabel_masih_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $pembaruan_perlu = !$sesi_aktif_ujian_ada || !$wajib_ganti_password_ada || !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || $latihan_sheet_tabel_masih_ada || !$latihan_sheet_baru_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         $cloudinary_terkonfigurasi = CloudinaryStorage::terkonfigurasi();
         try { $gambar_base64_sisa = MigrasiGambarCloudinary::sisa(); } catch (\Throwable) { $gambar_base64_sisa = 0; }
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi', 'cloudinary_terkonfigurasi', 'gambar_base64_sisa'));
@@ -136,6 +137,7 @@ class AdminPengaturanController extends Controller
             'database/migrations/2026_12_19_010000_lingkup_materi_manual_per_periode.php',
             'database/migrations/2026_12_19_020000_settings_value_longtext.php',
             'database/migrations/2026_12_20_010000_hapus_latihan_sheet.php',
+            'database/migrations/2026_12_20_020000_latihan_sheet_baru.php',
         ];
         // Kembali ke kartu Tahun Ajaran agar pesan hasil terlihat di
         // dekat tombol, bukan hanya flash di puncak halaman.

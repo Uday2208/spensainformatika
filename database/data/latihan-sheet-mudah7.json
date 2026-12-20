@@ -1,0 +1,1310 @@
+[
+ {
+  "judul": "Belanja Alat Tulis",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "SUM",
+  "urutan": 1,
+  "cerita": "Rani membeli buku tulis dan pensil. Berapa total belanjanya?",
+  "tabel": [
+   [
+    "Barang",
+    "Harga (Rp)"
+   ],
+   [
+    "Buku tulis",
+    8000
+   ],
+   [
+    "Pensil",
+    4000
+   ],
+   [
+    "Total bayar",
+    ""
+   ]
+  ],
+  "sel_target": "B4",
+  "rumus_diharapkan": "=SUM(B2:B3)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Harga ada di B2 sampai B3.",
+   "SUM menjumlahkan rentang sel.",
+   "Bentuknya seperti =SUM(A1:A2)."
+  ]
+ },
+ {
+  "judul": "Penjualan Kantin Hari Ini",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "SUM",
+  "urutan": 2,
+  "cerita": "Kantin mencatat penjualan empat menu hari ini. Berapa totalnya?",
+  "tabel": [
+   [
+    "Menu",
+    "Penjualan (Rp)"
+   ],
+   [
+    "Nasi bungkus",
+    120000
+   ],
+   [
+    "Mie goreng",
+    85000
+   ],
+   [
+    "Es teh",
+    40000
+   ],
+   [
+    "Gorengan",
+    55000
+   ],
+   [
+    "Total penjualan",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=SUM(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Penjualan ada di B2 sampai B5.",
+   "SUM menjumlahkan rentang sel.",
+   "Bentuknya seperti =SUM(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Tabungan Dimas",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "SUM",
+  "urutan": 3,
+  "cerita": "Dimas menabung tiap minggu. Minggu ketiga nol karena uangnya dipakai membeli penghapus. Berapa total tabungannya empat minggu?",
+  "tabel": [
+   [
+    "Minggu",
+    "Tabungan (Rp)"
+   ],
+   [
+    "Minggu 1",
+    25000
+   ],
+   [
+    "Minggu 2",
+    30000
+   ],
+   [
+    "Minggu 3",
+    0
+   ],
+   [
+    "Minggu 4",
+    35000
+   ],
+   [
+    "Total tabungan",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=SUM(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Tabungan B2 sampai B5, termasuk nol.",
+   "SUM menjumlahkan rentang sel.",
+   "Bentuknya seperti =SUM(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Panen Kebun Sekolah",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "SUM",
+  "urutan": 4,
+  "cerita": "Kelas VII-K memanen sayur tiap minggu untuk dijual ke kantin: kangkung, bayam, cabai, tomat, terong, sawi. Baris terakhir catatan jumlah bibit, bukan hasil jual. Berapa total hasil jualnya?",
+  "tabel": [
+   [
+    "Panen",
+    "Hasil Jual (Rp)"
+   ],
+   [
+    "Kangkung",
+    45000
+   ],
+   [
+    "Bayam",
+    38000
+   ],
+   [
+    "Cabai",
+    72000
+   ],
+   [
+    "Tomat",
+    51000
+   ],
+   [
+    "Terong",
+    44000
+   ],
+   [
+    "Sawi",
+    50000
+   ],
+   [
+    "Jumlah bibit ditanam",
+    120
+   ],
+   [
+    "Total hasil jual",
+    ""
+   ]
+  ],
+  "sel_target": "B9",
+  "rumus_diharapkan": "=SUM(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Hasil jual B2 sampai B7, bibit tidak ikut.",
+   "SUM menjumlahkan rentang pilihanmu.",
+   "Bentuknya seperti =SUM(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai Kelompok Belajar",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "SUM",
+  "urutan": 5,
+  "cerita": "Kelompok Melati enam siswa mengikuti kuis Informatika. Tabel berisi nilai kuis dan jumlah kehadiran. Ketua kelompok ingin total nilai kuisnya. Berapa totalnya?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Kuis",
+    "Kehadiran"
+   ],
+   [
+    "Andi",
+    80,
+    12
+   ],
+   [
+    "Budi",
+    75,
+    11
+   ],
+   [
+    "Citra",
+    90,
+    12
+   ],
+   [
+    "Dewi",
+    85,
+    10
+   ],
+   [
+    "Eko",
+    70,
+    9
+   ],
+   [
+    "Fani",
+    95,
+    12
+   ],
+   [
+    "Total nilai kuis",
+    "",
+    ""
+   ]
+  ],
+  "sel_target": "B8",
+  "rumus_diharapkan": "=SUM(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai kuis kolom B, kehadiran tidak ikut.",
+   "SUM menjumlahkan satu kolom.",
+   "Bentuknya seperti =SUM(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai Dua Ulangan",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "AVERAGE",
+  "urutan": 1,
+  "cerita": "Sinta ulangan dua kali, nilainya 80 dan 90. Berapa rata-ratanya?",
+  "tabel": [
+   [
+    "Ulangan",
+    "Nilai"
+   ],
+   [
+    "Ulangan 1",
+    80
+   ],
+   [
+    "Ulangan 2",
+    90
+   ],
+   [
+    "Rata-rata",
+    ""
+   ]
+  ],
+  "sel_target": "B4",
+  "rumus_diharapkan": "=AVERAGE(B2:B3)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai ada di B2 sampai B3.",
+   "AVERAGE mencari rata-rata rentang sel.",
+   "Bentuknya seperti =AVERAGE(A1:A2)."
+  ]
+ },
+ {
+  "judul": "Nilai Kuis Empat Siswa",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "AVERAGE",
+  "urutan": 2,
+  "cerita": "Empat siswa kuis Informatika. Berapa rata-rata nilai mereka?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai"
+   ],
+   [
+    "Andi",
+    70
+   ],
+   [
+    "Budi",
+    80
+   ],
+   [
+    "Citra",
+    90
+   ],
+   [
+    "Dewi",
+    80
+   ],
+   [
+    "Rata-rata",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=AVERAGE(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai ada di B2 sampai B5.",
+   "AVERAGE mencari rata-rata.",
+   "Bentuknya seperti =AVERAGE(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Suhu Kelas Seminggu",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "AVERAGE",
+  "urutan": 3,
+  "cerita": "Siswa mencatat suhu kelas empat hari. Hari ketiga hujan, suhu turun. Berapa rata-rata suhu kelas?",
+  "tabel": [
+   [
+    "Hari",
+    "Suhu (°C)"
+   ],
+   [
+    "Senin",
+    30
+   ],
+   [
+    "Selasa",
+    32
+   ],
+   [
+    "Rabu",
+    26
+   ],
+   [
+    "Kamis",
+    32
+   ],
+   [
+    "Rata-rata suhu",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=AVERAGE(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Suhu ada di B2 sampai B5.",
+   "AVERAGE mencari rata-rata.",
+   "Bentuknya seperti =AVERAGE(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Tinggi Tanaman Cabai",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "AVERAGE",
+  "urutan": 4,
+  "cerita": "Kelompok tani kelas mengukur tinggi enam tanaman cabai tiap minggu untuk laporan. Ada juga catatan jumlah daun tanaman pertama. Berapa rata-rata tinggi tanaman cabai?",
+  "tabel": [
+   [
+    "Tanaman",
+    "Tinggi (cm)"
+   ],
+   [
+    "Cabai 1",
+    20
+   ],
+   [
+    "Cabai 2",
+    24
+   ],
+   [
+    "Cabai 3",
+    22
+   ],
+   [
+    "Cabai 4",
+    26
+   ],
+   [
+    "Cabai 5",
+    21
+   ],
+   [
+    "Cabai 6",
+    23
+   ],
+   [
+    "Jumlah daun cabai 1",
+    18
+   ],
+   [
+    "Rata-rata tinggi",
+    ""
+   ]
+  ],
+  "sel_target": "B9",
+  "rumus_diharapkan": "=AVERAGE(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Tinggi B2 sampai B7, daun tidak ikut.",
+   "AVERAGE mencari rata-rata rentang pilihanmu.",
+   "Bentuknya seperti =AVERAGE(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai dan Kehadiran",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "AVERAGE",
+  "urutan": 5,
+  "cerita": "Guru mencatat nilai tugas dan kehadiran enam siswa. Guru ingin rata-rata nilai tugas kelas kecil itu. Berapa rata-ratanya?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Tugas",
+    "Kehadiran"
+   ],
+   [
+    "Andi",
+    78,
+    12
+   ],
+   [
+    "Budi",
+    82,
+    11
+   ],
+   [
+    "Citra",
+    88,
+    12
+   ],
+   [
+    "Dewi",
+    74,
+    10
+   ],
+   [
+    "Eko",
+    86,
+    12
+   ],
+   [
+    "Fani",
+    92,
+    12
+   ],
+   [
+    "Rata-rata nilai",
+    "",
+    ""
+   ]
+  ],
+  "sel_target": "B8",
+  "rumus_diharapkan": "=AVERAGE(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai tugas kolom B.",
+   "AVERAGE mencari rata-rata satu kolom.",
+   "Bentuknya seperti =AVERAGE(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai Tertinggi Dua Siswa",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MAX",
+  "urutan": 1,
+  "cerita": "Andi nilai 80, Budi 90. Berapa nilai tertingginya?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai"
+   ],
+   [
+    "Andi",
+    80
+   ],
+   [
+    "Budi",
+    90
+   ],
+   [
+    "Nilai tertinggi",
+    ""
+   ]
+  ],
+  "sel_target": "B4",
+  "rumus_diharapkan": "=MAX(B2:B3)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai ada di B2 sampai B3.",
+   "MAX mencari nilai terbesar.",
+   "Bentuknya seperti =MAX(A1:A2)."
+  ]
+ },
+ {
+  "judul": "Penjualan Terbanyak",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MAX",
+  "urutan": 2,
+  "cerita": "Kantin menjual empat menu. Penjualan menu apa yang paling besar nilainya?",
+  "tabel": [
+   [
+    "Menu",
+    "Penjualan (Rp)"
+   ],
+   [
+    "Nasi bungkus",
+    120000
+   ],
+   [
+    "Mie goreng",
+    85000
+   ],
+   [
+    "Es teh",
+    40000
+   ],
+   [
+    "Gorengan",
+    55000
+   ],
+   [
+    "Penjualan terbesar",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=MAX(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Penjualan B2 sampai B5.",
+   "MAX mencari terbesar.",
+   "Bentuknya seperti =MAX(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Lompat Jauh",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MAX",
+  "urutan": 3,
+  "cerita": "Dimas lompat jauh empat kali. Lompatan terjauhnya berapa meter?",
+  "tabel": [
+   [
+    "Percobaan",
+    "Jarak (m)"
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    "Jarak terjauh",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=MAX(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Jarak B2 sampai B5.",
+   "MAX mencari terbesar.",
+   "Bentuknya seperti =MAX(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Suhu Tertinggi Seminggu",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MAX",
+  "urutan": 4,
+  "cerita": "Petugas piket mencatat suhu halaman sekolah enam hari. Hari terakhir catatan jumlah siswa piket, bukan suhu. Berapa suhu tertinggi minggu itu?",
+  "tabel": [
+   [
+    "Hari",
+    "Suhu (°C)"
+   ],
+   [
+    "Senin",
+    31
+   ],
+   [
+    "Selasa",
+    33
+   ],
+   [
+    "Rabu",
+    30
+   ],
+   [
+    "Kamis",
+    34
+   ],
+   [
+    "Jumat",
+    32
+   ],
+   [
+    "Sabtu",
+    31
+   ],
+   [
+    "Jumlah siswa piket",
+    6
+   ],
+   [
+    "Suhu tertinggi",
+    ""
+   ]
+  ],
+  "sel_target": "B9",
+  "rumus_diharapkan": "=MAX(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Suhu B2 sampai B7.",
+   "MAX mencari terbesar rentang pilihanmu.",
+   "Bentuknya seperti =MAX(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai Tertinggi Kelompok",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MAX",
+  "urutan": 5,
+  "cerita": "Enam siswa kelompok Melati kuis Informatika, tabel juga berisi kehadiran. Berapa nilai kuis tertinggi?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Kuis",
+    "Kehadiran"
+   ],
+   [
+    "Andi",
+    80,
+    12
+   ],
+   [
+    "Budi",
+    75,
+    11
+   ],
+   [
+    "Citra",
+    90,
+    12
+   ],
+   [
+    "Dewi",
+    85,
+    10
+   ],
+   [
+    "Eko",
+    70,
+    9
+   ],
+   [
+    "Fani",
+    95,
+    12
+   ],
+   [
+    "Nilai tertinggi",
+    "",
+    ""
+   ]
+  ],
+  "sel_target": "B8",
+  "rumus_diharapkan": "=MAX(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai kuis kolom B.",
+   "MAX mencari terbesar satu kolom.",
+   "Bentuknya seperti =MAX(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai Terendah Dua Siswa",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MIN",
+  "urutan": 1,
+  "cerita": "Andi nilai 80, Budi 90. Berapa nilai terendahnya?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai"
+   ],
+   [
+    "Andi",
+    80
+   ],
+   [
+    "Budi",
+    90
+   ],
+   [
+    "Nilai terendah",
+    ""
+   ]
+  ],
+  "sel_target": "B4",
+  "rumus_diharapkan": "=MIN(B2:B3)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai B2 sampai B3.",
+   "MIN mencari nilai terkecil.",
+   "Bentuknya seperti =MIN(A1:A2)."
+  ]
+ },
+ {
+  "judul": "Harga Termurah",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MIN",
+  "urutan": 2,
+  "cerita": "Di koperasi ada empat alat tulis. Harga yang paling murah berapa?",
+  "tabel": [
+   [
+    "Barang",
+    "Harga (Rp)"
+   ],
+   [
+    "Buku",
+    8000
+   ],
+   [
+    "Pensil",
+    4000
+   ],
+   [
+    "Penghapus",
+    3000
+   ],
+   [
+    "Penggaris",
+    5000
+   ],
+   [
+    "Harga termurah",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=MIN(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Harga B2 sampai B5.",
+   "MIN mencari terkecil.",
+   "Bentuknya seperti =MIN(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Waktu Lari Tercepat",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MIN",
+  "urutan": 3,
+  "cerita": "Sinta lari 60 meter empat kali, waktunya dicatat detik. Waktu tercepat adalah yang paling kecil. Berapa detik?",
+  "tabel": [
+   [
+    "Percobaan",
+    "Waktu (detik)"
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    2,
+    11
+   ],
+   [
+    3,
+    13
+   ],
+   [
+    4,
+    10
+   ],
+   [
+    "Waktu tercepat",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=MIN(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Waktu B2 sampai B5.",
+   "MIN mencari terkecil, tercepat berarti terkecil.",
+   "Bentuknya seperti =MIN(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Suhu Terendah Seminggu",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MIN",
+  "urutan": 4,
+  "cerita": "Suhu halaman dicatat enam hari, baris terakhir jumlah siswa piket. Berapa suhu terendah minggu itu?",
+  "tabel": [
+   [
+    "Hari",
+    "Suhu (°C)"
+   ],
+   [
+    "Senin",
+    31
+   ],
+   [
+    "Selasa",
+    33
+   ],
+   [
+    "Rabu",
+    30
+   ],
+   [
+    "Kamis",
+    34
+   ],
+   [
+    "Jumat",
+    32
+   ],
+   [
+    "Sabtu",
+    31
+   ],
+   [
+    "Jumlah siswa piket",
+    6
+   ],
+   [
+    "Suhu terendah",
+    ""
+   ]
+  ],
+  "sel_target": "B9",
+  "rumus_diharapkan": "=MIN(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Suhu B2 sampai B7, piket tidak ikut.",
+   "MIN mencari terkecil rentang pilihanmu.",
+   "Bentuknya seperti =MIN(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai Terendah Kelompok",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "MIN",
+  "urutan": 5,
+  "cerita": "Nilai kuis dan kehadiran kelompok Melati tercatat. Berapa nilai kuis terendah?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Kuis",
+    "Kehadiran"
+   ],
+   [
+    "Andi",
+    80,
+    12
+   ],
+   [
+    "Budi",
+    75,
+    11
+   ],
+   [
+    "Citra",
+    90,
+    12
+   ],
+   [
+    "Dewi",
+    85,
+    10
+   ],
+   [
+    "Eko",
+    70,
+    9
+   ],
+   [
+    "Fani",
+    95,
+    12
+   ],
+   [
+    "Nilai terendah",
+    "",
+    ""
+   ]
+  ],
+  "sel_target": "B8",
+  "rumus_diharapkan": "=MIN(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai kuis kolom B.",
+   "MIN mencari terkecil satu kolom.",
+   "Bentuknya seperti =MIN(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Berapa Siswa",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "COUNT",
+  "urutan": 1,
+  "cerita": "Dua siswa mencatat nilainya. Ada berapa nilai yang tercatat?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai"
+   ],
+   [
+    "Andi",
+    80
+   ],
+   [
+    "Budi",
+    90
+   ],
+   [
+    "Jumlah nilai",
+    ""
+   ]
+  ],
+  "sel_target": "B4",
+  "rumus_diharapkan": "=COUNT(B2:B3)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai B2 sampai B3.",
+   "COUNT menghitung sel berisi angka.",
+   "Bentuknya seperti =COUNT(A1:A2)."
+  ]
+ },
+ {
+  "judul": "Menu Kantin",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "COUNT",
+  "urutan": 2,
+  "cerita": "Kantin mencatat penjualan empat menu. Ada berapa menu yang tercatat penjualannya?",
+  "tabel": [
+   [
+    "Menu",
+    "Penjualan (Rp)"
+   ],
+   [
+    "Nasi bungkus",
+    120000
+   ],
+   [
+    "Mie goreng",
+    85000
+   ],
+   [
+    "Es teh",
+    40000
+   ],
+   [
+    "Gorengan",
+    55000
+   ],
+   [
+    "Jumlah menu",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=COUNT(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Penjualan B2 sampai B5.",
+   "COUNT menghitung sel angka.",
+   "Bentuknya seperti =COUNT(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Yang Sudah Mengumpulkan",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "COUNT",
+  "urutan": 3,
+  "cerita": "Empat siswa seharusnya mengumpulkan tugas, satu belum mengumpulkan jadi nilainya kosong. Berapa siswa yang sudah mengumpulkan?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Tugas"
+   ],
+   [
+    "Andi",
+    80
+   ],
+   [
+    "Budi",
+    75
+   ],
+   [
+    "Citra",
+    ""
+   ],
+   [
+    "Dewi",
+    85
+   ],
+   [
+    "Sudah mengumpulkan",
+    ""
+   ]
+  ],
+  "sel_target": "B6",
+  "rumus_diharapkan": "=COUNT(B2:B5)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai B2 sampai B5, ada yang kosong.",
+   "COUNT hanya menghitung sel berisi angka, kosong tidak dihitung.",
+   "Bentuknya seperti =COUNT(A1:A4)."
+  ]
+ },
+ {
+  "judul": "Panen yang Tercatat",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "COUNT",
+  "urutan": 4,
+  "cerita": "Kebun sekolah panen enam minggu, satu minggu hasil jualnya belum dicatat bendahara. Baris terakhir jumlah bibit. Berapa minggu panen yang sudah tercatat hasil jualnya?",
+  "tabel": [
+   [
+    "Panen",
+    "Hasil Jual (Rp)"
+   ],
+   [
+    "Kangkung",
+    45000
+   ],
+   [
+    "Bayam",
+    38000
+   ],
+   [
+    "Cabai",
+    ""
+   ],
+   [
+    "Tomat",
+    51000
+   ],
+   [
+    "Terong",
+    44000
+   ],
+   [
+    "Sawi",
+    50000
+   ],
+   [
+    "Jumlah bibit ditanam",
+    120
+   ],
+   [
+    "Minggu tercatat",
+    ""
+   ]
+  ],
+  "sel_target": "B9",
+  "rumus_diharapkan": "=COUNT(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Hasil jual B2 sampai B7, ada kosong.",
+   "COUNT menghitung yang berisi angka saja.",
+   "Bentuknya seperti =COUNT(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Nilai yang Masuk",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "COUNT",
+  "urutan": 5,
+  "cerita": "Nilai kuis dan kehadiran enam siswa tercatat, satu nilai kuis belum masuk. Berapa nilai kuis yang sudah masuk?",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Kuis",
+    "Kehadiran"
+   ],
+   [
+    "Andi",
+    80,
+    12
+   ],
+   [
+    "Budi",
+    75,
+    11
+   ],
+   [
+    "Citra",
+    90,
+    12
+   ],
+   [
+    "Dewi",
+    "",
+    10
+   ],
+   [
+    "Eko",
+    70,
+    9
+   ],
+   [
+    "Fani",
+    95,
+    12
+   ],
+   [
+    "Nilai masuk",
+    "",
+    ""
+   ]
+  ],
+  "sel_target": "B8",
+  "rumus_diharapkan": "=COUNT(B2:B7)",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai kuis kolom B, ada kosong.",
+   "COUNT menghitung sel angka di kolom itu.",
+   "Bentuknya seperti =COUNT(A1:A6)."
+  ]
+ },
+ {
+  "judul": "Lulus atau Remedial",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "IF",
+  "urutan": 1,
+  "cerita": "Nilai Andi 80. Batas lulus 75. Tulis keterangan Lulus jika nilai minimal 75, selain itu Remedial.",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai",
+    "Keterangan"
+   ],
+   [
+    "Andi",
+    80,
+    ""
+   ]
+  ],
+  "sel_target": "C2",
+  "rumus_diharapkan": "=IF(B2>=75;\"Lulus\";\"Remedial\")",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai Andi ada di B2, batasnya 75.",
+   "IF memilih satu dari dua tulisan berdasarkan syarat.",
+   "Bentuknya seperti =IF(A1>=50;\"Ya\";\"Tidak\")."
+  ]
+ },
+ {
+  "judul": "Cukup atau Kurang",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "IF",
+  "urutan": 2,
+  "cerita": "Uang Rani 20.000, harga buku 15.000. Tulis Cukup jika uang minimal harga buku, selain itu Kurang. Uang ada di B2, harga di B3.",
+  "tabel": [
+   [
+    "Keterangan",
+    "Rupiah"
+   ],
+   [
+    "Uang Rani",
+    20000
+   ],
+   [
+    "Harga buku",
+    15000
+   ],
+   [
+    "Status",
+    ""
+   ]
+  ],
+  "sel_target": "B4",
+  "rumus_diharapkan": "=IF(B2>=B3;\"Cukup\";\"Kurang\")",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Bandingkan B2 dengan B3.",
+   "IF memilih tulisan berdasarkan perbandingan dua sel.",
+   "Bentuknya seperti =IF(A1>=A2;\"Ya\";\"Tidak\")."
+  ]
+ },
+ {
+  "judul": "Panas atau Sejuk",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "IF",
+  "urutan": 3,
+  "cerita": "Suhu kelas hari ini 32 derajat. Guru menyebut panas jika suhu di atas 30. Tulis Panas atau Sejuk.",
+  "tabel": [
+   [
+    "Hari",
+    "Suhu (°C)",
+    "Keterangan"
+   ],
+   [
+    "Kamis",
+    32,
+    ""
+   ]
+  ],
+  "sel_target": "C2",
+  "rumus_diharapkan": "=IF(B2>30;\"Panas\";\"Sejuk\")",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Suhu ada di B2, batas panas di atas 30.",
+   "IF memilih tulisan berdasarkan syarat.",
+   "Bentuknya seperti =IF(A1>20;\"Tinggi\";\"Rendah\")."
+  ]
+ },
+ {
+  "judul": "Target Tabungan Kelas",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "IF",
+  "urutan": 4,
+  "cerita": "Kelas VII-K menabung untuk membeli bola. Targetnya 300.000 dan tabungan terkumpul dicatat bendahara. Ketua kelas ingin keterangan tercapai atau belum untuk diumumkan. Tulis Tercapai jika tabungan minimal target, selain itu Belum.",
+  "tabel": [
+   [
+    "Keterangan",
+    "Rupiah"
+   ],
+   [
+    "Target bola",
+    300000
+   ],
+   [
+    "Tabungan terkumpul",
+    275000
+   ],
+   [
+    "Jumlah siswa menabung",
+    28
+   ],
+   [
+    "Status target",
+    ""
+   ]
+  ],
+  "sel_target": "B5",
+  "rumus_diharapkan": "=IF(B3>=B2;\"Tercapai\";\"Belum\")",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Bandingkan tabungan B3 dengan target B2.",
+   "IF memilih tulisan berdasarkan perbandingan.",
+   "Bentuknya seperti =IF(A2>=A1;\"Ya\";\"Tidak\")."
+  ]
+ },
+ {
+  "judul": "Keterangan Nilai Siswa",
+  "kelas": 7,
+  "tingkat": "mudah",
+  "fungsi": "IF",
+  "urutan": 5,
+  "cerita": "Tabel berisi nilai kuis dan kehadiran Citra. Guru memberi keterangan Tuntas jika nilai minimal 75, selain itu Perlu Bimbingan. Kehadiran tidak menentukan keterangan. Tulis keterangannya.",
+  "tabel": [
+   [
+    "Nama",
+    "Nilai Kuis",
+    "Kehadiran",
+    "Keterangan"
+   ],
+   [
+    "Citra",
+    90,
+    12,
+    ""
+   ]
+  ],
+  "sel_target": "D2",
+  "rumus_diharapkan": "=IF(B2>=75;\"Tuntas\";\"Perlu Bimbingan\")",
+  "pemeriksaan": "wajib_fungsi",
+  "petunjuk": [
+   "Nilai kuis di B2, batas tuntas 75, kehadiran tidak ikut.",
+   "IF memilih tulisan berdasarkan syarat nilai.",
+   "Bentuknya seperti =IF(A1>=50;\"Ya\";\"Tidak\")."
+  ]
+ }
+]
