@@ -122,3 +122,29 @@ function spInitLatihanSheet(){
 }
 spInitLatihanSheet();
 document.addEventListener('spensa:halaman',spInitLatihanSheet);
+
+// Editor tabel soal guru: tambah/hapus baris dan kolom, tanpa JSON mentah.
+function spInitEditorTabel(){
+ const root=document.querySelector('[data-editor-tabel]');if(!root||root.dataset.siap)return;root.dataset.siap='1';
+ const grid=root.querySelector('[data-editor-grid]');
+ const selBaru=()=>{const td=document.createElement('td');td.className='border p-1';
+  const i=document.createElement('input');i.name='tabel_sel[][]';i.className='w-32 border rounded p-2';
+  i.setAttribute('aria-label','Sel tabel data');td.appendChild(i);return td;};
+ const tombolHapus=()=>{const td=document.createElement('td');td.className='p-1';
+  const b=document.createElement('button');b.type='button';b.className='border rounded px-2 py-1';
+  b.dataset.hapusBaris='';b.textContent='Hapus baris';b.setAttribute('aria-label','Hapus baris ini');
+  td.appendChild(b);return td;};
+ root.addEventListener('click',e=>{
+  if(e.target.closest('[data-tambah-baris]')){
+   const kolom=grid.rows[0].cells.length-1;const tr=grid.insertRow();
+   for(let c=0;c<kolom;c++)tr.appendChild(selBaru());tr.appendChild(tombolHapus());}
+  else if(e.target.closest('[data-tambah-kolom]')){
+   [...grid.rows].forEach(tr=>tr.insertBefore(selBaru(),tr.lastElementChild));}
+  else if(e.target.closest('[data-hapus-kolom]')){
+   if(grid.rows[0].cells.length>2)[...grid.rows].forEach(tr=>tr.deleteCell(tr.cells.length-2));}
+  else if(e.target.closest('[data-hapus-baris]')){
+   if(grid.rows.length>2)e.target.closest('tr').remove();}
+ });
+}
+spInitEditorTabel();
+document.addEventListener('spensa:halaman',spInitEditorTabel);

@@ -61,4 +61,21 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString((string)$soal->tabel[0][0],$html);
   $this->assertStringContainsString((string)$soal->tabel[1][0],$html);
  }
+ public function test_form_guru_label_terlihat_dan_editor_tabel_tanpa_json(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $guru=User::where('role','guru')->firstOrFail();
+  $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
+  foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[][]"'] as $t)
+   $this->assertStringContainsString($t,$html);
+  $this->assertStringNotContainsString('Tabel JSON',$html);
+  $this->assertGreaterThanOrEqual(15,substr_count($html,'<label'));
+  $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal',[
+   'judul'=>'Soal Editor','kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>'Total?',
+   'tabel_sel'=>[['Barang','Harga'],['Buku','8000'],['Total','']],'sel_target'=>'B3',
+   'rumus_diharapkan'=>'=SUM(B2:B2)','pemeriksaan'=>'wajib_fungsi',
+   'petunjuk1'=>'Harga di kolom B.','petunjuk2'=>'SUM menjumlahkan.','petunjuk3'=>'Bentuk =SUM(A1:A2).'])
+   ->assertSessionHas('success');
+  $soal=LatihanSheetSoal::where('judul','Soal Editor')->firstOrFail();
+  $this->assertSame([['Barang','Harga'],['Buku',8000],['Total','']],$soal->tabel);
+ }
 }

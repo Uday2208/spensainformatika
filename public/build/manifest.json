@@ -40,7 +40,7 @@
     "src": "node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CQmi0O_R.css",
+    "file": "assets/app-CoHN6MpS.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -49,7 +49,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CgYH943o.js",
+    "file": "assets/app-DzwXJjX9.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
