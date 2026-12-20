@@ -103,40 +103,25 @@
     </div>
 </div>
 
-<!-- Tab Pemilih Rombel / Kelas: hanya saat kelas sudah dipilih, agar tidak duplikat dengan kartu kelas di bawah -->
+<!-- Dropdown Pilih Kelas: hanya saat kelas sudah dipilih, agar tidak duplikat dengan kartu kelas di bawah -->
 @if(!empty($selectedKelas) && isset($kelasList) && $kelasList->count() > 0)
 <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4 no-print">
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1 flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-            Pilih Kelas:
-        </span>
-        @foreach($kelasList as $k)
-        @php
-            $stat = $statsPerKelas->get($k->id);
-            $totalMhs = $stat ? $stat->total : 0;
-            $needGrade = $stat ? $stat->belum_dinilai : 0;
-            $isActive = ($selectedKelas == $k->id);
-        @endphp
-        <a href="{{ route('guru.hasil.show', $ujian->id) }}?kelas_id={{ $k->id }}" 
-           class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 {{ $isActive ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-600/30' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-            <span>Kelas {{ $k->nama_kelas }}</span>
-            @if($totalMhs > 0)
-                @if($needGrade > 0)
-                    <span class="px-1.5 py-0.5 rounded-md text-[12px] font-black {{ $isActive ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800' }}">
-                        {{ $needGrade }} perlu dinilai
-                    </span>
-                @else
-                    <span class="px-1.5 py-0.5 rounded-md text-[12px] font-black {{ $isActive ? 'bg-blue-800 text-white' : 'bg-emerald-100 text-emerald-700' }}">
-                         Lengkap
-                    </span>
-                @endif
-            @else
-                <span class="text-[12px] font-normal opacity-70">(0 siswa)</span>
-            @endif
-        </a>
-        @endforeach
-    </div>
+    <form method="GET" action="{{ route('guru.hasil.show', $ujian->id) }}" class="flex items-center gap-2">
+        <label for="pilih-kelas-hasil" class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Pilih Kelas</label>
+        <select id="pilih-kelas-hasil" name="kelas_id" data-autosubmit aria-label="Pilih Kelas"
+            class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[44px]">
+            @foreach($kelasList as $k)
+            @php
+                $stat = $statsPerKelas->get($k->id);
+                $totalMhs = $stat ? $stat->total : 0;
+                $needGrade = $stat ? $stat->belum_dinilai : 0;
+            @endphp
+            <option value="{{ $k->id }}" @selected($selectedKelas == $k->id)>
+                Kelas {{ $k->nama_kelas }}@if($totalMhs > 0) — {{ $needGrade > 0 ? $needGrade . ' perlu dinilai' : 'Lengkap' }}@else — 0 siswa @endif
+            </option>
+            @endforeach
+        </select>
+    </form>
 </div>
 @endif
 
