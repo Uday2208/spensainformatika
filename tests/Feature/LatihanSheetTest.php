@@ -92,6 +92,11 @@ class LatihanSheetTest extends TestCase
             // Formula bar tidak boleh membocorkan jawaban sebagai placeholder.
             ->assertDontSee('placeholder="=SUM(B2:B5)"', false)
             ->assertSee('placeholder="Tulis rumusmu di sini"', false)
+            // Placeholder sel target pendek agar tidak terpotong di kolom 120px,
+            // judul kolom putih di atas hijau agar terbaca (Wahyu 20 Des 2026).
+            ->assertSee('placeholder="Ketuk di sini"', false)
+            ->assertDontSee('placeholder="Ketuk, tulis rumus"', false)
+            ->assertSee('uppercase tracking-wide text-white', false)
             // Tombol Berikutnya ke soal tema sama tersedia.
             ->assertSee('id="btn-berikutnya"', false);
 
