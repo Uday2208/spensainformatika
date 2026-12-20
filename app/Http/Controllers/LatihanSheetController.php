@@ -540,8 +540,7 @@ class LatihanSheetController extends Controller
             }
             $kolom[] = ['judul' => $j, 'jenis' => $jenis, 'target' => $target,
                 'fungsi' => $target ? $fungsi : null, 'rumus' => $target ? $rumus : null,
-                // Kolom nama (pertama) fleksibel; lebar manual hanya kolom lain.
-                'lebar' => $i === 0 ? 'otomatis' : ($v['kolom_lebar'][$i] ?? 'otomatis')];
+                'lebar' => $v['kolom_lebar'][$i] ?? 'otomatis'];
         }
         if (!collect($kolom)->contains('jenis', 'hitung')) $gagal('Pilih minimal satu kolom Perhitungan untuk rumus siswa.');
         if (!collect($kolom)->contains(fn ($k) => $k['jenis'] !== 'hitung')) $gagal('Minimal satu kolom Data atau Isian Siswa wajib ada.');

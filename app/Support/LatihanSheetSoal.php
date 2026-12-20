@@ -366,13 +366,14 @@ class LatihanSheetSoal
     }
 
     /**
-     * Lebar kolom px (Wahyu 20 Des 2026): kolom pertama (nama) fleksibel
-     * mengikuti sisa lebar (null), kolom lain manual pilihan guru
-     * sempit/sedang/lebar, atau otomatis mengikuti panjang judul.
+     * Lebar kolom px (Wahyu 20 Des 2026): semua kolom termasuk nama
+     * bisa manual pilihan guru sempit/sedang/lebar. Otomatis: kolom
+     * nama fleksibel mengikuti sisa lebar (null), kolom lain mengikuti
+     * panjang judul.
      */
     public static function lebarKolom(array $kolom, int $idx): ?int
     {
-        if ($idx === 0) return null;
+        if ($idx === 0 && ($kolom['lebar'] ?? 'otomatis') === 'otomatis') return null;
         return match ($kolom['lebar'] ?? 'otomatis') {
             'sempit' => 84,
             'sedang' => 128,
