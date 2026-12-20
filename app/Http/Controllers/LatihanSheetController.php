@@ -107,7 +107,7 @@ class LatihanSheetController extends Controller {
     ->join('users','users.id','=','siswas.user_id')->orderByRaw('LOWER(users.name) ASC')->select('siswas.*')->get();
    $hasilsKelas=LatihanSheetHasil::with('soal')->whereIn('siswa_id',$siswaKelas->pluck('id'))
     ->when($r->fungsi,fn($q)=>$q->whereHas('soal',fn($x)=>$x->where('fungsi',$r->fungsi)))
-    ->when($r->tanggal,fn($q)=>$q->whereDate('updated_at',$r->tanggal))->latest('updated_at')->get()->groupBy('siswa_id');
+    ->latest('updated_at')->get()->groupBy('siswa_id');
    foreach($siswaKelas as $sw) $sw->hasil_latihan=$hasilsKelas->get($sw->id,collect());
   }
   return view('guru.latihan-sheet',compact('tab','soals','kelasList','kelompok','tampil','tampilHasil','siswaKelas','totalAktif','kelasId'));
