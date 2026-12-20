@@ -2,6 +2,17 @@
 // (anti-slop tahap 20); data lewat #chart-config (JSON).
     function spInitChartAdmin() {
         const canvas = document.getElementById('chartKehadiran');
+        // Grafik dirender belakangan saat terlihat (audit Ajeng 4):
+        // ringkasan dashboard tampil dulu tanpa menunggu Chart.js.
+        if (canvas && 'IntersectionObserver' in window && !canvas.dataset.spChartSiap) {
+            canvas.dataset.spChartSiap = '1';
+            new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); spGambarChartAdmin(); } }, { rootMargin: '120px' }).observe(canvas);
+            return;
+        }
+        spGambarChartAdmin();
+    }
+    function spGambarChartAdmin() {
+        const canvas = document.getElementById('chartKehadiran');
         const cfgEl = document.getElementById('chart-config');
         if (!canvas || !cfgEl) return;
         if (window.Chart && Chart.getChart && Chart.getChart(canvas)) return;

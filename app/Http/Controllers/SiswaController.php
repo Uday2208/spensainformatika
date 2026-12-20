@@ -284,6 +284,7 @@ class SiswaController extends Controller
             $data['status'] = 'menunggu';
         }
         Komentar::create($data);
+        \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
 
         return back()->with('success', 'Komentar berhasil dikirim dan menunggu persetujuan admin sebelum tampil di halaman utama.');
     }

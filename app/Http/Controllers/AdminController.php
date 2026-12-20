@@ -110,7 +110,7 @@ class AdminController extends Controller
         }
 
         $gurus = $query->latest()->paginate(20)->withQueryString();
-        $allKelas = Kelas::orderBy('nama_kelas', 'asc')->get();
+        $allKelas = Kelas::daftarTersimpan();
 
         $guruArsip = User::onlyTrashed()->where('role', 'guru')->orderBy('name')->get();
         return view('admin.data-guru', compact('gurus', 'search', 'allKelas', 'guruArsip'));
@@ -305,7 +305,7 @@ class AdminController extends Controller
         $search = $request->search;
         $selectedKelas = $kelas_id ? Kelas::find($kelas_id) : null;
 
-        $siswaArsip = Siswa::onlyTrashed()->with('user', 'kelas')->get();
+        $siswaArsip = Siswa::onlyTrashed()->with('user', 'kelas')->latest('deleted_at')->take(50)->get();
         if (!$kelas_id && !$search) {
             $siswas = collect();
             return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas', 'siswaArsip'));
@@ -332,8 +332,9 @@ class AdminController extends Controller
             });
         }
         
-        // Tampilkan seluruh siswa satu kelas dalam satu halaman penuh (misal 32 siswa)
-        $siswas = $query->get();
+        // Pagination server (audit Ajeng 4): pencarian nama bisa
+        // mengenai 352 siswa, jangan kirim semua ke HP sekaligus.
+        $siswas = $query->paginate(50)->withQueryString();
 
         return view('admin.data-siswa', compact('siswas', 'kelas', 'kelas_id', 'search', 'selectedKelas', 'siswaArsip'));
     }

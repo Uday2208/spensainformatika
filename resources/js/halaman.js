@@ -133,6 +133,15 @@ window.updateRowColor = updateRowColor;
 
     function spInitChartGuru() {
         const elChart = document.getElementById('absensiChart');
+        if (elChart && 'IntersectionObserver' in window && !elChart.dataset.spChartSiap) {
+            elChart.dataset.spChartSiap = '1';
+            new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); spGambarChartGuru(); } }, { rootMargin: '120px' }).observe(elChart);
+            return;
+        }
+        spGambarChartGuru();
+    }
+    function spGambarChartGuru() {
+        const elChart = document.getElementById('absensiChart');
         const cfgChartEl = document.getElementById('guru-chart-config');
         if (!elChart || !cfgChartEl || typeof Chart === 'undefined') return;
         if (Chart.getChart && Chart.getChart(elChart)) return;

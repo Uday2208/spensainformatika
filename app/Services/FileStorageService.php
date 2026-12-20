@@ -175,4 +175,14 @@ class FileStorageService
 
         return Storage::disk($disk)->url("uploads/{$directory}/" . $filename);
     }
+
+    /** Thumbnail kecil WebP untuk daftar (audit Ajeng 5). */
+    public static function thumbnail(?string $filename, string $directory = 'uploads', int $lebar = 300): string
+    {
+        $url = self::url($filename, $directory);
+        if (str_contains($url, 'res.cloudinary.com') && str_contains($url, '/upload/')) {
+            return str_replace('/upload/', "/upload/w_{$lebar},c_limit,f_webp,q_auto/", $url);
+        }
+        return $url;
+    }
 }

@@ -20,6 +20,13 @@ class Artikel extends Model
     /**
      * Auto generate slug sebelum menyimpan ke database jika kolom slug ada di DB.
      */
+    protected static function booted(): void
+    {
+        $lupakan = fn () => \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
+        static::saved($lupakan);
+        static::deleted($lupakan);
+    }
+
     protected static function boot()
     {
         parent::boot();
