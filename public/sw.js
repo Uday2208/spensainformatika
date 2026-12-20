@@ -2,7 +2,7 @@
    Cache HANYA ikon, manifest, dan halaman offline.
    Halaman login dan data (ujian, nilai, presensi) tidak pernah di-cache:
    selalu diambil segar dari server. */
-const CACHE = 'spensa-pwa-v2';
+const CACHE = 'spensa-pwa-v3';
 const ASET_DASAR = [
   '/manifest.webmanifest',
   '/pwa/icon-192.png',
@@ -32,7 +32,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const asetDasar = ASET_DASAR.includes(url.pathname);
+  // Aset build ber-hash (JS/CSS/font) tidak pernah berubah isinya:
+  // cache-first agar klik berikutnya seketika (audit Ajeng 6).
+  const asetBuild = url.pathname.startsWith('/build/assets/');
+  const asetDasar = ASET_DASAR.includes(url.pathname) || asetBuild;
   if (asetDasar) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request).then((response) => {

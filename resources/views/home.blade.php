@@ -68,7 +68,7 @@
  <li>
  <a href="{{ route('artikel.show', $artikel->slug) }}" class="group flex gap-4 py-5">
  @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
- <span class="block h-20 w-24 shrink-0 overflow-hidden border border-[#DDE4D6] bg-white"><img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="" class="h-full w-full object-cover"></span>
+ <span class="block h-20 w-24 shrink-0 overflow-hidden border border-[#DDE4D6] bg-[#E7EFE3]"><img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::thumbnail($artikel->gambar[0], 'artikel', 300) }}" alt="" class="h-full w-full object-cover"></span>
  @else
  <span class="sp-thumb-empty sp-thumb-kecil block h-20 w-24 shrink-0 border border-[#DDE4D6]"><span>{{ strtoupper(substr($artikel->judul, 0, 1)) }}</span></span>
  @endif

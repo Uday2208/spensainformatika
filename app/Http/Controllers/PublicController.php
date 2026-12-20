@@ -2,35 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Komentar;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class PublicController extends Controller
 {
+    public const KUNCI_CACHE_BERANDA = 'beranda_publik';
+
     public function index()
     {
-        $limitSetting = Setting::where('key', 'komentar_homepage_limit')->first();
-        $limit = max(1, min(50, $limitSetting ? (int)$limitSetting->value : 50));
+        // Data beranda di-cache 5 menit (audit Ajeng 7): TTFB publik
+        // >1 detik karena 6 query tiap kunjungan. Cache dibuang saat
+        // artikel/komentar berubah; presensi tidak ikut di-cache.
+        $data = Cache::remember(self::KUNCI_CACHE_BERANDA, 300, function () {
+            $limitSetting = Setting::where('key', 'komentar_homepage_limit')->first();
+            $limit = max(1, min(50, $limitSetting ? (int) $limitSetting->value : 50));
 
-        $komentars = Komentar::with('siswa.user')
-            ->when(\Illuminate\Support\Facades\Schema::hasColumn('komentars', 'status'), fn ($q) => $q->where('status', 'disetujui'))
-            ->latest()
-            ->take($limit)
-            ->get();
-            
-        // Statistik
-        $stats = [
-            'siswa' => \App\Models\Siswa::count(),
-            'kelas' => \App\Models\Kelas::count(),
-            'materi' => \App\Models\Materi::count(),
-        ];
+            return [
+                'komentars' => Komentar::with('siswa.user')
+                    ->when(Schema::hasColumn('komentars', 'status'), fn ($q) => $q->where('status', 'disetujui'))
+                    ->latest()->take($limit)->get(),
+                'stats' => [
+                    'siswa' => \App\Models\Siswa::count(),
+                    'kelas' => \App\Models\Kelas::count(),
+                    'materi' => \App\Models\Materi::count(),
+                ],
+                'artikels' => \App\Models\Artikel::latest()->take(7)->get(),
+            ];
+        });
 
-        // Artikel beranda dibatasi (audit butir 17): unggulan + daftar
-        // ringkas; arsip lengkap ada di /artikel. Gambar Base64 artikel
-        // lama tidak dimuat semua ke beranda.
-        $artikels = \App\Models\Artikel::latest()->take(7)->get();
-
-        return view('home', compact('komentars', 'stats', 'artikels'));
+        return view('home', $data);
     }
 }

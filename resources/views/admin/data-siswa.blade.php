@@ -128,7 +128,7 @@
                         @endif
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Menampilkan seluruh <strong class="text-blue-700 font-bold">{{ $siswas->count() }} siswa</strong> dalam 1 halaman penuh.
+                        Menampilkan <strong class="text-blue-700 font-bold">{{ $siswas->count() }} siswa</strong> per halaman.
                     </p>
                 </div>
             </div>
@@ -207,9 +207,9 @@
                 </tbody>
             </table>
         </div>
-        <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
-            <span>Menampilkan total <strong>{{ $siswas->count() }}</strong> data siswa.</span>
-            <span class="font-bold text-blue-700"> Seluruh siswa termuat dalam 1 halaman</span>
+        <div class="p-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-500">
+            <span>Menampilkan <strong>{{ $siswas->count() }}</strong> dari <strong>{{ method_exists($siswas, 'total') ? $siswas->total() : $siswas->count() }}</strong> data siswa.</span>
+            @if(method_exists($siswas, 'links'))<div class="mt-3">{{ $siswas->links() }}</div>@endif
         </div>
         @endif
     </div>

@@ -16,6 +16,13 @@ class Komentar extends Model
         'status',
     ];
 
+    protected static function booted(): void
+    {
+        $lupakan = fn () => \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
+        static::saved($lupakan);
+        static::deleted($lupakan);
+    }
+
     public function siswa()
     {
         return $this->belongsTo(Siswa::class);

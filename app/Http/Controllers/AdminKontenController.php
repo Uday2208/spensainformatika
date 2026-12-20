@@ -40,6 +40,7 @@ class AdminKontenController extends Controller
         abort_unless(Schema::hasColumn('komentars', 'status'), 404);
         $komentar = Komentar::findOrFail($id);
         $komentar->update(['status' => $status]);
+        \Illuminate\Support\Facades\Cache::forget(PublicController::KUNCI_CACHE_BERANDA);
         Audit::catat('moderasi_komentar', 'komentars', $komentar->id, 'Komentar ' . $status);
         return back()->with('success', 'Komentar ' . $status . '.');
     }
@@ -131,6 +132,7 @@ class AdminKontenController extends Controller
         }
         $judulArtikel = $artikel->judul;
         $artikel->delete();
+        \Illuminate\Support\Facades\Cache::forget(PublicController::KUNCI_CACHE_BERANDA);
         Audit::catat('hapus_artikel', 'artikels', $id, 'Menghapus artikel ' . $judulArtikel);
 
         return back()->with('success', 'Artikel berhasil dihapus!');
