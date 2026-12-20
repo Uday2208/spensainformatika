@@ -552,9 +552,9 @@ class LatihanSheetController extends Controller
             foreach ($kolom as $i => $k) {
                 if ($k['jenis'] === 'hitung') { $isi[] = null; continue; }
                 $nilai = trim((string) ($selBaris[$i] ?? ''));
-                if ($k['jenis'] === 'isian' && $nilai === '') {
-                    $gagal('Kolom Isian Siswa "' . $k['judul'] . '" wajib punya kunci jawaban di setiap baris.');
-                }
+                // Wahyu 20 Des 2026: hanya Perhitungan wajib kunci (rumus
+                // contoh). Data guru dan Isian Siswa boleh kosong — isian
+                // tanpa kunci adalah ketikan bebas siswa, tidak dinilai.
                 if ($nilai !== '') $adaIsi = true;
                 $angka = str_replace(['.', ','], ['', '.'], $nilai);
                 $isi[] = $nilai === '' ? null : (is_numeric($angka) ? (float) $angka : $nilai);
@@ -563,9 +563,21 @@ class LatihanSheetController extends Controller
         }
         if (count($baris) < 1 || count($baris) > 15) $gagal('Tabel wajib 1 sampai 15 baris data.');
         $tabel = ['kolom' => $kolom, 'baris' => $baris];
+        // Sel isian tanpa kunci yang dirujuk rumus Perhitungan: jawaban
+        // dihitung dari ketikan siswa saat mengerjakan, jadi belum bisa
+        // dihitung sekarang bukan kesalahan guru.
+        $selIsianBebas = [];
+        foreach ($kolom as $ki => $k) {
+            if ($k['jenis'] !== 'isian') continue;
+            foreach ($baris as $bi => $b) {
+                if (($b[$ki] ?? null) === null) $selIsianBebas[] = LatihanSheetSoal::hurufKolom($ki) . ($bi + 2);
+            }
+        }
         foreach (LatihanSheetSoal::selTargetSemua(['tabel' => $tabel]) as $target) {
-            if ($target['jawaban'] === null) {
-                $gagal('Rumus contoh kolom "' . $target['judul_kolom'] . '" belum bisa dihitung untuk sel ' . $target['sel'] . '. Periksa alamat sel dan data tabelnya.');
+            if (($target['jenis'] ?? 'hitung') !== 'hitung') continue;
+            if ($target['jawaban'] === null
+                && !LatihanSheetRumus::mereferensikan((string) ($target['rumus'] ?? ''), $selIsianBebas)) {
+                $gagal('Kolom Perhitungan "' . $target['judul_kolom'] . '" wajib punya kunci: rumus contohnya belum bisa dihitung untuk sel ' . $target['sel'] . '. Periksa alamat sel dan data tabelnya.');
             }
         }
         return $tabel;

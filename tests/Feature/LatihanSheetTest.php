@@ -510,4 +510,43 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
             ['rumus_sel' => $jawaban])->assertOk()->assertJson(['benar' => true]);
     }
+
+    public function test_isian_siswa_tanpa_kunci_boleh_hanya_perhitungan_wajib_kunci(): void
+    {
+        // Wahyu 20 Des 2026: kolom Isian Siswa "Ulangan TP 4" tanpa kunci
+        // tidak boleh ditolak; hanya Perhitungan wajib rumus kunci.
+        $payload = [
+            'kelompok' => 'Latihan SUM', 'judul' => 'Nilai Ulangan Sendiri',
+            'cerita' => 'Ketik nilai ulanganmu sendiri.',
+            'tugas' => 'Isi nilai TP 4 dan TP 5, lalu jumlahkan.',
+            'mode_tabel' => 1,
+            'kolom_judul' => ['Nama', 'Ulangan TP 4', 'Ulangan TP 5', 'Jumlah'],
+            'kolom_jenis' => ['data', 'isian', 'isian', 'hitung'],
+            'kolom_fungsi' => ['', '', '', 'SUM'],
+            'kolom_rumus' => ['', '', '', '=SUM(B2:C2)'],
+            'sel_data' => [['Ani', '', '', ''], ['Budi', '', '', '']],
+            'petunjuk' => 'Isi nilaimu, lalu jumlahkan.',
+            'pembahasan' => 'Jumlah dihitung dari isianmu.',
+        ];
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('success')
+            ->assertSessionDoesntHaveErrors();
+        $soal = \App\Models\LatihanSheetSoalGuru::where('judul', 'Nilai Ulangan Sendiri')->firstOrFail();
+        $this->aktifkanPaket(['latihan-sum']);
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-kelas', [
+            'soal_kode' => $soal->kode(), 'kelas_ids' => [$this->siswa->kelas_id],
+        ])->assertRedirect()->assertSessionHas('success');
+        // Siswa mengisi nilai sendiri; Perhitungan dinilai dari isian itu.
+        $this->actingAs($this->userSiswa)->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek',
+            ['rumus_sel' => ['B2' => '80', 'C2' => '90', 'D2' => '=SUM(B2:C2)',
+                'B3' => '70', 'C3' => '60', 'D3' => '=SUM(B3:C3)']])
+            ->assertOk()->assertJson(['benar' => true]);
+        // Perhitungan tanpa rumus kunci tetap ditolak.
+        $payload['judul'] = 'Tanpa Kunci Hitung';
+        $payload['kolom_rumus'] = ['', '', '', ''];
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHasErrors();
+    }
 }
