@@ -65,7 +65,7 @@ class LatihanSheetBaruTest extends TestCase {
   $this->withoutVite(); $this->artisan('db:seed');
   $guru=User::where('role','guru')->firstOrFail(); LatihanSheetHasil::query()->delete();
   $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
-  foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[][]"','ls-tabel-geser','ls-tabel-soal','Geser tabel ke samping'] as $t)
+  foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[0][]"','ls-tabel-geser','ls-tabel-soal','Geser tabel ke samping'] as $t)
    $this->assertStringContainsString($t,$html);
   $this->assertStringNotContainsString('Tabel JSON',$html);
   $this->assertGreaterThanOrEqual(13,substr_count($html,'<label'));
@@ -138,5 +138,33 @@ class LatihanSheetBaruTest extends TestCase {
   $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal/pratinjau',[
    'tabel_sel'=>[['Barang','Harga'],['Buku','8000'],['Total','']]])
    ->assertOk()->assertSee('Soal tanpa judul')->assertSee('id="grid"',false);
+ }
+ public function test_tabel_tidak_rata_satu_kolom_dan_grid_persis_v8(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $guru=User::where('role','guru')->firstOrFail();
+  // Nama input wajib berindeks baris; tabel_sel[][] meratakan tabel jadi
+  // satu kolom bertumpuk di PHP (temuan Wahyu 20 Des 2026).
+  $kelola=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1')->assertOk()->getContent();
+  $this->assertStringContainsString('name="tabel_sel[0][]"',$kelola);
+  $this->assertStringContainsString('name="tabel_sel[1][]"',$kelola);
+  $this->assertStringNotContainsString('name="tabel_sel[][]"',$kelola);
+  $js=file_get_contents(resource_path('js/latihan-sheet.js'));
+  $this->assertStringContainsString("'tabel_sel['+ri+'][]'",$js);
+  // Grid siswa persis v8: kolom A-E selalu, lebar kolom rumus v8.
+  $this->assertStringContainsString("let COLS=['A','B','C','D','E'],ROWS=12;",$js);
+  $this->assertStringNotContainsString('COLS=COLS.slice',$js);
+  $this->assertStringContainsString('Math.max(64,Math.ceil(m*1.2)+28)',$js);
+  // Pratinjau mempertahankan dua kolom, bukan data berurutan ke bawah.
+  $html=$this->actingAs($guru)->post('/app/latihan-sheet-guru/soal/pratinjau',[
+   'judul'=>'Belanja Alat Tulis','kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>'Total?',
+   'tabel_sel'=>[['Barang','Harga'],['Buku tulis','8000'],['Pensil','4000'],['Total bayar','']],'sel_target'=>'B4',
+   'rumus_diharapkan'=>'=SUM(B2:B3)','pemeriksaan'=>'wajib_fungsi',
+   'petunjuk1'=>'a','petunjuk2'=>'b','petunjuk3'=>'c'])->assertOk()->getContent();
+  $this->assertStringContainsString('[["Barang","Harga"],["Buku tulis",8000]',$html);
+  // Soal bawaan yang terlanjur rata dipulihkan saat guru membuka Kelola Soal.
+  $soal=LatihanSheetSoal::where('judul','Belanja Alat Tulis')->firstOrFail();
+  $soal->tabel=[['Barang'],['Harga'],['Buku tulis'],[8000],['Pensil'],[4000],['Total bayar'],['']]; $soal->save();
+  $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1')->assertOk();
+  $this->assertSame([['Barang','Harga (Rp)'],['Buku tulis',8000],['Pensil',4000],['Total bayar','']],$soal->fresh()->tabel);
  }
 }

@@ -815,10 +815,6 @@ select option{color:#1C2E24;background:#fff}
 .excel-mini{max-width:100%;min-width:0}
 .excel-mini .card{min-width:0;max-width:100%}
 .excel-mini .gridwrap{max-width:100%;min-width:0}
-@media (max-width:639px){
- .excel-mini{padding:8px}
- .excel-mini .card{padding:10px;border-radius:16px}
-}
 
 /* Hasil Siswa Latihan Sheet: nama lebar font kecil 1-2 baris, detail pop up. */
 .ls-tabel-hasil{table-layout:fixed}
