@@ -366,6 +366,38 @@ class LatihanSheetSoal
     }
 
     /**
+     * Kolom Isian Siswa yang bebas (tidak dinilai): [indeks kolom => true].
+     * Kolom tanpa kunci sama sekali adalah ketikan bebas siswa.
+     * Soal lama yang kuncinya terisi sebagian (Wahyu 20 Des 2026:
+     * Nama + Ulangan TP 1-3 berkunci sisa validasi lama yang mewajibkan
+     * kunci, TP 4-5 kosong) juga bebas semua kolom isiannya — isian itu
+     * data siswa sendiri, bukan jawaban, jadi tidak boleh ditandai
+     * salah atau dihitung ke total sel dinilai. Hanya isian yang
+     * seluruh selnya berkunci yang dinilai.
+     */
+    public static function kolomIsianBebas(array $t): array
+    {
+        $berkunci = 0;
+        $kosong = 0;
+        $perKolom = [];
+        foreach ($t['kolom'] as $ki => $kolom) {
+            if (self::jenisKolom($kolom) !== 'isian') continue;
+            $perKolom[$ki] = ['berkunci' => 0, 'kosong' => 0];
+            foreach ($t['baris'] as $baris) {
+                $isi = $baris[$ki] ?? null;
+                if ($isi === null || $isi === '') { $perKolom[$ki]['kosong']++; $kosong++; }
+                else { $perKolom[$ki]['berkunci']++; $berkunci++; }
+            }
+        }
+        $sebagian = $berkunci > 0 && $kosong > 0;
+        $bebas = [];
+        foreach ($perKolom as $ki => $hitung) {
+            if ($sebagian || $hitung['berkunci'] === 0) $bebas[$ki] = true;
+        }
+        return $bebas;
+    }
+
+    /**
      * Lebar kolom px (Wahyu 20 Des 2026): semua kolom termasuk nama
      * bisa manual pilihan guru sempit/sedang/lebar. Otomatis: kolom
      * nama fleksibel mengikuti sisa lebar (null), kolom lain mengikuti
@@ -409,20 +441,20 @@ class LatihanSheetSoal
             ]];
         }
         $peta = self::petaDataTabel($t);
+        $isianBebas = self::kolomIsianBebas($t);
         $hasil = [];
         foreach ($t['kolom'] as $ki => $kolom) {
             $jenis = self::jenisKolom($kolom);
             if ($jenis === 'data') continue;
+            // Isian bebas bukan sel target: tidak dinilai, tidak masuk
+            // total sel, tidak bertanda silang.
+            if ($jenis === 'isian' && isset($isianBebas[$ki])) continue;
             foreach ($t['baris'] as $bi => $baris) {
                 $sel = self::hurufKolom($ki) . ($bi + 2);
                 $jawaban = $jenis === 'isian'
                     ? ($baris[$ki] ?? null)
                     : LatihanSheetRumus::nilai(
                         self::geserRumus((string) ($kolom['rumus'] ?? ''), $bi), $peta);
-                // Isian Siswa tanpa kunci (Wahyu 20 Des 2026) adalah
-                // ketikan bebas siswa: bukan sel target, tidak dinilai.
-                // Hanya Perhitungan yang wajib punya kunci.
-                if ($jenis === 'isian' && ($jawaban === null || $jawaban === '')) continue;
                 $hasil[] = [
                     'sel' => $sel, 'kolom' => $ki, 'baris' => $bi, 'jenis' => $jenis,
                     'judul_kolom' => $kolom['judul'],
@@ -470,19 +502,15 @@ class LatihanSheetSoal
         if ($siswa[1] !== $baris || $kunci[1] !== $baris
             || $siswa[0] !== $kunci[0] || $siswa[2] <= $kunci[2]
             || $siswa[2] >= (int) $target['kolom']) return false;
+        $isianBebas = self::kolomIsianBebas($tabel);
         $terakhirBebas = null;
         foreach ($tabel['kolom'] as $ki => $kolom) {
             if ($ki >= (int) $target['kolom']) break;
-            if (self::jenisKolom($kolom) !== 'isian') continue;
-            $isi = $tabel['baris'][$target['baris']][$ki] ?? null;
-            if ($isi === null || $isi === '') $terakhirBebas = $ki;
+            if (isset($isianBebas[$ki])) $terakhirBebas = $ki;
         }
         if ($terakhirBebas === null || $siswa[2] !== $terakhirBebas) return false;
         for ($ki = $kunci[2] + 1; $ki <= $siswa[2]; $ki++) {
-            $kolom = $tabel['kolom'][$ki] ?? null;
-            if (!$kolom || self::jenisKolom($kolom) !== 'isian') return false;
-            $isi = $tabel['baris'][$target['baris']][$ki] ?? null;
-            if ($isi !== null && $isi !== '') return false;
+            if (!isset($isianBebas[$ki])) return false;
         }
         return true;
     }
@@ -490,10 +518,14 @@ class LatihanSheetSoal
     /** Peta sel data tabel (bukan target): ['B2' => 75, ...] */
     public static function petaDataTabel(array $t): array
     {
+        // Kunci sisa di kolom isian bebas tidak masuk peta: nilai yang
+        // dipakai menghitung Perhitungan adalah ketikan siswa sendiri.
+        $isianBebas = self::kolomIsianBebas($t);
         $peta = [];
         foreach ($t['baris'] as $bi => $baris) {
             foreach ($t['kolom'] as $ki => $kolom) {
                 if (self::jenisKolom($kolom) === 'hitung') continue;
+                if (isset($isianBebas[$ki])) continue;
                 $nilai = $baris[$ki] ?? null;
                 if ($nilai !== null && $nilai !== '') {
                     $peta[self::hurufKolom($ki) . ($bi + 2)] = $nilai;
