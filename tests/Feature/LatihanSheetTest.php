@@ -460,7 +460,9 @@ class LatihanSheetTest extends TestCase
         // Edit soal tabel: formulir terisi mode tabel.
         $this->actingAs($this->guru)->get('/app/latihan-sheet-guru?kelompok=latihan-sum&edit=' . $soal->id)
             ->assertOk()->assertSee('Soal tabel banyak kolom')
-            ->assertSee('editor-tabel', false)->assertSee('Jumlah dan Rata-rata Nilai');
+            ->assertSee('editor-tabel', false)->assertSee('Jumlah dan Rata-rata Nilai')
+            // Lebar kolom editor mengikuti judul (colgroup + table-fixed), bukan melebar bebas.
+            ->assertSee('id="kolom-tabel"', false)->assertSee('table-fixed', false);
     }
 
     public function test_soal_tabel_isian_siswa_dan_perhitungan_drag(): void

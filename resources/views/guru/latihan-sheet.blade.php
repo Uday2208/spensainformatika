@@ -281,7 +281,8 @@
                 </div>
                 <div id="editor-tabel" class="sm:col-span-2 {{ $modeTabelAwal ? '' : 'hidden' }}">
                     <div class="overflow-x-auto border border-[#CBD8C4] bg-white">
-                        <table class="border-collapse text-sm" aria-label="Editor tabel soal">
+                        <table class="w-max max-w-none table-fixed border-collapse text-sm" aria-label="Editor tabel soal">
+                            <colgroup id="kolom-tabel"></colgroup>
                             <thead><tr id="kepala-tabel" class="bg-[#17663B]"></tr></thead>
                             <tbody id="badan-tabel"></tbody>
                         </table>
