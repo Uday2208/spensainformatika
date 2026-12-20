@@ -19,3 +19,4 @@ import './siswa-profil';
 import './admin-dashboard';
 import './halaman';
 import './nav-ajax';
+import './latihan-sheet';

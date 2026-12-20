@@ -1,5 +1,17 @@
 @extends('layouts.app')
-@section('title', 'Latihan Sheet')
-@section('page_title', 'Latihan Sheet')
+@section('title','Latihan Sheet')
+@section('page_title','Latihan Sheet')
 @section('content')
+<div class="max-w-2xl mx-auto p-4 space-y-4">
+ <h1 class="text-2xl font-bold">Latihan Sheet</h1>
+ <p>Mau latihan yang mana hari ini?</p>
+ @foreach($tingkat as $k=>$t)
+ <a href="{{ route('siswa.latihan-sheet.daftar',$k) }}" class="block bg-white rounded-xl border p-5">
+  <span class="text-xl font-bold">{{ $t['label'] }}</span>
+  <span class="block text-sm">{{ $k==='mudah'?'Satu rumus, data bersih. Contoh SUM, AVERAGE.':($k==='sedang'?'Dua langkah, ada syarat. Contoh IF, diskon.':'Rumus gabungan. Contoh IF dengan rata-rata.') }}</span>
+  <span class="block mt-2">Selesai {{ $t['selesai'] }} dari {{ $t['total'] }} soal @if($t['bintang'])· ★ {{ $t['bintang'] }} tanpa petunjuk @endif</span>
+ </a>
+ @endforeach
+ <a href="{{ route('siswa.latihan-sheet.bebas') }}" class="block text-center bg-emerald-700 text-white rounded-xl p-4 font-bold">Excel Mini — Latihan Bebas</a>
+</div>
 @endsection

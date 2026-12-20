@@ -16,7 +16,7 @@ class HapusLatihanSheetTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_menu_tetap_ada_halaman_kosong_dan_tabel_hilang(): void
+    public function test_tabel_lama_hilang_menu_baru_ada(): void
     {
         $this->withoutVite();
         $this->artisan('db:seed');
@@ -28,12 +28,12 @@ class HapusLatihanSheetTest extends TestCase
         $guru = User::where('role', 'guru')->firstOrFail();
         $htmlGuru = $this->actingAs($guru)->get('/app/latihan-sheet-guru')->assertOk()->getContent();
         $this->assertStringContainsString('Latihan Sheet', $htmlGuru);
-        $this->assertStringNotContainsString('Buat Soal', $htmlGuru);
+        $this->assertStringContainsString('Kelola Soal', $htmlGuru);
 
         $siswa = Siswa::firstOrFail()->user;
         $htmlSiswa = $this->actingAs($siswa)->get('/app/latihan-sheet')->assertOk()->getContent();
         $this->assertStringContainsString('Latihan Sheet', $htmlSiswa);
-        $this->assertStringNotContainsString('Mulai Latihan', $htmlSiswa);
+        $this->assertStringContainsString('Mudah', $htmlSiswa);
         // Menu bawah siswa tetap memuat Latihan.
         $this->assertStringContainsString('/app/latihan-sheet', $htmlSiswa);
     }
