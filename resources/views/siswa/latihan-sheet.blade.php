@@ -6,10 +6,10 @@
  <h1 class="text-2xl font-bold">Latihan Sheet</h1>
  <p>Mau latihan yang mana hari ini?</p>
  @foreach($tingkat as $k=>$t)
- <a href="{{ route('siswa.latihan-sheet.daftar',$k) }}" class="block bg-white rounded-xl border p-5">
+ <a href="{{ route('siswa.latihan-sheet.daftar',$k) }}" class="block bg-white rounded-xl border p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
   <span class="text-xl font-bold">{{ $t['label'] }}</span>
   <span class="block text-sm">{{ $k==='mudah'?'Satu rumus, data bersih. Contoh SUM, AVERAGE.':($k==='sedang'?'Dua langkah, ada syarat. Contoh IF, diskon.':'Rumus gabungan. Contoh IF dengan rata-rata.') }}</span>
-  <span class="block mt-2">Selesai {{ $t['selesai'] }} dari {{ $t['total'] }} soal @if($t['bintang'])· ★ {{ $t['bintang'] }} tanpa petunjuk @endif</span>
+  <span class="block mt-2">Selesai {{ $t['selesai'] }} dari {{ $t['total'] }} soal @if($t['bintang'])· <span role="img" aria-label="Bintang">★</span> {{ $t['bintang'] }} tanpa petunjuk @endif</span>
  </a>
  @endforeach
  <a href="{{ route('siswa.latihan-sheet.bebas') }}" class="block text-center bg-emerald-700 text-white rounded-xl p-4 font-bold">Excel Mini — Latihan Bebas</a>

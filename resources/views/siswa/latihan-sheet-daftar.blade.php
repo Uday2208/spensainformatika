@@ -10,9 +10,9 @@
   @foreach($daftar as $soal) @php $h=$hasil->get($soal->id); @endphp
   <a href="{{ route('siswa.latihan-sheet.soal',$soal->id) }}" class="flex justify-between bg-white rounded-xl border p-4">
    <span>{{ $soal->urutan }}. {{ $soal->judul }}</span>
-   <span>{{ $h&&$h->benar?($h->petunjuk_dipakai?'✓ kuning':'✓ hijau'):($h&&$h->percobaan?'• oranye':'○') }}</span>
+   @if($h&&$h->benar&&$h->petunjuk_dipakai)<span class="text-amber-600 font-bold" role="img" aria-label="Benar dengan petunjuk">✓</span>@elseif($h&&$h->benar)<span class="text-emerald-700 font-bold" role="img" aria-label="Sudah benar">✓</span>@elseif($h&&$h->percobaan)<span class="text-orange-500 font-bold" role="img" aria-label="Sudah dicoba, belum benar">•</span>@else<span class="text-stone-400" role="img" aria-label="Belum dikerjakan">○</span>@endif
   </a>@endforeach
  </div></section>
- @empty <p>Belum ada soal tingkat ini.</p> @endforelse
+ @empty <div class="bg-white rounded-xl border p-5 space-y-3"><p>Belum ada soal tingkat ini.</p><a class="inline-block bg-emerald-700 text-white rounded-xl px-4 py-3 font-bold" href="{{ route('siswa.latihan-sheet.bebas') }}">Coba Excel Mini — Latihan Bebas</a></div> @endforelse
 </div>
 @endsection

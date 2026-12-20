@@ -4,8 +4,8 @@
 @section('content')
 <div class="max-w-5xl mx-auto p-4 space-y-5">
  <h1 class="text-2xl font-bold">Latihan Sheet</h1>
- @if(session('success'))<p class="bg-emerald-100 p-3 rounded">{{ session('success') }}</p>@endif
- @if($errors->any())<p class="bg-red-100 p-3 rounded">{{ $errors->first() }}</p>@endif
+ @if(session('success'))<p role="status" class="bg-emerald-100 p-3 rounded">{{ session('success') }}</p>@endif
+ @if($errors->any())<p role="alert" class="bg-red-100 p-3 rounded">{{ $errors->first() }}</p>@endif
  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
   <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['total_soal'] }}</b><span class="block">Total soal</span></div>
   <div class="bg-white border rounded-xl p-4"><b class="text-2xl">{{ $ringkasan['hari_ini'] }}</b><span class="block">Siswa mengerjakan hari ini</span></div>
@@ -19,9 +19,9 @@
  </div>
  @if($tab==='kelola')
  <form method="GET" class="flex gap-2 flex-wrap"><input type="hidden" name="tab" value="kelola">
-  <select name="kelas" class="border rounded p-2"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select>
-  <select name="tingkat" class="border rounded p-2"><option value="">Semua tingkat</option>@foreach(['mudah','sedang','sulit'] as $t)<option @selected(request('tingkat')==$t)>{{ $t }}</option>@endforeach</select>
-  <select name="fungsi" class="border rounded p-2"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
+  <select name="kelas" class="border rounded p-2" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select>
+  <select name="tingkat" class="border rounded p-2" aria-label="Saring tingkat"><option value="">Semua tingkat</option>@foreach(['mudah','sedang','sulit'] as $t)<option @selected(request('tingkat')==$t)>{{ $t }}</option>@endforeach</select>
+  <select name="fungsi" class="border rounded p-2" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
   <button class="border rounded px-4">Saring</button></form>
  <div class="space-y-2">@foreach($soals as $s)
   <div class="bg-white border rounded-xl p-4 flex justify-between gap-3">
@@ -31,41 +31,43 @@
   </div>@endforeach</div>
  <form method="POST" action="{{ route('guru.latihan-sheet.store') }}" class="bg-white border rounded-xl p-4 space-y-3">
   @csrf <h2 class="font-bold text-lg">Tambah Soal</h2>
-  <input name="judul" required placeholder="Judul soal" class="w-full border rounded p-2">
+  <input name="judul" required placeholder="Judul soal" class="w-full border rounded p-2" aria-label="Judul soal">
   <div class="grid grid-cols-3 gap-2">
-   <select name="kelas" class="border rounded p-2">@foreach([7,8,9] as $k)<option>{{ $k }}</option>@endforeach</select>
-   <select name="tingkat" class="border rounded p-2">@foreach(['mudah','sedang','sulit'] as $t)<option>{{ $t }}</option>@endforeach</select>
-   <select name="fungsi" class="border rounded p-2">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option>{{ $f }}</option>@endforeach</select>
+   <select name="kelas" class="border rounded p-2" aria-label="Saring kelas">@foreach([7,8,9] as $k)<option>{{ $k }}</option>@endforeach</select>
+   <select name="tingkat" class="border rounded p-2" aria-label="Saring tingkat">@foreach(['mudah','sedang','sulit'] as $t)<option>{{ $t }}</option>@endforeach</select>
+   <select name="fungsi" class="border rounded p-2" aria-label="Saring fungsi">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option>{{ $f }}</option>@endforeach</select>
   </div>
-  <textarea name="cerita" required placeholder="Cerita soal" class="w-full border rounded p-2"></textarea>
-  <textarea name="tabel" required placeholder='Tabel JSON, contoh [["Barang","Harga"],["Buku",8000],["Total",""]]' class="w-full border rounded p-2"></textarea>
+  <textarea name="cerita" required placeholder="Cerita soal" class="w-full border rounded p-2" aria-label="Cerita soal"></textarea>
+  <textarea name="tabel" required placeholder='Tabel JSON, contoh [["Barang","Harga"],["Buku",8000],["Total",""]]' class="w-full border rounded p-2" aria-label="Tabel data JSON"></textarea>
   <div class="grid grid-cols-3 gap-2">
-   <input name="sel_target" required placeholder="Sel target B4" class="border rounded p-2">
-   <input name="rumus_diharapkan" required placeholder="Rumus diharapkan" class="border rounded p-2">
-   <select name="pemeriksaan" class="border rounded p-2"><option value="wajib_fungsi">Wajib fungsi tertentu</option><option value="bebas">Bebas asal hasil benar</option></select>
+   <input name="sel_target" required placeholder="Sel target B4" class="border rounded p-2" aria-label="Sel target">
+   <input name="rumus_diharapkan" required placeholder="Rumus diharapkan" class="border rounded p-2" aria-label="Rumus yang diharapkan">
+   <select name="pemeriksaan" class="border rounded p-2" aria-label="Cara pemeriksaan"><option value="wajib_fungsi">Wajib fungsi tertentu</option><option value="bebas">Bebas asal hasil benar</option></select>
   </div>
   <p class="text-sm">Petunjuk tidak boleh bisa disalin persis jadi jawaban.</p>
-  <input name="petunjuk1" required placeholder="Petunjuk 1 arahkan ke data" class="w-full border rounded p-2">
-  <input name="petunjuk2" required placeholder="Petunjuk 2 ingatkan konsep" class="w-full border rounded p-2">
-  <input name="petunjuk3" required placeholder="Petunjuk 3 bentuk umum contoh berbeda" class="w-full border rounded p-2">
+  <input name="petunjuk1" required placeholder="Petunjuk 1 arahkan ke data" class="w-full border rounded p-2" aria-label="Petunjuk 1">
+  <input name="petunjuk2" required placeholder="Petunjuk 2 ingatkan konsep" class="w-full border rounded p-2" aria-label="Petunjuk 2">
+  <input name="petunjuk3" required placeholder="Petunjuk 3 bentuk umum contoh berbeda" class="w-full border rounded p-2" aria-label="Petunjuk 3">
   <button class="bg-emerald-700 text-white rounded-xl px-5 py-3 font-bold">Simpan Soal</button>
  </form>
  @elseif($tab==='hasil')
  <form method="GET" class="flex gap-2 flex-wrap"><input type="hidden" name="tab" value="hasil">
-  <select name="kelas_id" class="border rounded p-2"><option value="">Semua kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected(request('kelas_id')==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select>
-  <select name="tingkat" class="border rounded p-2"><option value="">Semua tingkat</option>@foreach(['mudah','sedang','sulit'] as $t)<option @selected(request('tingkat')==$t)>{{ $t }}</option>@endforeach</select>
-  <select name="fungsi" class="border rounded p-2"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
-  <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="border rounded p-2">
+  <select name="kelas_id" class="border rounded p-2" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected(request('kelas_id')==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select>
+  <select name="tingkat" class="border rounded p-2" aria-label="Saring tingkat"><option value="">Semua tingkat</option>@foreach(['mudah','sedang','sulit'] as $t)<option @selected(request('tingkat')==$t)>{{ $t }}</option>@endforeach</select>
+  <select name="fungsi" class="border rounded p-2" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
+  <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="border rounded p-2" aria-label="Saring tanggal">
   <button class="border rounded px-4">Saring</button>
   <a class="border rounded px-4 py-2" href="{{ route('guru.latihan-sheet.export') }}">Unduh Excel (CSV)</a></form>
  <div class="overflow-x-auto"><table class="w-full bg-white border">
-  <tr class="bg-emerald-800 text-white"><th class="p-2 text-left">Nama</th><th class="p-2 text-left">Latihan</th><th class="p-2">Benar</th><th class="p-2">Percobaan</th><th class="p-2">Petunjuk</th><th class="p-2 text-left">Rumus Siswa</th><th class="p-2">Selesai</th></tr>
+  <thead><tr class="bg-emerald-800 text-white"><th scope="col" class="p-2 text-left">Nama</th><th scope="col" class="p-2 text-left">Latihan</th><th scope="col" class="p-2">Benar</th><th scope="col" class="p-2">Percobaan</th><th scope="col" class="p-2">Petunjuk</th><th scope="col" class="p-2 text-left">Rumus Siswa</th><th scope="col" class="p-2">Selesai</th></tr></thead>
+  <tbody>
   @foreach($hasils as $h)<tr class="border-t">
    <td class="p-2">{{ $h->siswa?->user?->name }}<span class="block text-sm">{{ $h->siswa?->kelas?->nama_kelas }}</span></td>
    <td class="p-2">{{ $h->soal?->judul }}<span class="block text-sm">{{ $h->soal?->tingkat }} · {{ $h->soal?->fungsi }}</span></td>
    <td class="p-2 text-center">{{ $h->benar?'✓':'✗' }}</td><td class="p-2 text-center">{{ $h->percobaan }}</td>
    <td class="p-2 text-center {{ $h->petunjuk_dipakai===0?'text-emerald-700':($h->petunjuk_dipakai>=3?'text-orange-600':'text-amber-600') }}">{{ $h->petunjuk_dipakai }}</td>
    <td class="p-2">{{ $h->rumus_siswa }}</td><td class="p-2">{{ $h->selesai_at?->format('d-m-Y H:i') }}</td></tr>@endforeach
+  </tbody>
  </table></div>
  @if(method_exists($hasils,'links')){{ $hasils->links() }}@endif
  @else
