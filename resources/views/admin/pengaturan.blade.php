@@ -105,13 +105,13 @@
                                         <svg class="w-8 h-8 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                         </svg>
-                                        <span class="text-[10px] font-semibold mt-1">No Logo</span>
+                                        <span class="text-[12px] font-semibold mt-1">No Logo</span>
                                     </div>
                                 </template>
                             </div>
                             <div class="flex-1 min-w-0">
                                 <input type="file" name="app_logo" accept=".png,.jpg,.jpeg" @change="handleLogoPreview" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer border border-slate-200 rounded-xl p-1 bg-white focus:outline-none mb-2 transition-all">
-                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                <p class="text-[12px] text-slate-500 leading-relaxed">
                                     Format gambar yang didukung: <span class="font-semibold text-slate-700">PNG, JPG, JPEG</span>. Disarankan rasio 1:1 transparan dengan ukuran maksimal 2MB.
                                 </p>
                                 @error('app_logo')
@@ -133,7 +133,7 @@
                                    required 
                                    placeholder="Contoh: SPENSA" 
                                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium">
-                            <p class="text-[11px] text-slate-400 mt-1.5">Ditampilkan pada judul header navbar dan tab browser.</p>
+                            <p class="text-[12px] text-slate-400 mt-1.5">Ditampilkan pada judul header navbar dan tab browser.</p>
                         </div>
 
                         <div>
@@ -145,7 +145,7 @@
                                    value="{{ old('app_subname', $settings['app_subname'] ?? '') }}" 
                                    placeholder="Contoh: Presensi Digital" 
                                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium">
-                            <p class="text-[11px] text-slate-400 mt-1.5">Ditampilkan di bawah judul utama pada bilah navigasi.</p>
+                            <p class="text-[12px] text-slate-400 mt-1.5">Ditampilkan di bawah judul utama pada bilah navigasi.</p>
                         </div>
                     </div>
                 </form>
@@ -207,7 +207,7 @@
                                     PTS/PAS
                                 </div>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                            <p class="text-[12px] text-slate-400 mt-1.5 leading-relaxed">
                                 Nilai ini digunakan sebagai batas nilai tuntas siswa pada rekap nilai dan hasil ujian harian.
                             </p>
                         </div>
@@ -264,7 +264,7 @@
                                     Item
                                 </div>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                            <p class="text-[12px] text-slate-400 mt-1.5 leading-relaxed">
                                 Jumlah maksimal testimoni / kesan siswa yang diputar pada slider halaman beranda utama.
                             </p>
                         </div>

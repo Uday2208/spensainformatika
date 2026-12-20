@@ -12,7 +12,7 @@
         <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-extrabold text-slate-800 truncate">{{ $ujian->judul }}</h2>
             <div class="flex items-center gap-2 mt-0.5">
-                <span class="text-[10px] bg-slate-100 border border-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold uppercase">{{ $ujian->bab }}</span>
+                <span class="text-[12px] bg-slate-100 border border-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold uppercase">{{ $ujian->bab }}</span>
                 <!-- Auto save status indicator -->
                 <span class="text-xs flex items-center gap-1.5" :class="kelasStatusSimpan">
                     <span class="w-1.5 h-1.5 rounded-full" :class="kelasTitikSimpan"></span>
@@ -94,7 +94,7 @@
     </div>
 
     <!-- Modal: Cheat Warning Overlay -->
-    <div x-show="showWarningModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-70 flex items-center justify-center p-4">
+    <div x-show="showWarningModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-sm text-center">
             <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-200">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
@@ -113,7 +113,7 @@
     </div>
 
     <!-- Modal: Submit Confirmation -->
-    <div x-show="showConfirmModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4">
+    <div x-show="showConfirmModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-sm text-center">
             <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-200">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

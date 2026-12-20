@@ -166,7 +166,7 @@
 // pertama bila ada.
 document.addEventListener('keydown', function (e) {
     var dialog = Array.prototype.slice.call(document.querySelectorAll('[aria-modal="true"]'))
-        .filter(function (d) { return d.offsetParent !== null; }).pop();
+        .filter(function (d) { var s=getComputedStyle(d); return s.display!=='none'&&s.visibility!=='hidden'&&d.getClientRects().length; }).pop();
     if (!dialog) return;
     if (e.key === 'Escape') {
         var tutup = dialog.querySelector('[aria-label="Tutup"], [aria-label="Tutup menu"]');
@@ -176,7 +176,7 @@ document.addEventListener('keydown', function (e) {
     if (e.key !== 'Tab') return;
     var fokus = Array.prototype.slice.call(dialog.querySelectorAll(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
-        .filter(function (el) { return el.offsetParent !== null; });
+        .filter(function (el) { var s=getComputedStyle(el); return s.display!=='none'&&s.visibility!=='hidden'&&el.getClientRects().length; });
     if (!fokus.length) return;
     var pertama = fokus[0], terakhir = fokus[fokus.length - 1];
     if (e.shiftKey && document.activeElement === pertama) { e.preventDefault(); terakhir.focus(); }
@@ -184,6 +184,12 @@ document.addEventListener('keydown', function (e) {
 });
 
 window.handleAvatarUpload = handleAvatarUpload;
+// Fokus masuk modal saat dialog tampil (audit aksesibilitas).
+(function(){var terakhir=null;new MutationObserver(function(){
+ var d=Array.prototype.slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(function(x){var s=getComputedStyle(x);return s.display!=='none'&&x.getClientRects().length;}).pop();
+ if(d&&d!==terakhir){terakhir=d;var f=d.querySelector('input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),a[href]');if(f)setTimeout(function(){f.focus();},30);}
+ if(!d)terakhir=null;
+}).observe(document.body,{attributes:true,attributeFilter:['style','class'],subtree:true});})();
 
 // Delegasi aksi tanpa handler inline (anti-slop CSP tahap 21):
 // Blade memakai data-confirm/data-autosubmit/data-aksi/dll, bukan

@@ -96,8 +96,8 @@
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
                 <div class="min-w-0">
                     <div class="font-bold text-slate-800 text-xs truncate">{{ $r->ujian->judul }}</div>
-                    <div class="text-[10px] text-slate-500 mt-0.5">Bab: {{ $r->ujian->bab }}</div>
-                    <div class="text-[10px] text-slate-400">{{ \Carbon\Carbon::parse($r->created_at)->locale('id')->translatedFormat('d M Y') }}</div>
+                    <div class="text-[12px] text-slate-500 mt-0.5">Bab: {{ $r->ujian->bab }}</div>
+                    <div class="text-[12px] text-slate-400">{{ \Carbon\Carbon::parse($r->created_at)->locale('id')->translatedFormat('d M Y') }}</div>
                 </div>
                 
                 <div>

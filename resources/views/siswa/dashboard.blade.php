@@ -19,7 +19,7 @@
         <span class="sp-papan-bintang sp-bintang-1" aria-hidden="true">✦</span>
         <span class="sp-papan-bintang sp-bintang-2" aria-hidden="true">★</span>
         <span class="sp-papan-bintang sp-bintang-3" aria-hidden="true">✦</span>
-        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
+        <p class="text-[12px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">Halo, {{ auth()->user()->name }}</h1>
         <p class="text-blue-100 text-sm mt-1">
             Kelas {{ $siswa->kelas->nama_kelas ?? '-' }}
@@ -40,7 +40,7 @@
 
 
         <section class="py-5 border-b border-[#DDE4D6]" aria-labelledby="ujian-hari-ini">
-            <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Ujian Hari Ini</p>
+            <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Ujian Hari Ini</p>
             @forelse($ujianAktifList as $ujian)
                 <h2 id="ujian-hari-ini" class="sp-serif text-xl font-semibold text-[#17663B] mt-1">{{ $ujian->judul }}</h2>
                 <p class="text-sm text-[#52665A] mt-1">
@@ -62,7 +62,7 @@
         <section class="py-5 border-b border-[#DDE4D6]" aria-labelledby="materi-terbaru">
             <div class="flex items-center justify-between gap-4">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Materi &amp; Tugas Terbaru</p>
+                    <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Materi &amp; Tugas Terbaru</p>
                     <h2 id="materi-terbaru" class="sp-serif text-lg font-semibold text-[#17663B] mt-1">
                         {{ $tugasTerbaru->first()->judul ?? 'Belum ada materi atau tugas baru' }}
                     </h2>
@@ -84,7 +84,7 @@
         <section class="py-5" aria-labelledby="kehadiran-bulan-ini">
             <div class="flex items-center justify-between gap-4">
                 <div>
-                    <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Kehadiran Bulan Ini</p>
+                    <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Kehadiran Bulan Ini</p>
                     <h2 id="kehadiran-bulan-ini" class="text-sm font-semibold text-[#1C2E24] mt-1">
                         Hadir {{ $hadir }} · Sakit {{ $sakit }} · Izin {{ $izin }} · Dispen (dispensasi) {{ $dispen }} · Alpa {{ $alpha }}
                     </h2>

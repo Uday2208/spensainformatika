@@ -49,7 +49,7 @@
                 @endif
  <div>
  <h2 class="text-sm font-bold tracking-wider leading-tight">{{ $app_settings['app_name'] ?? 'SPENSA' }}</h2>
- <p class="text-[10px] text-blue-200 uppercase tracking-widest">{{ $app_settings['app_subname'] ?? 'Presensi Digital' }}</p>
+ <p class="text-[12px] text-blue-200 uppercase tracking-widest">{{ $app_settings['app_subname'] ?? 'Presensi Digital' }}</p>
  </div>
  </a>
  <!-- Close button for mobile -->
@@ -68,7 +68,7 @@
  <div class="space-y-1">
  <a href="{{ url('/app/dashboard-admin') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/dashboard-admin') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                        Dashboard
+                        Beranda
  </a>
  </div>
  </div>
@@ -122,7 +122,7 @@
  <div class="space-y-1">
  <a href="{{ url('/app/dashboard-guru') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/dashboard-guru') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                        Dashboard
+                        Beranda
  </a>
  </div>
  </div>
@@ -248,7 +248,7 @@
  <div class="space-y-1">
  <a href="{{ url('/app/dashboard-siswa') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/dashboard-siswa') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                        Dashboard
+                        Beranda
  </a>
  <a href="{{ url('/app/kehadiran-saya') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/kehadiran-saya*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
@@ -324,7 +324,7 @@
  <!-- Profile Header -->
  <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
  <p class="text-sm font-bold text-slate-800 truncate">{{ Auth::user()->name }}</p>
- <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-semibold text-blue-700 bg-blue-50 rounded-full capitalize">
+ <span class="inline-block mt-1 px-2 py-0.5 text-[12px] font-semibold text-blue-700 bg-blue-50 rounded-full capitalize">
                                 {{ Auth::user()->role ?? 'User' }}
  </span>
  </div>
@@ -402,7 +402,7 @@
   <span id="sp-robot-menu" class="sp-robot-menu" aria-hidden="true">@include('partials.robot-kapur', ['kelas' => 'h-9 w-9'])</span>
   @foreach($menuBawah as [$label, $href, $aktif, $ikon])
   <a href="{{ $href }}" @if($aktif) aria-current="page" @endif
-     class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] {{ $aktif ? 'border-t-[3px] border-[#E8C547] font-extrabold text-[#17663B]' : 'border-t-[3px] border-transparent font-semibold text-[#52665A]' }}">
+     class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[12px] {{ $aktif ? 'border-t-[3px] border-[#E8C547] font-extrabold text-[#17663B]' : 'border-t-[3px] border-transparent font-semibold text-[#52665A]' }}">
    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $ikon }}"></path></svg>
    <span>{{ $label }}</span>
   </a>
@@ -411,7 +411,7 @@
  @endif
 
  <!-- Avatar Upload Modal -->
- <div x-cloak x-show="avatarModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden p-4">
+ <div x-cloak x-show="avatarModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden p-4" role="dialog" aria-modal="true" aria-label="Dialog">
  <!-- Backdrop -->
  <div x-show="avatarModalOpen" role="dialog" aria-modal="true" aria-label="Foto profil" 
              x-transition:enter="ease-out duration-300"
@@ -456,7 +456,7 @@
  </label>
  </div>
 
- <p class="text-[10px] text-slate-400">Pilih file foto dari perangkat Anda untuk langsung mengganti foto profil.</p>
+ <p class="text-[12px] text-slate-400">Pilih file foto dari perangkat Anda untuk langsung mengganti foto profil.</p>
  </form>
  </div>
  </div>

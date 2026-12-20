@@ -64,7 +64,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Foto Sampul / Gambar</label>
                     <input type="file" name="gambar[]" multiple accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
-                    <p class="text-[11px] text-slate-400 mt-1">Bisa pilih lebih dari satu gambar. Format JPG/PNG (Maks 5MB).</p>
+                    <p class="text-[12px] text-slate-400 mt-1">Bisa pilih lebih dari satu gambar. Format JPG/PNG (Maks 5MB).</p>
                 </div>
                 
                 <button type="submit" class="btn-compact w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-bold text-xs min-h-[44px] rounded-xl transition-all flex justify-center items-center gap-2">
@@ -108,7 +108,7 @@
                         <div class="min-w-0 flex-1">
                             <h4 class="font-bold text-slate-800 text-sm leading-snug line-clamp-1">{{ $artikel->judul }}</h4>
                             <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">{{ Str::limit(strip_tags($artikel->konten), 140) }}</p>
-                            <div class="flex items-center gap-3 mt-2 text-[11px] text-slate-400 font-medium">
+                            <div class="flex items-center gap-3 mt-2 text-[12px] text-slate-400 font-medium">
                                 <span> {{ \Carbon\Carbon::parse($artikel->created_at)->translatedFormat('d M Y, H:i') }}</span>
                                 @if(!empty($artikel->gambar) && is_array($artikel->gambar))
                                 <span> {{ count($artikel->gambar) }} Gambar</span>
@@ -149,7 +149,7 @@
 </div>
 
 <!-- Modal Edit Artikel -->
-<div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+<div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60" role="dialog" aria-modal="true" aria-label="Dialog">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 sp-shadow relative" @click.away="tutupEdit">
         <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
             <h3 class="font-bold text-slate-800 text-sm">Edit Artikel</h3>
@@ -173,7 +173,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ganti Gambar (Opsional)</label>
                 <input type="file" name="gambar[]" multiple accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
-                <p class="text-[11px] text-slate-400 mt-1">Kosongkan jika tidak ingin mengubah foto yang sudah ada.</p>
+                <p class="text-[12px] text-slate-400 mt-1">Kosongkan jika tidak ingin mengubah foto yang sudah ada.</p>
             </div>
             
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">

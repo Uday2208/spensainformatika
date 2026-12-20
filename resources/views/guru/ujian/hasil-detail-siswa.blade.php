@@ -60,14 +60,14 @@
                 @csrf
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 mb-3">
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
-                        <label for="f-nilai-pg" class="text-slate-400 text-[10px] font-bold block uppercase mb-1">Skor PG</label>
+                        <label for="f-nilai-pg" class="text-slate-400 text-[12px] font-bold block uppercase mb-1">Skor PG</label>
                         <input id="f-nilai-pg" type="number" step="0.1" name="nilai_pg" min="0" max="100" 
                                x-model="nilaiPg" 
                                @input="hitungOtomatis" 
                                class="w-full bg-white border border-slate-300 rounded-md px-1 py-1 text-base font-black text-center text-slate-800 shadow-inner">
                     </div>
                     <div class="bg-indigo-50/50 p-2.5 rounded-xl border border-indigo-100 text-center">
-                        <label class="text-indigo-500 text-[10px] font-bold block uppercase mb-1">Skor Essay</label>
+                        <label class="text-indigo-500 text-[12px] font-bold block uppercase mb-1">Skor Essay</label>
                         <span class="text-base font-black text-indigo-700 block mt-1">{{ number_format($hasil->nilai_essay, 1) }}</span>
                     </div>
                 </div>
@@ -87,8 +87,8 @@
                         @if($ujian->soalEssayOtomatis()->count() > 0)
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label for="f-nilai-essay" class="block text-[11px] font-bold text-slate-600">Nilai Total Essay (0-100)</label>
-                                <span class="text-[10px] text-slate-400 font-bold">Bobot: {{ $bobotEssay }}</span>
+                                <label for="f-nilai-essay" class="block text-[12px] font-bold text-slate-600">Nilai Total Essay (0-100)</label>
+                                <span class="text-[12px] text-slate-400 font-bold">Bobot: {{ $bobotEssay }}</span>
                             </div>
                             <input id="f-nilai-essay" type="number" step="0.1" name="nilai_essay" min="0" max="100" 
                                    x-model="nilaiEssay" 
@@ -99,8 +99,8 @@
 
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label for="f-nilai-akhir" class="block text-[11px] font-bold text-slate-600">Nilai Akhir (Opsional Override)</label>
-                                <button type="button" @click="hitungOtomatis" class="text-[10px] text-blue-600 hover:underline font-bold"> Hitung Otomatis</button>
+                                <label for="f-nilai-akhir" class="block text-[12px] font-bold text-slate-600">Nilai Akhir (Opsional Override)</label>
+                                <button type="button" @click="hitungOtomatis" class="text-[12px] text-blue-600 hover:underline font-bold"> Hitung Otomatis</button>
                             </div>
                             <input id="f-nilai-akhir" type="number" step="0.1" name="nilai_akhir" min="0" max="100" 
                                    x-model="nilaiAkhir" 
@@ -123,7 +123,7 @@
             </h4>
             <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 @foreach($logs as $log)
-                <div class="text-[11px] bg-white p-2 rounded-lg border border-red-100">
+                <div class="text-[12px] bg-white p-2 rounded-lg border border-red-100">
                     <span class="font-mono font-bold text-red-600 block">{{ \Carbon\Carbon::parse($log->created_at)->format('H:i:s') }} - {{ strtoupper($log->event) }}</span>
                     <span class="text-slate-600 font-medium">{{ $log->detail }}</span>
                 </div>
@@ -188,11 +188,11 @@
                             </div>
                             <div>
                                 @if($isChosen && $isKunci)
-                                <span class="text-[10px] bg-green-600 text-white px-1.5 py-0.5 rounded font-bold">Jawaban Siswa (Benar)</span>
+                                <span class="text-[12px] bg-green-600 text-white px-1.5 py-0.5 rounded font-bold">Jawaban Siswa (Benar)</span>
                                 @elseif($isChosen)
-                                <span class="text-[10px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold">Jawaban Siswa</span>
+                                <span class="text-[12px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold">Jawaban Siswa</span>
                                 @elseif($isKunci)
-                                <span class="text-[10px] bg-green-200 text-green-900 px-1.5 py-0.5 rounded font-bold">Kunci Benar</span>
+                                <span class="text-[12px] bg-green-200 text-green-900 px-1.5 py-0.5 rounded font-bold">Kunci Benar</span>
                                 @endif
                             </div>
                         </div>
@@ -251,7 +251,7 @@
                     <div class="text-slate-800 text-sm font-semibold leading-relaxed">{!! nl2br(e($soal->pertanyaan)) !!}</div>
 
                     <div class="bg-white border border-slate-200 rounded-xl p-3.5">
-                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Jawaban Yang Diketik Siswa:</label>
+                        <label class="text-[12px] font-bold text-slate-400 uppercase block mb-1">Jawaban Yang Diketik Siswa:</label>
                         @if($hasAnswer)
                         <div class="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap font-medium">{{ $jawabanText }}</div>
                         @else
@@ -272,15 +272,15 @@
                     <div x-cloak x-show="aiTampil" class="p-3.5 rounded-xl border border-indigo-200 sp-solid-soft via-white space-y-2.5 shadow-2xs">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-100">
                             <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider"> Rekomendasi AI</span>
-                                <span class="text-[10px] text-slate-400 font-mono font-medium" x-text="teksModel"></span>
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[12px] uppercase tracking-wider"> Rekomendasi AI</span>
+                                <span class="text-[12px] text-slate-400 font-mono font-medium" x-text="teksModel"></span>
                             </div>
                             <div class="flex items-center gap-3">
-                                <div class="text-[11px] font-bold text-slate-600">
+                                <div class="text-[12px] font-bold text-slate-600">
                                     Confidence: <span class="text-indigo-700 font-extrabold" x-text="teksConfidence"></span>
                                 </div>
                                 <template x-if="aiDisetujui">
-                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold rounded-md text-[10px] flex items-center gap-1">
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold rounded-md text-[12px] flex items-center gap-1">
                                          Skor AI Disetujui
                                     </span>
                                 </template>
@@ -290,11 +290,11 @@
                         <!-- Baris Skor & Equivalent -->
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             <div class="bg-white p-2 rounded-lg border border-slate-200 text-center">
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
+                                <span class="text-[12px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
                                 <span class="text-base font-black text-indigo-700" x-text="teksSkorAi"></span>
                             </div>
                             <div class="bg-white p-2 rounded-lg border border-indigo-200 text-center">
-                                <span class="text-[10px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
+                                <span class="text-[12px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
                                 <span class="text-base font-black text-blue-700" x-text="teksSkorPersen"></span>
                             </div>
                             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">

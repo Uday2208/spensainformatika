@@ -66,7 +66,7 @@ class SiswaController extends Controller
                     })
                     ->exists();
 
-                $tugasTerbaru = Tugas::query()
+                $tugasTerbaru = Tugas::query()->select(['tugas.id','tugas.guru_id','tugas.periode_id','tugas.judul','tugas.deskripsi','tugas.tipe_target','tugas.kelas_id','tugas.siswa_id','tugas.deadline','tugas.link','tugas.created_at','tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
                     ->where(function ($q) use ($siswa) {
                         $q->where(function ($qKelas) use ($siswa) {
                             $qKelas->where('tipe_target', 'kelas')
@@ -106,7 +106,7 @@ class SiswaController extends Controller
             return redirect('/login');
         }
 
-        $query = Tugas::with(['guru', 'kelas', 'kelases', 'siswas'])
+        $query = Tugas::with(['guru', 'kelas', 'kelases', 'siswas'])->select(['tugas.id','tugas.guru_id','tugas.periode_id','tugas.judul','tugas.deskripsi','tugas.tipe_target','tugas.kelas_id','tugas.siswa_id','tugas.deadline','tugas.link','tugas.created_at','tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
             ->where(function($q) use ($siswa) {
                 $q->where(function($qKelas) use ($siswa) {
                     $qKelas->where('tipe_target', 'kelas')

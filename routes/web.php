@@ -20,6 +20,7 @@ use App\Http\Controllers\DaftarNilaiController;
 use App\Http\Controllers\LatihanSheetController;
 use App\Http\Controllers\LatihanSheetSiswaController;
 use App\Http\Controllers\PwaController;
+use App\Http\Controllers\TugasFileController;
 
 // PWA Spensa Informatika (ikon logo SMP 1 Sumedang, layar penuh)
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
@@ -31,6 +32,18 @@ Route::get('/', [PublicController::class, 'index']);
 Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel.index');
 Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])->name('artikel.show');
 Route::redirect('/blog', '/artikel', 301);
+Route::get('/sitemap.xml', function () {
+    $urls = [url('/'), url('/artikel')];
+    try {
+        foreach (\App\Models\Artikel::latest()->take(200)->get(['slug', 'updated_at']) as $a) {
+            $urls[] = url('/artikel/' . $a->slug);
+        }
+    } catch (\Throwable) {}
+    $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    foreach ($urls as $u) { $xml .= '<url><loc>' . e($u) . '</loc></url>'; }
+    return response($xml . '</urlset>', 200, ['Content-Type' => 'application/xml', 'Cache-Control' => 'public, max-age=3600']);
+})->name('sitemap');
+Route::redirect('/favicon.ico', '/favicon.svg', 301);
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -41,6 +54,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(function () {
     
     // Universal App Routes
+    Route::get('/tugas/{id}/file', TugasFileController::class)->name('tugas.file');
     Route::post('/avatar', [AuthController::class, 'updateAvatar']);
     // Ganti password sendiri untuk guru & admin (siswa lewat Profil Saya).
     Route::get('/ganti-password', [AuthController::class, 'showGantiPassword'])->name('ganti-password');

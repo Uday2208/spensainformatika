@@ -60,7 +60,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Target Kelas <span class="text-red-500">*</span></label>
-                        <button type="button" @click="toggleAll" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                        <button type="button" @click="toggleAll" class="text-[12px] font-bold text-blue-600 hover:text-blue-800 transition-colors">
                             <span x-text="teksPilihSemua"></span>
                         </button>
                     </div>
@@ -73,7 +73,7 @@
                         </label>
                         @endforeach
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1">Bisa pilih 1, beberapa, atau semua kelas yang Anda ampu.</p>
+                    <p class="text-[12px] text-slate-400 mt-1">Bisa pilih 1, beberapa, atau semua kelas yang Anda ampu.</p>
                 </div>
 
                 <!-- Tenggat Waktu / Deadline -->
@@ -92,7 +92,7 @@
                 <div x-data="cekUkuranFile">
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Modul</label>
-                        <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
+                        <span class="text-[12px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
                     </div>
                     <input id="f-file-tugas" type="file" 
                            name="file_tugas" 
@@ -101,7 +101,7 @@
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
                     <div class="mt-1.5 p-2 bg-blue-50/60 rounded-lg border border-blue-100 flex items-start gap-1.5">
                         <span class="text-blue-600 text-xs mt-0.5">ℹ</span>
-                        <p class="text-[11px] text-blue-800 leading-tight">
+                        <p class="text-[12px] text-blue-800 leading-tight">
                             Format: <strong>PDF, Word, Excel, PPT, Zip, Gambar</strong> (maks 4 MB). Untuk modul/buku besar, silakan cantumkan link Google Drive di bawah.
                         </p>
                     </div>
@@ -154,15 +154,15 @@
                     <div class="flex-1 min-w-0">
                         <!-- Badges Rombel -->
                         <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                            <span class="text-[11px] font-bold text-slate-400 mr-1">Target:</span>
+                            <span class="text-[12px] font-bold text-slate-400 mr-1">Target:</span>
                             @if($tugas->kelases && $tugas->kelases->count() > 0)
                                 @foreach($tugas->kelases as $kTarget)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[12px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                                     Kelas {{ $kTarget->nama_kelas }}
                                 </span>
                                 @endforeach
                             @elseif($tugas->kelas)
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[12px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                                     Kelas {{ $tugas->kelas->nama_kelas }}
                                 </span>
                             @endif
@@ -171,11 +171,11 @@
                                 @php
                                     $isOverdue = \Carbon\Carbon::now()->isAfter($tugas->deadline);
                                 @endphp
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold {{ $isOverdue ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[12px] font-bold {{ $isOverdue ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
                                     <span>⏰ Batas:</span>
                                     <span>{{ \Carbon\Carbon::parse($tugas->deadline)->translatedFormat('d M Y, H:i') }}</span>
                                     @if($isOverdue)
-                                    <span class="text-[10px] uppercase font-black">(Selesai)</span>
+                                    <span class="text-[12px] uppercase font-black">(Selesai)</span>
                                     @endif
                                 </span>
                             @endif
@@ -189,8 +189,8 @@
 
                         <!-- Badges Lampiran & Link -->
                         <div class="flex flex-wrap items-center gap-2.5 mt-3 pt-2 border-t border-slate-100">
-                            @if($tugas->file_tugas)
-                            <a href="{{ $tugas->file_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-xl text-xs font-semibold transition-colors border border-slate-200">
+                            @if($tugas->ada_file ?? $tugas->file_tugas)
+                            <a href="{{ route('tugas.file', $tugas->id) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-xl text-xs font-semibold transition-colors border border-slate-200">
                                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                 <span>Unduh Berkas Tugas</span>
                             </a>
@@ -203,7 +203,7 @@
                             </a>
                             @endif
 
-                            <span class="text-[11px] text-slate-400 font-medium ml-auto">
+                            <span class="text-[12px] text-slate-400 font-medium ml-auto">
                                 {{ \Carbon\Carbon::parse($tugas->created_at)->translatedFormat('d M Y, H:i') }}
                             </span>
                         </div>

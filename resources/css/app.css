@@ -612,9 +612,9 @@ body.sp-kurangi-animasi .sp-centang-gambar path{stroke-dashoffset:0}
 .wk-seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .wk-seg span{display:flex;align-items:center;justify-content:center;width:40px;height:44px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:.85rem;color:#64748b;background:#fff}
 .wk-seg label:has(input:focus-visible) span{outline:2px solid #17663B;outline-offset:1px}
-.wk-seg label[data-st="hadir"]:has(input:checked) span{background:#16a34a;border-color:#16a34a;color:#fff}
-.wk-seg label[data-st="sakit"]:has(input:checked) span{background:#d97706;border-color:#d97706;color:#fff}
-.wk-seg label[data-st="izin"]:has(input:checked) span{background:#0284c7;border-color:#0284c7;color:#fff}
+.wk-seg label[data-st="hadir"]:has(input:checked) span{background:#15803d;border-color:#15803d;color:#fff}
+.wk-seg label[data-st="sakit"]:has(input:checked) span{background:#b45309;border-color:#b45309;color:#fff}
+.wk-seg label[data-st="izin"]:has(input:checked) span{background:#0369a1;border-color:#0369a1;color:#fff}
 .wk-seg label[data-st="dispen"]:has(input:checked) span{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .wk-seg label[data-st="alpha"]:has(input:checked) span{background:#dc2626;border-color:#dc2626;color:#fff}
 .wk-bar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:.5rem;background:#fff;border-top:1px solid #e2e8f0;padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom));margin-top:.5rem}

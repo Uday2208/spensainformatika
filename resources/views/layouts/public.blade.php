@@ -5,12 +5,13 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <title>@yield('title', ($app_settings['app_name'] ?? 'SPENSA') . ' | Portal Edukasi & Akademik')</title>
  <meta name="description" content="@yield('meta_description', 'Portal pembelajaran Informatika ' . ($app_settings['app_name'] ?? 'SPENSA') . ': kabar kelas, materi, tugas, dan ujian dalam satu tempat.')">
- <link rel="canonical" href="{{ url()->current() }}">
+ <link rel="canonical" href="{{ str_replace('https://spensainformatika.vercel.app', 'https://www.spensainformatika.web.id', url()->current()) }}">
  <meta property="og:type" content="website">
  <meta property="og:site_name" content="{{ $app_settings['app_name'] ?? 'SPENSA' }} {{ $app_settings['app_subname'] ?? 'Informatika' }}">
  <meta property="og:title" content="@yield('title', ($app_settings['app_name'] ?? 'SPENSA') . ' | Portal Edukasi & Akademik')">
  <meta property="og:description" content="@yield('meta_description', 'Portal pembelajaran Informatika: kabar kelas, materi, tugas, dan ujian dalam satu tempat.')">
- <meta property="og:url" content="{{ url()->current() }}">
+ <meta property="og:url" content="{{ str_replace('https://spensainformatika.vercel.app', 'https://www.spensainformatika.web.id', url()->current()) }}">
+ <meta property="og:image" content="{{ !empty($app_settings['app_logo']) ? \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') : asset('favicon.svg') }}">
  <meta name="twitter:card" content="summary">
  <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
@@ -44,7 +45,7 @@
  <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight group-hover:text-brand transition-colors truncate">
                                 {{ $app_settings['app_name'] ?? 'SPENSA' }}
  </span>
- <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+ <span class="text-[12px] font-bold text-slate-400 uppercase tracking-widest">
                                 {{ $app_settings['app_subname'] ?? 'Informatika' }}
  </span>
  </div>

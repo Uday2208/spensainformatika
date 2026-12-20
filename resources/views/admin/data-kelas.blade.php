@@ -56,10 +56,10 @@
                 <table class="w-full text-left border-collapse table-compact">
                     <thead>
                         <tr>
-                            <th class="w-10 text-center">ID</th>
-                            <th>Nama Kelas</th>
-                            <th>Wali Kelas (menu Wali Kelas guru)</th>
-                            <th class="w-24 text-center">Hapus</th>
+                            <th scope="col" class="w-10 text-center">ID</th>
+                            <th scope="col">Nama Kelas</th>
+                            <th scope="col">Wali Kelas (menu Wali Kelas guru)</th>
+                            <th scope="col" class="w-24 text-center">Hapus</th>
                         </tr>
                     </thead>
                     <tbody>

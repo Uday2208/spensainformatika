@@ -33,14 +33,14 @@
 
                 <!-- Judul Artikel -->
                 <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-snug tracking-tight mb-6">
-                    {{ $artikel->judul }}
+                    {{ $artikel->judul_tampil }}
                 </h1>
 
                 <!-- Gambar Utama / Gallery -->
                 @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
                     @if(count($artikel->gambar) == 1)
                         <div class="w-full rounded-2xl overflow-hidden mb-8 shadow-md max-h-[450px]">
-                            <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul }}" class="w-full h-full object-cover">
+                            <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul_tampil }}" class="w-full h-full object-cover">
                         </div>
                     @else
                         <!-- Carousel Gambar -->
@@ -48,7 +48,7 @@
                             <div class="w-full h-[240px] sm:h-[450px] relative">
                                 @foreach($artikel->gambar as $index => $img)
                                 <div x-data="slideItem" data-index="{{ $index }}" x-show="tampil" x-transition.opacity.duration.500ms class="absolute inset-0">
-                                    <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover" alt="{{ $artikel->judul }}">
+                                    <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($img, 'artikel') }}" class="w-full h-full object-cover" alt="{{ $artikel->judul_tampil }}">
                                 </div>
                                 @endforeach
                             </div>
@@ -119,14 +119,14 @@
                             <a href="{{ route('artikel.show', $item->slug) }}" class="group flex gap-4 items-center p-2 rounded-xl hover:bg-slate-50 transition-colors">
                                 <div class="w-24 h-24 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 relative">
                                     @if($item->gambar && is_array($item->gambar) && count($item->gambar) > 0)
-                                        <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($item->gambar[0], 'artikel') }}" alt="{{ $item->judul }}" class="w-full h-full object-cover transition-transform duration-300">
+                                        <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($item->gambar[0], 'artikel') }}" alt="{{ $item->judul_tampil }}" class="w-full h-full object-cover transition-transform duration-300">
                                     @else
                                         <div class="sp-thumb-empty sp-thumb-kecil w-full h-full"><span>{{ strtoupper(substr($item->judul,0,1)) }}</span></div>
                                     @endif
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <h4 class="text-sm font-bold text-slate-800 group-hover:text-brand transition-colors line-clamp-2 leading-snug">
-                                        {{ $item->judul }}
+                                        {{ $item->judul_tampil }}
                                     </h4>
                                 </div>
                             </a>

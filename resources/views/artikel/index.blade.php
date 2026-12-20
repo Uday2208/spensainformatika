@@ -19,7 +19,7 @@
                 
  <div class="w-full h-48 overflow-hidden bg-slate-100 relative">
                     @if($artikel->gambar && is_array($artikel->gambar) && count($artikel->gambar) > 0)
- <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul }}" class="w-full h-full object-cover transition-transform duration-500">
+ <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($artikel->gambar[0], 'artikel') }}" alt="{{ $artikel->judul_tampil }}" class="w-full h-full object-cover transition-transform duration-500">
                     @else
  <div class="sp-thumb-empty w-full h-full"><span>{{ strtoupper(substr($artikel->judul, 0, 1)) }}</span></div>
                     @endif
@@ -28,10 +28,10 @@
  <div class="p-6 flex flex-col flex-grow justify-between">
  <div>
  <h3 class="sp-serif text-xl font-bold text-[#06472F] mb-2 group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4 line-clamp-2 leading-snug">
-                            {{ $artikel->judul }}
+                            {{ $artikel->judul_tampil }}
  </h3>
  <p class="text-slate-600 text-sm line-clamp-3 leading-relaxed">
-                            {{ \Illuminate\Support\Str::limit(strip_tags($artikel->konten), 120) }}
+                            {{ $artikel->cuplikan(120) }}
  </p>
  </div>
                     

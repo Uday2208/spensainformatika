@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Dashboard Guru')
+@section('title', 'Beranda Guru')
 @section('page_title', 'Dashboard')
 @section('content')
 
@@ -33,7 +33,7 @@
             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
         </div>
         <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Total Siswa</p>
+            <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wide">Total Siswa</p>
             <h3 class="text-2xl font-black text-slate-800">{{ $totalSiswa }}</h3>
         </div>
     </div>
@@ -44,7 +44,7 @@
             <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
         </div>
         <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Total Kelas</p>
+            <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wide">Total Kelas</p>
             <h3 class="text-2xl font-black text-slate-800">{{ $totalKelas }}</h3>
         </div>
     </div>
@@ -55,7 +55,7 @@
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
         </div>
         <div>
-            <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-wide">Hadir Hari Ini</p>
+            <p class="text-[12px] font-bold text-emerald-600 uppercase tracking-wide">Hadir Hari Ini</p>
             <h3 class="text-2xl font-black text-emerald-700">{{ $hadirHariIni }}</h3>
         </div>
     </div>
@@ -66,7 +66,7 @@
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         </div>
         <div>
-            <p class="text-[10px] font-bold text-amber-600 uppercase tracking-wide">Sakit/Izin</p>
+            <p class="text-[12px] font-bold text-amber-600 uppercase tracking-wide">Sakit/Izin</p>
             <h3 class="text-2xl font-black text-amber-700">{{ $sakitHariIni + $izinHariIni }}</h3>
         </div>
     </div>
@@ -77,7 +77,7 @@
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
         </div>
         <div>
-            <p class="text-[10px] font-bold text-red-600 uppercase tracking-wide">Alpa Hari Ini</p>
+            <p class="text-[12px] font-bold text-red-600 uppercase tracking-wide">Alpa Hari Ini</p>
             <h3 class="text-2xl font-black text-red-700">{{ $alphaHariIni }}</h3>
         </div>
     </div>
@@ -139,7 +139,7 @@
                 </div>
                 <div>
                     <h4 class="font-black text-sm text-amber-900">Presensi Kelas</h4>
-                    <p class="text-[10px] text-amber-700">Catat kehadiran siswa hari ini</p>
+                    <p class="text-[12px] text-amber-700">Catat kehadiran siswa hari ini</p>
                 </div>
             </a>
 
@@ -149,7 +149,7 @@
                     <svg class="w-4 h-4 text-indigo-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                 </div>
                 <h4 class="font-bold text-xs text-slate-800">Ujian CBT</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">Buat & kelola ujian</p>
+                <p class="text-[12px] text-slate-400 mt-0.5">Buat & kelola ujian</p>
             </a>
 
             <a href="{{ url('/app/nilai') }}" class="flex flex-col p-3 border border-slate-200 rounded-xl hover:bg-orange-50 hover:border-orange-300 transition-colors group">
@@ -157,7 +157,7 @@
                     <svg class="w-4 h-4 text-orange-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 </div>
                 <h4 class="font-bold text-xs text-slate-800">Input Nilai</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">Tugas, Quiz, Proyek</p>
+                <p class="text-[12px] text-slate-400 mt-0.5">Tugas, Quiz, Proyek</p>
             </a>
 
             <a href="{{ url('/app/rekap-absensi') }}" class="flex flex-col p-3 border border-slate-200 rounded-xl hover:bg-teal-50 hover:border-teal-300 transition-colors group">
@@ -165,7 +165,7 @@
                     <svg class="w-4 h-4 text-teal-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 </div>
                 <h4 class="font-bold text-xs text-slate-800">Rekap Absensi</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">Laporan Presensi</p>
+                <p class="text-[12px] text-slate-400 mt-0.5">Laporan Presensi</p>
             </a>
 
             <a href="{{ url('/app/rekap-jurnal') }}" class="flex flex-col p-3 border border-slate-200 rounded-xl hover:bg-emerald-50 hover:border-emerald-300 transition-colors group">
@@ -173,7 +173,7 @@
                     <svg class="w-4 h-4 text-emerald-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                 </div>
                 <h4 class="font-bold text-xs text-slate-800">Jurnal Mengajar</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">Rekap agenda kelas</p>
+                <p class="text-[12px] text-slate-400 mt-0.5">Rekap agenda kelas</p>
             </a>
         </div>
     </div>

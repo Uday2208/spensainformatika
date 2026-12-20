@@ -92,13 +92,13 @@
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                         Tambah Siswa
                     </button>
-                    <button type="button" @click="bukaImport" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Import CSV">
+                    <button type="button" @click="bukaImport" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Impor CSV">
                          Import
                     </button>
                     @if($kelas_id)
                     <form action="{{ url('/app/admin/export-siswa') }}" method="GET" class="inline-block">
                         <input type="hidden" name="kelas_id" value="{{ $kelas_id }}">
-                        <button type="submit" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Export PDF Kelas Ini">
+                        <button type="submit" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 min-h-[44px] font-bold rounded-xl transition-all" title="Unduh PDF Kelas Ini">
                              Export
                         </button>
                     </form>
@@ -149,15 +149,15 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200">
-                        <th class="py-3 px-4 w-12 text-center">No</th>
-                        <th class="py-3 px-4 w-32">NISN (Nomor Induk Siswa Nasional)</th>
-                        <th class="py-3 px-4">Nama Lengkap Siswa</th>
-                        <th class="py-3 px-4 w-14 text-center">JK</th>
-                        <th class="py-3 px-4 w-44">TTL</th>
-                        <th class="py-3 px-4 w-28">Kelas</th>
-                        <th class="py-3 px-4 w-36">Username Login</th>
-                        <th class="sp-aksi py-3 px-4 text-center">Aksi</th>
+                    <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200">
+                        <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                        <th scope="col" class="py-3 px-4 w-32">NISN (Nomor Induk Siswa Nasional)</th>
+                        <th scope="col" class="py-3 px-4">Nama Lengkap Siswa</th>
+                        <th scope="col" class="py-3 px-4 w-14 text-center">JK</th>
+                        <th scope="col" class="py-3 px-4 w-44">TTL</th>
+                        <th scope="col" class="py-3 px-4 w-28">Kelas</th>
+                        <th scope="col" class="py-3 px-4 w-36">Username Login</th>
+                        <th scope="col" class="sp-aksi py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -169,11 +169,11 @@
                         <td class="py-3 px-4 text-center font-bold text-slate-700">{{ $siswa->jenis_kelamin ?? '-' }}</td>
                         <td class="py-3 px-4 text-slate-600">{{ $siswa->ttl ?: '-' }}</td>
                         <td class="py-3 px-4">
-                            <span class="px-2.5 py-0.5 bg-blue-50 text-blue-700 rounded-md font-extrabold text-[11px] border border-blue-200">
+                            <span class="px-2.5 py-0.5 bg-blue-50 text-blue-700 rounded-md font-extrabold text-[12px] border border-blue-200">
                                 {{ $siswa->kelas->nama_kelas ?? '-' }}
                             </span>
                         </td>
-                        <td class="py-3 px-4 font-mono text-slate-500 text-[11px]">
+                        <td class="py-3 px-4 font-mono text-slate-500 text-[12px]">
                             {{ $siswa->user->username ?? $siswa->nisn }}
                         </td>
                         <td class="sp-aksi py-3 px-4 text-center">
@@ -233,10 +233,10 @@
                    class="p-4 bg-slate-50 hover:bg-blue-600 hover:text-white rounded-2xl border border-slate-200 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 group active:scale-95">
                     <span class="text-xs font-bold text-slate-400 group-hover:text-blue-200 uppercase tracking-wider">Kelas</span>
                     <span class="text-lg font-black text-slate-800 group-hover:text-white">{{ $k->nama_kelas }}</span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-white group-hover:bg-blue-500 text-blue-700 group-hover:text-white font-extrabold border border-slate-200 group-hover:border-blue-400 mt-1">
+                    <span class="text-[12px] px-2 py-0.5 rounded-full bg-white group-hover:bg-blue-500 text-blue-700 group-hover:text-white font-extrabold border border-slate-200 group-hover:border-blue-400 mt-1">
                         {{ $k->siswas_count }} Siswa
                     </span>
-                    <span class="text-[10px] text-blue-600 group-hover:text-blue-100 font-bold mt-1.5">Buka Data Siswa →</span>
+                    <span class="text-[12px] text-blue-600 group-hover:text-blue-100 font-bold mt-1.5">Buka Data Siswa →</span>
                 </a>
                 @endforeach
             </div>
@@ -247,7 +247,7 @@
     {{-- ============================================================
          MODAL TAMBAH SISWA BARU
          ============================================================ --}}
-    <div x-show="createModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+    <div x-show="createModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupCreate">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
@@ -296,7 +296,7 @@
                     <input id="f-tanggal-lahir" type="date" name="tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
-                <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-[11px]">
+                <div class="p-3 bg-blue-50 border border-blue-100 rounded-xl text-blue-800 text-[12px]">
                      <strong>Info:</strong> Akun login siswa otomatis dibuat dengan username & password default menggunakan <strong>NISN</strong>.
                 </div>
 
@@ -311,7 +311,7 @@
     {{-- ============================================================
          MODAL EDIT SISWA
          ============================================================ --}}
-    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupEditSiswa">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
@@ -376,12 +376,12 @@
     {{-- ============================================================
          MODAL IMPORT CSV SISWA
          ============================================================ --}}
-    <div x-show="importModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+    <div x-show="importModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white sp-radius-lg p-6 sp-shadow w-full max-w-md" @click.outside="tutupImport">
             <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
                     <span class="text-lg"></span>
-                    <h3 class="font-bold text-slate-800 text-base">Import Data Siswa (CSV)</h3>
+                    <h3 class="font-bold text-slate-800 text-base">Impor Data Siswa (CSV)</h3>
                 </div>
                 <button type="button" @click="tutupImport" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
             </div>
@@ -399,11 +399,11 @@
                 <div>
                     <label for="f-file" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV *</label>
                     <input id="f-file" type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
-                    <p class="text-[10px] text-slate-400 mt-1">Format kolom: <code>NISN;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
+                    <p class="text-[12px] text-slate-400 mt-1">Format kolom: <code>NISN;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="tutupImport" class="btn-compact px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold text-xs">Batal</button>
-                    <button type="submit" class="btn-compact px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">Mulai Import</button>
+                    <button type="submit" class="btn-compact px-5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-md">Mulai Impor</button>
                 </div>
             </form>
         </div>

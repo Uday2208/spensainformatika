@@ -93,7 +93,7 @@
         </form>
         @endif
 
-        <a href="{{ route('guru.hasil.export', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Export CSV</a>
+        <a href="{{ route('guru.hasil.export', $ujian->id) }}{{ $selectedKelas ? '?kelas_id=' . $selectedKelas : '' }}" class="no-print bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Unduh CSV</a>
         @if($selectedKelas)
         <a href="{{ route('guru.hasil.show', $ujian->id) }}?kelas_id={{ $selectedKelas }}&cetak=1" target="_blank" rel="noopener noreferrer" class="no-print bg-slate-800 hover:bg-slate-900 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5">Cetak Resmi</a>
         @endif
@@ -123,16 +123,16 @@
             <span>Kelas {{ $k->nama_kelas }}</span>
             @if($totalMhs > 0)
                 @if($needGrade > 0)
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $isActive ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800' }}">
+                    <span class="px-1.5 py-0.5 rounded-md text-[12px] font-black {{ $isActive ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-800' }}">
                         {{ $needGrade }} perlu dinilai
                     </span>
                 @else
-                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black {{ $isActive ? 'bg-blue-800 text-white' : 'bg-emerald-100 text-emerald-700' }}">
+                    <span class="px-1.5 py-0.5 rounded-md text-[12px] font-black {{ $isActive ? 'bg-blue-800 text-white' : 'bg-emerald-100 text-emerald-700' }}">
                          Lengkap
                     </span>
                 @endif
             @else
-                <span class="text-[10px] font-normal opacity-70">(0 siswa)</span>
+                <span class="text-[12px] font-normal opacity-70">(0 siswa)</span>
             @endif
         </a>
         @endforeach
@@ -170,9 +170,9 @@
                     @if($totalMhs > 0)
                         <span class="text-slate-500 font-medium">{{ $totalMhs }} peserta</span>
                         @if($needGrade > 0)
-                            <span class="block text-amber-600 font-bold mt-0.5 text-[11px]">{{ $needGrade }} belum dikoreksi</span>
+                            <span class="block text-amber-600 font-bold mt-0.5 text-[12px]">{{ $needGrade }} belum dikoreksi</span>
                         @else
-                            <span class="block text-emerald-600 font-bold mt-0.5 text-[11px]"> Selesai dinilai</span>
+                            <span class="block text-emerald-600 font-bold mt-0.5 text-[12px]"> Selesai dinilai</span>
                         @endif
                     @else
                         <span class="text-slate-400 italic">Belum ada peserta</span>
@@ -200,59 +200,59 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
             <!-- Rata-rata Nilai -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-Rata</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Rata-Rata</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black {{ $stats['rata_kelas'] >= $kkm ? 'text-emerald-600' : 'text-amber-600' }}">
                         {{ \App\Support\Laporan::desimal($stats['rata_kelas'], 1) }}
                     </span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Skor</span>
+                    <span class="text-[12px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Skor</span>
                 </div>
             </div>
 
             <!-- Tingkat Ketuntasan -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ketuntasan</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Ketuntasan</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black {{ $stats['persen_tuntas'] >= 75 ? 'text-emerald-600' : 'text-red-600' }}">
                         {{ $stats['persen_tuntas'] }}%
                     </span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">KKM: {{ $kkm }}</span>
+                    <span class="text-[12px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">KKM: {{ $kkm }}</span>
                 </div>
             </div>
 
             <!-- Tuntas / Lulus -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Tuntas (≥ KKM)</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-emerald-600">Tuntas (≥ KKM)</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-emerald-700">{{ $stats['tuntas_count'] }}</span>
-                    <span class="text-[10px] font-bold text-slate-400">Siswa</span>
+                    <span class="text-[12px] font-bold text-slate-400">Siswa</span>
                 </div>
             </div>
 
             <!-- Remedial -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-red-500">Remedial (&lt; KKM)</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-red-500">Remedial (&lt; KKM)</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-red-600">{{ $stats['belum_tuntas_count'] }}</span>
-                    <span class="text-[10px] font-bold text-slate-400">Siswa</span>
+                    <span class="text-[12px] font-bold text-slate-400">Siswa</span>
                 </div>
             </div>
 
             <!-- Nilai Tertinggi -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Tertinggi</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-indigo-600">Tertinggi</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-indigo-700">{{ \App\Support\Laporan::desimal($stats['nilai_tertinggi'], 1) }}</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Maks</span>
+                    <span class="text-[12px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Maks</span>
                 </div>
             </div>
 
             <!-- Nilai Terendah -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Terendah</span>
+                <span class="text-[12px] font-bold uppercase tracking-wider text-slate-500">Terendah</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-slate-700">{{ \App\Support\Laporan::desimal($stats['nilai_terendah'], 1) }}</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Min</span>
+                    <span class="text-[12px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Min</span>
                 </div>
             </div>
         </div>
@@ -283,14 +283,14 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50 text-slate-600 text-xs uppercase font-extrabold border-b border-slate-200">
-                            <th class="py-3 px-4 w-12 text-center">No</th>
-                            <th class="py-3 px-4">Nama Siswa</th>
-                            <th class="py-3 px-4 text-center">Skor PG</th>
-                            <th class="py-3 px-4 text-center">Skor Essay</th>
-                            <th class="py-3 px-4 text-center">Nilai Akhir</th>
-                            <th class="py-3 px-4 text-center">Status KKM</th>
-                            <th class="py-3 px-4 text-center">Deteksi Tab Switch</th>
-                            <th class="py-3 px-4 text-center w-36">Aksi Inspeksi</th>
+                            <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                            <th scope="col" class="py-3 px-4">Nama Siswa</th>
+                            <th scope="col" class="py-3 px-4 text-center">Skor PG</th>
+                            <th scope="col" class="py-3 px-4 text-center">Skor Essay</th>
+                            <th scope="col" class="py-3 px-4 text-center">Nilai Akhir</th>
+                            <th scope="col" class="py-3 px-4 text-center">Status KKM</th>
+                            <th scope="col" class="py-3 px-4 text-center">Deteksi Tab Switch</th>
+                            <th scope="col" class="py-3 px-4 text-center w-36">Aksi Inspeksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-sm font-medium">
@@ -305,9 +305,9 @@
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="font-extrabold text-slate-800">{{ $sName }}</span>
                                     @if($h->status !== 'dinilai')
-                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-extrabold rounded-md border border-amber-200 uppercase">⏳ Belum Dikoreksi</span>
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[12px] font-extrabold rounded-md border border-amber-200 uppercase">⏳ Belum Dikoreksi</span>
                                     @else
-                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-md border border-slate-200 uppercase"> Sudah Dinilai</span>
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[12px] font-bold rounded-md border border-slate-200 uppercase"> Sudah Dinilai</span>
                                     @endif
                                 </div>
                                 <span class="text-xs text-slate-400 font-mono block mt-0.5">NISN: {{ $h->siswa->nisn ?? $h->siswa->nisn ?? '-' }}</span>

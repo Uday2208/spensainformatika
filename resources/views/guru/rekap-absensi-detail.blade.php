@@ -45,7 +45,7 @@
         <div>
             <a href="{{ url('/app/rekap-absensi/siswa/' . $siswa->id . '/export') }}?{{ http_build_query(array_filter(['periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai')])) }}" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm w-full sm:w-auto px-4 py-2 rounded-md">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Export CSV Rincian
+                Unduh CSV Rincian
             </a>
         </div>
     </div>
@@ -92,10 +92,10 @@
                 <table class="w-full text-left border-collapse table-compact">
                     <thead>
                         <tr class="bg-slate-50">
-                            <th class="w-16 text-center border-y border-slate-200">No</th>
-                            <th class="border-y border-slate-200">Tanggal</th>
-                            <th class="border-y border-slate-200">Hari</th>
-                            <th class="border-y border-slate-200 w-48 text-center">Status Kehadiran</th>
+                            <th scope="col" class="w-16 text-center border-y border-slate-200">No</th>
+                            <th scope="col" class="border-y border-slate-200">Tanggal</th>
+                            <th scope="col" class="border-y border-slate-200">Hari</th>
+                            <th scope="col" class="border-y border-slate-200 w-48 text-center">Status Kehadiran</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">

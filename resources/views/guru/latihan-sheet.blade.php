@@ -37,7 +37,7 @@
 
 <div class="max-w-5xl mx-auto bg-[#FFFBE8] border border-[#DDE4D6] rounded-md overflow-hidden">
     <div class="bg-[#17663B] text-white px-5 py-5 sm:px-7 border-b-4 border-[#E8C547]">
-        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
+        <p class="text-[12px] font-bold uppercase tracking-[0.14em] text-blue-200">SMPN 1 Sumedang · Informatika</p>
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">Latihan Sheet Kelas 7</h1>
         <p class="text-blue-100 text-sm mt-1">Pilih paket latihan untuk kelas ampuan sesuai pertemuan. Menu Latihan tampil otomatis di HP siswa bila ada paket yang aktif, dan hilang bila semua paket nonaktif.</p>
     </div>
@@ -383,10 +383,10 @@
                     <table class="w-full border-collapse text-sm">
                         <thead>
                             <tr class="bg-[#17663B] text-white">
-                                <th class="border border-[#CBD8C4] px-3 py-2 text-left">Nama Siswa</th>
-                                <th class="border border-[#CBD8C4] px-3 py-2 text-center">Selesai</th>
+                                <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left">Nama Siswa</th>
+                                <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-center">Selesai</th>
                                 @foreach($soalsKelas as $i => $soal)
-                                <th class="border border-[#CBD8C4] px-2 py-2 text-center" title="{{ $soal['judul'] }}">{{ $i + 1 }}</th>
+                                <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center" title="{{ $soal['judul'] }}">{{ $i + 1 }}</th>
                                 @endforeach
                             </tr>
                         </thead>

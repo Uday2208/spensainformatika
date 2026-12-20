@@ -87,7 +87,8 @@ class AdminPengaturanController extends Controller
             && Schema::hasTable('latihan_sheet_soal_gurus')
             && Schema::hasColumn('latihan_sheet_soal_gurus', 'bawaan_kode');
         $wajib_ganti_password_ada = Schema::hasColumn('users', 'must_change_password');
-        $pembaruan_perlu = !$wajib_ganti_password_ada || !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || !$latihan_sheet_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
+        $sesi_aktif_ujian_ada = Schema::hasTable('hasil_ujians') && Schema::hasColumn('hasil_ujians', 'sesi_aktif');
+        $pembaruan_perlu = !$sesi_aktif_ujian_ada || !$wajib_ganti_password_ada || !$periode_tabel_ada || !$nisn_kolom_ada || !$jk_kolom_ada || !$wali_tabel_ada || !$tugas_periode_kolom_ada || !$ujian_arsip_kolom_ada || !$mode_essay_kolom_ada || !$rubrik_essay_kolom_ada || !$tahap2_ada || !$moderasi_komentar_ada || !$anak_bermasalah_ada || !$daftar_nilai_ada || !$latihan_sheet_ada || $nisn_belum_selaras || $sisa_password_nisn > 0;
         $cloudinary_terkonfigurasi = CloudinaryStorage::terkonfigurasi();
         try { $gambar_base64_sisa = MigrasiGambarCloudinary::sisa(); } catch (\Throwable) { $gambar_base64_sisa = 0; }
         return view('admin.pengaturan', compact('settings', 'daftar_periode', 'periode_aktif', 'periode_tabel_ada', 'nisn_kolom_ada', 'pembaruan_perlu', 'sisa_password_nisn', 'ai_key_terisi', 'cloudinary_terkonfigurasi', 'gambar_base64_sisa'));
@@ -140,6 +141,7 @@ class AdminPengaturanController extends Controller
             'database/migrations/2026_12_18_050000_latihan_sheet_soal_bawaan_per_guru.php',
             'database/migrations/2026_12_18_060000_latihan_sheet_tabel_fleksibel.php',
             'database/migrations/2026_12_18_070000_wajib_ganti_password_guru_admin.php',
+            'database/migrations/2026_12_18_080000_sesi_aktif_ujian_siswa.php',
             'database/migrations/2026_12_19_010000_lingkup_materi_manual_per_periode.php',
             'database/migrations/2026_12_19_020000_settings_value_longtext.php',
         ];

@@ -42,6 +42,24 @@ class Artikel extends Model
     /**
      * Accessor fallback untuk slug jika kolom slug di DB bernilai null.
      */
+    /** Judul tampil: judul kapital semua diubah jadi huruf judul biasa. */
+    public function getJudulTampilAttribute(): string
+    {
+        $judul = trim((string) $this->judul);
+        return $judul !== '' && $judul === mb_strtoupper($judul)
+            ? mb_convert_case(mb_strtolower($judul), MB_CASE_TITLE, 'UTF-8')
+            : $judul;
+    }
+
+    /** Cuplikan kabar kelas: buang penanda bab buku teks di awal. */
+    public function cuplikan(int $panjang = 140): string
+    {
+        $teks = trim(preg_replace('/\s+/', ' ', strip_tags((string) $this->konten)));
+        $teks = preg_replace('/^[A-Z]\.\s*/', '', $teks);
+        $teks = preg_replace('/^(Pengertian|Definisi|Pendahuluan)\b[^.]*\.\s*/i', '', $teks);
+        return \Illuminate\Support\Str::limit($teks, $panjang);
+    }
+
     public function getSlugAttribute($value)
     {
         if (!empty($value)) {

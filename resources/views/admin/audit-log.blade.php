@@ -43,11 +43,11 @@
         <table class="w-full text-sm">
             <thead>
                 <tr class="bg-[#FFFBE8] text-left text-xs uppercase tracking-wide text-slate-500">
-                    <th class="px-4 py-3">Waktu</th>
-                    <th class="px-4 py-3">Pengguna</th>
-                    <th class="px-4 py-3">Aktivitas</th>
-                    <th class="px-4 py-3">Keterangan</th>
-                    <th class="px-4 py-3">IP</th>
+                    <th scope="col" class="px-4 py-3">Waktu</th>
+                    <th scope="col" class="px-4 py-3">Pengguna</th>
+                    <th scope="col" class="px-4 py-3">Aktivitas</th>
+                    <th scope="col" class="px-4 py-3">Keterangan</th>
+                    <th scope="col" class="px-4 py-3">IP</th>
                 </tr>
             </thead>
             <tbody>
