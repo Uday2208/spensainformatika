@@ -32,7 +32,7 @@
         </div>
     </form>
  </div>
- @if(!$tampil)<p class="bg-white border rounded-xl p-4">Pilih saringan lalu tekan Tampilkan Soal. Daftar soal belum ditampilkan agar halaman tetap ringkas.</p>
+ @if(!$tampil)<div class="p-8 bg-blue-50 border border-blue-200 rounded-2xl shadow-sm text-center flex flex-col items-center justify-center"><div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mb-3"><svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div><h3 class="text-base font-bold text-blue-800 mb-1">Silakan Pilih Saringan Terlebih Dahulu</h3><p class="text-xs text-blue-700 max-w-md leading-relaxed">Untuk melihat daftar soal, pilih kelas dan fungsi pada filter di atas lalu klik tombol <strong>Tampilkan Soal</strong>. Daftar soal belum ditampilkan agar halaman tetap ringkas.</p></div>
  @elseif($soals->isEmpty())<p class="bg-amber-50 border rounded-xl p-4" role="status">Tidak ada soal untuk saringan ini. Coba kelas, tingkat, atau fungsi lain.</p>
  @else<div class="space-y-2">@foreach($soals as $s)
   <div class="bg-white border rounded-xl px-4 py-3" data-kartu-soal>
@@ -132,7 +132,7 @@
         </div>
     </form>
  </div>
- @if(!$tampilHasil)<p class="bg-white border rounded-xl p-4">Pilih kelas lalu tekan Tampilkan. Data siswa belum ditampilkan.</p>
+ @if(!$tampilHasil)<div class="p-8 bg-blue-50 border border-blue-200 rounded-2xl shadow-sm text-center flex flex-col items-center justify-center"><div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mb-3"><svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div><h3 class="text-base font-bold text-blue-800 mb-1">Silakan Pilih Kelas Terlebih Dahulu</h3><p class="text-xs text-blue-700 max-w-md leading-relaxed">Untuk melihat hasil latihan siswa, pilih salah satu kelas pada filter di atas lalu klik tombol <strong>Tampilkan</strong>. Data siswa belum ditampilkan.</p></div>
  @else
  <div class="ls-hasil-wrap"><table class="bg-white border ls-tabel-hasil">
   <colgroup><col class="ls-kolom-nama"><col class="ls-kolom-ringkas"><col class="ls-kolom-tanda"></colgroup>
