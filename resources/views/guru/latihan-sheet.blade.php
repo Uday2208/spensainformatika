@@ -96,12 +96,10 @@
  </form>
 </details>
  @elseif($tab==='hasil')
- <form method="GET" class="flex gap-2 flex-wrap items-end"><input type="hidden" name="tab" value="hasil"><input type="hidden" name="tampil_hasil" value="1">
-  <label class="block text-sm font-semibold">Kelas<select name="kelas_id" required class="block border rounded p-2 font-normal" aria-label="Pilih kelas"><option value="" @selected(!$kelasId)>Pilih Kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select></label>
-  <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
-  <label class="block text-sm font-semibold">Tanggal<input type="date" name="tanggal" value="{{ request('tanggal') }}" class="block border rounded p-2 font-normal" aria-label="Saring tanggal"></label>
-  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Tampilkan</button>
-  <a class="border rounded px-4 py-2" href="{{ route('guru.latihan-sheet.export') }}">Unduh Excel (CSV)</a></form>
+ <form method="GET" class="flex gap-2 items-end"><input type="hidden" name="tab" value="hasil"><input type="hidden" name="tampil_hasil" value="1">
+  <label class="block text-sm font-semibold flex-1 min-w-0">Kelas<select name="kelas_id" required class="block w-full border rounded p-2 font-normal" aria-label="Pilih kelas"><option value="" @selected(!$kelasId)>Pilih Kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select></label>
+  <label class="block text-sm font-semibold flex-1 min-w-0">Fungsi<select name="fungsi" class="block w-full border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
+  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold shrink-0 ml-auto">Tampilkan</button></form>
  @if(!$tampilHasil)<p class="bg-white border rounded-xl p-4">Pilih kelas lalu tekan Tampilkan. Data siswa belum ditampilkan.</p>
  @else
  <div class="ls-hasil-wrap"><table class="bg-white border ls-tabel-hasil">

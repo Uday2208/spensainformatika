@@ -31,6 +31,10 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString('Data siswa belum ditampilkan',$kosongHtml);
   $this->assertStringNotContainsString('ls-tabel-hasil',$kosongHtml);
   $this->assertStringNotContainsString('Ringkasan kelas',$kosongHtml);
+  // Tanpa filter Tanggal dan tombol Unduh Excel; Tampilkan paling kanan setelah Fungsi.
+  $this->assertStringNotContainsString('name="tanggal"',$kosongHtml);
+  $this->assertStringNotContainsString('Unduh Excel (CSV)',$kosongHtml);
+  $this->assertMatchesRegularExpression('/name="fungsi".*ml-auto">Tampilkan<\/button><\/form>/s',$kosongHtml);
   // Filter kelas awal "Pilih Kelas", belum ada kelas terpilih.
   $this->assertMatchesRegularExpression('/<option value="" selected>Pilih Kelas<\/option>/',$kosongHtml);
   // Tampilkan tanpa memilih kelas tetap kosong.
