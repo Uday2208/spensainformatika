@@ -18,6 +18,7 @@ function spInitLatihanGuru() {
   var editor=document.getElementById('editor-tabel');
   var lama=document.getElementById('bidang-lama');
   var kepala=document.getElementById('kepala-tabel');
+  var grupKolom=document.getElementById('kolom-tabel');
   var badan=document.getElementById('badan-tabel');
   var cfg=JSON.parse(document.getElementById('latihan-guru-config').textContent);
   var kolom=cfg.kolomAwal;
@@ -36,21 +37,29 @@ function spInitLatihanGuru() {
       return Array.prototype.map.call(tr.querySelectorAll('.sel-data'),function(inp){return inp.value;});
     });
   }
+  // Lebar kolom mengikuti judul: isi sel tidak melebihi karakter judul.
+  function lebarKolom(judul){
+    var n=String(judul||'').trim().length;
+    return Math.max(104,Math.min(220,n*8+36));
+  }
   function render(){
+    if(grupKolom) grupKolom.innerHTML='<col style="width:40px">'
+      +kolom.map(function(k){return '<col style="width:'+lebarKolom(k.judul)+'px">';}).join('')
+      +'<col style="width:76px">';
     kepala.innerHTML='<th class="border border-[#CBD8C4] px-2 py-2 w-10"></th>'+kolom.map(function(k,i){
       var opsi=fungsiPilihan.map(function(f){
         return '<option value="'+f+'"'+(k.fungsi===f?' selected':'')+'>'+(f||'Tanpa fungsi wajib')+'</option>';
       }).join('');
-      return '<th class="border border-[#CBD8C4] p-2 align-top min-w-[150px] text-left">'
+      return '<th class="border border-[#CBD8C4] p-2 align-top text-left">'
         +'<span class="block text-[11px] font-bold uppercase tracking-wide text-blue-200">Kolom '+huruf(i)+'</span>'
-        +'<input name="kolom_judul[]" value="'+esc(k.judul)+'" maxlength="80" aria-label="Judul kolom '+huruf(i)+'" class="k-judul mt-1 min-h-[44px] w-full rounded-sm border border-[#CBD8C4] bg-white px-2 font-bold text-[#17663B]">'
-        +'<select name="kolom_jenis[]" aria-label="Jenis kolom '+huruf(i)+'" class="k-jenis mt-2 min-h-[48px] w-full rounded-sm border-2 border-[#E8C547] bg-white px-2 font-bold text-[#17663B]">'
+        +'<input name="kolom_judul[]" value="'+esc(k.judul)+'" maxlength="80" aria-label="Judul kolom '+huruf(i)+'" class="k-judul mt-1 min-h-[44px] w-full min-w-0 rounded-sm border border-[#CBD8C4] bg-white px-2 font-bold text-[#17663B]">'
+        +'<select name="kolom_jenis[]" aria-label="Jenis kolom '+huruf(i)+'" class="k-jenis mt-2 min-h-[48px] w-full min-w-0 rounded-sm border-2 border-[#E8C547] bg-white px-2 font-bold text-[#17663B]">'
         +'<option value="data"'+((k.jenis||(k.target?'hitung':'data'))==='data'?' selected':'')+'>Data (terisi guru)</option>'
         +'<option value="isian"'+(k.jenis==='isian'?' selected':'')+'>Isian Siswa</option>'
         +'<option value="hitung"'+((k.jenis||(k.target?'hitung':'data'))==='hitung'?' selected':'')+'>Perhitungan (rumus)</option></select>'
-        +'<select name="kolom_fungsi[]" aria-label="Fungsi wajib kolom '+huruf(i)+'" class="k-fungsi mt-1 min-h-[44px] w-full rounded-sm border border-[#CBD8C4] bg-white px-2 text-[#17663B] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'+opsi+'</select>'
-        +'<input name="kolom_rumus[]" value="'+esc(k.rumus)+'" maxlength="200" placeholder="Rumus contoh, mis. =SUM(B2:D2)" aria-label="Rumus contoh kolom '+huruf(i)+'" class="k-rumus mt-1 min-h-[44px] w-full rounded-sm border border-[#CBD8C4] bg-white px-2 font-mono text-[#17663B] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'
-        +'<button type="button" class="hapus-kolom mt-2 min-h-[40px] rounded-sm border border-white px-3 text-sm font-bold text-white" data-i="'+i+'">Hapus Kolom</button>'
+        +'<select name="kolom_fungsi[]" aria-label="Fungsi wajib kolom '+huruf(i)+'" class="k-fungsi mt-1 min-h-[44px] w-full min-w-0 rounded-sm border border-[#CBD8C4] bg-white px-2 text-[#17663B] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'+opsi+'</select>'
+        +'<input name="kolom_rumus[]" value="'+esc(k.rumus)+'" maxlength="200" placeholder="Rumus contoh, mis. =SUM(B2:D2)" aria-label="Rumus contoh kolom '+huruf(i)+'" class="k-rumus mt-1 min-h-[44px] w-full min-w-0 rounded-sm border border-[#CBD8C4] bg-white px-2 font-mono text-[#17663B] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'
+        +'<button type="button" class="hapus-kolom mt-2 min-h-[40px] rounded-sm border border-white px-3 text-sm font-bold text-white" data-i="'+i+'">Hapus</button>'
         +'</th>';
     }).join('')+'<th class="border border-[#CBD8C4] px-2 py-2"></th>';
     badan.innerHTML=baris.map(function(r,bi){
@@ -59,10 +68,15 @@ function spInitLatihanGuru() {
           var jenis=k.jenis||(k.target?'hitung':'data');
           if(jenis==='hitung') return '<td class="border-2 border-[#E8C547] bg-[#FFF8D6] px-2 py-2 text-center text-xs font-bold text-[#A84B0B]">rumus siswa'
             +'<input type="hidden" class="sel-data" name="sel_data['+bi+']['+ki+']" value=""></td>';
-          return '<td class="border border-[#DDE4D6] p-1 '+(jenis==='isian'?'bg-blue-50':'')+'"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" placeholder="'+(jenis==='isian'?'Kunci isian':'Data')+'" aria-label="'+(jenis==='isian'?'Kunci isian':'Data')+' baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[48px] w-full min-w-[90px] rounded-sm border border-[#CBD8C4] px-2"></td>';
+          return '<td class="border border-[#DDE4D6] p-1 '+(jenis==='isian'?'bg-blue-50':'')+'"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" placeholder="'+(jenis==='isian'?'Kunci isian':'Data')+'" aria-label="'+(jenis==='isian'?'Kunci isian':'Data')+' baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[48px] w-full min-w-0 rounded-sm border border-[#CBD8C4] px-2"></td>';
         }).join('')
         +'<td class="border border-[#DDE4D6] p-1"><button type="button" class="hapus-baris-tabel min-h-[40px] rounded-sm border-2 border-red-700 px-3 text-sm font-bold text-red-700 bg-white" data-i="'+bi+'">Hapus</button></td></tr>';
     }).join('');
+    kepala.querySelectorAll('.k-judul').forEach(function(inp,i){
+      inp.addEventListener('input',function(){
+        if(grupKolom&&grupKolom.children[i+1]) grupKolom.children[i+1].style.width=lebarKolom(inp.value)+'px';
+      });
+    });
     kepala.querySelectorAll('.k-jenis').forEach(function(sel){
       sel.addEventListener('change',function(){ baca(); render(); });
     });
