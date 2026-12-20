@@ -27,25 +27,35 @@ function spInitLatihanGuru() {
   function huruf(i){return String.fromCharCode(65+i);}
   function esc(v){return String(v===null||v===undefined?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
   function baca(){
-    kolom=Array.prototype.map.call(kepala.children,function(th,i){
+    kolom=Array.prototype.map.call(Array.prototype.slice.call(kepala.children,1,-1),function(th,i){
       return {judul:th.querySelector('.k-judul').value,
         jenis:th.querySelector('.k-jenis').value,
         fungsi:th.querySelector('.k-fungsi').value,
-        rumus:th.querySelector('.k-rumus').value};
+        rumus:th.querySelector('.k-rumus').value,
+        lebar:th.querySelector('.k-lebar')?th.querySelector('.k-lebar').value:'otomatis'};
     });
     baris=Array.prototype.map.call(badan.children,function(tr){
       return Array.prototype.map.call(tr.querySelectorAll('.sel-data'),function(inp){return inp.value;});
     });
   }
   // Lebar kolom mengikuti judul: isi sel tidak melebihi karakter judul.
-  function lebarKolom(judul){
-    var n=String(judul||'').trim().length;
+  function lebarKolom(k){
+    if(k.lebar==='sempit') return 84;
+    if(k.lebar==='sedang') return 128;
+    if(k.lebar==='lebar') return 180;
+    var n=String(k.judul||'').trim().length;
     return Math.max(104,Math.min(220,n*8+36));
   }
   function render(){
-    if(grupKolom) grupKolom.innerHTML='<col style="width:40px">'
-      +kolom.map(function(k){return '<col style="width:'+lebarKolom(k.judul)+'px">';}).join('')
-      +'<col style="width:76px">';
+    // Kolom nama (pertama) tanpa lebar tetap: fleksibel mengikuti sisa.
+    if(grupKolom){
+      grupKolom.innerHTML='<col><col>'+kolom.slice(1).map(function(){return '<col>';}).join('')+'<col>';
+      grupKolom.children[0].style.width='40px';
+      kolom.slice(1).forEach(function(k,i){ grupKolom.children[i+2].style.width=lebarKolom(k)+'px'; });
+      grupKolom.children[grupKolom.children.length-1].style.width='76px';
+    }
+    var tabelEditor=document.getElementById('tabel-editor');
+    if(tabelEditor) tabelEditor.style.minWidth=(40+140+76+kolom.slice(1).reduce(function(a,k){return a+lebarKolom(k);},0))+'px';
     kepala.innerHTML='<th class="border border-[#CBD8C4] px-2 py-2 w-10"></th>'+kolom.map(function(k,i){
       var opsi=fungsiPilihan.map(function(f){
         return '<option value="'+f+'"'+(k.fungsi===f?' selected':'')+'>'+(f||'Tanpa fungsi wajib')+'</option>';
@@ -59,6 +69,13 @@ function spInitLatihanGuru() {
         +'<option value="hitung"'+((k.jenis||(k.target?'hitung':'data'))==='hitung'?' selected':'')+'>Perhitungan (rumus)</option></select>'
         +'<select name="kolom_fungsi[]" aria-label="Fungsi wajib kolom '+huruf(i)+'" class="k-fungsi mt-1 min-h-[44px] w-full min-w-0 rounded-sm border border-[#CBD8C4] bg-white px-2 text-[#17663B] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'+opsi+'</select>'
         +'<input name="kolom_rumus[]" value="'+esc(k.rumus)+'" maxlength="200" placeholder="Rumus contoh, mis. =SUM(B2:D2)" aria-label="Rumus contoh kolom '+huruf(i)+'" class="k-rumus mt-1 min-h-[44px] w-full min-w-0 rounded-sm border border-[#CBD8C4] bg-white px-2 font-mono text-[#17663B] '+((k.jenis||(k.target?'hitung':'data'))==='hitung'?'':'hidden')+'">'
+        +(i===0
+          ? '<input type="hidden" name="kolom_lebar[]" value="otomatis"><span class="mt-2 block text-[11px] font-bold text-blue-200">Lebar fleksibel</span>'
+          : '<select name="kolom_lebar[]" aria-label="Lebar kolom '+huruf(i)+'" class="k-lebar mt-2 min-h-[44px] w-full min-w-0 rounded-sm border border-[#CBD8C4] bg-white px-2 font-bold text-[#17663B]">'
+            +['otomatis','sempit','sedang','lebar'].map(function(l){
+              var label={otomatis:'Lebar otomatis',sempit:'Sempit',sedang:'Sedang',lebar:'Lebar'}[l];
+              return '<option value="'+l+'"'+((k.lebar||'otomatis')===l?' selected':'')+'>'+label+'</option>';
+            }).join('')+'</select>')
         +'<button type="button" class="hapus-kolom mt-2 min-h-[40px] rounded-sm border border-white px-3 text-sm font-bold text-white" data-i="'+i+'">Hapus</button>'
         +'</th>';
     }).join('')+'<th class="border border-[#CBD8C4] px-2 py-2"></th>';
@@ -74,8 +91,14 @@ function spInitLatihanGuru() {
     }).join('');
     kepala.querySelectorAll('.k-judul').forEach(function(inp,i){
       inp.addEventListener('input',function(){
-        if(grupKolom&&grupKolom.children[i+1]) grupKolom.children[i+1].style.width=lebarKolom(inp.value)+'px';
+        if(i===0) return;
+        var sel=kepala.children[i+1].querySelector('.k-lebar');
+        if(sel&&sel.value!=='otomatis') return;
+        if(grupKolom&&grupKolom.children[i+1]) grupKolom.children[i+1].style.width=lebarKolom({judul:inp.value})+'px';
       });
+    });
+    kepala.querySelectorAll('.k-lebar').forEach(function(sel){
+      sel.addEventListener('change',function(){ baca(); render(); });
     });
     kepala.querySelectorAll('.k-jenis').forEach(function(sel){
       sel.addEventListener('change',function(){ baca(); render(); });

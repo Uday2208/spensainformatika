@@ -476,6 +476,8 @@ class LatihanSheetTest extends TestCase
             'kolom_jenis' => ['data', 'isian', 'isian', 'hitung'],
             'kolom_fungsi' => ['', '', '', 'SUM'],
             'kolom_rumus' => ['', '', '', '=SUM(B2:C2)'],
+            // Lebar manual guru: nama fleksibel, MTK sempit, B Inggris lebar.
+            'kolom_lebar' => ['lebar', 'sempit', 'lebar', 'sedang'],
             'sel_data' => [['Ani', '987', '13', ''], ['Budi', '40', '60', '']],
             'petunjuk' => 'Isi dulu nilainya, lalu =SUM(B2:C2).',
             'pembahasan' => 'Jumlah Ani 1000, Budi 100.',
@@ -484,6 +486,8 @@ class LatihanSheetTest extends TestCase
             array_merge($payload, ['aksi' => 'terbit']))
             ->assertRedirect()->assertSessionHas('success');
         $soal = \App\Models\LatihanSheetSoalGuru::where('judul', 'Isi Nilai Lalu Jumlahkan')->firstOrFail();
+        $this->assertSame(['otomatis', 'sempit', 'lebar', 'sedang'],
+            array_column($soal->tabel()['kolom'], 'lebar'));
         $this->aktifkanPaket(['latihan-sum']);
         $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-kelas', [
             'soal_kode' => $soal->kode(), 'kelas_ids' => [$this->siswa->kelas_id],
@@ -493,6 +497,7 @@ class LatihanSheetTest extends TestCase
         $this->actingAs($this->userSiswa)->get('/app/latihan-sheet/' . $soal->kode())
             ->assertOk()->assertSee('data-jenis="isian"', false)
             ->assertSee('pegangan-drag', false)->assertSee('Salin Rumus ke Bawah')
+            ->assertSee('sp-lebar-84', false)->assertSee('sp-lebar-180', false)
             ->assertDontSee('987');
 
         $jawaban = ['B2' => '987', 'C2' => '13', 'D2' => '=SUM(B2:C2)',

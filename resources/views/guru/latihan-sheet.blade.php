@@ -247,7 +247,8 @@
                         $kolomAwal = [];
                         foreach (old('kolom_judul') as $i => $j) {
                             $kolomAwal[] = ['judul' => $j, 'jenis' => old('kolom_jenis')[$i] ?? (!empty(old('kolom_target')[$i]) ? 'hitung' : 'data'),
-                                'fungsi' => old('kolom_fungsi')[$i] ?? '', 'rumus' => old('kolom_rumus')[$i] ?? ''];
+                                'fungsi' => old('kolom_fungsi')[$i] ?? '', 'rumus' => old('kolom_rumus')[$i] ?? '',
+                                'lebar' => old('kolom_lebar')[$i] ?? 'otomatis'];
                         }
                         $barisAwal = old('sel_data', []);
                     } elseif ($tabelEdit) {
@@ -281,7 +282,7 @@
                 </div>
                 <div id="editor-tabel" class="sm:col-span-2 {{ $modeTabelAwal ? '' : 'hidden' }}">
                     <div class="overflow-x-auto border border-[#CBD8C4] bg-white">
-                        <table class="w-max max-w-none table-fixed border-collapse text-sm" aria-label="Editor tabel soal">
+                        <table id="tabel-editor" class="w-full table-fixed border-collapse text-sm" aria-label="Editor tabel soal">
                             <colgroup id="kolom-tabel"></colgroup>
                             <thead><tr id="kepala-tabel" class="bg-[#17663B]"></tr></thead>
                             <tbody id="badan-tabel"></tbody>
