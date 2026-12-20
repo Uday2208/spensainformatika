@@ -268,7 +268,11 @@
         var url;
         // Tombol dengan formaction (mis. Coba Sebagai Siswa) harus ke alamat tombol itu,
         // bukan action form utama, kalau tidak pratinjau malah menyimpan soal.
-        var alamatForm = (e.submitter && e.submitter.formAction) || form.action || window.location.href;
+        // Wajib cek atributnya: tombol TANPA formaction, properti formAction-nya
+        // berisi URL halaman ini (bukan action form), sehingga form unduh PDF/CSV
+        // ikut ditelan AJAX dan tidak pernah terunduh (temuan Wahyu 20 Des 2026).
+        var alamatForm = (e.submitter && e.submitter.hasAttribute('formaction') && e.submitter.formAction)
+            || form.action || window.location.href;
         try { url = new URL(alamatForm, window.location.href); } catch (err) { return; }
         if (!layak(url)) return;
 
