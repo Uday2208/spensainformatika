@@ -798,3 +798,24 @@ select option{color:#1C2E24;background:#fff}
 .excel-mini .ls-petunjuk-kotak{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px}
 .excel-mini .ls-petunjuk-tombol{border:1px solid #14532d;background:#fff;color:#14532d;border-radius:999px;padding:9px 14px;font-weight:bold;margin-top:8px}
 .excel-mini .ls-berikutnya{display:block;text-align:center;background:#14532d;color:#fff;border-radius:14px;padding:16px;font-weight:bold;margin-top:12px}
+
+/* Tabel soal Latihan Sheet guru/siswa: muat HP, geser samping lancar.
+   Fieldset bawaan browser min-content membuat tabel meluber dan tidak
+   bisa digeser (Wahyu 20 Des 2026); kolom pertama lengket global juga
+   menutupi kolom berikutnya di editor soal. */
+.ls-tabel-geser{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
+.ls-tabel-geser>table.ls-tabel-soal{width:max-content;min-width:100%}
+.ls-tabel-geser>table.ls-tabel-soal td{width:7rem;min-width:7rem;max-width:7rem}
+.ls-tabel-geser>table.ls-tabel-soal td:last-child{width:6rem;min-width:6rem;max-width:6rem}
+.ls-tabel-geser>table.ls-tabel-soal input{width:100%;min-width:0}
+@media (max-width:1023px){
+ .ls-tabel-geser>table.ls-tabel-soal th:first-child,
+ .ls-tabel-geser>table.ls-tabel-soal td:first-child{position:static;box-shadow:none}
+}
+.excel-mini{max-width:100%;min-width:0}
+.excel-mini .card{min-width:0;max-width:100%}
+.excel-mini .gridwrap{max-width:100%;min-width:0}
+@media (max-width:639px){
+ .excel-mini{padding:8px}
+ .excel-mini .card{padding:10px;border-radius:16px}
+}

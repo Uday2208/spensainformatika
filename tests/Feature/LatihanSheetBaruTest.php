@@ -52,7 +52,7 @@ class LatihanSheetBaruTest extends TestCase {
     ?? LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
   $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
   // Struktur kartu v8: bar fx, Hasil, tabel di antara kotak rumus dan +Baris.
-  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','Contoh Kantin','Kosongkan','+ Baris','+ Kolom','Tarik titik hijau'] as $penanda)
+  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Contoh Kantin','Kosongkan','+ Baris','+ Kolom','Tarik titik hijau'] as $penanda)
    $this->assertStringContainsString($penanda,$html);
   $this->assertLessThan(strpos($html,'+ Baris'),strpos($html,'id="grid"'));
   $this->assertGreaterThan(strpos($html,'id="formula"'),strpos($html,'id="grid"'));
@@ -65,7 +65,7 @@ class LatihanSheetBaruTest extends TestCase {
   $this->withoutVite(); $this->artisan('db:seed');
   $guru=User::where('role','guru')->firstOrFail(); LatihanSheetHasil::query()->delete();
   $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->getContent();
-  foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[][]"'] as $t)
+  foreach(['Judul soal','Cerita soal','Tabel data soal','Sel target','Rumus yang diharapkan','Cara pemeriksaan','Petunjuk 1','data-editor-tabel','data-tambah-baris','data-tambah-kolom','name="tabel_sel[][]"','ls-tabel-geser','ls-tabel-soal','Geser tabel ke samping'] as $t)
    $this->assertStringContainsString($t,$html);
   $this->assertStringNotContainsString('Tabel JSON',$html);
   $this->assertGreaterThanOrEqual(13,substr_count($html,'<label'));

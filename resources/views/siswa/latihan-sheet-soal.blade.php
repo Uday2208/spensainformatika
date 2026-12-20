@@ -21,7 +21,7 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
 <div class="card">
 <div class="bar"><div class="addr" id="addr">{{ $soal?->sel_target ?? 'D2' }}</div><button id="fxbtn" type="button" aria-label="Pilih fungsi" aria-haspopup="true">fx ▾</button><input id="formula" aria-label="Kotak rumus" placeholder="Tulis isi sel di sini" autocomplete="off"></div>
 <div id="menu"></div><div class="hasil" aria-live="polite">Hasil: <b id="hasil">—</b></div>
-<div class="gridwrap"><table id="grid"></table></div>
+<div class="gridwrap ls-tabel-geser"><table id="grid"></table></div>
 <div class="aksi"><button class="utama" id="contoh" type="button">Contoh Kantin</button><button id="kosong" type="button">Kosongkan</button><button id="tambahbaris" type="button">+ Baris</button><button id="tambahkolom" type="button">+ Kolom</button></div>
 <div id="pesan" role="status" aria-live="polite"></div><p class="hint">Tarik titik hijau sel aktif ke bawah untuk menyalin. Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya. Tekan Enter untuk selesai dan pindah ke bawah. Fungsi: SUM AVERAGE MAX MIN COUNT IF SQRT ABS ROUND POWER MOD INT PRODUCT. Simbol: + - * / ^ % ( ) &gt; &lt; &gt;= &lt;= = &lt;&gt;</p>
 </div>

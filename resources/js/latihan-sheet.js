@@ -8,6 +8,7 @@ function spInitLatihanSheet(){
  const adaSoal=root.dataset.soal==='1';
  let COLS=['A','B','C','D','E'],ROWS=12;
  const lebarTabel=Math.max(0,...tabelAwal.map(r=>r.length));
+ if(adaSoal){const targetKolom=(root.dataset.target||'A1').charCodeAt(0)-64;COLS=COLS.slice(0,Math.max(2,lebarTabel,targetKolom));}
  while(COLS.length<lebarTabel)COLS.push(String.fromCharCode(65+COLS.length));
  ROWS=Math.max(12,tabelAwal.length);
  const FUNGSI=['SUM','AVERAGE','MAX','MIN','COUNT','IF','SQRT','ABS','ROUND','POWER','MOD','INT','PRODUCT'];
@@ -69,7 +70,7 @@ function spInitLatihanSheet(){
  function tampil(a){const raw=(data[a]||'').trim();if(!raw)return'';if(raw[0]!=='=')return raw;try{return fmt(nilai(a))}catch(e){return'⚠'}}
  function render(){
   const ukur=document.createElement('canvas').getContext('2d');ukur.font='14px Arial';
-  const lebar=COLS.map(c=>{let m=ukur.measureText(c).width;for(let r=1;r<=ROWS;r++)m=Math.max(m,ukur.measureText(tampil(c+r)).width);return Math.min(260,Math.max(64,Math.ceil(m*1.2)+28))});
+  const lebar=COLS.map(c=>{let m=ukur.measureText(c).width;for(let r=1;r<=ROWS;r++)m=Math.max(m,ukur.measureText(tampil(c+r)).width);return Math.min(260,Math.max(56,Math.ceil(m*1.15)+22))});
   let h='<colgroup><col>'+lebar.map(()=>'<col>').join('')+'</colgroup><tr><th></th>'+COLS.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
   for(let r=1;r<=ROWS;r++){h+='<tr><td class="rn">'+r+'</td>';for(const c of COLS){const a=c+r,t=tampil(a);
    h+='<td data-a="'+a+'" class="'+(a===aktif?'aktif ':'')+(adaSoal&&a===root.dataset.target?'target ':'')+(/^-?[0-9.,%]+$/.test(t)?'num':'')+'">'+t.replace(/</g,'&lt;')+(a===aktif?'<span class="handle" id="handle"></span>':'')+'</td>'}h+='</tr>'}
@@ -128,7 +129,7 @@ function spInitEditorTabel(){
  const root=document.querySelector('[data-editor-tabel]');if(!root||root.dataset.siap)return;root.dataset.siap='1';
  const grid=root.querySelector('[data-editor-grid]');
  const selBaru=()=>{const td=document.createElement('td');td.className='border p-1';
-  const i=document.createElement('input');i.name='tabel_sel[][]';i.className='w-32 border rounded p-2';
+  const i=document.createElement('input');i.name='tabel_sel[][]';i.className='w-full border rounded p-2';
   i.setAttribute('aria-label','Sel tabel data');td.appendChild(i);return td;};
  const tombolHapus=()=>{const td=document.createElement('td');td.className='p-1';
   const b=document.createElement('button');b.type='button';b.className='border rounded px-2 py-1';
