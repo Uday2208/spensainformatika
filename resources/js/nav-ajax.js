@@ -17,32 +17,83 @@
 (function () {
     var konten = document.getElementById('konten');
     var isi = document.getElementById('konten-isi');
-    if (!konten || !isi || !window.fetch || !window.history || !window.DOMParser) return;
+    // Halaman publik/login tanpa wadah AJAX: tetap beri umpan balik
+    // seketika (menu aktif + bilah + pil) lalu navigasi biasa berjalan.
+    if (!konten || !isi) {
+        var bilahP = document.getElementById('sp-nav-bilah');
+        var pilP = document.getElementById('sp-nav-pil');
+        document.addEventListener('pointerdown', function (e) {
+            var a = e.target.closest ? e.target.closest('a[href]') : null;
+            if (a) a.classList.add('sp-menu-ditekan');
+        }, true);
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest ? e.target.closest('a[href]') : null;
+            if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+            var href = a.getAttribute('href');
+            if (!href || href.charAt(0) === '#') return;
+            a.classList.add('sp-menu-ditekan');
+            a.setAttribute('aria-busy', 'true');
+            if (bilahP) bilahP.classList.add('sp-nav-bilah-jalan');
+            if (pilP) pilP.classList.add('sp-nav-pil-tampil');
+        }, true);
+        window.addEventListener('pageshow', function () {
+            if (bilahP) bilahP.classList.remove('sp-nav-bilah-jalan');
+            if (pilP) pilP.classList.remove('sp-nav-pil-tampil');
+            document.querySelectorAll('.sp-menu-ditekan').forEach(function (a) {
+                a.classList.remove('sp-menu-ditekan'); a.removeAttribute('aria-busy');
+            });
+        });
+        return;
+    }
+    if (!window.fetch || !window.history || !window.DOMParser) return;
 
     var urutan = 0;
+    var requestAktif = 0; // indikator sembunyi hanya saat nol (Ajeng 1)
     var pengendali = null;
     var pewaktuBatas = null;
     var menuDitekan = null;
     var bilah = document.getElementById('sp-nav-bilah');
     var pil = document.getElementById('sp-nav-pil');
 
+    function tampilSkeleton() {
+        if (isi.querySelector(':scope > .sp-skeleton')) return;
+        var sk = document.createElement('div');
+        sk.className = 'sp-skeleton';
+        sk.setAttribute('aria-hidden', 'true');
+        sk.innerHTML = '<div class="sp-skeleton-judul"></div><div class="sp-skeleton-baris"></div><div class="sp-skeleton-baris"></div><div class="sp-skeleton-kartu"></div>';
+        isi.insertBefore(sk, isi.firstChild);
+        isi.classList.add('sp-nav-skeleton');
+        isi.setAttribute('aria-busy', 'true');
+    }
+    function sembunyiSkeleton() {
+        var sk = isi.querySelector(':scope > .sp-skeleton');
+        if (sk) sk.remove();
+        isi.classList.remove('sp-nav-skeleton');
+        isi.removeAttribute('aria-busy');
+    }
     function muatMulai() {
+        requestAktif++;
         document.body.classList.add('sp-nav-memuat');
         isi.classList.remove('sp-nav-masuk');
-        isi.classList.add('sp-nav-keluar');
+        tampilSkeleton();
         if (bilah) bilah.classList.add('sp-nav-bilah-jalan');
         if (pil) pil.classList.add('sp-nav-pil-tampil');
     }
+    // Dipanggil di finally tiap request: indikator hanya sembunyi
+    // saat request bersamaan sudah nol.
     function muatSelesai() {
+        requestAktif = Math.max(0, requestAktif - 1);
+        if (requestAktif > 0) return;
         if (pewaktuBatas) { clearTimeout(pewaktuBatas); pewaktuBatas = null; }
         if (menuDitekan) { menuDitekan.classList.remove('sp-menu-ditekan'); menuDitekan.removeAttribute('aria-busy'); menuDitekan = null; }
         document.body.classList.remove('sp-nav-memuat');
-        isi.classList.remove('sp-nav-keluar');
+        sembunyiSkeleton();
         isi.classList.add('sp-nav-masuk');
         if (bilah) bilah.classList.remove('sp-nav-bilah-jalan');
         if (pil) pil.classList.remove('sp-nav-pil-tampil');
-        setTimeout(function () { isi.classList.remove('sp-nav-masuk'); }, 450);
+        setTimeout(function () { isi.classList.remove('sp-nav-masuk'); }, 160);
     }
+    function muatBersih() { requestAktif = 1; muatSelesai(); }
 
     function urlUnduhan(url) {
         return /\.(pdf|csv|xlsx|xls|zip|png|jpe?g|webp|svg|mp4)$/i.test(url.pathname)
@@ -123,7 +174,6 @@
         if (pewaktuBatas) clearTimeout(pewaktuBatas);
         pewaktuBatas = setTimeout(function () {
             if (pengendali) pengendali.abort();
-            if (id === urutan) muatSelesai();
         }, 20000);
         var kepala = { 'Accept': 'text/html', 'X-Spensa-Nav': '1' };
         return fetch(url, {
@@ -147,13 +197,15 @@
                     throw { spFallback: true, url: res.url || url };
                 }
                 tukarIsi(doc, res.url || url);
-                muatSelesai();
                 return res.url || url;
             });
         }).catch(function (err) {
             if (err && err.name === 'AbortError') return null;
-            if (id === urutan) muatSelesai();
             throw err;
+        }).finally(function () {
+            // Terikat request sungguhan: selesai/gagal/batal semua lewat sini.
+            if (id === urutan && pewaktuBatas) { clearTimeout(pewaktuBatas); pewaktuBatas = null; }
+            muatSelesai();
         });
     }
 
@@ -176,6 +228,12 @@
     window.spensaMuatUlang = function () {
         return ambil(window.location.href).catch(function () { window.location.reload(); });
     };
+
+    // Umpan balik <100ms: tandai menu sejak disentuh, sebelum klik tuntas.
+    document.addEventListener('pointerdown', function (e) {
+        var a = e.target.closest ? e.target.closest('a[href]') : null;
+        if (a && !a.hasAttribute('data-no-ajax')) a.classList.add('sp-menu-ditekan');
+    }, true);
 
     document.addEventListener('click', function (e) {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -256,7 +314,7 @@
     });
 
     // Kembali dari cache browser (bfcache): indikator wajib bersih.
-    window.addEventListener('pageshow', function () { muatSelesai(); });
+    window.addEventListener('pageshow', function () { muatBersih(); });
     window.addEventListener('popstate', function () {
         ambil(window.location.href).catch(function (err) {
             if (err && err.spSesiHabis) { window.location.reload(); return; }

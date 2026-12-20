@@ -55,6 +55,15 @@ class NavigasiAjaxTest extends TestCase
         $this->assertStringContainsString('spensa:halaman', $nav);
         $this->assertStringContainsString('pushState', $nav);
         $this->assertStringContainsString('popstate', $nav);
+        // Rasa respons Ajeng 1-3: indikator terikat request (finally +
+        // hitung bersamaan), skeleton seketika, tanpa pudar menunggu.
+        $this->assertStringContainsString('requestAktif', $nav);
+        $this->assertStringContainsString('finally', $nav);
+        $this->assertStringContainsString('sp-skeleton', $nav);
+        $this->assertStringContainsString('pointerdown', $nav);
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('#konten-isi.sp-nav-masuk{animation:sp-nav-masuk .15s', $css);
+        $this->assertStringNotContainsString('sp-nav-keluar{opacity:.35', $css);
 
         // Modul halaman bisa inisialisasi ulang setelah isi berganti.
         foreach (['halaman.js', 'guru-nilai.js', 'latihan-sheet-soal.js',
