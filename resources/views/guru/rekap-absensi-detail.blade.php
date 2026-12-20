@@ -85,7 +85,8 @@
     <div class="p-0">
         @if($siswa->absensis->isEmpty())
             <div class="p-10 text-center text-slate-500 italic">
-                Belum ada data kehadiran untuk siswa ini.
+                Belum ada data kehadiran untuk siswa ini.<br>
+                <a href="{{ url('/app/rekap-absensi') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Kembali ke Rekap Presensi</a>
             </div>
         @else
             <div class="overflow-x-auto">

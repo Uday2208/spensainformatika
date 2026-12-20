@@ -161,11 +161,13 @@
             </div>
             <p class="font-bold text-slate-700 text-base">Silakan Pilih Kelas Terlebih Dahulu</p>
             <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Pilih kelas pada menu filter di atas (atau ketik nama siswa) untuk menampilkan Laporan Rekap Presensi.</p>
+            <a href="#formFilterKelas" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Pilih Kelas</a>
         </div>
     @elseif($siswas->isEmpty())
         <div class="p-12 text-center text-slate-400 italic">
             <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-            Tidak ada data presensi yang sesuai dengan filter.
+            Tidak ada data presensi yang sesuai dengan filter.<br>
+            <a href="{{ url('/app/rekap-absensi') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Reset Filter</a>
         </div>
     @else
         <div class="overflow-x-auto">

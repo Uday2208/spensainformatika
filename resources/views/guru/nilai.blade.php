@@ -279,7 +279,8 @@
 
         @if($riwayat_nilai->isEmpty())
         <div class="border border-dashed border-slate-300 p-8 rounded text-center text-slate-500 text-sm">
-            Belum ada riwayat nilai yang diinput.
+            Belum ada riwayat nilai yang diinput.<br>
+            <a href="#nilaiForm" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Input Nilai</a>
         </div>
         @else
         <div class="overflow-x-auto">
@@ -403,6 +404,7 @@
                                 @else
                                     <span class="inline-block px-2 py-1 bg-red-100 text-red-800 text-[12px] font-bold rounded">TDK TUNTAS</span>
                                 @endif
+                                <br><a href="#f-kelas-id" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Pilih Kelas</a>
                             </td>
                         </tr>
                     @endforeach

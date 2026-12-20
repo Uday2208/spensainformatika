@@ -93,6 +93,7 @@
             <div class="p-8 text-center bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 text-slate-400">
                 <p class="text-xs font-bold text-slate-500">Belum Ada Riwayat Masukan</p>
                 <p class="text-[12px] text-slate-400 mt-1">Masukan yang Anda kirimkan akan tersimpan dan tampil di sini.</p>
+                @if($canComment)<a href="#f-isi-komentar" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Kirim Masukan</a>@endif
             </div>
             @else
             <div class="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">

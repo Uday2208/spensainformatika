@@ -214,7 +214,8 @@
                 </div>
                 @empty
                 <div class="border border-dashed border-slate-300 p-10 rounded-2xl text-center text-slate-400 text-sm font-semibold">
-                    Belum ada soal ditambahkan. Klik tombol <span class="text-blue-600 font-bold">+ Tambah Soal</span> untuk menambah pertanyaan.
+                    Belum ada soal ditambahkan.<br>
+                    <button type="button" @click="bukaTambahSoal" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Soal</button>
                 </div>
                 @endforelse
             </div>

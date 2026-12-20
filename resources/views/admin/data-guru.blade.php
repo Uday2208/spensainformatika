@@ -113,6 +113,11 @@
                         Belum ada data guru terdaftar. Klik tombol <strong>Tambah Guru</strong> untuk menambahkan data baru.
                     @endif
                 </p>
+                @if($search)
+                <a href="{{ route('admin.guru.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Lihat Semua Guru</a>
+                @else
+                <button type="button" @click="bukaTambah" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Guru</button>
+                @endif
             </div>
         @else
             <div class="overflow-x-auto">

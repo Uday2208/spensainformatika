@@ -272,7 +272,7 @@
                         </button>
                     </div>
                     @empty
-                    <p class="text-center text-slate-400 text-xs py-6">Belum ada riwayat jurnal tersimpan.</p>
+                    <div class="text-center py-6"><p class="text-slate-400 text-xs">Belum ada riwayat jurnal tersimpan.</p><button type="button" @click="tutupBank" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Isi Jurnal Mengajar</button></div>
                     @endforelse
                 </div>
                 <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end">
@@ -303,6 +303,7 @@
         <div>
             <p class="font-bold text-amber-800 text-sm">Belum ada data absensi untuk tanggal ini.</p>
             <p class="text-amber-700 text-xs">Silakan tentukan status kehadiran siswa kelas Anda di bawah, lalu klik <strong>Simpan Presensi</strong>.</p>
+            <a href="#absensiForm" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Isi Presensi di Bawah</a>
         </div>
     </div>
 </div>
@@ -405,7 +406,7 @@
                         <td colspan="6" class="text-center py-16 text-slate-400">
                             <svg class="w-12 h-12 mx-auto mb-3 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             <p class="font-medium">Belum ada data siswa terdaftar.</p>
-                            <a href="{{ url('/app/data-siswa') }}" class="text-blue-500 text-sm hover:underline mt-1 block">→ Tambah Data Siswa</a>
+                            <a href="{{ url('/app/data-siswa') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Data Siswa</a>
                         </td>
                     </tr>
                     @endforelse
