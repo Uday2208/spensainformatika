@@ -249,6 +249,58 @@ class LatihanSheetSoal
         ];
     }
 
+
+    /**
+     * Petunjuk bertahap aturan Wahyu/Ajeng 20 Des 2026, berlaku semua
+     * latihan termasuk soal guru: 1 arahkan data tanpa rumus, 2 konsep
+     * tanpa rentang soal, 3 bentuk umum contoh rentang berbeda.
+     * Tidak pernah bisa disalin persis menjadi jawaban soal ini.
+     */
+    public static function petunjukBertahap(array $soal): array
+    {
+        $tabel = self::tabel($soal);
+        if ($tabel) {
+            $judulData = [];
+            $fungsi = [];
+            foreach ($tabel['kolom'] as $kolom) {
+                if (self::jenisKolom($kolom) === 'data') $judulData[] = $kolom['judul'];
+                if (self::jenisKolom($kolom) === 'hitung' && !empty($kolom['fungsi'])) $fungsi[] = strtoupper($kolom['fungsi']);
+            }
+            $satu = 'Data yang dibutuhkan ada di kolom ' . (implode(', ', $judulData) ?: 'data') . ' pada tabel. Perhatikan baris yang sedang kamu isi.';
+            $fungsi = array_values(array_unique($fungsi));
+        } else {
+            $n = count($soal['data']);
+            $satu = $n > 1
+                ? 'Data ' . strtolower($soal['header'][1] ?? 'soal') . ' ada di B2 sampai B' . ($n + 1) . '.'
+                : 'Data ' . strtolower($soal['header'][1] ?? 'soal') . ' ada di sel B2.';
+            $fungsi = !empty($soal['fungsi']) ? [strtoupper($soal['fungsi'])] : [];
+        }
+        $konsep = [
+            'SUM' => 'SUM menjumlahkan rentang sel.',
+            'AVERAGE' => 'AVERAGE menghitung rata-rata rentang sel.',
+            'MAX' => 'MAX mencari angka paling besar dalam rentang sel.',
+            'MIN' => 'MIN mencari angka paling kecil dalam rentang sel.',
+            'COUNT' => 'COUNT menghitung berapa sel yang berisi angka.',
+            'COUNTIF' => 'COUNTIF menghitung sel yang memenuhi syarat; syarat ditulis di dalam tanda kutip.',
+            'IF' => 'IF memeriksa syarat: bila syarat benar tampil pilihan pertama, bila salah tampil pilihan kedua.',
+        ];
+        $dua = $fungsi
+            ? implode(' ', array_map(fn ($f) => $konsep[$f] ?? ($f . ' dipakai sesuai tugas soal.'), $fungsi))
+            : 'Rumus memakai alamat sel dan tanda hitung, bukan mengetik hasil akhirnya.';
+        $contoh = [
+            'SUM' => '=SUM(A1:A3)', 'AVERAGE' => '=AVERAGE(A1:A3)',
+            'MAX' => '=MAX(A1:A3)', 'MIN' => '=MIN(A1:A3)',
+            'COUNT' => '=COUNT(A1:A3)', 'COUNTIF' => '=COUNTIF(A1:A3,">=60")',
+            'IF' => '=IF(A1>=60,"Lulus","Belum")',
+        ];
+        $bentuk = $fungsi
+            ? implode(' atau ', array_map(fn ($f) => $contoh[$f] ?? ('=' . $f . '(A1:A3)'), $fungsi))
+            : '=A1+A2';
+        $tiga = 'Rumus dimulai tanda =, lalu ' . ($fungsi ? 'nama fungsi, lalu rentang sel dalam kurung' : 'alamat sel, tanda hitung, lalu alamat sel lain')
+            . '. Bentuknya seperti ' . $bentuk . ' — susun sendiri alamat sel soal ini.';
+        return [$satu, $dua, $tiga];
+    }
+
     /** Daftar kelompok berurutan: slug => judul. */
     public static function kelompok(): array
     {

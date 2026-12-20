@@ -2,6 +2,10 @@
 @section('title', $soal['judul'])
 @section('page_title', 'Latihan Sheet')
 @section('content')
+@php
+    $petunjukDipakai = (int) ($progres->petunjuk_dipakai ?? 0);
+    $teksTombolPetunjuk = $petunjukDipakai >= 3 ? 'Petunjuk Habis' : ($petunjukDipakai > 0 ? 'Petunjuk Berikutnya (' . ($petunjukDipakai + 1) . ' dari 3)' : 'Minta Petunjuk');
+@endphp
 
 <div class="max-w-3xl mx-auto bg-[#FFFBE8] border border-[#DDE4D6] rounded-md overflow-hidden">
     <div class="bg-[#17663B] text-white px-5 py-5 sm:px-7 border-b-4 border-[#E8C547]">
@@ -10,13 +14,14 @@
         </p>
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">{{ $soal['judul'] }}</h1>
         @if($progres && $progres->selesai)
-        <p class="mt-2 inline-block rounded-md bg-emerald-700 px-3 py-1 text-xs font-bold">Sudah selesai — boleh latihan lagi</p>
+        <p class="mt-2 inline-block rounded-md bg-emerald-700 px-3 py-1 text-xs font-bold">{{ $petunjukDipakai > 0 ? 'Benar dengan petunjuk' : 'Sudah selesai' }} — boleh latihan lagi</p>
         @endif
     </div>
 
     <div class="px-5 sm:px-7 py-5">
         <p class="text-[15px] leading-relaxed text-[#17365B]">{{ $soal['cerita'] }}</p>
         <p class="mt-3 text-[15px] leading-relaxed text-[#17365B]"><strong>Tugasmu:</strong> {{ $soal['tugas'] }}</p>
+        <p id="tanda-petunjuk" class="mt-3 {{ $petunjukDipakai > 0 ? 'inline-block' : 'hidden' }} rounded-md bg-amber-100 border border-amber-300 px-3 py-1 text-sm font-bold text-amber-950">Petunjuk dipakai: <span id="jumlah-petunjuk">{{ $petunjukDipakai }}</span></p>
         @php $tabelSoal = \App\Support\LatihanSheetSoal::tabel($soal); @endphp
         @if($tabelSoal)
         <p class="mt-2 text-sm font-semibold text-[#52665A]">Isi sel putih. Tulis rumus di sel kuning. Seret titik biru untuk menyalin rumus. Tabel geser ke samping →</p>
@@ -92,9 +97,9 @@
             <button type="button" id="btn-cek-tabel" class="min-h-[56px] rounded-md bg-[#17663B] px-4 text-base font-bold text-white">Cek Jawaban</button>
             <button type="button" id="btn-reset-tabel" class="min-h-[56px] rounded-md border-2 border-[#17663B] bg-white px-4 text-base font-bold text-[#17663B]">Reset</button>
         </div>
-        <button type="button" id="btn-petunjuk-tabel" class="mt-3 min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B]">Minta Petunjuk</button>
+        <button type="button" id="btn-petunjuk-tabel" {{ $petunjukDipakai >= 3 ? 'disabled' : '' }} class="mt-3 min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] disabled:opacity-60">{{ $teksTombolPetunjuk }}</button>
         <div id="umpan-balik-tabel" class="mt-5 hidden rounded-md border px-4 py-4 text-[15px]" role="status"></div>
-        <div id="petunjuk-tabel" class="mt-4 hidden rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]"></div>
+        <div id="petunjuk-tabel" class="mt-4 hidden rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] text-amber-950" role="status"></div>
         <div id="pembahasan-tabel" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
         @if(!empty($soalBerikutnya))
         <a id="btn-berikutnya-tabel" href="{{ url('/app/latihan-sheet/' . $soalBerikutnya['kode']) }}"
@@ -168,13 +173,13 @@
                 Reset
             </button>
         </div>
-        <button type="button" id="btn-petunjuk"
-            class="mt-3 min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A84B0B]">
-            Minta Petunjuk
+        <button type="button" id="btn-petunjuk" {{ $petunjukDipakai >= 3 ? 'disabled' : '' }}
+            class="mt-3 min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A84B0B]">
+            {{ $teksTombolPetunjuk }}
         </button>
 
         <div id="umpan-balik" class="mt-5 hidden rounded-md border px-4 py-4 text-[15px]" role="status"></div>
-        <div id="petunjuk" class="mt-4 hidden rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]"></div>
+        <div id="petunjuk" class="mt-4 hidden rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] text-amber-950" role="status"></div>
         <div id="pembahasan" class="mt-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-4 text-[15px] text-emerald-950"></div>
 
         @if(!empty($soalBerikutnya))

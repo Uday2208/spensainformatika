@@ -212,9 +212,11 @@ class LatihanSheetSiswaController extends Controller
                 'benar' => $benar,
                 'hasil_sel' => $hasilSel,
                 'pesan' => $benar
-                    ? 'Benar semua. Kerja bagus.'
+                    ? ((int) $progres->petunjuk_dipakai > 0 ? 'Benar dengan petunjuk. Kerja bagus.' : 'Benar semua. Kerja bagus.')
                     : $benarCount . ' dari ' . count($semuaTarget) . ' sel benar. Sel bertanda silang periksa lagi.',
                 'pembahasan' => $benar ? $soal['pembahasan'] : null,
+                'benar_dengan_petunjuk' => $benar && (int) $progres->petunjuk_dipakai > 0,
+                'petunjuk_dipakai' => (int) $progres->petunjuk_dipakai,
             ]);
         }
 
@@ -266,9 +268,11 @@ class LatihanSheetSiswaController extends Controller
             'benar' => $benar,
             'hasil' => $hasil,
             'pesan' => $benar
-                ? 'Benar. Kerja bagus.'
+                ? ((int) $progres->petunjuk_dipakai > 0 ? 'Benar dengan petunjuk. Kerja bagus.' : 'Benar. Kerja bagus.')
                 : 'Hasil rumusmu ' . $this->formatHasil($hasil) . ', belum tepat. Coba periksa lagi.',
             'pembahasan' => $benar ? $soal['pembahasan'] : null,
+            'benar_dengan_petunjuk' => $benar && (int) $progres->petunjuk_dipakai > 0,
+            'petunjuk_dipakai' => (int) $progres->petunjuk_dipakai,
         ]);
     }
 
@@ -288,13 +292,16 @@ class LatihanSheetSiswaController extends Controller
         $progres = LatihanSheetProgres::firstOrNew([
             'siswa_id' => $siswa->id, 'soal_kode' => $kode,
         ]);
-        $ke = min((int) $progres->petunjuk_dipakai + 1, count($soal['petunjuk']));
+        $petunjuk = LatihanSheetSoal::petunjukBertahap($soal);
+        $ke = min((int) $progres->petunjuk_dipakai + 1, count($petunjuk));
         $progres->petunjuk_dipakai = $ke;
         $progres->save();
         return response()->json([
-            'petunjuk' => $soal['petunjuk'][$ke - 1],
+            'petunjuk' => $petunjuk[$ke - 1],
             'ke' => $ke,
-            'total' => count($soal['petunjuk']),
+            'total' => count($petunjuk),
+            'petunjuk_dipakai' => $ke,
+            'habis' => $ke >= count($petunjuk),
         ]);
     }
 

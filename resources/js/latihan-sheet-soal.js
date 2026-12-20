@@ -27,6 +27,19 @@ function spInitLatihanSoal() {
                 });
             }
             function bersihRumus(v) { return (v || '').replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF]/g, ' '); }
+            function tampilPetunjuk(btn, p, j) {
+                var lampu = '<svg aria-hidden="true" viewBox="0 0 24 24" class="mr-2 inline h-5 w-5 align-[-4px] text-amber-600" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.8.7 1 1.5 1 3h6c0-1.5.2-2.3 1-3a6 6 0 0 0-4-10z"/></svg>';
+                p.innerHTML = lampu + '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
+                p.appendChild(document.createTextNode(j.petunjuk || ''));
+                p.className = 'mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] text-amber-950';
+                var tanda = document.getElementById('tanda-petunjuk');
+                if (tanda) { tanda.classList.remove('hidden'); tanda.classList.add('inline-block'); }
+                var jumlah = document.getElementById('jumlah-petunjuk');
+                if (jumlah) jumlah.textContent = j.petunjuk_dipakai;
+                if (j.habis) { btn.disabled = true; btn.textContent = 'Petunjuk Habis'; }
+                else btn.textContent = 'Petunjuk Berikutnya (' + (j.ke + 1) + ' dari ' + j.total + ')';
+            }
+
             var aktif = null;
             function format(v) {
                 if (typeof v === 'number') return v.toLocaleString('id-ID', {maximumFractionDigits: 2});
@@ -233,10 +246,7 @@ function spInitLatihanSoal() {
                     headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
                     body: '{}'
                 }).then(function (r) { return r.json(); }).then(function (j) {
-                    var p = document.getElementById('petunjuk-tabel');
-                    p.innerHTML = '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
-                    p.appendChild(document.createTextNode(j.petunjuk || ''));
-                    p.className = 'mt-4 rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]';
+                    tampilPetunjuk(document.getElementById('btn-petunjuk-tabel'), document.getElementById('petunjuk-tabel'), j);
                 }).catch(function () {
                     var p = document.getElementById('petunjuk-tabel') || document.getElementById('petunjuk');
                     if (p) { p.textContent = 'Koneksi bermasalah. Coba lagi.'; p.className = 'mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] text-amber-950'; }
@@ -269,6 +279,19 @@ function spInitLatihanSoal() {
                 });
             }
             function bersihRumus(v) { return (v || '').replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000\uFEFF]/g, ' '); }
+            function tampilPetunjuk(btn, p, j) {
+                var lampu = '<svg aria-hidden="true" viewBox="0 0 24 24" class="mr-2 inline h-5 w-5 align-[-4px] text-amber-600" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.8.7 1 1.5 1 3h6c0-1.5.2-2.3 1-3a6 6 0 0 0-4-10z"/></svg>';
+                p.innerHTML = lampu + '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
+                p.appendChild(document.createTextNode(j.petunjuk || ''));
+                p.className = 'mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-4 text-[15px] text-amber-950';
+                var tanda = document.getElementById('tanda-petunjuk');
+                if (tanda) { tanda.classList.remove('hidden'); tanda.classList.add('inline-block'); }
+                var jumlah = document.getElementById('jumlah-petunjuk');
+                if (jumlah) jumlah.textContent = j.petunjuk_dipakai;
+                if (j.habis) { btn.disabled = true; btn.textContent = 'Petunjuk Habis'; }
+                else btn.textContent = 'Petunjuk Berikutnya (' + (j.ke + 1) + ' dari ' + j.total + ')';
+            }
+
 
     function format(v) {
         if (typeof v === 'number') return v.toLocaleString('id-ID', {maximumFractionDigits: 2});
@@ -392,10 +415,7 @@ function spInitLatihanSoal() {
             headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
             body: '{}'
         }).then(function (r) { return r.json(); }).then(function (j) {
-            var p = document.getElementById('petunjuk');
-            p.innerHTML = '<strong>Petunjuk ' + j.ke + ' dari ' + j.total + ':</strong> ';
-            p.appendChild(document.createTextNode(j.petunjuk || ''));
-            p.className = 'mt-4 rounded-md border border-[#CBD8C4] bg-white px-4 py-4 text-[15px] text-[#17365B]';
+            tampilPetunjuk(document.getElementById('btn-petunjuk'), document.getElementById('petunjuk'), j);
         });
     });
 })();
