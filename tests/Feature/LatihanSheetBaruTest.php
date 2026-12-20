@@ -110,4 +110,33 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertMatchesRegularExpression('/>1\. /',$html);
   $this->assertStringContainsString('○',$html);
  }
+
+ public function test_coba_sebagai_siswa_pratinjau_tampil(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $guru=User::where('role','guru')->firstOrFail();
+  $kelola=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1')->assertOk()->getContent();
+  // Form Tambah Soal wajib punya tingkat, tombol pratinjau formaction+formnovalidate.
+  $this->assertStringContainsString('name="tingkat"',$kelola);
+  $this->assertStringContainsString('formnovalidate formaction=',$kelola);
+  $this->assertStringContainsString('Coba Sebagai Siswa',$kelola);
+  // Navigasi AJAX wajib menghormati formaction tombol, bukan action form utama.
+  $nav=file_get_contents(resource_path('js/nav-ajax.js'));
+  $this->assertStringContainsString('e.submitter.formAction',$nav);
+  // Pratinjau soal lengkap tampil persis layar siswa, tanpa menyimpan.
+  $sebelum=LatihanSheetSoal::count();
+  $html=$this->actingAs($guru)->post('/app/latihan-sheet-guru/soal/pratinjau',[
+   'judul'=>'Pratinjau Belanja','kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>'Total bayar?',
+   'tabel_sel'=>[['Barang','Harga'],['Buku tulis','8000'],['Pensil','4000'],['Total bayar','']],'sel_target'=>'B4',
+   'rumus_diharapkan'=>'=SUM(B2:B3)','pemeriksaan'=>'wajib_fungsi',
+   'petunjuk1'=>'Harga di B2 sampai B3.','petunjuk2'=>'SUM menjumlahkan.','petunjuk3'=>'Bentuk =SUM(A1:A3).'])
+   ->assertOk()->getContent();
+  foreach(['Pratinjau Belanja','Pratinjau sebagai siswa','id="grid"','id="formula"','Buku tulis','data-target="B4"','Minta Petunjuk','Kembali ke Kelola Soal'] as $t)
+   $this->assertStringContainsString($t,$html);
+  $this->assertStringNotContainsString('Cek Jawaban',$html);
+  $this->assertSame($sebelum,LatihanSheetSoal::count());
+  // Draf belum lengkap tetap tampil, tidak kosong.
+  $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal/pratinjau',[
+   'tabel_sel'=>[['Barang','Harga'],['Buku','8000'],['Total','']]])
+   ->assertOk()->assertSee('Soal tanpa judul')->assertSee('id="grid"',false);
+ }
 }

@@ -57,7 +57,7 @@
      <label class="block text-sm font-semibold">Petunjuk 2<input name="petunjuk2" value="{{ $s->petunjuk2 }}" required class="w-full border rounded p-2"></label>
      <label class="block text-sm font-semibold">Petunjuk 3<input name="petunjuk3" value="{{ $s->petunjuk3 }}" required class="w-full border rounded p-2"></label>
      <div class="flex gap-2 flex-wrap"><button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Simpan Edit</button><button type="button" data-tutup-edit class="border rounded px-4 py-2 font-bold">Tutup</button></div>
-     <button formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded px-4 py-2 font-bold">Coba Sebagai Siswa</button>
+     <button formnovalidate formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded px-4 py-2 font-bold">Coba Sebagai Siswa</button>
     </form>
   </div>@endforeach</div>@endif
  <details @if($errors->any())open @endif class="bg-white border rounded-xl p-4">
@@ -65,9 +65,10 @@
  <form method="POST" action="{{ route('guru.latihan-sheet.store') }}" class="bg-white border rounded-xl p-4 space-y-3">
   @csrf <h2 class="font-bold text-lg">Tambah Soal</h2>
   <label class="block text-sm font-semibold">Judul soal<input name="judul" required placeholder="Judul soal" class="w-full border rounded p-2" aria-label="Judul soal"></label>
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-3 gap-2">
    <label class="block text-sm font-semibold">Kelas<select name="kelas" class="block border rounded p-2 font-normal" aria-label="Saring kelas">@foreach([7,8,9] as $k)<option>{{ $k }}</option>@endforeach</select></label>
-   <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Saring fungsi">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option>{{ $f }}</option>@endforeach</select></label></label>
+   <label class="block text-sm font-semibold">Tingkat<select name="tingkat" class="block border rounded p-2 font-normal" aria-label="Tingkat soal">@foreach(['mudah','sedang','sulit'] as $t)<option value="{{ $t }}">{{ ucfirst($t) }}</option>@endforeach</select></label>
+   <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2 font-normal" aria-label="Fungsi soal">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option>{{ $f }}</option>@endforeach</select></label>
   </div>
   <label class="block text-sm font-semibold">Cerita soal<textarea name="cerita" required placeholder="Cerita soal" class="w-full border rounded p-2" aria-label="Cerita soal"></textarea></label>
   <fieldset class="border rounded-xl p-2 sm:p-3 min-w-0 max-w-full" data-editor-tabel>
@@ -95,7 +96,7 @@
   <label class="block text-sm font-semibold">Petunjuk 2 — ingatkan konsep<input name="petunjuk2" required placeholder="Petunjuk 2 ingatkan konsep" class="w-full border rounded p-2" aria-label="Petunjuk 2"></label>
   <label class="block text-sm font-semibold">Petunjuk 3 — bentuk umum, contoh berbeda<input name="petunjuk3" required placeholder="Petunjuk 3 bentuk umum contoh berbeda" class="w-full border rounded p-2" aria-label="Petunjuk 3"></label>
   <div class="flex gap-2 flex-wrap"><button class="bg-emerald-700 text-white rounded-xl px-5 py-3 font-bold">Simpan Soal</button>
-  <button formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded-xl px-5 py-3 font-bold">Coba Sebagai Siswa</button></div>
+  <button formnovalidate formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded-xl px-5 py-3 font-bold">Coba Sebagai Siswa</button></div>
  </form>
 </details>
  @elseif($tab==='hasil')

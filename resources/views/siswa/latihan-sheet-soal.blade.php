@@ -11,7 +11,8 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
  data-petunjuk='@json($petunjukAwal)'>
 <main>
 @if($soal)
-<a href="{{ route('siswa.latihan-sheet.daftar',$soal->tingkat) }}">← Daftar {{ $soal->fungsi }}</a>
+@if(!empty($pratinjau))<p role="status" class="ls-sukses">Pratinjau sebagai siswa — jawaban tidak disimpan. <a href="{{ route('guru.latihan-sheet',['tab'=>'kelola','tampil'=>1]) }}">← Kembali ke Kelola Soal</a></p>
+@else<a href="{{ route('siswa.latihan-sheet.daftar',$soal->tingkat) }}">← Daftar {{ $soal->fungsi }}</a>@endif
 <h1>{{ $soal->judul }}</h1><p>{{ $soal->cerita }}</p>
 @else
 <h1>Excel Mini</h1><p>Ketuk sel, tulis di kotak rumus. Rumus diawali =.</p>
@@ -26,11 +27,11 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
 <div id="pesan" role="status" aria-live="polite"></div><p class="hint">Tarik titik hijau sel aktif ke bawah untuk menyalin. Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya. Tekan Enter untuk selesai dan pindah ke bawah. Fungsi: SUM AVERAGE MAX MIN COUNT IF SQRT ABS ROUND POWER MOD INT PRODUCT. Simbol: + - * / ^ % ( ) &gt; &lt; &gt;= &lt;= = &lt;&gt;</p>
 </div>
 @if($soal)
-<form method="POST" action="{{ route('siswa.latihan-sheet.cek',$soal->id) }}" id="ls-form" class="ls-cek">
+@if(empty($pratinjau))<form method="POST" action="{{ route('siswa.latihan-sheet.cek',$soal->id) }}" id="ls-form" class="ls-cek">
  @csrf <input type="hidden" name="rumus" id="ls-rumus-kirim">
  <input type="hidden" name="petunjuk_dipakai" id="ls-petunjuk-kirim" value="{{ $hasil?->petunjuk_dipakai ?? 0 }}">
  <button class="ls-cek-tombol">Cek Jawaban</button>
-</form>
+</form>@endif
 <div class="ls-petunjuk-area">
  <p id="ls-petunjuk-tanda">Petunjuk dipakai: {{ $hasil?->petunjuk_dipakai ?? 0 }}</p>
  <div aria-live="polite" id="ls-petunjuk-kotak" class="hidden ls-petunjuk-kotak"></div>

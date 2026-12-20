@@ -103,7 +103,14 @@ class LatihanSheetController extends Controller {
  public function guruUpdate(Request $r,int $id){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
   unset($d['guru_id'],$d['urutan']); LatihanSheetSoal::findOrFail($id)->update($d);
   return redirect()->route('guru.latihan-sheet',['tab'=>'kelola','tampil'=>1])->with('success','Soal diperbarui.'); }
- public function guruPreview(Request $r){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
+ public function guruPreview(Request $r){
+  // Pratinjau boleh dari draf belum lengkap: isi bawaan agar layar siswa tetap tampil.
+  $r->merge(['judul'=>$r->judul?:'Soal tanpa judul','kelas'=>$r->kelas?:7,'tingkat'=>$r->tingkat?:'mudah',
+   'fungsi'=>$r->fungsi?:'SUM','cerita'=>$r->cerita?:'Kerjakan soal ini di tabel.','sel_target'=>$r->sel_target?:'B4',
+   'rumus_diharapkan'=>$r->rumus_diharapkan?:'=SUM(B2:B3)','pemeriksaan'=>$r->pemeriksaan?:'bebas',
+   'petunjuk1'=>$r->petunjuk1?:'Perhatikan data pada tabel.','petunjuk2'=>$r->petunjuk2?:'Ingat fungsi yang dipakai.',
+   'petunjuk3'=>$r->petunjuk3?:'Tulis rumus diawali tanda =.']);
+  $d=$this->dataSoal($r); if(!is_array($d)) return $d;
   $soal=new LatihanSheetSoal($d); $soal->id=0;
   return view('siswa.latihan-sheet-soal',['soal'=>$soal,'hasil'=>null,'berikutnya'=>null,'pratinjau'=>true]); }
  public function guruToggle(int $id){ $s=LatihanSheetSoal::findOrFail($id); $s->aktif=false; $s->save();
