@@ -29,27 +29,36 @@
 
     <input type="search" id="wkCari" placeholder="Cari nama siswa…" autocomplete="off"
         class="w-full border border-slate-300 rounded px-3 min-h-[44px] text-sm mt-3">
-    <p class="text-[12px] text-slate-500 mt-2">Ketuk huruf untuk mengubah: <b>H</b> Hadir · <b>S</b> Sakit · <b>I</b> Izin · <b>D</b> Dispen (dispensasi kegiatan sekolah) · <b>A</b> Alpa</p>
 
     <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}" id="wkForm">
         @csrf
         <input type="hidden" name="tanggal" value="{{ $tanggalPresensi }}">
-        <div id="wkDaftar">
-        @foreach($siswas as $siswa)
-        @php $st = $statusTersimpan[$siswa->id] ?? 'hadir'; @endphp
-        <div class="wk-row" data-nama="{{ \Illuminate\Support\Str::lower($siswa->user->name ?? '') }}">
-            <div class="wk-nama">{{ $siswa->user->name ?? '-' }}</div>
-            <div class="wk-seg" role="radiogroup" aria-label="Status {{ $siswa->user->name ?? 'siswa' }}">
-                @foreach(['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'] as $nilai => $huruf)
-                <label data-st="{{ $nilai }}" title="{{ ucfirst($nilai) }}">
-                    <input type="radio" name="absensi[{{ $siswa->id }}]" value="{{ $nilai }}" aria-label="Presensi {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}: {{ $label ?? $nilai }}" {{ $st === $nilai ? 'checked' : '' }}>
-                    <span>{{ $huruf }}</span>
-                </label>
-                @endforeach
-            </div>
-        </div>
-        @endforeach
-        </div>
+        <table class="w-full text-left border-collapse table-fixed presensi-rapi mt-3">
+            <thead>
+                <tr class="text-white">
+                    <th scope="col" class="w-11 text-center px-1 py-2.5 text-xs font-bold uppercase tracking-wide">No</th>
+                    <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide">Nama</th>
+                    <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide w-[7rem]">Status</th>
+                </tr>
+            </thead>
+            <tbody id="wkDaftar" class="divide-y divide-slate-100">
+            @foreach($siswas as $index => $siswa)
+            @php $st = $statusTersimpan[$siswa->id] ?? 'hadir'; @endphp
+            <tr class="wk-row" data-nama="{{ \Illuminate\Support\Str::lower($siswa->user->name ?? '') }}">
+                <td class="text-center text-slate-500 text-[13px] px-1 py-2">{{ $index + 1 }}</td>
+                <td class="wk-nama px-2 py-2">{{ $siswa->user->name ?? '-' }}</td>
+                <td class="px-2 py-2">
+                    <select name="absensi[{{ $siswa->id }}]" aria-label="Status presensi {{ $siswa->user->name ?? 'siswa' }}"
+                        class="wk-select w-full text-sm font-semibold bg-white border-2 border-slate-200 rounded-lg px-2 py-2 min-h-[44px] cursor-pointer">
+                        @foreach(['hadir' => 'Hadir', 'sakit' => 'Sakit', 'izin' => 'Ijin', 'alpha' => 'Alpa', 'dispen' => 'Dispen'] as $nilai => $label)
+                        <option value="{{ $nilai }}" {{ $st === $nilai ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </td>
+            </tr>
+            @endforeach
+            </tbody>
+        </table>
         <p id="wkKosong" class="hidden text-sm text-slate-500 py-4 text-center">Nama tidak ditemukan.</p>
         <div class="wk-bar">
             <span id="wkRingkasan" class="text-xs font-semibold text-slate-600 flex-1"></span>

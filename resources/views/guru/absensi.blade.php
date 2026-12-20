@@ -346,16 +346,13 @@
         </div>
 
         {{-- Tabel --}}
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse table-compact">
+        <div>
+            <table class="w-full text-left border-collapse table-fixed presensi-rapi">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100">
-                        <th scope="col" class="w-10 text-center px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">No</th>
-                        <th scope="col" class="sp-sembunyi-hp px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">NISN</th>
-                        <th scope="col" class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Nama Siswa</th>
-                        <th scope="col" class="sp-sembunyi-hp px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide">Kelas</th>
-                        <th scope="col" class="px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide text-center w-56">Status Kehadiran</th>
-                        <th scope="col" class="sp-sembunyi-hp px-3 py-3 text-xs font-bold text-slate-500 uppercase tracking-wide text-center w-24">Data di DB</th>
+                    <tr class="text-white">
+                        <th scope="col" class="w-11 text-center px-1 py-2.5 text-xs font-bold uppercase tracking-wide">No</th>
+                        <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide">Nama</th>
+                        <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide w-[7rem]">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -373,37 +370,24 @@
                     @endphp
                     <tr class="hover:bg-slate-50 transition-colors siswa-row {{ $adaData ? 'bg-white' : 'bg-slate-50/30' }}"
                         data-kelas="{{ $siswa->kelas_id }}">
-                        <td class="text-center text-slate-400 text-sm px-3 py-3">{{ $index + 1 }}</td>
-                        <td class="sp-sembunyi-hp font-mono text-slate-600 text-xs px-3 py-3">{{ $siswa->nisn }}</td>
-                        <td class="font-semibold text-slate-800 text-sm px-3 py-3">{{ $siswa->user->name ?? '-' }}</td>
-                        <td class="sp-sembunyi-hp text-slate-500 text-xs px-3 py-3">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
-                        <td class="px-3 py-3">
+                        <td class="text-center text-slate-500 text-[13px] px-1 py-2">{{ $index + 1 }}</td>
+                        <td class="font-semibold text-slate-800 text-[13px] leading-tight px-2 py-2">{{ $siswa->user->name ?? '-' }}</td>
+                        <td class="px-2 py-2">
                             <select name="absensi[{{ $siswa->id }}]" aria-label="Status presensi {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}"
-                                class="w-full text-sm font-semibold bg-white border-2 rounded-xl px-3 py-2 focus:outline-none transition-all cursor-pointer absensi-select min-h-[44px]
+                                class="w-full text-sm font-semibold bg-white border-2 rounded-lg px-2 py-2 focus:outline-none transition-all cursor-pointer absensi-select min-h-[44px]
                                        {{ $adaData ? $statusColor . ' border-2' : 'border-slate-200 text-slate-500' }}"
                                 data-aksi-ubah="updateRowColor">
-                                <option value="hadir" {{ $existingStatus === 'hadir' ? 'selected' : '' }}> Hadir</option>
-                                <option value="sakit" {{ $existingStatus === 'sakit' ? 'selected' : '' }}> Sakit</option>
-                                <option value="izin" {{ $existingStatus === 'izin' ? 'selected' : '' }}> Izin</option>
-                                <option value="dispen" {{ $existingStatus === 'dispen' ? 'selected' : '' }}> Dispen (dispensasi)</option>
-                                <option value="alpha" {{ $existingStatus === 'alpha' ? 'selected' : '' }}> Alpa</option>
+                                <option value="hadir" {{ $existingStatus === 'hadir' ? 'selected' : '' }}>Hadir</option>
+                                <option value="sakit" {{ $existingStatus === 'sakit' ? 'selected' : '' }}>Sakit</option>
+                                <option value="izin" {{ $existingStatus === 'izin' ? 'selected' : '' }}>Ijin</option>
+                                <option value="alpha" {{ $existingStatus === 'alpha' ? 'selected' : '' }}>Alpa</option>
+                                <option value="dispen" {{ $existingStatus === 'dispen' ? 'selected' : '' }}>Dispen</option>
                             </select>
-                        </td>
-                        <td class="sp-sembunyi-hp text-center px-3 py-3">
-                            @if($adaData)
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-bold {{ $statusColor }} border">
-                                     Terisi
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-400 rounded-full text-[12px] font-bold border border-slate-200">
-                                    — Kosong
-                                </span>
-                            @endif
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-16 text-slate-400">
+                        <td colspan="3" class="text-center py-16 text-slate-400">
                             <svg class="w-12 h-12 mx-auto mb-3 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             <p class="font-medium">Belum ada data siswa terdaftar.</p>
                             <a href="{{ url('/app/data-siswa') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Data Siswa</a>
