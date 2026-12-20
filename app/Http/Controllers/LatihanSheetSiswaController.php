@@ -170,13 +170,15 @@ class LatihanSheetSiswaController extends Controller
             // wajib benar sendiri); jawaban sel target hitung tidak masuk
             // peta agar tidak bisa direferensikan jadi progres palsu (butir 8).
             $peta = LatihanSheetSoal::petaDataTabel($tabel);
-            // Isian Siswa tanpa kunci: ketikan siswa sendiri masuk peta
-            // agar rumus Perhitungan yang merujuknya bisa dihitung dan
-            // kunci Perhitungan dihitung dari isian itu.
+            // Isian Siswa bebas (tanpa kunci, termasuk soal lama yang
+            // kuncinya terisi sebagian): ketikan siswa sendiri masuk
+            // peta agar rumus Perhitungan yang merujuknya bisa dihitung
+            // dan kunci Perhitungan dihitung dari isian itu. Isian bebas
+            // tidak ada di selTargetSemua, jadi tidak dinilai/dihitung.
+            $isianBebas = LatihanSheetSoal::kolomIsianBebas($tabel);
             foreach ($tabel['kolom'] as $ki => $kolom) {
-                if (LatihanSheetSoal::jenisKolom($kolom) !== 'isian') continue;
+                if (!isset($isianBebas[$ki])) continue;
                 foreach ($tabel['baris'] as $bi => $baris) {
-                    if (($baris[$ki] ?? null) !== null && ($baris[$ki] ?? '') !== '') continue;
                     $sel = LatihanSheetSoal::hurufKolom($ki) . ($bi + 2);
                     $ketik = trim(str_replace(['.', ','], ['', '.'], (string) ($rumusSel[$sel] ?? '')));
                     if ($ketik !== '') $peta[$sel] = is_numeric($ketik) ? (float) $ketik : ($rumusSel[$sel] ?? '');

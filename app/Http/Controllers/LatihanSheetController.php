@@ -566,11 +566,11 @@ class LatihanSheetController extends Controller
         // Sel isian tanpa kunci yang dirujuk rumus Perhitungan: jawaban
         // dihitung dari ketikan siswa saat mengerjakan, jadi belum bisa
         // dihitung sekarang bukan kesalahan guru.
+        $kolomIsianBebas = LatihanSheetSoal::kolomIsianBebas($tabel);
         $selIsianBebas = [];
-        foreach ($kolom as $ki => $k) {
-            if ($k['jenis'] !== 'isian') continue;
+        foreach ($kolomIsianBebas as $ki => $_) {
             foreach ($baris as $bi => $b) {
-                if (($b[$ki] ?? null) === null) $selIsianBebas[] = LatihanSheetSoal::hurufKolom($ki) . ($bi + 2);
+                $selIsianBebas[] = LatihanSheetSoal::hurufKolom($ki) . ($bi + 2);
             }
         }
         // Kunci mendatar wajib mencakup kolom isian bebas sebelum kolom
@@ -581,9 +581,7 @@ class LatihanSheetController extends Controller
             $rentang = LatihanSheetSoal::rentangMendatar((string) $k['rumus'], $k['fungsi']);
             if (!$rentang || $rentang[1] !== 2) continue;
             for ($kj = $rentang[2] + 1; $kj < $ki; $kj++) {
-                if ($kolom[$kj]['jenis'] !== 'isian') continue;
-                $bebas = collect($baris)->contains(fn ($b) => ($b[$kj] ?? null) === null);
-                if ($bebas) {
+                if (isset($kolomIsianBebas[$kj])) {
                     $gagal('Rumus kunci kolom "' . $k['judul'] . '" belum mencakup kolom '
                         . LatihanSheetSoal::hurufKolom($kj) . ' "' . $kolom[$kj]['judul']
                         . '". Perpanjang rentangnya, misalnya sampai '

@@ -622,4 +622,61 @@ class LatihanSheetTest extends TestCase
             ->assertJsonPath('hasil_sel.G2.hasil', 368)
             ->assertJsonPath('hasil_sel.H6.benar', true);
     }
+
+    public function test_isian_kunci_sebagian_soal_lama_tidak_dinilai(): void
+    {
+        // Kasus Wahyu 20 Des 2026 (tangkapan layar): soal lama kunci
+        // isian terisi sebagian — Nama + Ulangan TP 1-3 berkunci sisa
+        // validasi lama, TP 4-5 kosong. Siswa mengetik nama dan nilai
+        // sendiri tetapi ditandai salah, "2 dari 25 sel benar".
+        // Isian bebas tidak dinilai, tidak dihitung, tidak disilang;
+        // hanya Perhitungan yang dinilai dari ketikan siswa.
+        $payload = [
+            'kelompok' => 'Soal Cerita', 'judul' => 'Perhitungan Total Nilai dan Nilai Rata Rata',
+            'cerita' => 'Guru mencatat hasil nilai siswa mulai dari TP 1 sampai TP 5.',
+            'tugas' => 'Gunakan rumus SUM dan AVERAGE untuk menghitungnya.',
+            'mode_tabel' => 1,
+            'kolom_judul' => ['Nama Siswa', 'Ulangan TP 1', 'Ulangan TP 2', 'Ulangan TP 3',
+                'Ulangan TP 4', 'Ulangan TP 5', 'Jumlah Nilai (SUM)'],
+            'kolom_jenis' => ['isian', 'isian', 'isian', 'isian', 'isian', 'isian', 'hitung'],
+            'kolom_fungsi' => ['', '', '', '', '', '', 'SUM'],
+            'kolom_rumus' => ['', '', '', '', '', '', '=SUM(B2:F2)'],
+            'sel_data' => [
+                ['Contoh', '75', '75', '75', '', '', ''],
+                ['Contoh', '75', '75', '75', '', '', ''],
+                ['Contoh', '75', '75', '75', '', '', ''],
+                ['Contoh', '75', '75', '75', '', '', ''],
+                ['Contoh', '75', '75', '75', '', '', ''],
+            ],
+            'petunjuk' => 'Jumlahkan semua ulangan.',
+            'pembahasan' => 'Jumlah =SUM(B2:F2).',
+        ];
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-baru',
+            array_merge($payload, ['aksi' => 'terbit']))
+            ->assertRedirect()->assertSessionHas('success')
+            ->assertSessionDoesntHaveErrors();
+        $soal = \App\Models\LatihanSheetSoalGuru::where('judul', 'Perhitungan Total Nilai dan Nilai Rata Rata')->firstOrFail();
+        $this->aktifkanPaket(['soal-cerita']);
+        $this->actingAs($this->guru)->post('/app/latihan-sheet-guru/soal-kelas', [
+            'soal_kode' => $soal->kode(), 'kelas_ids' => [$this->siswa->kelas_id],
+        ])->assertRedirect()->assertSessionHas('success');
+        $nama = ['Ahmad', 'Hsgd', 'Hdhd', 'Udhd', 'Udhd'];
+        $nilai = [[80, 90, 87, 88, 60], [90, 90, 70, 80, 79], [80, 95, 90, 90, 80],
+            [80, 99, 86, 90, 78], [70, 93, 88, 90, 70]];
+        $jawaban = [];
+        foreach ($nilai as $i => $barisNilai) {
+            $r = $i + 2;
+            $jawaban['A' . $r] = $nama[$i];
+            foreach ($barisNilai as $j => $n) $jawaban[chr(66 + $j) . $r] = (string) $n;
+            $jawaban['G' . $r] = "=SUM(B{$r}:F{$r})";
+        }
+        $respons = $this->actingAs($this->userSiswa)
+            ->postJson('/app/latihan-sheet/' . $soal->kode() . '/cek', ['rumus_sel' => $jawaban])
+            ->assertOk()->assertJson(['benar' => true])
+            ->assertJsonPath('hasil_sel.G2.benar', true)
+            ->assertJsonPath('hasil_sel.G2.hasil', 405);
+        // Hanya sel Perhitungan yang dinilai: isian tidak ada di hasil.
+        $this->assertSame(['G2', 'G3', 'G4', 'G5', 'G6'],
+            array_keys($respons->json('hasil_sel')));
+    }
 }
