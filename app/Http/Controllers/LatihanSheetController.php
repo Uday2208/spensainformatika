@@ -71,11 +71,15 @@ class LatihanSheetController extends Controller {
  }
  public function guruStore(Request $r){
   $d=$r->validate(['judul'=>'required|string|max:255','kelas'=>'required|in:7,8,9','tingkat'=>'required|in:mudah,sedang,sulit',
-   'fungsi'=>'required|string|max:20','cerita'=>'required|string','tabel'=>'required|string','sel_target'=>'required|string|max:10',
+   'fungsi'=>'required|string|max:20','cerita'=>'required|string','tabel'=>'nullable|string','tabel_sel'=>'nullable|array|max:20','tabel_sel.*'=>'array|max:10','tabel_sel.*.*'=>'nullable|string|max:255','sel_target'=>'required|string|max:10',
    'rumus_diharapkan'=>'required|string|max:255','pemeriksaan'=>'required|in:wajib_fungsi,bebas',
    'petunjuk1'=>'required|string','petunjuk2'=>'required|string','petunjuk3'=>'required|string']);
-  $tabel=json_decode($d['tabel'],true);
-  if(!is_array($tabel)) return back()->withErrors(['tabel'=>'Tabel harus JSON baris/kolom.'])->withInput();
+  $tabel=!empty($d['tabel_sel'])?array_map(fn($baris)=>array_map(function($sel){
+     $sel=trim((string)$sel); return is_numeric($sel)?(str_contains($sel,'.')?(float)$sel:(int)$sel):$sel;},$baris),$d['tabel_sel'])
+    :json_decode($d['tabel']??'',true);
+  while(is_array($tabel)&&$tabel&&!array_filter(end($tabel),fn($sel)=>$sel!==''&&$sel!==null)) array_pop($tabel);
+  if(!is_array($tabel)||count($tabel)<2) return back()->withErrors(['tabel'=>'Tabel data minimal dua baris.'])->withInput();
+  unset($d['tabel_sel']);
   $d['tabel']=$tabel; $d['guru_id']=$r->user()->id; $d['urutan']=(int)LatihanSheetSoal::where('kelas',$d['kelas'])->where('tingkat',$d['tingkat'])->where('fungsi',$d['fungsi'])->max('urutan')+1;
   LatihanSheetSoal::create($d);
   return redirect()->route('guru.latihan-sheet',['tab'=>'kelola'])->with('success','Soal tersimpan.');
