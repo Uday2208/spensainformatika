@@ -89,8 +89,8 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringNotContainsString('Saring tingkat',$html);
   $this->assertStringNotContainsString('Belanja Alat Tulis',$html);
   $html=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1&fungsi=SUM')->assertOk()->getContent();
-  $this->assertStringContainsString('Belum ada percobaan',$html);
-  $this->assertStringNotContainsString('0% benar',$html);
+  $this->assertStringNotContainsString(' siswa ·',$html);
+  $this->assertStringNotContainsString('% benar',$html);
   $this->assertStringContainsString('Nonaktifkan',$html);
   $this->assertStringNotContainsString('>Aktifkan<',$html);
   $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1&kelas=9')

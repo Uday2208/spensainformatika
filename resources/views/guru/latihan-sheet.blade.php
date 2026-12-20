@@ -30,8 +30,7 @@
  @elseif($soals->isEmpty())<p class="bg-amber-50 border rounded-xl p-4" role="status">Tidak ada soal untuk saringan ini. Coba kelas, tingkat, atau fungsi lain.</p>
  @else<div class="space-y-2">@foreach($soals as $s)
   <div class="bg-white border rounded-xl p-4">
-   <div class="flex justify-between gap-3 flex-wrap"><div><b>{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ $s->tingkat }} · {{ $s->fungsi }} · {{ $s->hasils_count }} siswa ·
-   {{ $s->hasils_count ? round($s->benar_count/$s->hasils_count*100).'% benar' : 'Belum ada percobaan' }}
+   <div class="flex justify-between gap-3 flex-wrap"><div><b>{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ $s->tingkat }} · {{ $s->fungsi }}
    @if(!$s->aktif)<span class="text-red-700 font-semibold">Nonaktif</span>@endif
    @if($s->tingkat==='sedang'&&$s->hasils_count>=5&&$s->benar_count/$s->hasils_count>=0.9)<span class="text-amber-700">Pertimbangkan turun ke Mudah</span>@endif</span></div>
    <div class="flex gap-2 items-start">
