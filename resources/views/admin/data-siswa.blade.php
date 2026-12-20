@@ -144,6 +144,7 @@
             <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             <p class="text-base font-bold text-slate-600">Tidak ada data siswa ditemukan</p>
             <p class="text-xs text-slate-400 mt-1">Silakan tambahkan siswa atau impor dari CSV untuk kelas ini.</p>
+            <button type="button" @click="bukaCreate" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Siswa</button>
         </div>
         @else
         <div class="overflow-x-auto">

@@ -103,6 +103,7 @@
             </div>
             <h3 class="font-bold text-slate-700 text-sm">Belum Ada Peserta di Kelas {{ $selectedKelas->nama_kelas ?? '' }}</h3>
             <p class="text-xs text-slate-500 mt-1">Belum ada siswa dari rombel ini yang menyelesaikan ujian.</p>
+            <a href="{{ route('guru.hasil.show', $ujian->id) }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Kembali ke Hasil Ujian</a>
         </div>
     @else
         <div x-data="pencarianSiswa">

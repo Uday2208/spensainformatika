@@ -294,6 +294,17 @@
     .sp-stat:nth-child(3n+2) { border-top-color: var(--color-secondary); }
     .sp-stat:nth-child(3n) { border-top-color: var(--color-orange); }
 
+    /* --- Dashboard admin/guru: radius & shadow sama dengan beranda --- */
+    .sp-banner.sp-dash-banner { border-radius: .75rem; box-shadow: none; }
+    /* Statistik satu baris ringkas: sel terbagi garis rambut, tanpa shadow */
+    .sp-stat-strip { display: flex; flex-wrap: wrap; overflow: hidden; }
+    .sp-stat-strip > * {
+        flex: 1 1 9.5rem; min-width: 0;
+        margin: -1px 0 0 -1px;
+        border-top: 1px solid rgb(226 232 240);
+        border-left: 1px solid rgb(226 232 240);
+    }
+
     /* --- Grid padat runtuh rapi di layar kecil --- */
     @media (max-width: 479px) {
         [class~="grid-cols-4"]:not(.sp-bottom-nav), [class~="grid-cols-5"]:not(.sp-bottom-nav), [class~="grid-cols-6"]:not(.sp-bottom-nav) {

@@ -7,7 +7,6 @@
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
  <div class="sp-rule pt-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
  <div class="max-w-2xl">
- <p class="sp-section-label">Buletin Kelas Informatika</p>
  <h1 class="sp-serif text-4xl sm:text-5xl font-bold text-[#06472F] leading-[1.08] mt-2">
                     Kabar terbaru<br>dari kelas
  </h1>
@@ -59,7 +58,7 @@
  <p class="mt-3 text-[#52665A] leading-relaxed max-w-2xl">
                         {{ $unggulan->cuplikan(220) }}
  </p>
- <span class="inline-block mt-4 text-sm font-bold text-[#17663B]">Baca selengkapnya &rarr;</span>
+ <span class="inline-block mt-4 text-sm font-bold text-[#17663B]">Baca kabar ini</span>
  </a>
 
  <div class="lg:col-span-5">

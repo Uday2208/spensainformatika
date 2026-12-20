@@ -49,7 +49,8 @@
 
             @if($kelas->isEmpty())
             <div class="border border-dashed border-slate-300 p-8 rounded text-center text-slate-500 text-sm">
-                Belum ada kelas terdaftar.
+                Belum ada kelas terdaftar.<br>
+                <a href="#f-nama-kelas" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Kelas Baru</a>
             </div>
             @else
             <div class="overflow-x-auto">

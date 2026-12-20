@@ -96,7 +96,7 @@
         @csrf
         <input type="hidden" name="periode_id" value="{{ $periodeId }}">
         <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
-        <input type="text" name="nama" required maxlength="255" placeholder="Nama lingkup materi baru"
+        <input id="f-lingkup-baru" type="text" name="nama" required maxlength="255" placeholder="Nama lingkup materi baru"
                class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
         <input type="number" name="urutan" min="1" max="99" placeholder="No"
                class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
@@ -172,6 +172,7 @@
     @endforeach
     @if($babs->isEmpty())
     <p class="text-sm text-slate-500">Belum ada Lingkup Materi pada periode ini. Tambahkan lingkup materi baru di atas, lalu tambahkan TP-nya.</p>
+    <a href="#f-lingkup-baru" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Lingkup Materi</a>
     @endif
 </div>
 

@@ -86,7 +86,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="10" class="text-center py-8 text-slate-500 italic">Belum ada siswa memulai ujian ini.</td>
+                        <td colspan="10" class="text-center py-8 text-slate-500 italic">Belum ada siswa memulai ujian ini.<br><a href="{{ route('guru.ujian.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Kembali ke Daftar Ujian</a></td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -127,7 +127,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="4" class="text-center py-8 text-slate-500 italic">Belum ada log aktivitas masuk.</td>
+                        <td colspan="4" class="text-center py-8 text-slate-500 italic">Belum ada log aktivitas masuk.<br><a href="{{ route('guru.ujian.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Kembali ke Daftar Ujian</a></td>
                     </tr>
                     @endforelse
                 </tbody>

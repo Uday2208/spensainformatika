@@ -77,7 +77,9 @@
 
 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
     @if($siswas->isEmpty())
-        <div class="p-12 text-center text-slate-400 italic">Tidak ada data siswa yang sesuai.</div>
+        <div class="p-12 text-center text-slate-400 italic">Tidak ada data siswa yang sesuai.
+            @if($nama_siswa)<br><a href="{{ url('/app/wali-kelas/laporan') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Reset Pencarian</a>@endif
+        </div>
     @else
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
