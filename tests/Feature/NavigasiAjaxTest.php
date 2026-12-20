@@ -61,6 +61,11 @@ class NavigasiAjaxTest extends TestCase
         $this->assertStringContainsString('finally', $nav);
         $this->assertStringContainsString('sp-skeleton', $nav);
         $this->assertStringContainsString('pointerdown', $nav);
+        // Form unduh PDF/CSV tidak boleh ditelan AJAX: formAction tombol hanya
+        // dipakai bila atribut formaction benar-benar ada, kalau tidak properti
+        // itu berisi URL halaman dan unduhan tidak pernah terjadi.
+        $this->assertStringContainsString("hasAttribute('formaction')", $nav);
+        $this->assertStringContainsString('export-csv', $nav);
         $css = file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('#konten-isi.sp-nav-masuk{animation:sp-nav-masuk .15s', $css);
         $this->assertStringNotContainsString('sp-nav-keluar{opacity:.35', $css);
