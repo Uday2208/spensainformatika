@@ -365,6 +365,22 @@ class LatihanSheetSoal
         return !empty($kolom['target']) ? 'hitung' : 'data';
     }
 
+    /**
+     * Lebar kolom px (Wahyu 20 Des 2026): kolom pertama (nama) fleksibel
+     * mengikuti sisa lebar (null), kolom lain manual pilihan guru
+     * sempit/sedang/lebar, atau otomatis mengikuti panjang judul.
+     */
+    public static function lebarKolom(array $kolom, int $idx): ?int
+    {
+        if ($idx === 0) return null;
+        return match ($kolom['lebar'] ?? 'otomatis') {
+            'sempit' => 84,
+            'sedang' => 128,
+            'lebar' => 180,
+            default => max(104, min(220, mb_strlen(trim((string) ($kolom['judul'] ?? ''))) * 8 + 36)),
+        };
+    }
+
     /** Geser alamat sel baris data pertama (baris 2) ke baris lain. */
     public static function geserRumus(string $rumus, int $deltaBaris): string
     {

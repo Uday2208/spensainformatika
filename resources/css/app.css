@@ -747,3 +747,22 @@ select option{color:#1C2E24;background:#fff}
 .sp-thumb-kecil{display:flex;align-items:center;justify-content:center}
 /* P3-13 menu akun tidak melebihi layar HP */
 @media (max-width:639px){.sp-menu-akun-panel{width:min(18rem,calc(100vw - 1rem))}}
+
+/* Lebar kolom Latihan Sheet (manual guru / otomatis judul) */
+.sp-lebar-84{width:84px}
+.sp-lebar-104{width:104px}
+.sp-lebar-112{width:112px}
+.sp-lebar-120{width:120px}
+.sp-lebar-128{width:128px}
+.sp-lebar-136{width:136px}
+.sp-lebar-144{width:144px}
+.sp-lebar-152{width:152px}
+.sp-lebar-160{width:160px}
+.sp-lebar-168{width:168px}
+.sp-lebar-176{width:176px}
+.sp-lebar-180{width:180px}
+.sp-lebar-184{width:184px}
+.sp-lebar-192{width:192px}
+.sp-lebar-200{width:200px}
+.sp-lebar-208{width:208px}
+.sp-lebar-216{width:216px}

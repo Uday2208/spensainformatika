@@ -46,12 +46,20 @@
                    class="min-h-[52px] w-full rounded-md border border-[#CBD8C4] bg-white px-4 text-base font-semibold text-[#17663B] focus:outline-none focus:ring-2 focus:ring-[#E8C547]">
         </div>
         <div class="mt-5 overflow-x-auto border border-[#CBD8C4] bg-white">
-            <table class="border-collapse text-[15px]" aria-label="Tabel data soal">
+            @php $lebarLain = collect($tabelSoal['kolom'])->map(fn ($k, $i) => \App\Support\LatihanSheetSoal::lebarKolom($k, $i))->filter()->sum(); @endphp
+            <table class="w-full table-fixed border-collapse text-[15px] {{ $lebarLain > 520 ? 'min-w-[860px]' : ($lebarLain > 320 ? 'min-w-[640px]' : '') }}" aria-label="Tabel data soal">
+                <colgroup>
+                    <col class="w-10">
+                    @foreach($tabelSoal['kolom'] as $ki => $kolom)
+                    @php $lebarPx = \App\Support\LatihanSheetSoal::lebarKolom($kolom, $ki); @endphp
+                    <col @if($lebarPx) class="sp-lebar-{{ $lebarPx }}" @endif>
+                    @endforeach
+                </colgroup>
                 <thead>
                     <tr class="bg-[#17663B] text-white">
                         <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs text-white w-10"></th>
                         @foreach($tabelSoal['kolom'] as $ki => $kolom)
-                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap text-white">
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide text-white">
                             {{ \App\Support\LatihanSheetSoal::hurufKolom($ki) }} · {{ $kolom['judul'] }}@php $jenisKolom = \App\Support\LatihanSheetSoal::jenisKolom($kolom); @endphp@if($jenisKolom === 'hitung' && $kolom['fungsi']) ({{ $kolom['fungsi'] }})@endif
                         </th>
                         @endforeach
@@ -64,7 +72,7 @@
                         @foreach($tabelSoal['kolom'] as $ki => $kolom)
                         @php $sel = \App\Support\LatihanSheetSoal::hurufKolom($ki) . ($bi + 2); $jenisSel = \App\Support\LatihanSheetSoal::jenisKolom($kolom); @endphp
                         @if($jenisSel === 'hitung')
-                        <td class="sel-hitung relative border-2 border-[#E8C547] bg-[#FFF8D6] p-0 min-w-[120px]" data-sel="{{ $sel }}">
+                        <td class="sel-hitung relative border-2 border-[#E8C547] bg-[#FFF8D6] p-0" data-sel="{{ $sel }}">
                             <input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
                                    class="rumus-sel min-h-[56px] w-full bg-transparent px-3 pr-9 text-right text-base font-bold text-[#17663B] placeholder:text-xs placeholder:font-semibold placeholder:text-[#A84B0B] focus:bg-white focus:outline-none"
                                    data-sel="{{ $sel }}" data-jenis="hitung" placeholder="Rumus"
@@ -75,7 +83,7 @@
                             <button type="button" class="pegangan-drag absolute bottom-0 right-0 flex h-9 w-9 touch-none items-end justify-end p-1" data-sel="{{ $sel }}" aria-label="Seret untuk menyalin rumus {{ $sel }} ke bawah atau ke samping"><span class="block h-4 w-4 rounded-sm border-2 border-white bg-[#17663B]"></span></button>
                         </td>
                         @elseif($jenisSel === 'isian')
-                        <td class="relative border-2 border-[#17663B] bg-white p-0 min-w-[100px]" data-sel="{{ $sel }}">
+                        <td class="relative border-2 border-[#17663B] bg-white p-0" data-sel="{{ $sel }}">
                             <input type="text" autocomplete="off" spellcheck="false"
                                    class="rumus-sel min-h-[56px] w-full bg-transparent px-3 text-right text-base font-bold text-[#17663B] placeholder:text-xs placeholder:font-semibold placeholder:text-[#52665A] focus:bg-blue-50 focus:outline-none"
                                    data-sel="{{ $sel }}" data-jenis="isian" placeholder="Isi"
@@ -84,7 +92,7 @@
                             <span class="tanda-sel pointer-events-none absolute left-1 top-1 text-sm font-bold" aria-hidden="true"></span>
                         </td>
                         @else
-                        <td class="border border-[#DDE4D6] px-3 py-2.5 whitespace-nowrap {{ is_numeric($baris[$ki] ?? null) ? 'text-right font-semibold' : '' }}">{{ is_numeric($baris[$ki] ?? null) ? number_format($baris[$ki], fmod((float) $baris[$ki], 1.0) === 0.0 ? 0 : 2, ',', '.') : ($baris[$ki] ?? '') }}</td>
+                        <td class="border border-[#DDE4D6] px-3 py-2.5 break-words {{ is_numeric($baris[$ki] ?? null) ? 'text-right font-semibold' : '' }}">{{ is_numeric($baris[$ki] ?? null) ? number_format($baris[$ki], fmod((float) $baris[$ki], 1.0) === 0.0 ? 0 : 2, ',', '.') : ($baris[$ki] ?? '') }}</td>
                         @endif
                         @endforeach
                     </tr>
