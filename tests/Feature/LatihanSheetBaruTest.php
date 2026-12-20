@@ -26,7 +26,11 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertSame($soal->rumus_diharapkan,$h->rumus_siswa);
   $guru=User::where('role','guru')->firstOrFail();
   $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola')->assertOk()->assertSee('Tambah Soal');
-  $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil')->assertOk()->assertSee('Hasil Siswa');
+  $hasilHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil')->assertOk()->assertSee('Hasil Siswa')->getContent();
+  // Judul tabel wajib di thead agar hover tbody tidak memutihkan judul; data di tbody.
+  $this->assertMatchesRegularExpression('/<thead><tr class="bg-emerald-800 text-white"><th scope="col"[^>]*>Nama<\/th>/',$hasilHtml);
+  $this->assertStringContainsString('</thead>',$hasilHtml);
+  $this->assertStringContainsString('<tbody>',$hasilHtml);
   $this->actingAs($guru)->post('/app/latihan-sheet-guru/soal',[
    'judul'=>'Soal Guru','kelas'=>7,'tingkat'=>'sedang','fungsi'=>'SUM','cerita'=>'Total?',
    'tabel'=>'[["Barang","Harga"],["Buku",8000],["Total",""]]','sel_target'=>'B3',
