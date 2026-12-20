@@ -10,6 +10,7 @@ use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
 use App\Models\WaliKelas;
 use App\Support\Audit;
+use App\Support\ExportExcelPresensi;
 use App\Support\ExportPdfPresensi;
 use App\Support\Laporan;
 use Illuminate\Http\Request;
@@ -214,11 +215,19 @@ class WaliKelasController extends Controller
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
+        // Unduh Excel (format=excel) formatnya sama dengan Unduh PDF wali.
+        if ($request->input('format') === 'excel') {
+            $excel = ExportExcelPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+
+            return response($excel, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.xlsx"',
+            ]);
+        }
         $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
-        // Cetak (cetak=1) = PDF yang sama dengan Unduh PDF, dibuka inline.
-        $disposisi = $request->boolean('cetak') ? 'inline' : 'attachment';
+
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
-            'Content-Disposition' => $disposisi . '; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+            'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
 
 
@@ -284,10 +293,19 @@ class WaliKelasController extends Controller
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
+        // Unduh Excel (format=excel) formatnya sama dengan Unduh PDF wali.
+        if ($request->input('format') === 'excel') {
+            $excel = ExportExcelPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+
+            return response($excel, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.xlsx"',
+            ]);
+        }
         $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
-        $disposisi = $request->boolean('cetak') ? 'inline' : 'attachment';
+
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
-            'Content-Disposition' => $disposisi . '; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+            'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
 
     /** Export CSV rekap Laporan Presensi wali per siswa. */

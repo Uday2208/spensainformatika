@@ -205,7 +205,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
         return self::rakitPdf($pages);
     }
 
-    private static function labelBulan(array $b): string
+    public static function labelBulan(array $b): string
     {
         return strtr(strtoupper($b['label'] ?? ''), [
             'JANUARY' => 'JANUARI', 'FEBRUARY' => 'FEBRUARI', 'MARCH' => 'MARET',
@@ -238,7 +238,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
     }
 
     /** Jumlah H/S/I/D/A seorang siswa pada tanggal-tanggal tertentu. */
-    private static function jumlahStatus(array $row, array $tanggal): array
+    public static function jumlahStatus(array $row, array $tanggal): array
     {
         $total = ['H' => 0, 'S' => 0, 'I' => 0, 'D' => 0, 'A' => 0];
         foreach ($tanggal as $t) {

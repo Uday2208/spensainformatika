@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use App\Support\Laporan;
+use App\Support\ExportExcelPresensi;
 use App\Support\ExportPdfPresensi;
 use App\Support\Audit;
 
@@ -816,15 +817,24 @@ class GuruController extends Controller
             ];
         }
 
+        // Unduh Excel (format=excel) formatnya sama dengan Unduh PDF:
+        // satu lembar per kelas, kop, rekap, tanda tangan guru mapel.
+        if ($request->input('format') === 'excel') {
+            $excel = ExportExcelPresensi::buatPresensiSemuaKelas($kelasList, auth()->user()->name ?? '-');
+            $filename = 'rekap_presensi_' . str_replace(' ', '_', $namaKelas) . '.xlsx';
+
+            return response($excel, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ]);
+        }
+
         $pdf = ExportPdfPresensi::buatPresensiSemuaKelas($kelasList, auth()->user()->name ?? '-');
         $filename = 'rekap_presensi_' . str_replace(' ', '_', $namaKelas) . '.pdf';
 
-        // Tombol Cetak (cetak=1) membuka PDF yang sama persis dengan
-        // Unduh PDF di tab baru untuk dicetak, bukan tampilan HTML lain.
-        $disposisi = $request->boolean('cetak') ? 'inline' : 'attachment';
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => $disposisi . '; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }
 
