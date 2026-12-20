@@ -215,8 +215,10 @@ class WaliKelasController extends Controller
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
         $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+        // Cetak (cetak=1) = PDF yang sama dengan Unduh PDF, dibuka inline.
+        $disposisi = $request->boolean('cetak') ? 'inline' : 'attachment';
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+            'Content-Disposition' => $disposisi . '; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
 
 
@@ -283,8 +285,9 @@ class WaliKelasController extends Controller
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
         $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+        $disposisi = $request->boolean('cetak') ? 'inline' : 'attachment';
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+            'Content-Disposition' => $disposisi . '; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
 
     /** Export CSV rekap Laporan Presensi wali per siswa. */
