@@ -25,6 +25,8 @@
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
  <a href="#konten" class="sp-skip">Lewati ke konten</a>
+ <div id="sp-nav-bilah" aria-hidden="true"></div>
+ <div id="sp-nav-pil" role="status" aria-live="polite"><span class="sp-nav-pil-robot" aria-hidden="true"></span>Memuat…</div>
 
  <!-- Navigation -->
  <nav x-data="navPublic" class="bg-[#FFFBE8] fixed w-full z-50 border-b-2 border-[#17663B]">
