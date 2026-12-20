@@ -88,7 +88,7 @@ function spInitLatihanGuru() {
           var jenis=k.jenis||(k.target?'hitung':'data');
           if(jenis==='hitung') return '<td class="border-2 border-[#E8C547] bg-[#FFF8D6] px-2 py-2 text-center text-xs font-bold text-[#A84B0B]">rumus siswa'
             +'<input type="hidden" class="sel-data" name="sel_data['+bi+']['+ki+']" value=""></td>';
-          return '<td class="border border-[#DDE4D6] p-1 '+(jenis==='isian'?'bg-blue-50':'')+'"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" placeholder="'+(jenis==='isian'?'Kunci isian':'Data')+'" aria-label="'+(jenis==='isian'?'Kunci isian':'Data')+' baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[48px] w-full min-w-0 rounded-sm border border-[#CBD8C4] px-2"></td>';
+          return '<td class="border border-[#DDE4D6] p-1 '+(jenis==='isian'?'bg-blue-50':'')+'"><input name="sel_data['+bi+']['+ki+']" value="'+esc(r[ki])+'" maxlength="80" placeholder="'+(jenis==='isian'?'Kunci isian (boleh kosong)':'Data')+'" aria-label="'+(jenis==='isian'?'Kunci isian (boleh kosong)':'Data')+' baris '+(bi+2)+' kolom '+huruf(ki)+'" class="sel-data min-h-[48px] w-full min-w-0 rounded-sm border border-[#CBD8C4] px-2"></td>';
         }).join('')
         +'<td class="border border-[#DDE4D6] p-1"><button type="button" class="hapus-baris-tabel min-h-[40px] rounded-sm border-2 border-red-700 px-3 text-sm font-bold text-red-700 bg-white" data-i="'+bi+'">Hapus</button></td></tr>';
     }).join('');

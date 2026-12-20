@@ -170,6 +170,18 @@ class LatihanSheetSiswaController extends Controller
             // wajib benar sendiri); jawaban sel target hitung tidak masuk
             // peta agar tidak bisa direferensikan jadi progres palsu (butir 8).
             $peta = LatihanSheetSoal::petaDataTabel($tabel);
+            // Isian Siswa tanpa kunci: ketikan siswa sendiri masuk peta
+            // agar rumus Perhitungan yang merujuknya bisa dihitung dan
+            // kunci Perhitungan dihitung dari isian itu.
+            foreach ($tabel['kolom'] as $ki => $kolom) {
+                if (LatihanSheetSoal::jenisKolom($kolom) !== 'isian') continue;
+                foreach ($tabel['baris'] as $bi => $baris) {
+                    if (($baris[$ki] ?? null) !== null && ($baris[$ki] ?? '') !== '') continue;
+                    $sel = LatihanSheetSoal::hurufKolom($ki) . ($bi + 2);
+                    $ketik = trim(str_replace(['.', ','], ['', '.'], (string) ($rumusSel[$sel] ?? '')));
+                    if ($ketik !== '') $peta[$sel] = is_numeric($ketik) ? (float) $ketik : ($rumusSel[$sel] ?? '');
+                }
+            }
             $selData = array_keys($peta);
             $hasilSel = [];
             $benarCount = 0;
@@ -193,10 +205,13 @@ class LatihanSheetSiswaController extends Controller
                     && LatihanSheetRumus::memakaiFungsi($rumus, $target['fungsi'])
                     && LatihanSheetRumus::fungsiMembungkusSelData($rumus, $target['fungsi'], $selData)) {
                     $hasil = LatihanSheetRumus::nilai($rumus, $peta);
-                    if ($hasil !== null) {
-                        $benarSel = is_numeric($target['jawaban']) && is_numeric($hasil)
-                            ? abs((float) $hasil - (float) $target['jawaban']) < 0.01
-                            : mb_strtolower(trim((string) $hasil)) === mb_strtolower(trim((string) $target['jawaban']));
+                    // Kunci Perhitungan yang merujuk isian bebas siswa
+                    // dihitung dari rumus contoh guru + ketikan siswa.
+                    $kunci = $target['jawaban'] ?? LatihanSheetRumus::nilai((string) ($target['rumus'] ?? ''), $peta);
+                    if ($hasil !== null && $kunci !== null) {
+                        $benarSel = is_numeric($kunci) && is_numeric($hasil)
+                            ? abs((float) $hasil - (float) $kunci) < 0.01
+                            : mb_strtolower(trim((string) $hasil)) === mb_strtolower(trim((string) $kunci));
                     }
                 }
                 if ($benarSel) $benarCount++;

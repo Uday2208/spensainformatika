@@ -419,10 +419,16 @@ class LatihanSheetSoal
                     ? ($baris[$ki] ?? null)
                     : LatihanSheetRumus::nilai(
                         self::geserRumus((string) ($kolom['rumus'] ?? ''), $bi), $peta);
+                // Isian Siswa tanpa kunci (Wahyu 20 Des 2026) adalah
+                // ketikan bebas siswa: bukan sel target, tidak dinilai.
+                // Hanya Perhitungan yang wajib punya kunci.
+                if ($jenis === 'isian' && ($jawaban === null || $jawaban === '')) continue;
                 $hasil[] = [
                     'sel' => $sel, 'kolom' => $ki, 'baris' => $bi, 'jenis' => $jenis,
                     'judul_kolom' => $kolom['judul'],
                     'fungsi' => $jenis === 'hitung' ? ($kolom['fungsi'] ?? null) : null,
+                    'rumus' => $jenis === 'hitung'
+                        ? self::geserRumus((string) ($kolom['rumus'] ?? ''), $bi) : null,
                     'jawaban' => $jawaban,
                 ];
                 if ($jawaban !== null) $peta[$sel] = $jawaban;

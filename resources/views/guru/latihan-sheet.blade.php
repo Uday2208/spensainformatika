@@ -278,7 +278,7 @@
                             class="h-6 w-6 shrink-0 accent-[#17663B]" @checked($modeTabelAwal)>
                         Soal tabel banyak kolom (kolom &amp; baris bisa disesuaikan)
                     </label>
-                    <p class="text-sm text-[#52665A]">Untuk soal tabel. Tiap kolom pilih jenisnya: <strong>Data</strong> terisi guru, <strong>Isian Siswa</strong> diketik siswa (isi kuncinya), <strong>Perhitungan</strong> rumus siswa. Tabel bisa digeser ke samping.</p>
+                    <p class="text-sm text-[#52665A]">Untuk soal tabel. Tiap kolom pilih jenisnya: <strong>Data</strong> terisi guru, <strong>Isian Siswa</strong> diketik siswa (kunci boleh kosong), <strong>Perhitungan</strong> rumus siswa (wajib rumus kunci). Tabel bisa digeser ke samping.</p>
                 </div>
                 <div id="editor-tabel" class="sm:col-span-2 {{ $modeTabelAwal ? '' : 'hidden' }}">
                     <div class="overflow-x-auto border border-[#CBD8C4] bg-white">
