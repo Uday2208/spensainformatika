@@ -9,7 +9,7 @@
 
   /* Semua fetch diberi batas 45 detik agar tombol/status tidak stuck
      selamanya saat koneksi menggantung (ujian, profil, nilai, AI).
-     Fetch yang sudah punya signal sendiri (Latihan Sheet) dihormati. */
+     Fetch yang sudah punya signal sendiri dihormati. */
   if (window.fetch && window.AbortController && !window.__spFetchTimeout) {
     window.__spFetchTimeout = true;
     var fetchAsli = window.fetch.bind(window);
@@ -74,24 +74,6 @@
     rayakan(el);
   });
 
-  /* Umpan balik Latihan Sheet: benar = pop + bintang, salah = goyang lembut */
-  ['umpan-balik','umpan-balik-tabel'].forEach(function(id){
-    var el = document.getElementById(id);
-    if (!el || !window.MutationObserver || el.dataset.spIkat) return;
-    el.dataset.spIkat='1';
-    var terakhir = '';
-    new MutationObserver(function(){
-      /* Bintang perayaan ikut mengubah textContent: abaikan agar tidak
-         memicu perayaan berulang tanpa henti yang membekukan halaman. */
-      var teks = el.textContent.replace(/[★✦]/g, '').trim();
-      if (!teks || teks === terakhir || el.classList.contains('hidden')) return;
-      terakhir = teks;
-      el.classList.remove('sp-umpan-benar','sp-umpan-salah');
-      void el.offsetWidth;
-      if (/^Benar/i.test(teks)) { el.classList.add('sp-umpan-benar'); rayakan(el); }
-      else { el.classList.add('sp-umpan-salah'); }
-    }).observe(el, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class']});
-  });
 
   }
   document.addEventListener('DOMContentLoaded', spInitAnimasiHalaman);

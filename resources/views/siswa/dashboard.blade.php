@@ -28,7 +28,7 @@
         <div class="mt-4 flex items-center gap-3">
             @include('partials.robot-kapur', ['kelas' => 'sp-robot-sambut h-20 w-20 shrink-0', 'sentuh' => true])
             <p class="sp-gelembung max-w-xs rounded-2xl bg-[#FFFBE8] px-4 py-3 text-sm font-semibold text-[#17365B]">
-                <span id="sp-gelembung-teks">@if($ujianAktifList->isNotEmpty())Hari ini ada ujian. Semangat, kamu bisa!@elseif($tugasTerbaru->isNotEmpty())Ada materi &amp; tugas menunggumu. Kita selesaikan pelan-pelan, ya.@else Belum ada tugas baru. Mau latihan sebentar?@endif</span>
+                <span id="sp-gelembung-teks">@if($ujianAktifList->isNotEmpty())Hari ini ada ujian. Semangat, kamu bisa!@elseif($tugasTerbaru->isNotEmpty())Ada materi &amp; tugas menunggumu. Kita selesaikan pelan-pelan, ya.@else Belum ada tugas baru. Selamat belajar!@endif</span>
             </p>
         </div>
     </div>
@@ -54,7 +54,6 @@
             @empty
                 <h2 id="ujian-hari-ini" class="sp-serif text-xl font-semibold text-[#17663B] mt-1">Tidak ada ujian aktif</h2>
                 <p class="text-sm text-[#52665A] mt-1">Bila guru mengaktifkan ujian untuk kelasmu, tombol masuk ujian muncul di sini.</p>
-                <a href="{{ url('/app/latihan-sheet') }}" class="mt-4 flex min-h-[52px] w-full items-center justify-center rounded-md bg-[#17663B] px-5 text-base font-bold text-white hover:bg-[#06472F]">Mulai Latihan</a>
             @endforelse
         </section>
 
