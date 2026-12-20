@@ -166,5 +166,15 @@ class LatihanSheetBaruTest extends TestCase {
   $soal->tabel=[['Barang'],['Harga'],['Buku tulis'],[8000],['Pensil'],[4000],['Total bayar'],['']]; $soal->save();
   $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1')->assertOk();
   $this->assertSame([['Barang','Harga (Rp)'],['Buku tulis',8000],['Pensil',4000],['Total bayar','']],$soal->fresh()->tabel);
+  // Pratinjau edit soal 3 kolom sinkron soal itu, bukan contoh 2 kolom lain.
+  $tiga=LatihanSheetSoal::where('judul','Nilai Kelompok Belajar')->firstOrFail();
+  $html=$this->actingAs($guru)->post('/app/latihan-sheet-guru/soal/pratinjau',[
+   'judul'=>$tiga->judul,'kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>$tiga->cerita,
+   'tabel_sel'=>array_map(fn($b)=>array_map('strval',$b),$tiga->tabel),'sel_target'=>$tiga->sel_target,
+   'rumus_diharapkan'=>$tiga->rumus_diharapkan,'pemeriksaan'=>'wajib_fungsi',
+   'petunjuk1'=>'a','petunjuk2'=>'b','petunjuk3'=>'c'])->assertOk()->getContent();
+  $this->assertStringContainsString('Nilai Kelompok Belajar',$html);
+  $this->assertStringContainsString(json_encode($tiga->tabel[0]),$html);
+  $this->assertStringContainsString('data-target="'.$tiga->sel_target.'"',$html);
  }
 }
