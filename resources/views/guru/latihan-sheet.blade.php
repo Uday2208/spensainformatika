@@ -29,13 +29,18 @@
  @if(!$tampil)<p class="bg-white border rounded-xl p-4">Pilih saringan lalu tekan Tampilkan Soal. Daftar soal belum ditampilkan agar halaman tetap ringkas.</p>
  @elseif($soals->isEmpty())<p class="bg-amber-50 border rounded-xl p-4" role="status">Tidak ada soal untuk saringan ini. Coba kelas, tingkat, atau fungsi lain.</p>
  @else<div class="space-y-2">@foreach($soals as $s)
-  <div class="bg-white border rounded-xl p-4">
-   <div class="flex justify-between gap-3 flex-wrap"><div><b>{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ $s->tingkat }} · {{ $s->fungsi }}
-   @if(!$s->aktif)<span class="text-red-700 font-semibold">Nonaktif</span>@endif
-   @if($s->tingkat==='sedang'&&$s->hasils_count>=5&&$s->benar_count/$s->hasils_count>=0.9)<span class="text-amber-700">Pertimbangkan turun ke Mudah</span>@endif</span></div>
-   <div class="flex gap-2 items-start">
-   <details class="min-w-0 flex-1"><summary class="border rounded px-3 py-1 cursor-pointer font-semibold">Edit</summary>
-    <form method="POST" action="{{ route('guru.latihan-sheet.update',$s->id) }}" class="mt-3 space-y-2 w-full min-w-0">@csrf
+  <div class="bg-white border rounded-xl px-4 py-3" data-kartu-soal>
+   <div class="flex items-center justify-between gap-3">
+    <div class="min-w-0"><b class="block truncate">{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ ucfirst($s->tingkat) }} · {{ $s->fungsi }}@if(!$s->aktif) · <span class="text-red-700 font-semibold">Nonaktif</span>@endif</span></div>
+    <div class="relative shrink-0">
+     <button type="button" data-menu-aksi aria-label="Aksi soal {{ $s->judul }}" aria-haspopup="menu" aria-expanded="false" class="w-10 h-10 border rounded-full font-bold text-lg leading-none">⋮</button>
+     <div data-panel-aksi hidden role="menu" class="absolute right-0 top-11 z-30 w-44 bg-white border rounded-xl shadow-lg p-2">
+      <button type="button" data-buka-edit role="menuitem" class="block w-full text-left px-3 py-2 rounded-lg font-semibold">Edit</button>
+      @if($s->aktif)<form method="POST" action="{{ route('guru.latihan-sheet.toggle',$s->id) }}">@csrf<button role="menuitem" class="block w-full text-left px-3 py-2 rounded-lg font-semibold">Nonaktifkan</button></form>@endif
+     </div>
+    </div>
+   </div>
+   <form method="POST" action="{{ route('guru.latihan-sheet.update',$s->id) }}" class="mt-3 space-y-2 w-full min-w-0 border-t pt-3" data-form-edit hidden>@csrf
      <label class="block text-sm font-semibold">Judul soal<input name="judul" value="{{ $s->judul }}" required class="w-full border rounded p-2"></label>
      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
       <label class="block text-sm font-semibold">Kelas<select name="kelas" class="block border rounded p-2">@foreach([7,8,9] as $k)<option @selected($s->kelas==$k)>{{ $k }}</option>@endforeach</select></label>
@@ -51,11 +56,9 @@
      <label class="block text-sm font-semibold">Petunjuk 1<input name="petunjuk1" value="{{ $s->petunjuk1 }}" required class="w-full border rounded p-2"></label>
      <label class="block text-sm font-semibold">Petunjuk 2<input name="petunjuk2" value="{{ $s->petunjuk2 }}" required class="w-full border rounded p-2"></label>
      <label class="block text-sm font-semibold">Petunjuk 3<input name="petunjuk3" value="{{ $s->petunjuk3 }}" required class="w-full border rounded p-2"></label>
-     <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Simpan Edit</button>
+     <div class="flex gap-2 flex-wrap"><button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Simpan Edit</button><button type="button" data-tutup-edit class="border rounded px-4 py-2 font-bold">Tutup</button></div>
      <button formaction="{{ route('guru.latihan-sheet.preview') }}" class="border rounded px-4 py-2 font-bold">Coba Sebagai Siswa</button>
-    </form></details>
-   @if($s->aktif)<form method="POST" action="{{ route('guru.latihan-sheet.toggle',$s->id) }}">@csrf<button class="border rounded px-3 py-1">Nonaktifkan</button></form>@endif
-   </div></div>
+    </form>
   </div>@endforeach</div>@endif
  <details @if($errors->any())open @endif class="bg-white border rounded-xl p-4">
   <summary class="font-bold text-lg cursor-pointer">Tambah Soal ▾</summary>

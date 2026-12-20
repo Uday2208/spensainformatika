@@ -92,6 +92,10 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringNotContainsString(' siswa ·',$html);
   $this->assertStringNotContainsString('% benar',$html);
   $this->assertStringContainsString('Nonaktifkan',$html);
+  $this->assertStringContainsString('data-menu-aksi',$html);
+  $this->assertStringContainsString('⋮',$html);
+  $this->assertStringContainsString('Kelas 7 · Mudah · SUM',$html);
+  $this->assertStringContainsString('data-form-edit hidden',$html);
   $this->assertStringNotContainsString('>Aktifkan<',$html);
   $this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=kelola&tampil=1&kelas=9')
    ->assertOk()->assertSee('Tidak ada soal untuk saringan ini');

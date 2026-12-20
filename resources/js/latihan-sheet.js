@@ -149,3 +149,20 @@ function spInitEditorTabel(){
 }
 spInitEditorTabel();
 document.addEventListener('spensa:halaman',spInitEditorTabel);
+
+// Menu titik tiga kartu soal guru: Edit dan Nonaktifkan tersembunyi sampai diketuk.
+document.addEventListener('click',e=>{
+ const tombol=e.target.closest('[data-menu-aksi]');
+ document.querySelectorAll('[data-panel-aksi]').forEach(panel=>{
+  const milik=tombol&&panel.parentElement.contains(tombol);
+  if(!milik){panel.hidden=true;panel.parentElement.querySelector('[data-menu-aksi]')?.setAttribute('aria-expanded','false');}
+ });
+ if(tombol){const panel=tombol.parentElement.querySelector('[data-panel-aksi]');
+  panel.hidden=!panel.hidden;tombol.setAttribute('aria-expanded',String(!panel.hidden));return;}
+ const kartu=e.target.closest('[data-kartu-soal]');if(!kartu)return;
+ if(e.target.closest('[data-buka-edit]')){
+  kartu.querySelector('[data-panel-aksi]').hidden=true;
+  const form=kartu.querySelector('[data-form-edit]');form.hidden=false;
+  form.querySelector('input[name="judul"]')?.focus();}
+ if(e.target.closest('[data-tutup-edit]'))kartu.querySelector('[data-form-edit]').hidden=true;
+});
