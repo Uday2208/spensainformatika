@@ -11,10 +11,27 @@
   <a class="border rounded px-4 py-2 {{ $tab==='hasil'?'bg-emerald-700 text-white':'' }}" href="{{ route('guru.latihan-sheet',['tab'=>'hasil']) }}">Hasil Siswa</a>
  </div>
  @if($tab==='kelola')
- <form method="GET" class="flex gap-2 items-end"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
-  <label class="block text-sm font-semibold flex-1 min-w-0">Kelas<select name="kelas" class="block w-full border rounded p-2 font-normal" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select></label>
-  <label class="block text-sm font-semibold flex-1 min-w-0">Fungsi<select name="fungsi" class="block w-full border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
-  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold shrink-0 ml-auto">Tampilkan Soal</button></form>
+ <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="flex items-center gap-2 mb-4">
+        <div class="w-6 h-6 bg-slate-100 rounded-lg flex items-center justify-center"><svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg></div>
+        <h3 class="font-bold text-slate-700 text-sm">Filter Tampilan</h3>
+    </div>
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
+        <div>
+            <label for="ls-kelas" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
+            <select name="kelas" id="ls-kelas" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select>
+        </div>
+        <div>
+            <label for="ls-fungsi" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Fungsi</label>
+            <select name="fungsi" id="ls-fungsi" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm rounded-xl shadow-md shadow-blue-500/25 min-h-[44px]"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                Tampilkan Soal
+            </button>
+        </div>
+    </form>
+ </div>
  @if(!$tampil)<p class="bg-white border rounded-xl p-4">Pilih saringan lalu tekan Tampilkan Soal. Daftar soal belum ditampilkan agar halaman tetap ringkas.</p>
  @elseif($soals->isEmpty())<p class="bg-amber-50 border rounded-xl p-4" role="status">Tidak ada soal untuk saringan ini. Coba kelas, tingkat, atau fungsi lain.</p>
  @else<div class="space-y-2">@foreach($soals as $s)
@@ -94,10 +111,27 @@
  </form>
 </details>
  @elseif($tab==='hasil')
- <form method="GET" class="flex gap-2 items-end"><input type="hidden" name="tab" value="hasil"><input type="hidden" name="tampil_hasil" value="1">
-  <label class="block text-sm font-semibold flex-1 min-w-0">Kelas<select name="kelas_id" required class="block w-full border rounded p-2 font-normal" aria-label="Pilih kelas"><option value="" @selected(!$kelasId)>Pilih Kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select></label>
-  <label class="block text-sm font-semibold flex-1 min-w-0">Fungsi<select name="fungsi" class="block w-full border rounded p-2 font-normal" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select></label>
-  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-bold shrink-0 ml-auto">Tampilkan</button></form>
+ <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="flex items-center gap-2 mb-4">
+        <div class="w-6 h-6 bg-slate-100 rounded-lg flex items-center justify-center"><svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg></div>
+        <h3 class="font-bold text-slate-700 text-sm">Filter Tampilan</h3>
+    </div>
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="hidden" name="tab" value="hasil"><input type="hidden" name="tampil_hasil" value="1">
+        <div>
+            <label for="ls-kelas-hasil" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
+            <select name="kelas_id" id="ls-kelas-hasil" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Pilih kelas"><option value="" @selected(!$kelasId)>Pilih Kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select>
+        </div>
+        <div>
+            <label for="ls-fungsi-hasil" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Fungsi</label>
+            <select name="fungsi" id="ls-fungsi-hasil" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm rounded-xl shadow-md shadow-blue-500/25 min-h-[44px]"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                Tampilkan
+            </button>
+        </div>
+    </form>
+ </div>
  @if(!$tampilHasil)<p class="bg-white border rounded-xl p-4">Pilih kelas lalu tekan Tampilkan. Data siswa belum ditampilkan.</p>
  @else
  <div class="ls-hasil-wrap"><table class="bg-white border ls-tabel-hasil">
