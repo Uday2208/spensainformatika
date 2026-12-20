@@ -33,6 +33,8 @@ class LaporanPresensiWaliBulananTest extends TestCase
         $this->assertSame(1, substr_count($kosong, '/Type /Page '));
 
         $controller = file_get_contents(app_path('Http/Controllers/WaliKelasController.php'));
-        $this->assertSame(2, substr_count($controller, 'buatPresensiWaliBulanan'));
+        // Dua endpoint wali, masing-masing Unduh PDF + Unduh Excel format sama.
+        $this->assertSame(2, substr_count($controller, 'ExportPdfPresensi::buatPresensiWaliBulanan'));
+        $this->assertSame(2, substr_count($controller, 'ExportExcelPresensi::buatPresensiWaliBulanan'));
     }
 }

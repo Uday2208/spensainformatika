@@ -39,7 +39,7 @@
                     <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
                     <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm text-xs min-h-[44px]">Unduh PDF</button>
                 </form>
-                <a href="{{ url('/app/wali-kelas/laporan/export') }}?{{ http_build_query(['periode_id' => $periode_id ?? 'semua', 'cetak' => 1]) }}" target="_blank" rel="noopener noreferrer" class="btn-compact flex-1 bg-slate-800 hover:bg-slate-900 text-white shadow-sm text-xs min-h-[44px] inline-flex items-center justify-center">Cetak Resmi</a>
+                <a href="{{ url('/app/wali-kelas/laporan/export') }}?{{ http_build_query(['periode_id' => $periode_id ?? 'semua', 'format' => 'excel']) }}" class="btn-compact flex-1 bg-slate-800 hover:bg-slate-900 text-white shadow-sm text-xs min-h-[44px] inline-flex items-center justify-center">Unduh Excel</a>
                 <form action="{{ url('/app/wali-kelas/laporan/export-csv') }}" method="GET" class="flex-1">
                     <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
                     <button type="submit" class="btn-compact w-full bg-slate-800 hover:bg-slate-900 text-white shadow-sm text-xs min-h-[44px]">Unduh CSV</button>
