@@ -48,7 +48,7 @@
       <label class="block text-sm font-semibold">Fungsi<select name="fungsi" class="block border rounded p-2">@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected($s->fungsi===$f)>{{ $f }}</option>@endforeach</select></label></div>
      <label class="block text-sm font-semibold">Cerita soal<textarea name="cerita" required class="w-full border rounded p-2">{{ $s->cerita }}</textarea></label>
      <fieldset class="border rounded p-2 min-w-0 max-w-full"><legend class="text-sm font-semibold">Tabel data soal</legend><p class="text-sm mb-2">Geser tabel ke samping bila kolomnya banyak.</p><div class="overflow-x-auto ls-tabel-geser"><table class="ls-tabel-soal">
-      @foreach($s->tabel as $baris)<tr>@foreach($baris as $sel)<td class="p-1"><input name="tabel_sel[][]" value="{{ $sel }}" class="w-full border rounded p-2" aria-label="Sel tabel data"></td>@endforeach</tr>@endforeach
+      @foreach($s->tabel as $ri=>$baris)<tr>@foreach($baris as $sel)<td class="p-1"><input name="tabel_sel[{{ $ri }}][]" value="{{ $sel }}" class="w-full border rounded p-2" aria-label="Sel tabel data"></td>@endforeach</tr>@endforeach
      </table></div></fieldset>
      <label class="block text-sm font-semibold">Sel target<input name="sel_target" value="{{ $s->sel_target }}" required class="border rounded p-2"></label>
      <label class="block text-sm font-semibold">Rumus yang diharapkan<input name="rumus_diharapkan" value="{{ $s->rumus_diharapkan }}" required class="w-full border rounded p-2"></label>
@@ -75,8 +75,8 @@
    <legend class="text-sm font-semibold px-1">Tabel data soal</legend>
    <p class="text-sm mb-2">Baris pertama judul kolom. Sel target dikosongkan. Angka diketik tanpa titik ribuan, contoh 8000. Geser tabel ke samping bila kolomnya banyak.</p>
    <div class="overflow-x-auto ls-tabel-geser"><table class="border-collapse ls-tabel-soal" data-editor-grid>
-    @foreach([['Barang','Harga'],['Buku tulis','8000'],['Pensil','4000'],['Total bayar','']] as $baris)
-    <tr>@foreach($baris as $sel)<td class="border p-1"><input name="tabel_sel[][]" value="{{ $sel }}" class="w-full border rounded p-2" aria-label="Sel tabel data"></td>@endforeach
+    @foreach([['Barang','Harga'],['Buku tulis','8000'],['Pensil','4000'],['Total bayar','']] as $ri=>$baris)
+    <tr>@foreach($baris as $sel)<td class="border p-1"><input name="tabel_sel[{{ $ri }}][]" value="{{ $sel }}" class="w-full border rounded p-2" aria-label="Sel tabel data"></td>@endforeach
      <td class="p-1"><button type="button" class="border rounded px-2 py-1" data-hapus-baris aria-label="Hapus baris ini">Hapus baris</button></td></tr>
     @endforeach
    </table></div>

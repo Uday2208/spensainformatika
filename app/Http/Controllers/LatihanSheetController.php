@@ -10,6 +10,22 @@ use Illuminate\Support\Facades\Schema;
 class LatihanSheetController extends Controller {
  private function siap(): bool { return Schema::hasTable('latihan_sheet_soals'); }
  private function siswa(Request $r){ return $r->user()->siswa; }
+ // Soal bawaan yang sempat tersimpan rata satu kolom (nama input lama
+ // tabel_sel[][] membuat PHP menjadikan tiap sel baris sendiri) dipulihkan
+ // dari data awal berdasarkan judul, agar edit/pratinjau/siswa sinkron lagi.
+ private function pulihkanTabelRata($soals): void {
+  $file=database_path('data/latihan-sheet-mudah7.json');
+  if(!is_file($file)) return;
+  $awal=null;
+  foreach($soals as $soal){
+   $tabel=$soal->tabel;
+   if(!is_array($tabel)||count($tabel)<3) continue;
+   if(array_filter($tabel,fn($b)=>!is_array($b)||count($b)!==1)) continue;
+   $awal??=collect(json_decode(file_get_contents($file),true))->keyBy('judul');
+   $asli=$awal->get($soal->judul);
+   if($asli&&count($asli['tabel'])<count($tabel)){ $soal->tabel=$asli['tabel']; $soal->save(); }
+  }
+ }
  // SISWA
  public function siswaIndex(Request $r){
   $siswa=$this->siswa($r); $tingkat=[];
@@ -32,7 +48,7 @@ class LatihanSheetController extends Controller {
   return view('siswa.latihan-sheet-daftar',compact('tingkat','soals','hasil'));
  }
  public function siswaSoal(Request $r,int $id){
-  $soal=LatihanSheetSoal::where('aktif',true)->findOrFail($id);
+  $soal=LatihanSheetSoal::where('aktif',true)->findOrFail($id); $this->pulihkanTabelRata([$soal]);
   $siswa=$this->siswa($r);
   $hasil=$siswa?LatihanSheetHasil::firstOrCreate(['siswa_id'=>$siswa->id,'soal_id'=>$soal->id],['mulai_at'=>now()]):null;
   $berikutnya=LatihanSheetSoal::where('aktif',true)->where('tingkat',$soal->tingkat)
@@ -57,6 +73,7 @@ class LatihanSheetController extends Controller {
   $tab=$r->query('tab','ringkasan'); $siap=$this->siap();
   $kelasList=Kelas::orderBy('nama_kelas')->get();
   $semua=$siap?LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])->get():collect();
+  if($siap) $this->pulihkanTabelRata($semua);
   $kelompok=$semua->groupBy(fn($x)=>ucfirst($x->tingkat).' '.$x->fungsi.' kelas '.$x->kelas)->map->count()->sortKeys();
   $tampil=$r->boolean('tampil')||$r->filled('kelas')||$r->filled('fungsi');
   $soals=$tampil?$semua->when($r->kelas,fn($q)=>$q->where('kelas',(int)$r->kelas))
@@ -88,8 +105,8 @@ class LatihanSheetController extends Controller {
    'fungsi'=>'required|string|max:20','cerita'=>'required|string','tabel'=>'nullable|string','tabel_sel'=>'nullable|array|max:20','tabel_sel.*'=>'array|max:10','tabel_sel.*.*'=>'nullable|string|max:255','sel_target'=>'required|string|max:10',
    'rumus_diharapkan'=>'required|string|max:255','pemeriksaan'=>'required|in:wajib_fungsi,bebas',
    'petunjuk1'=>'required|string','petunjuk2'=>'required|string','petunjuk3'=>'required|string']);
-  $tabel=!empty($d['tabel_sel'])?array_map(fn($baris)=>array_map(function($sel){
-     $sel=trim((string)$sel); return is_numeric($sel)?(str_contains($sel,'.')?(float)$sel:(int)$sel):$sel;},$baris),$d['tabel_sel'])
+  $tabel=!empty($d['tabel_sel'])?array_values(array_map(fn($baris)=>array_values(array_map(function($sel){
+     $sel=trim((string)$sel); return is_numeric($sel)?(str_contains($sel,'.')?(float)$sel:(int)$sel):$sel;},$baris)),$d['tabel_sel']))
     :json_decode($d['tabel']??'',true);
   while(is_array($tabel)&&$tabel&&!array_filter(end($tabel),fn($sel)=>$sel!==''&&$sel!==null)) array_pop($tabel);
   if(!is_array($tabel)||count($tabel)<2) return back()->withErrors(['tabel'=>'Tabel data minimal dua baris.'])->withInput();
