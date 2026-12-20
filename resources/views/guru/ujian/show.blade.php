@@ -164,14 +164,14 @@
                     <div class="flex justify-between items-start mb-2 gap-4">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 bg-slate-200 text-slate-800 rounded-full text-xs font-black flex items-center justify-center">{{ $index + 1 }}</span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $soal->tipe === 'pg' ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-indigo-100 text-indigo-800 border border-indigo-200' }}">
+                            <span class="px-2 py-0.5 rounded text-[12px] font-black uppercase {{ $soal->tipe === 'pg' ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-indigo-100 text-indigo-800 border border-indigo-200' }}">
                                 {{ $soal->tipe }}
                             </span>
                             <span class="text-xs text-slate-500 font-bold">Bobot: {{ $soal->bobot }}</span>
                             @if($soal->isEssay())
-                            <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $soal->isEssayManual() ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">{{ $soal->isEssayManual() ? 'Essay Manual (Buku)' : 'Essay Otomatis' }}</span>
+                            <span class="px-2 py-0.5 rounded text-[12px] font-black uppercase {{ $soal->isEssayManual() ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">{{ $soal->isEssayManual() ? 'Essay Manual (Buku)' : 'Essay Otomatis' }}</span>
                             @if($soal->isEssayOtomatis() && empty($soal->poin_wajib))
-                            <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-red-100 text-red-800 border border-red-200">Kunci Belum Diisi</span>
+                            <span class="px-2 py-0.5 rounded text-[12px] font-black uppercase bg-red-100 text-red-800 border border-red-200">Kunci Belum Diisi</span>
                             @endif
                             @endif
                         </div>
@@ -223,7 +223,7 @@
     </div>
 
     <!-- Modal: SETTING UJIAN & AKTIVASI KELAS -->
-    <div x-show="settingModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+    <div x-show="settingModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupSetting">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
@@ -257,7 +257,7 @@
                 <!-- Selection of Active Classes -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Kelas yang Diaktifkan (Peserta Ujian)</label>
-                    <p class="text-[11px] text-slate-400 mb-2">Hanya siswa dari kelas yang dicentang di bawah ini yang dapat melihat & mengerjakan ujian.</p>
+                    <p class="text-[12px] text-slate-400 mb-2">Hanya siswa dari kelas yang dicentang di bawah ini yang dapat melihat & mengerjakan ujian.</p>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-36 overflow-y-auto">
                         @php $currentKelasIds = $ujian->kelasList->pluck('id')->toArray(); @endphp
                         @foreach($allKelas as $k)
@@ -290,7 +290,7 @@
 
                         <div x-show="tokenCustom" class="pt-2 pl-6" x-cloak>
                             <input type="text" name="custom_token" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="Contoh: K7M2PX" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
-                            <p class="text-[11px] text-slate-500 mt-1">6 karakter campuran huruf dan angka, tidak berurutan/mudah ditebak. Token berlaku sampai akhir hari tanggal ujian.</p>
+                            <p class="text-[12px] text-slate-500 mt-1">6 karakter campuran huruf dan angka, tidak berurutan/mudah ditebak. Token berlaku sampai akhir hari tanggal ujian.</p>
                         </div>
                     </div>
                 </div>
@@ -303,7 +303,7 @@
                         <option value="aktif" {{ $ujian->isAktif() ? 'selected' : '' }} {{ $ujian->isSelesai() ? 'disabled' : '' }}> Aktif (Kelas terpilih & token valid bisa akses)</option>
                         <option value="selesai" {{ $ujian->isSelesai() ? 'selected' : '' }} {{ !$ujian->isSelesai() ? 'disabled' : '' }}>⏹ Selesai (Ujian diakhiri)</option>
                     </select>
-                    <p class="text-[11px] text-slate-500 mt-1">Status hanya bisa maju. Ujian aktif diakhiri lewat tombol Akhiri; ujian selesai diarsipkan, tidak dikembalikan ke draft.</p>
+                    <p class="text-[12px] text-slate-500 mt-1">Status hanya bisa maju. Ujian aktif diakhiri lewat tombol Akhiri; ujian selesai diarsipkan, tidak dikembalikan ke draft.</p>
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
@@ -317,7 +317,7 @@
     </div>
 
     <!-- Modal: Tambah Soal -->
-    <div x-show="addSoalModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+    <div x-show="addSoalModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupTambahSoal">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Tambah Soal Ujian</h3>
             <form action="{{ route('guru.ujian.soal.store', $ujian->id) }}" method="POST">
@@ -363,7 +363,7 @@
                         <div>
                             <label for="f-poin-wajib" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
                             <textarea id="f-poin-wajib" name="poin_wajib" rows="3" ::required="wajibPoinOtomatis" placeholder="Satu poin per baris. Contoh:&#10;Komputer terdiri dari perangkat keras dan lunak&#10;Perangkat keras adalah bagian fisik yang bisa disentuh" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
-                            <p class="text-[11px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama. Jawaban siswa dengan kalimat sendiri tetap dapat nilai bila maknanya benar.</p>
+                            <p class="text-[12px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama. Jawaban siswa dengan kalimat sendiri tetap dapat nilai bila maknanya benar.</p>
                         </div>
                         <div>
                             <label for="f-poin-pendukung" class="block text-xs font-bold text-slate-700 mb-1">Poin Pendukung (opsional)</label>
@@ -374,19 +374,19 @@
                 <div x-show="soalPg" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label for="f-opsi-a" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
+                            <label for="f-opsi-a" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi A</label>
                             <input id="f-opsi-a" type="text" name="opsi_a" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label for="f-opsi-b" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
+                            <label for="f-opsi-b" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi B</label>
                             <input id="f-opsi-b" type="text" name="opsi_b" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label for="f-opsi-c" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
+                            <label for="f-opsi-c" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi C</label>
                             <input id="f-opsi-c" type="text" name="opsi_c" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label for="f-opsi-d" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
+                            <label for="f-opsi-d" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi D</label>
                             <input id="f-opsi-d" type="text" name="opsi_d" ::required="soalPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                     </div>
@@ -410,7 +410,7 @@
     </div>
 
     <!-- Modal: Edit Soal -->
-    <div x-show="editSoalModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4">
+    <div x-show="editSoalModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded-2xl p-6 sp-shadow w-full max-w-lg" @click.away="tutupEditSoal">
             <h3 class="font-black text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Ubah Soal Ujian</h3>
             <form :action="actionEditSoal" method="POST">
@@ -454,7 +454,7 @@
                         <div>
                             <label for="f-poin-wajib-2" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban — Poin Wajib <span class="text-red-600">*</span></label>
                             <textarea id="f-poin-wajib-2" name="poin_wajib" x-model="editSoalData.poin_wajib" rows="3" ::required="editWajibPoinOtomatis" placeholder="Satu poin per baris." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all"></textarea>
-                            <p class="text-[11px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama.</p>
+                            <p class="text-[12px] text-slate-500 mt-1">AI menilai <strong>makna</strong> tiap poin, bukan kata yang persis sama.</p>
                         </div>
                         <div>
                             <label for="f-poin-pendukung-2" class="block text-xs font-bold text-slate-700 mb-1">Poin Pendukung (opsional)</label>
@@ -465,19 +465,19 @@
                 <div x-show="editPg" class="space-y-2 border-t border-slate-100 pt-3 mb-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                            <label for="f-opsi-a-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi A</label>
+                            <label for="f-opsi-a-2" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi A</label>
                             <input id="f-opsi-a-2" type="text" name="opsi_a" x-model="editSoalData.opsi_a" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label for="f-opsi-b-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi B</label>
+                            <label for="f-opsi-b-2" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi B</label>
                             <input id="f-opsi-b-2" type="text" name="opsi_b" x-model="editSoalData.opsi_b" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label for="f-opsi-c-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi C</label>
+                            <label for="f-opsi-c-2" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi C</label>
                             <input id="f-opsi-c-2" type="text" name="opsi_c" x-model="editSoalData.opsi_c" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                         <div>
-                            <label for="f-opsi-d-2" class="block text-[10px] font-bold text-slate-500 mb-0.5">Opsi D</label>
+                            <label for="f-opsi-d-2" class="block text-[12px] font-bold text-slate-500 mb-0.5">Opsi D</label>
                             <input id="f-opsi-d-2" type="text" name="opsi_d" x-model="editSoalData.opsi_d" ::required="editPg" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         </div>
                     </div>

@@ -43,15 +43,15 @@
         <table class="w-full text-left border-collapse table-compact">
             <thead>
                 <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
-                    <th class="py-3 px-4 w-12 text-center">No</th>
-                    <th class="py-3 px-4">Judul Ujian</th>
-                    <th class="py-3 px-4">Bab</th>
-                    <th class="py-3 px-4">Tanggal</th>
-                    <th class="py-3 px-4">Durasi</th>
-                    <th class="py-3 px-4">Kelas</th>
-                    <th class="py-3 px-4 text-center">Status</th>
-                    <th class="py-3 px-4 text-center">Token</th>
-                    <th class="py-3 px-4 text-center w-48">Aksi</th>
+                    <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                    <th scope="col" class="py-3 px-4">Judul Ujian</th>
+                    <th scope="col" class="py-3 px-4">Bab</th>
+                    <th scope="col" class="py-3 px-4">Tanggal</th>
+                    <th scope="col" class="py-3 px-4">Durasi</th>
+                    <th scope="col" class="py-3 px-4">Kelas</th>
+                    <th scope="col" class="py-3 px-4 text-center">Status</th>
+                    <th scope="col" class="py-3 px-4 text-center">Token</th>
+                    <th scope="col" class="py-3 px-4 text-center w-48">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
@@ -65,7 +65,7 @@
                     <td class="py-3 px-4">
                         <div class="flex flex-wrap gap-1">
                             @foreach($u->kelasList as $kelas)
-                            <span class="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 text-[10px] font-bold rounded border border-blue-100">{{ $kelas->nama_kelas }}</span>
+                            <span class="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 text-[12px] font-bold rounded border border-blue-100">{{ $kelas->nama_kelas }}</span>
                             @endforeach
                         </div>
                     </td>

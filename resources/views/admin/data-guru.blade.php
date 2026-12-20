@@ -118,12 +118,12 @@
             <div class="overflow-x-auto">
                 <table class="sp-table-guru w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
-                        <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200 tracking-wider">
-                            <th class="py-3 px-3 sm:px-4 w-10 text-center">No</th>
-                            <th class="py-3 px-3 sm:px-4">Nama Guru</th>
-                            <th class="py-3 px-3 sm:px-4">Kelas yang Diampu</th>
-                            <th class="sp-col-tgl py-3 px-4 w-32">Tgl Dibuat</th>
-                            <th class="sp-aksi py-3 px-3 sm:px-4 text-center">Aksi</th>
+                        <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200 tracking-wider">
+                            <th scope="col" class="py-3 px-3 sm:px-4 w-10 text-center">No</th>
+                            <th scope="col" class="py-3 px-3 sm:px-4">Nama Guru</th>
+                            <th scope="col" class="py-3 px-3 sm:px-4">Kelas yang Diampu</th>
+                            <th scope="col" class="sp-col-tgl py-3 px-4 w-32">Tgl Dibuat</th>
+                            <th scope="col" class="sp-aksi py-3 px-3 sm:px-4 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -139,7 +139,7 @@
                                         </div>
                                         <div class="min-w-0">
                                             <span class="font-bold text-slate-800 block leading-snug">{{ $guru->name }}</span>
-                                            <span class="font-mono text-[11px] text-slate-500">{{ $guru->username }}</span>
+                                            <span class="font-mono text-[12px] text-slate-500">{{ $guru->username }}</span>
                                         </div>
                                     </div>
                                 </td>
@@ -147,12 +147,12 @@
                                     @if($guru->kelasMengajar && $guru->kelasMengajar->count() > 0)
                                         <div class="flex flex-wrap gap-1" title="{{ $guru->kelasMengajar->pluck('nama_kelas')->join(', ') }}">
                                             @foreach($guru->kelasMengajar->take(6) as $km)
-                                                <span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 text-[11px] font-bold rounded border border-emerald-200 whitespace-nowrap">
+                                                <span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-800 text-[12px] font-bold rounded border border-emerald-200 whitespace-nowrap">
                                                     {{ $km->nama_kelas }}
                                                 </span>
                                             @endforeach
                                             @if($guru->kelasMengajar->count() > 6)
-                                                <span class="px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[11px] font-bold rounded border border-slate-200 whitespace-nowrap">+{{ $guru->kelasMengajar->count() - 6 }} kelas</span>
+                                                <span class="px-1.5 py-0.5 bg-slate-100 text-slate-600 text-[12px] font-bold rounded border border-slate-200 whitespace-nowrap">+{{ $guru->kelasMengajar->count() - 6 }} kelas</span>
                                             @endif
                                         </div>
                                     @else
@@ -239,7 +239,7 @@
          ============================================================ --}}
     <div x-cloak 
          x-show="assignModal" 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         
         <div x-show="assignModal" 
              x-transition:enter="transition ease-out duration-200"
@@ -268,7 +268,7 @@
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
                         Pilih Rombel / Kelas yang Diampu:
                     </label>
-                    <p class="text-[11px] text-slate-400 mb-3">Centang satu atau beberapa kelas yang menjadi tanggung jawab mengajar guru ini.</p>
+                    <p class="text-[12px] text-slate-400 mb-3">Centang satu atau beberapa kelas yang menjadi tanggung jawab mengajar guru ini.</p>
                     
                     @if($allKelas->isEmpty())
                         <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-xs text-slate-500">
@@ -314,7 +314,7 @@
          ============================================================ --}}
     <div x-cloak 
          x-show="addModal" 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         
         <div x-show="addModal" 
              x-transition:enter="transition ease-out duration-200"
@@ -352,7 +352,7 @@
                            required 
                            placeholder="Contoh: ahmad_fauzi" 
                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono">
-                    <p class="text-[10px] text-slate-400 mt-1">Digunakan guru untuk masuk (login) ke dalam sistem.</p>
+                    <p class="text-[12px] text-slate-400 mt-1">Digunakan guru untuk masuk (login) ke dalam sistem.</p>
                 </div>
 
                 <div>
@@ -388,7 +388,7 @@
          ============================================================ --}}
     <div x-cloak 
          x-show="editModal" 
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Dialog">
         
         <div x-show="editModal" 
              x-transition:enter="transition ease-out duration-200"

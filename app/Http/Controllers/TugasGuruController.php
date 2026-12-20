@@ -25,7 +25,7 @@ class TugasGuruController extends Controller
     {
         $kelas = $this->getKelasGuru();
 
-        $query = Tugas::where('guru_id', auth()->id())
+        $query = Tugas::where('guru_id', auth()->id())->select(['tugas.id','tugas.guru_id','tugas.periode_id','tugas.judul','tugas.deskripsi','tugas.tipe_target','tugas.kelas_id','tugas.siswa_id','tugas.deadline','tugas.link','tugas.created_at','tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
             ->where('tipe_target', 'kelas')
             ->with(['kelases', 'kelas']);
 
@@ -98,7 +98,7 @@ class TugasGuruController extends Controller
             ->sortBy(['kelas.nama_kelas', 'user.name'])
             ->values();
 
-        $query = Tugas::where('guru_id', auth()->id())
+        $query = Tugas::where('guru_id', auth()->id())->select(['tugas.id','tugas.guru_id','tugas.periode_id','tugas.judul','tugas.deskripsi','tugas.tipe_target','tugas.kelas_id','tugas.siswa_id','tugas.deadline','tugas.link','tugas.created_at','tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
             ->where('tipe_target', 'individu')
             ->with(['siswas.user', 'siswas.kelas', 'siswa.user', 'siswa.kelas']);
 

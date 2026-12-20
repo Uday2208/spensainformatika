@@ -43,16 +43,16 @@
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
                     <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
-                        <th class="py-3 px-4 w-12 text-center">No</th>
-                        <th class="py-3 px-4">Nama Siswa</th>
-                        <th class="py-3 px-4 text-center">Kelas</th>
-                        <th class="py-3 px-4 text-center">Mulai</th>
-                        <th class="py-3 px-4 text-center">Selesai</th>
-                        <th class="py-3 px-4 text-center">Jawaban Disimpan</th>
-                        <th class="py-3 px-4 text-center">Peringatan Tab</th>
-                        <th class="py-3 px-4 text-center">Status</th>
-                        <th class="py-3 px-4 text-center">Skor PG</th>
-                        <th class="py-3 px-4 text-center">Nilai Akhir</th>
+                        <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                        <th scope="col" class="py-3 px-4">Nama Siswa</th>
+                        <th scope="col" class="py-3 px-4 text-center">Kelas</th>
+                        <th scope="col" class="py-3 px-4 text-center">Mulai</th>
+                        <th scope="col" class="py-3 px-4 text-center">Selesai</th>
+                        <th scope="col" class="py-3 px-4 text-center">Jawaban Disimpan</th>
+                        <th scope="col" class="py-3 px-4 text-center">Peringatan Tab</th>
+                        <th scope="col" class="py-3 px-4 text-center">Status</th>
+                        <th scope="col" class="py-3 px-4 text-center">Skor PG</th>
+                        <th scope="col" class="py-3 px-4 text-center">Nilai Akhir</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
@@ -103,10 +103,10 @@
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
                     <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
-                        <th class="py-3 px-4">Waktu</th>
-                        <th class="py-3 px-4">Siswa</th>
-                        <th class="py-3 px-4 text-center">Event</th>
-                        <th class="py-3 px-4">Detail</th>
+                        <th scope="col" class="py-3 px-4">Waktu</th>
+                        <th scope="col" class="py-3 px-4">Siswa</th>
+                        <th scope="col" class="py-3 px-4 text-center">Event</th>
+                        <th scope="col" class="py-3 px-4">Detail</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">

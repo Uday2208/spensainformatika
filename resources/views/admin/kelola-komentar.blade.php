@@ -50,7 +50,7 @@
             <div>
                 <label for="komentar_homepage_limit" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Maks. Komentar di Homepage</label>
                 <input id="komentar_homepage_limit" type="number" name="komentar_homepage_limit" value="{{ $limit }}" min="1" max="500" class="input-compact w-full bg-slate-50 min-h-[44px]" required>
-                <p class="text-[11px] text-slate-400 mt-1">Berapa banyak komentar terbaru yang ditampilkan pada slider halaman depan.</p>
+                <p class="text-[12px] text-slate-400 mt-1">Berapa banyak komentar terbaru yang ditampilkan pada slider halaman depan.</p>
             </div>
             <div class="pt-1">
                 <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm w-full font-bold text-xs min-h-[44px] rounded-xl transition-all">Simpan Pengaturan</button>
@@ -83,13 +83,13 @@
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-                <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[11px] border-b border-slate-200 tracking-wider">
-                    <th class="py-3 px-4 w-12 text-center">No</th>
-                    <th class="py-3 px-4 w-52">Siswa</th>
-                    <th class="py-3 px-4">Isi Komentar / Pesan</th>
-                    <th class="py-3 px-4 w-28">Status</th>
-                    <th class="py-3 px-4 w-36">Tanggal</th>
-                    <th class="py-3 px-4 w-24 text-center">Aksi</th>
+                <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200 tracking-wider">
+                    <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                    <th scope="col" class="py-3 px-4 w-52">Siswa</th>
+                    <th scope="col" class="py-3 px-4">Isi Komentar / Pesan</th>
+                    <th scope="col" class="py-3 px-4 w-28">Status</th>
+                    <th scope="col" class="py-3 px-4 w-36">Tanggal</th>
+                    <th scope="col" class="py-3 px-4 w-24 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -98,7 +98,7 @@
                     <td class="py-3 px-4 text-center text-slate-500 font-bold">{{ $komentars->firstItem() + $index }}</td>
                     <td class="py-3 px-4">
                         <div class="font-bold text-slate-800">{{ $komentar->siswa->user->name ?? 'User Terhapus' }}</div>
-                        <div class="text-[11px] text-slate-500 font-medium mt-0.5">
+                        <div class="text-[12px] text-slate-500 font-medium mt-0.5">
                             Kelas: <span class="font-bold text-blue-700">{{ $komentar->siswa->kelas->nama_kelas ?? '-' }}</span>
                         </div>
                     </td>
@@ -107,7 +107,7 @@
                     </td>
                     <td class="py-3 px-4">
                         @php $st = $komentar->status ?? 'disetujui'; @endphp
-                        <span class="px-2 py-1 rounded-full text-[11px] font-bold {{ $st === 'disetujui' ? 'bg-emerald-50 text-emerald-700' : ($st === 'ditolak' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ ucfirst($st) }}</span>
+                        <span class="px-2 py-1 rounded-full text-[12px] font-bold {{ $st === 'disetujui' ? 'bg-emerald-50 text-emerald-700' : ($st === 'ditolak' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700') }}">{{ ucfirst($st) }}</span>
                     </td>
                     <td class="py-3 px-4 text-slate-500 text-xs">
                         {{ \Carbon\Carbon::parse($komentar->created_at)->translatedFormat('d M Y, H:i') }}
@@ -115,10 +115,10 @@
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1.5">
                         @if(($komentar->status ?? 'disetujui') !== 'disetujui')
-                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'disetujui']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-emerald-600 text-white rounded-lg text-[11px] font-bold" aria-label="Setujui komentar">Setujui</button></form>
+                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'disetujui']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-emerald-600 text-white rounded-lg text-[12px] font-bold" aria-label="Setujui komentar">Setujui</button></form>
                         @endif
                         @if(($komentar->status ?? 'disetujui') !== 'ditolak')
-                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'ditolak']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-white border border-red-300 text-red-700 rounded-lg text-[11px] font-bold" aria-label="Tolak komentar">Tolak</button></form>
+                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'ditolak']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-white border border-red-300 text-red-700 rounded-lg text-[12px] font-bold" aria-label="Tolak komentar">Tolak</button></form>
                         @endif
                         <form action="{{ url('/app/admin/komentar/' . $komentar->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus komentar ini secara permanen?">
                             @csrf

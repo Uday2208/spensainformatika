@@ -18,16 +18,16 @@
  </div>
  <dl class="flex gap-8 md:pb-1 shrink-0">
  <div>
- <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Siswa</dt>
+ <dt class="text-[12px] font-bold uppercase tracking-widest text-[#52665A]">Siswa</dt>
  <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['siswa'] ?? 0 }}</dd>
  </div>
  <div>
- <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Kelas</dt>
+ <dt class="text-[12px] font-bold uppercase tracking-widest text-[#52665A]">Kelas</dt>
  <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['kelas'] ?? 0 }}</dd>
  </div>
  @if(($stats['materi'] ?? 0) > 0)
  <div>
- <dt class="text-[11px] font-bold uppercase tracking-widest text-[#52665A]">Materi</dt>
+ <dt class="text-[12px] font-bold uppercase tracking-widest text-[#52665A]">Materi</dt>
  <dd class="sp-serif text-3xl font-bold text-[#17663B]">{{ $stats['materi'] }}</dd>
  </div>
  @endif
@@ -46,7 +46,7 @@
  <a href="{{ route('artikel.show', $unggulan->slug) }}" class="lg:col-span-7 group block">
                     @if($unggulan->gambar && is_array($unggulan->gambar) && count($unggulan->gambar) > 0)
  <div class="overflow-hidden border border-[#DDE4D6] bg-white">
- <img loading="lazy" decoding="async" src="{{ \App\Services\FileStorageService::url($unggulan->gambar[0], 'artikel') }}" alt="{{ $unggulan->judul }}" class="w-full h-72 sm:h-96 object-cover">
+ <img loading="eager" fetchpriority="high" decoding="async" src="{{ \App\Services\FileStorageService::url($unggulan->gambar[0], 'artikel') }}" alt="{{ $unggulan->judul_tampil }}" class="w-full h-72 sm:h-96 object-cover">
  </div>
                     @else
  <div class="sp-thumb-empty h-72 sm:h-96 border border-[#DDE4D6]">
@@ -54,10 +54,10 @@
  </div>
                     @endif
  <h2 class="sp-serif text-3xl sm:text-4xl font-bold text-[#06472F] leading-tight mt-5 group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4">
-                        {{ $unggulan->judul }}
+                        {{ $unggulan->judul_tampil }}
  </h2>
  <p class="mt-3 text-[#52665A] leading-relaxed max-w-2xl">
-                        {{ \Illuminate\Support\Str::limit(strip_tags($unggulan->konten), 220) }}
+                        {{ $unggulan->cuplikan(220) }}
  </p>
  <span class="inline-block mt-4 text-sm font-bold text-[#17663B]">Baca selengkapnya &rarr;</span>
  </a>
@@ -75,10 +75,10 @@
  @endif
  <div class="min-w-0">
  <h3 class="font-bold text-[#06472F] leading-snug group-hover:underline decoration-[#A84B0B] decoration-2 underline-offset-4">
-                                        {{ $artikel->judul }}
+                                        {{ $artikel->judul_tampil }}
  </h3>
  <p class="mt-1 text-sm text-[#52665A] leading-relaxed line-clamp-2">
-                                        {{ \Illuminate\Support\Str::limit(strip_tags($artikel->konten), 110) }}
+                                        {{ $artikel->cuplikan(110) }}
  </p>
  </div>
  </a>

@@ -49,7 +49,7 @@
         <div class="flex items-center gap-2 w-full md:w-auto no-print">
             <a href="{{ route('guru.rekap-jurnal.export', array_filter(['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai')])) }}" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs px-3 py-1.5 rounded-lg">
                 <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Export CSV
+                Unduh CSV
             </a>
             <a href="{{ url('/app/rekap-jurnal') }}?{{ http_build_query(array_filter(['kelas_id' => $kelas_id, 'periode_id' => $periode_id ?? 'semua', 'bulan' => request('bulan'), 'tanggal_mulai' => request('tanggal_mulai'), 'tanggal_selesai' => request('tanggal_selesai'), 'cetak' => 1])) }}" target="_blank" rel="noopener noreferrer" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs px-3 py-1.5 rounded-lg">
                 <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
@@ -65,14 +65,14 @@
         <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
                 <tr>
-                    <th class="px-4 py-3 w-12 text-center">No</th>
-                    <th class="px-4 py-3">Tanggal</th>
-                    <th class="px-4 py-3">Kelas</th>
-                    <th class="px-4 py-3 text-center">Pertemuan</th>
-                    <th class="px-4 py-3">Materi / Topik</th>
-                    <th class="px-4 py-3">Kegiatan Pembelajaran</th>
-                    <th class="px-4 py-3">Catatan / Tindak Lanjut</th>
-                    <th class="px-4 py-3 text-center w-16 no-print">Aksi</th>
+                    <th scope="col" class="px-4 py-3 w-12 text-center">No</th>
+                    <th scope="col" class="px-4 py-3">Tanggal</th>
+                    <th scope="col" class="px-4 py-3">Kelas</th>
+                    <th scope="col" class="px-4 py-3 text-center">Pertemuan</th>
+                    <th scope="col" class="px-4 py-3">Materi / Topik</th>
+                    <th scope="col" class="px-4 py-3">Kegiatan Pembelajaran</th>
+                    <th scope="col" class="px-4 py-3">Catatan / Tindak Lanjut</th>
+                    <th scope="col" class="px-4 py-3 text-center w-16 no-print">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -83,7 +83,7 @@
                         {{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }}
                     </td>
                     <td class="px-4 py-3">
-                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[11px]">{{ $j->kelas->nama_kelas ?? 'N/A' }}</span>
+                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[12px]">{{ $j->kelas->nama_kelas ?? 'N/A' }}</span>
                     </td>
                     <td class="px-4 py-3 text-center font-bold text-slate-700">
                         Ke-{{ $j->pertemuan }}
@@ -92,7 +92,7 @@
                         <div class="whitespace-normal min-w-[200px]">
                             <p class="font-bold text-slate-900">{{ $j->materi ?: '-' }}</p>
                             @if($j->tujuan_pembelajaran)
-                                <p class="text-[11px] text-slate-500 mt-0.5"> {{ $j->tujuan_pembelajaran }}</p>
+                                <p class="text-[12px] text-slate-500 mt-0.5"> {{ $j->tujuan_pembelajaran }}</p>
                             @endif
                         </div>
                     </td>
@@ -107,7 +107,7 @@
                                 <p class="text-xs text-amber-700"> {{ $j->catatan }}</p>
                             @endif
                             @if($j->tindak_lanjut)
-                                <p class="text-[11px] text-indigo-600 mt-0.5"> {{ $j->tindak_lanjut }}</p>
+                                <p class="text-[12px] text-indigo-600 mt-0.5"> {{ $j->tindak_lanjut }}</p>
                             @endif
                             @if(!$j->catatan && !$j->tindak_lanjut)
                                 <span>-</span>

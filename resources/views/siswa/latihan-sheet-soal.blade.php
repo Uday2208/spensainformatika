@@ -5,7 +5,7 @@
 
 <div class="max-w-3xl mx-auto bg-[#FFFBE8] border border-[#DDE4D6] rounded-md overflow-hidden">
     <div class="bg-[#17663B] text-white px-5 py-5 sm:px-7 border-b-4 border-[#E8C547]">
-        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">
+        <p class="text-[12px] font-bold uppercase tracking-[0.14em] text-blue-200">
             {{ $soal['kelompok'] }} · {{ $soal['tingkat'] }}@if($soal['fungsi']) · Fungsi {{ $soal['fungsi'] }}@endif
         </p>
         <h1 class="sp-serif text-2xl sm:text-3xl font-semibold mt-2">{{ $soal['judul'] }}</h1>
@@ -44,9 +44,9 @@
             <table class="border-collapse text-[15px]" aria-label="Tabel data soal">
                 <thead>
                     <tr class="bg-[#17663B] text-white">
-                        <th class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
+                        <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
                         @foreach($tabelSoal['kolom'] as $ki => $kolom)
-                        <th class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap">
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide whitespace-nowrap">
                             {{ \App\Support\LatihanSheetSoal::hurufKolom($ki) }} · {{ $kolom['judul'] }}@php $jenisKolom = \App\Support\LatihanSheetSoal::jenisKolom($kolom); @endphp@if($jenisKolom === 'hitung' && $kolom['fungsi']) ({{ $kolom['fungsi'] }})@endif
                         </th>
                         @endforeach
@@ -121,9 +121,9 @@
             <table class="w-full border-collapse text-[15px]" aria-label="Tabel data soal">
                 <thead>
                     <tr class="bg-[#17663B] text-white">
-                        <th class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
-                        <th class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide">A · {{ $soal['header'][0] }}</th>
-                        <th class="border border-[#CBD8C4] px-3 py-2 text-right text-xs uppercase tracking-wide">B · {{ $soal['header'][1] }}</th>
+                        <th scope="col" class="border border-[#CBD8C4] px-2 py-2 text-center text-xs w-10"></th>
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-left text-xs uppercase tracking-wide">A · {{ $soal['header'][0] }}</th>
+                        <th scope="col" class="border border-[#CBD8C4] px-3 py-2 text-right text-xs uppercase tracking-wide">B · {{ $soal['header'][1] }}</th>
                     </tr>
                 </thead>
                 <tbody>

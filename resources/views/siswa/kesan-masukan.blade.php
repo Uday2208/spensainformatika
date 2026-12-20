@@ -49,7 +49,7 @@
                               rows="5" 
                               class="input-compact w-full bg-slate-50 rounded-2xl p-4 text-xs border-slate-200 focus:bg-white text-slate-800 leading-relaxed" 
                               placeholder="Ceritakan pengalaman belajar Informatika, materi yang paling kamu sukai, atau saran untuk pembelajaran ke depan..."></textarea>
-                    <p class="text-[11px] text-slate-400 mt-1.5 flex justify-between">
+                    <p class="text-[12px] text-slate-400 mt-1.5 flex justify-between">
                         <span>Maksimal 300 karakter.</span>
                         <span class="text-slate-400">1x per 7 hari</span>
                     </p>
@@ -92,14 +92,14 @@
             @if($komentars->isEmpty())
             <div class="p-8 text-center bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 text-slate-400">
                 <p class="text-xs font-bold text-slate-500">Belum Ada Riwayat Masukan</p>
-                <p class="text-[10px] text-slate-400 mt-1">Masukan yang Anda kirimkan akan tersimpan dan tampil di sini.</p>
+                <p class="text-[12px] text-slate-400 mt-1">Masukan yang Anda kirimkan akan tersimpan dan tampil di sini.</p>
             </div>
             @else
             <div class="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
                 @foreach($komentars as $k)
                 <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 shadow-xs flex flex-col gap-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] text-slate-400 font-medium">
+                        <span class="text-[12px] text-slate-400 font-medium">
                              {{ \Carbon\Carbon::parse($k->created_at)->translatedFormat('d M Y, H:i') }}
                         </span>
                         @if($k->is_anonim)

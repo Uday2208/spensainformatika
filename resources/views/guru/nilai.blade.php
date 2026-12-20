@@ -101,7 +101,7 @@
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan komponen nilai harian">
                             <input type="checkbox" x-model="useHarian" @change="ubahUseHarian" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
-                            <span class="text-[10px] font-bold text-blue-800">Harian (%)</span>
+                            <span class="text-[12px] font-bold text-blue-800">Harian (%)</span>
                         </label>
                         <input type="number" name="p_harian" x-model.number="pHarian" min="0" max="100" x-show="useHarian"  :disabled="tidakUseHarian" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_harian" value="0" :disabled="useHarian">
@@ -109,7 +109,7 @@
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan nilai Tugas">
                             <input type="checkbox" x-model="useTugas" @change="ubahUseTugas" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
-                            <span class="text-[10px] font-bold text-blue-800">Tugas (%)</span>
+                            <span class="text-[12px] font-bold text-blue-800">Tugas (%)</span>
                         </label>
                         <input type="number" name="p_tugas" x-model.number="pTugas" min="0" max="100" x-show="useTugas"  :disabled="tidakUseTugas" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_tugas" value="0" :disabled="useTugas">
@@ -117,7 +117,7 @@
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan nilai Quiz">
                             <input type="checkbox" x-model="useQuiz" @change="ubahUseQuiz" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
-                            <span class="text-[10px] font-bold text-blue-800">Quiz (%)</span>
+                            <span class="text-[12px] font-bold text-blue-800">Quiz (%)</span>
                         </label>
                         <input type="number" name="p_quiz" x-model.number="pQuiz" min="0" max="100" x-show="useQuiz"  :disabled="tidakUseQuiz" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_quiz" value="0" :disabled="useQuiz">
@@ -125,14 +125,14 @@
                     <div class="flex flex-col items-center">
                         <label class="flex items-center gap-1 cursor-pointer mb-1" title="Centang untuk mengaktifkan nilai Proyek">
                             <input type="checkbox" x-model="useProyek" @change="ubahUseProyek" class="w-3 h-3 text-blue-600 rounded focus:ring-blue-500 cursor-pointer">
-                            <span class="text-[10px] font-bold text-blue-800">Proyek (%)</span>
+                            <span class="text-[12px] font-bold text-blue-800">Proyek (%)</span>
                         </label>
                         <input type="number" name="p_proyek" x-model.number="pProyek" min="0" max="100" x-show="useProyek"  :disabled="tidakUseProyek" class="input-compact w-16 text-center text-xs">
                         <input type="hidden" name="p_proyek" value="0" :disabled="useProyek">
                     </div>
                     <div class="flex flex-col items-center bg-amber-100/60 p-1 rounded border border-amber-200" x-show="sertakanUlangan" x-cloak>
                         <label for="f-p-ulangan" class="flex items-center gap-1 cursor-pointer mb-1" title="Bobot Persentase Nilai Ulangan / Ujian">
-                            <span class="text-[10px] font-black text-amber-900">Ulangan (%)</span>
+                            <span class="text-[12px] font-black text-amber-900">Ulangan (%)</span>
                         </label>
                         <input id="f-p-ulangan" type="number" name="p_ulangan" x-model.number="pUlangan" min="0" max="100" class="input-compact w-16 text-center text-xs font-bold text-amber-900 bg-white border border-amber-300">
                     </div>
@@ -170,16 +170,16 @@
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
                     <tr>
-                        <th class="w-10 text-center">No</th>
-                        <th>NISN</th>
-                        <th>Nama Siswa</th>
-                        <th>Kelas</th>
-                        <th class="w-24 text-center bg-blue-50/50 text-blue-900 font-bold" x-show="useHarian">Harian</th>
-                        <th class="w-24 text-center" x-show="useTugas">Tugas</th>
-                        <th class="w-24 text-center" x-show="useQuiz">Quiz</th>
-                        <th class="w-24 text-center" x-show="useProyek">Proyek</th>
-                        <th class="w-24 text-center bg-amber-50 text-amber-800" x-show="sertakanUlangan">Ulangan</th>
-                        <th class="w-24 text-center bg-blue-50">Nilai Akhir</th>
+                        <th scope="col" class="w-10 text-center">No</th>
+                        <th scope="col">NISN</th>
+                        <th scope="col">Nama Siswa</th>
+                        <th scope="col">Kelas</th>
+                        <th scope="col" class="w-24 text-center bg-blue-50/50 text-blue-900 font-bold" x-show="useHarian">Harian</th>
+                        <th scope="col" class="w-24 text-center" x-show="useTugas">Tugas</th>
+                        <th scope="col" class="w-24 text-center" x-show="useQuiz">Quiz</th>
+                        <th scope="col" class="w-24 text-center" x-show="useProyek">Proyek</th>
+                        <th scope="col" class="w-24 text-center bg-amber-50 text-amber-800" x-show="sertakanUlangan">Ulangan</th>
+                        <th scope="col" class="w-24 text-center bg-blue-50">Nilai Akhir</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -190,16 +190,16 @@
                         <td class="font-medium text-slate-800">{{ $siswa->user->name ?? '-' }}</td>
                         <td class="text-slate-600">{{ $siswa->kelas->nama_kelas ?? '-' }}</td>
                         <td class="p-1" x-show="useHarian">
-                            <input type="number" x-model.number="harian" name="nilai[{{ $siswa->id }}][harian]" min="0" max="100" class="input-compact input-harian w-full text-center bg-blue-50/40 font-bold text-blue-900 border-blue-200" placeholder="80">
+                            <input type="number" x-model.number="harian" name="nilai[{{ $siswa->id }}][harian]" aria-label="Nilai harian {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}" min="0" max="100" class="input-compact input-harian w-full text-center bg-blue-50/40 font-bold text-blue-900 border-blue-200" placeholder="80">
                         </td>
                         <td class="p-1" x-show="useTugas">
-                            <input type="number" x-model.number="tugas" name="nilai[{{ $siswa->id }}][tugas]" min="0" max="100" class="input-compact input-tugas w-full text-center bg-white" placeholder="0">
+                            <input type="number" x-model.number="tugas" name="nilai[{{ $siswa->id }}][tugas]" aria-label="Nilai tugas {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}" min="0" max="100" class="input-compact input-tugas w-full text-center bg-white" placeholder="0">
                         </td>
                         <td class="p-1" x-show="useQuiz">
-                            <input type="number" x-model.number="quiz" name="nilai[{{ $siswa->id }}][quiz]" min="0" max="100" class="input-compact input-quiz w-full text-center bg-white" placeholder="0">
+                            <input type="number" x-model.number="quiz" name="nilai[{{ $siswa->id }}][quiz]" aria-label="Nilai kuis {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}" min="0" max="100" class="input-compact input-quiz w-full text-center bg-white" placeholder="0">
                         </td>
                         <td class="p-1" x-show="useProyek">
-                            <input type="number" x-model.number="proyek" name="nilai[{{ $siswa->id }}][proyek]" min="0" max="100" class="input-compact input-proyek w-full text-center bg-white" placeholder="0">
+                            <input type="number" x-model.number="proyek" name="nilai[{{ $siswa->id }}][proyek]" aria-label="Nilai proyek {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}" min="0" max="100" class="input-compact input-proyek w-full text-center bg-white" placeholder="0">
                         </td>
                         <td class="p-1 bg-amber-50/50 text-center font-bold text-amber-900" x-show="sertakanUlangan">
                             <span class="input-ulangan-val inline-block py-1 px-2.5 rounded-lg font-mono font-black text-xs shadow-xs" :class="kelasUlangan" x-text="ulanganTeks">0.0</span>
@@ -286,17 +286,17 @@
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
                     <tr>
-                        <th class="w-10 text-center">No</th>
-                        <th>Tanggal Input</th>
-                        <th>Siswa</th>
-                        <th>Kelas</th>
-                        <th>Bab / Materi</th>
-                        <th class="text-center">Tugas</th>
-                        <th class="text-center">Quiz</th>
-                        <th class="text-center">Proyek</th>
-                        <th class="text-center">Ulangan</th>
-                        <th class="text-center bg-blue-50">Nilai Akhir</th>
-                        <th class="text-center w-24">Aksi</th>
+                        <th scope="col" class="w-10 text-center">No</th>
+                        <th scope="col">Tanggal Input</th>
+                        <th scope="col">Siswa</th>
+                        <th scope="col">Kelas</th>
+                        <th scope="col">Bab / Materi</th>
+                        <th scope="col" class="text-center">Tugas</th>
+                        <th scope="col" class="text-center">Quiz</th>
+                        <th scope="col" class="text-center">Proyek</th>
+                        <th scope="col" class="text-center">Ulangan</th>
+                        <th scope="col" class="text-center bg-blue-50">Nilai Akhir</th>
+                        <th scope="col" class="text-center w-24">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -361,7 +361,7 @@
 
                 <button type="button" data-aksi="exportRekapNilai" class="btn-compact bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-1.5 rounded shadow-sm flex items-center gap-1.5 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Export CSV
+                    Unduh CSV
                 </button>
             </div>
         </div>
@@ -370,13 +370,13 @@
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
                     <tr>
-                        <th class="w-10 text-center">No</th>
-                        <th>NISN</th>
-                        <th>Nama Siswa</th>
-                        <th>Kelas</th>
-                        <th class="text-center">Total Bab</th>
-                        <th class="text-center bg-blue-50 w-32">Rata-rata Rapor</th>
-                        <th class="text-center w-24">Status</th>
+                        <th scope="col" class="w-10 text-center">No</th>
+                        <th scope="col">NISN</th>
+                        <th scope="col">Nama Siswa</th>
+                        <th scope="col">Kelas</th>
+                        <th scope="col" class="text-center">Total Bab</th>
+                        <th scope="col" class="text-center bg-blue-50 w-32">Rata-rata Rapor</th>
+                        <th scope="col" class="text-center w-24">Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -399,9 +399,9 @@
                                 @if($total_bab == 0)
                                     <span class="text-xs text-slate-400 italic">Belum dinilai</span>
                                 @elseif($lulus)
-                                    <span class="inline-block px-2 py-1 bg-green-100 text-green-800 text-[10px] font-bold rounded">TUNTAS</span>
+                                    <span class="inline-block px-2 py-1 bg-green-100 text-green-800 text-[12px] font-bold rounded">TUNTAS</span>
                                 @else
-                                    <span class="inline-block px-2 py-1 bg-red-100 text-red-800 text-[10px] font-bold rounded">TDK TUNTAS</span>
+                                    <span class="inline-block px-2 py-1 bg-red-100 text-red-800 text-[12px] font-bold rounded">TDK TUNTAS</span>
                                 @endif
                             </td>
                         </tr>
@@ -412,7 +412,7 @@
     </div>
 
     <!-- Edit Modal -->
-    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
+    <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded-lg p-6 sp-shadow w-full max-w-md mx-4" @click.away="tutupEditNilai">
             <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
                 <h3 class="font-bold text-slate-800 text-lg"> Ubah Nilai Siswa</h3>
@@ -484,7 +484,7 @@
     </div>
 
     <!-- KKM Modal -->
-    <div x-show="kkmModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
+    <div x-show="kkmModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Dialog">
         <div class="bg-white rounded p-6 sp-shadow w-full max-w-sm mx-4" @click.away="tutupKkm">
             <h3 class="font-bold text-slate-800 text-lg mb-2">Pengaturan KKM</h3>
             <p class="text-xs text-slate-500 mb-4">Kriteria Ketuntasan Minimal akan digunakan untuk menentukan batas lulus nilai siswa pada tabel nilai dan rapor.</p>

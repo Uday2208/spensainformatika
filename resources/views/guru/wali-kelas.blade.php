@@ -29,7 +29,7 @@
 
     <input type="search" id="wkCari" placeholder="Cari nama siswa…" autocomplete="off"
         class="w-full border border-slate-300 rounded px-3 min-h-[44px] text-sm mt-3">
-    <p class="text-[11px] text-slate-500 mt-2">Ketuk huruf untuk mengubah: <b>H</b> Hadir · <b>S</b> Sakit · <b>I</b> Izin · <b>D</b> Dispen (dispensasi kegiatan sekolah) · <b>A</b> Alpa</p>
+    <p class="text-[12px] text-slate-500 mt-2">Ketuk huruf untuk mengubah: <b>H</b> Hadir · <b>S</b> Sakit · <b>I</b> Izin · <b>D</b> Dispen (dispensasi kegiatan sekolah) · <b>A</b> Alpa</p>
 
     <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}" id="wkForm">
         @csrf
@@ -42,7 +42,7 @@
             <div class="wk-seg" role="radiogroup" aria-label="Status {{ $siswa->user->name ?? 'siswa' }}">
                 @foreach(['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'] as $nilai => $huruf)
                 <label data-st="{{ $nilai }}" title="{{ ucfirst($nilai) }}">
-                    <input type="radio" name="absensi[{{ $siswa->id }}]" value="{{ $nilai }}" {{ $st === $nilai ? 'checked' : '' }}>
+                    <input type="radio" name="absensi[{{ $siswa->id }}]" value="{{ $nilai }}" aria-label="Presensi {{ $siswa->user->name ?? $siswa->nama ?? 'siswa' }}: {{ $label ?? $nilai }}" {{ $st === $nilai ? 'checked' : '' }}>
                     <span>{{ $huruf }}</span>
                 </label>
                 @endforeach
@@ -74,10 +74,10 @@
         <div class="flex flex-wrap items-center gap-2 mb-3">
             <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanPrev }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">← Bulan lalu</a>
             <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanNext }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">Bulan depan →</a>
-            <a href="{{ url('/app/wali-kelas/export') }}" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3 inline-flex items-center ml-auto">Export PDF</a>
+            <a href="{{ url('/app/wali-kelas/export') }}" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3 inline-flex items-center ml-auto">Unduh PDF</a>
         </div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
-            <thead><tr><th>Hari, Tanggal</th><th class="text-center">H</th><th class="text-center">S</th><th class="text-center">I</th><th class="text-center">D</th><th class="text-center">A</th><th>Tidak Hadir</th></tr></thead>
+            <thead><tr><th scope="col">Hari, Tanggal</th><th scope="col" class="text-center">H</th><th scope="col" class="text-center">S</th><th scope="col" class="text-center">I</th><th scope="col" class="text-center">D</th><th scope="col" class="text-center">A</th><th scope="col">Tidak Hadir</th></tr></thead>
             <tbody>
             @forelse($perHari as $hari)
             <tr class="{{ $hari['hari_ini'] ? 'bg-amber-50 font-semibold' : 'hover:bg-slate-50' }}">
@@ -98,7 +98,7 @@
     <summary>Total per Siswa (periode aktif)</summary>
     <div class="wk-isi">
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
-            <thead><tr><th>Nama Siswa</th><th class="text-center">H</th><th class="text-center">S</th><th class="text-center">I</th><th class="text-center">D</th><th class="text-center">A</th><th class="text-center">Detail</th></tr></thead>
+            <thead><tr><th scope="col">Nama Siswa</th><th scope="col" class="text-center">H</th><th scope="col" class="text-center">S</th><th scope="col" class="text-center">I</th><th scope="col" class="text-center">D</th><th scope="col" class="text-center">A</th><th scope="col" class="text-center">Detail</th></tr></thead>
             <tbody>
             @foreach($siswas as $siswa)
             <tr class="hover:bg-slate-50">
@@ -113,7 +113,7 @@
     </div>
 </details>
 
-<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" data-aksi="tutupDetailPresensi" data-aksi-latar>
+<div id="popupDetailPresensi" role="dialog" aria-modal="true" aria-label="Detail presensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" data-aksi="tutupDetailPresensi" data-aksi-latar>
     <div class="bg-white rounded-xl max-w-md w-full p-5 max-h-[85vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-3">
             <h3 id="popupNamaSiswa" class="font-bold text-slate-900 text-base"></h3>

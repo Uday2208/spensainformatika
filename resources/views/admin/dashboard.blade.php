@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Dashboard Admin')
-@section('page_title', 'Dashboard Admin')
+@section('title', 'Beranda Admin')
+@section('page_title', 'Beranda Admin')
 
 @section('content')
 
@@ -64,9 +64,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Guru</p>
+                <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wider">Total Guru</p>
                 <h3 class="text-2xl font-black text-slate-800 leading-tight">{{ $totalGuru }}</h3>
-                <span class="text-[11px] text-blue-600 font-semibold">Pengajar aktif</span>
+                <span class="text-[12px] text-blue-600 font-semibold">Pengajar aktif</span>
             </div>
         </div>
     </div>
@@ -80,9 +80,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Siswa</p>
+                <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wider">Total Siswa</p>
                 <h3 class="text-2xl font-black text-slate-800 leading-tight">{{ $totalSiswa }}</h3>
-                <span class="text-[11px] text-indigo-600 font-semibold">Siswa terdaftar</span>
+                <span class="text-[12px] text-indigo-600 font-semibold">Siswa terdaftar</span>
             </div>
         </div>
     </div>
@@ -96,9 +96,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Kelas</p>
+                <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wider">Total Kelas</p>
                 <h3 class="text-2xl font-black text-slate-800 leading-tight">{{ $totalKelas }}</h3>
-                <span class="text-[11px] text-emerald-600 font-semibold">Rombel belajar</span>
+                <span class="text-[12px] text-emerald-600 font-semibold">Rombel belajar</span>
             </div>
         </div>
     </div>
@@ -112,9 +112,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Hadir Hari Ini</p>
+                <p class="text-[12px] font-bold text-emerald-700 uppercase tracking-wider">Hadir Hari Ini</p>
                 <h3 class="text-2xl font-black text-emerald-800 leading-tight">{{ $hadirHariIni }}</h3>
-                <span class="text-[11px] text-emerald-600 font-semibold">Siswa di kelas</span>
+                <span class="text-[12px] text-emerald-600 font-semibold">Siswa di kelas</span>
             </div>
         </div>
     </div>
@@ -128,9 +128,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Sakit / Izin</p>
+                <p class="text-[12px] font-bold text-amber-700 uppercase tracking-wider">Sakit / Izin</p>
                 <h3 class="text-2xl font-black text-amber-800 leading-tight">{{ $sakitHariIni + $izinHariIni }}</h3>
-                <span class="text-[11px] text-amber-600 font-semibold">S: {{ $sakitHariIni }} | I: {{ $izinHariIni }}</span>
+                <span class="text-[12px] text-amber-600 font-semibold">S: {{ $sakitHariIni }} | I: {{ $izinHariIni }}</span>
             </div>
         </div>
     </div>
@@ -144,9 +144,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-red-700 uppercase tracking-wider">Alpa Hari Ini</p>
+                <p class="text-[12px] font-bold text-red-700 uppercase tracking-wider">Alpa Hari Ini</p>
                 <h3 class="text-2xl font-black text-red-800 leading-tight">{{ $alphaHariIni }}</h3>
-                <span class="text-[11px] text-red-600 font-semibold">Tanpa keterangan</span>
+                <span class="text-[12px] text-red-600 font-semibold">Tanpa keterangan</span>
             </div>
         </div>
     </div>
@@ -166,11 +166,11 @@
                 @endif
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold {{ $sudahDiabsen ? 'text-teal-700' : 'text-slate-500' }} uppercase tracking-wider">Status Presensi</p>
+                <p class="text-[12px] font-bold {{ $sudahDiabsen ? 'text-teal-700' : 'text-slate-500' }} uppercase tracking-wider">Status Presensi</p>
                 <h3 class="text-2xl font-black {{ $sudahDiabsen ? 'text-teal-800' : 'text-slate-700' }} leading-tight">
                     {{ $sudahDiabsen ? 'Sudah' : 'Belum' }}
                 </h3>
-                <span class="text-[11px] {{ $sudahDiabsen ? 'text-teal-600' : 'text-slate-400' }} font-semibold">
+                <span class="text-[12px] {{ $sudahDiabsen ? 'text-teal-600' : 'text-slate-400' }} font-semibold">
                     {{ $sudahDiabsen ? 'Diabsen hari ini ' : 'Belum ada data' }}
                 </span>
             </div>
@@ -186,9 +186,9 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <p class="text-[11px] font-bold text-violet-700 uppercase tracking-wider">Ujian Aktif</p>
+                <p class="text-[12px] font-bold text-violet-700 uppercase tracking-wider">Ujian Aktif</p>
                 <h3 class="text-2xl font-black text-violet-800 leading-tight">{{ $ujianAktif }}</h3>
-                <span class="text-[11px] text-violet-600 font-semibold">Sedang berjalan</span>
+                <span class="text-[12px] text-violet-600 font-semibold">Sedang berjalan</span>
             </div>
         </div>
     </div>
@@ -278,7 +278,7 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <h4 class="font-bold text-sm text-slate-800 group-hover:text-indigo-700 transition-colors">Data Siswa</h4>
-                        <p class="text-xs text-slate-400 truncate">Import CSV & manajemen akun siswa</p>
+                        <p class="text-xs text-slate-400 truncate">Impor CSV & manajemen akun siswa</p>
                     </div>
                     <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -335,12 +335,12 @@
                                 <h4 class="font-bold text-xs sm:text-sm text-slate-800 truncate" title="{{ $guru->name }}">
                                     {{ $guru->name }}
                                 </h4>
-                                <p class="text-[11px] text-slate-400 truncate flex items-center gap-1 font-mono">
+                                <p class="text-[12px] text-slate-400 truncate flex items-center gap-1 font-mono">
                                     <span>&#64;{{ $guru->username }}</span>
                                 </p>
                             </div>
                         </div>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 flex-shrink-0 ml-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-bold bg-blue-100 text-blue-700 flex-shrink-0 ml-2">
                             Guru
                         </span>
                     </div>
@@ -352,7 +352,7 @@
                             </svg>
                         </div>
                         <p class="text-xs font-semibold text-slate-500">Belum ada akun guru</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Tambahkan guru dari menu Data Guru.</p>
+                        <p class="text-[12px] text-slate-400 mt-0.5">Tambahkan guru dari menu Data Guru.</p>
                         <a href="{{ url('/app/admin/data-guru') }}" class="inline-block mt-3 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors">
                             + Tambah Guru
                         </a>

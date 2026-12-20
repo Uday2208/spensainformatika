@@ -38,13 +38,13 @@
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-slate-50 text-slate-600 text-xs uppercase font-extrabold border-b border-slate-200">
-                    <th class="py-3 px-4 w-12 text-center">No</th>
-                    <th class="py-3 px-4">Judul Ujian & Bab</th>
-                    <th class="py-3 px-4">Tanggal & Durasi</th>
-                    <th class="py-3 px-4">Kelas Peserta</th>
-                    <th class="py-3 px-4 text-center">Peserta Selesai</th>
-                    <th class="py-3 px-4 text-center">Status Ujian</th>
-                    <th class="py-3 px-4 text-center w-44">Aksi / Koreksi</th>
+                    <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                    <th scope="col" class="py-3 px-4">Judul Ujian & Bab</th>
+                    <th scope="col" class="py-3 px-4">Tanggal & Durasi</th>
+                    <th scope="col" class="py-3 px-4">Kelas Peserta</th>
+                    <th scope="col" class="py-3 px-4 text-center">Peserta Selesai</th>
+                    <th scope="col" class="py-3 px-4 text-center">Status Ujian</th>
+                    <th scope="col" class="py-3 px-4 text-center w-44">Aksi / Koreksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm font-medium">
@@ -62,7 +62,7 @@
                     <td class="py-4 px-4">
                         <div class="flex flex-wrap gap-1">
                             @forelse($u->kelasList as $kelas)
-                            <span class="px-2 py-0.5 bg-blue-50 text-blue-800 text-[11px] font-black rounded-md border border-blue-100">{{ $kelas->nama_kelas }}</span>
+                            <span class="px-2 py-0.5 bg-blue-50 text-blue-800 text-[12px] font-black rounded-md border border-blue-100">{{ $kelas->nama_kelas }}</span>
                             @empty
                             <span class="text-xs text-slate-400 font-normal italic">Belum diaktifkan</span>
                             @endforelse
@@ -73,7 +73,7 @@
                             {{ $u->selesai_count }} Siswa
                         </span>
                         @if($u->perlu_koreksi)
-                        <span class="block text-[10px] text-amber-700 font-bold mt-1">
+                        <span class="block text-[12px] text-amber-700 font-bold mt-1">
                              Perlu Koreksi Essay
                         </span>
                         @endif

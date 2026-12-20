@@ -1,2 +1,4 @@
 User-agent: *
-Disallow:
+Disallow: /app/
+Disallow: /login
+Sitemap: https://www.spensainformatika.web.id/sitemap.xml

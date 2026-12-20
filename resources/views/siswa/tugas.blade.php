@@ -8,10 +8,10 @@
     <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-amber-950 font-black text-[11px] shadow-xs uppercase">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-amber-950 font-black text-[12px] shadow-xs uppercase">
                     Penugasan KBM
                 </span>
-                <span class="px-2.5 py-0.5 rounded-lg bg-white/10 text-blue-200 font-mono font-bold text-[11px] border border-white/10">
+                <span class="px-2.5 py-0.5 rounded-lg bg-white/10 text-blue-200 font-mono font-bold text-[12px] border border-white/10">
                     Kelas {{ $siswa->kelas->nama_kelas ?? '-' }}
                 </span>
             </div>
@@ -61,11 +61,11 @@
             <!-- Header Card Tugas -->
             <div class="flex items-center justify-between gap-2 mb-3">
                 @if($tugas->tipe_target === 'individu')
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
                     <span>Tugas Khusus Kamu</span>
                 </span>
                 @else
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                     <span>Rombel Kelas {{ $tugas->kelas->nama_kelas ?? '-' }}</span>
                 </span>
                 @endif
@@ -74,7 +74,7 @@
                     @php
                         $isOverdue = \Carbon\Carbon::now()->isAfter($tugas->deadline);
                     @endphp
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold {{ $isOverdue ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[12px] font-bold {{ $isOverdue ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
                         <span class="{{ !$isOverdue && \Carbon\Carbon::now()->diffInHours($tugas->deadline, false) <= 48 ? 'sp-jam-dekat inline-block' : '' }}">⏰</span>
                         <span>{{ \Carbon\Carbon::parse($tugas->deadline)->translatedFormat('d M, H:i') }}</span>
                     </span>
@@ -85,7 +85,7 @@
             <h3 class="font-bold text-slate-800 text-sm leading-snug">{{ $tugas->judul }}</h3>
 
             <!-- Nama Guru -->
-            <p class="text-[11px] text-slate-400 font-medium mt-1">
+            <p class="text-[12px] text-slate-400 font-medium mt-1">
                 Oleh: <span class="font-semibold text-slate-600">{{ $tugas->guru->name ?? 'Guru Pengampu' }}</span>
             </p>
 
@@ -99,8 +99,8 @@
 
         <!-- Tombol Aksi Lampiran / Link -->
         <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2">
-            @if($tugas->file_tugas)
-            <a href="{{ $tugas->file_url }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs">
+            @if($tugas->ada_file ?? $tugas->file_tugas)
+            <a href="{{ route('tugas.file', $tugas->id) }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 <span>Unduh Lampiran / Lembar Kerja</span>
             </a>
@@ -113,7 +113,7 @@
             </a>
             @endif
 
-            <span class="text-[10px] text-slate-400 text-right mt-1">
+            <span class="text-[12px] text-slate-400 text-right mt-1">
                 Diterbitkan {{ \Carbon\Carbon::parse($tugas->created_at)->diffForHumans() }}
             </span>
         </div>

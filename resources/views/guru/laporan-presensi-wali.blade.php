@@ -37,11 +37,11 @@
             <div class="flex items-center gap-2">
                 <form action="{{ url('/app/wali-kelas/laporan/export') }}" method="GET" class="flex-1">
                     <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
-                    <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm text-xs min-h-[44px]">Export PDF</button>
+                    <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm text-xs min-h-[44px]">Unduh PDF</button>
                 </form>
                 <form action="{{ url('/app/wali-kelas/laporan/export-csv') }}" method="GET" class="flex-1">
                     <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
-                    <button type="submit" class="btn-compact w-full bg-slate-800 hover:bg-slate-900 text-white shadow-sm text-xs min-h-[44px]">Export CSV</button>
+                    <button type="submit" class="btn-compact w-full bg-slate-800 hover:bg-slate-900 text-white shadow-sm text-xs min-h-[44px]">Unduh CSV</button>
                 </form>
             </div>
         </div>
@@ -49,27 +49,27 @@
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-green-600">Total Hari Aktif</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-green-600">Total Hari Aktif</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-green-700">{{ $stats['total_hari_aktif'] }} <span class="text-xs font-bold">hari</span></span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-green-600">Hadir (H)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-green-600">Hadir (H)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-green-700">{{ $stats['total_hadir'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Sakit (S)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-blue-600">Sakit (S)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-blue-700">{{ $stats['total_sakit'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Izin (I)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Izin (I)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-amber-700">{{ $stats['total_izin'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600">Dispen (D)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-purple-600">Dispen (D)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-purple-700">{{ $stats['total_dispen'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-red-700">{{ $stats['total_alpha'] }}</span></div>
         </div>
     </div>
@@ -82,16 +82,16 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
-                        <th class="w-12 text-center py-3">No</th>
-                        <th class="py-3">NISN</th>
-                        <th class="py-3">Nama Siswa</th>
-                        <th class="text-center w-16 py-3 text-green-700 bg-green-50/50 font-bold">H</th>
-                        <th class="text-center w-16 py-3 text-blue-700 bg-blue-50/50 font-bold">S</th>
-                        <th class="text-center w-16 py-3 text-amber-700 bg-amber-50/50 font-bold">I</th>
-                        <th class="text-center w-16 py-3 text-purple-700 bg-purple-50/50 font-bold">D</th>
-                        <th class="text-center w-16 py-3 text-red-700 bg-red-50/50 font-bold">A</th>
-                        <th class="text-center w-24 py-3 no-print">Aksi</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[12px] uppercase tracking-wider text-slate-500">
+                        <th scope="col" class="w-12 text-center py-3">No</th>
+                        <th scope="col" class="py-3">NISN</th>
+                        <th scope="col" class="py-3">Nama Siswa</th>
+                        <th scope="col" class="text-center w-16 py-3 text-green-700 bg-green-50/50 font-bold">H</th>
+                        <th scope="col" class="text-center w-16 py-3 text-blue-700 bg-blue-50/50 font-bold">S</th>
+                        <th scope="col" class="text-center w-16 py-3 text-amber-700 bg-amber-50/50 font-bold">I</th>
+                        <th scope="col" class="text-center w-16 py-3 text-purple-700 bg-purple-50/50 font-bold">D</th>
+                        <th scope="col" class="text-center w-16 py-3 text-red-700 bg-red-50/50 font-bold">A</th>
+                        <th scope="col" class="text-center w-24 py-3 no-print">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs">
@@ -106,7 +106,7 @@
                             <td class="text-center font-bold text-purple-700 bg-purple-50/30">{{ $siswa->dispen_count ?? 0 }}</td>
                             <td class="text-center font-bold text-red-700 bg-red-50/30">{{ $siswa->alpha_count ?? 0 }}</td>
                             <td class="text-center no-print">
-                                <button type="button" data-aksi="bukaDetailPresensi" data-aksi-arg="{{ $siswa->id }}" class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors text-[11px] font-bold px-2.5 py-1 rounded-lg min-h-[44px]">Detail</button>
+                                <button type="button" data-aksi="bukaDetailPresensi" data-aksi-arg="{{ $siswa->id }}" class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors text-[12px] font-bold px-2.5 py-1 rounded-lg min-h-[44px]">Detail</button>
                             </td>
                         </tr>
                     @endforeach
@@ -116,7 +116,7 @@
     @endif
 </div>
 
-<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print" data-aksi="tutupDetailPresensi" data-aksi-latar>
+<div id="popupDetailPresensi" role="dialog" aria-modal="true" aria-label="Detail presensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print" data-aksi="tutupDetailPresensi" data-aksi-latar>
     <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5" role="dialog" aria-modal="true" aria-labelledby="popupNamaSiswa">
         <div class="flex items-start justify-between gap-3">
             <h3 id="popupNamaSiswa" class="font-bold text-slate-900 text-base"></h3>

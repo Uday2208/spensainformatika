@@ -41,7 +41,7 @@
         <input type="hidden" name="konfirmasi_timpa_nilai" value="1">
         <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm min-h-[44px]">Ya, Simpan Perubahan Tersebut</button>
     </form>
-    <p class="text-[11px] mt-2">Bila tidak jadi, abaikan peringatan ini dan periksa kembali tabel nilai di bawah.</p>
+    <p class="text-[12px] mt-2">Bila tidak jadi, abaikan peringatan ini dan periksa kembali tabel nilai di bawah.</p>
 </div>
 @endif
 
@@ -73,7 +73,7 @@
             <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Tampilkan</button>
             @if(!$perluPembaruan && $kelasId)
             <a href="{{ route('guru.daftar-nilai.export', ['kelas_id' => $kelasId, 'periode_id' => $periodeId]) }}"
-               class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold min-h-[44px] inline-flex items-center">Export PDF</a>
+               class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold min-h-[44px] inline-flex items-center">Unduh PDF</a>
             @endif
         </div>
     </form>
@@ -187,29 +187,29 @@
         <table class="text-xs border-collapse min-w-full">
             <thead>
                 <tr class="bg-[#17663B] text-white">
-                    <th rowspan="3" class="border border-slate-300 px-2 py-2 sticky left-0 bg-[#17663B]">No</th>
-                    <th rowspan="3" class="border border-slate-300 px-2 py-2 text-left sticky left-10 bg-[#17663B] min-w-[160px]">Nama Siswa</th>
+                    <th scope="col" rowspan="3" class="border border-slate-300 px-2 py-2 sticky left-0 bg-[#17663B]">No</th>
+                    <th scope="col" rowspan="3" class="border border-slate-300 px-2 py-2 text-left sticky left-10 bg-[#17663B] min-w-[160px]">Nama Siswa</th>
                     @php $totalTp = $babs->sum(fn ($b) => max(1, count($tps[$b->id] ?? []))); @endphp
                     @if($babs->isNotEmpty())
-                    <th colspan="{{ $totalTp }}" class="border border-slate-300 px-2 py-2">FORMATIF</th>
-                    <th colspan="{{ $babs->count() }}" class="border border-slate-300 px-2 py-2">SUMATIF LINGKUP MATERI</th>
+                    <th scope="col" colspan="{{ $totalTp }}" class="border border-slate-300 px-2 py-2">FORMATIF</th>
+                    <th scope="col" colspan="{{ $babs->count() }}" class="border border-slate-300 px-2 py-2">SUMATIF LINGKUP MATERI</th>
                     @endif
-                    <th rowspan="3" class="border border-slate-300 px-2 py-2">SUMATIF AKHIR SEMESTER</th>
+                    <th scope="col" rowspan="3" class="border border-slate-300 px-2 py-2">SUMATIF AKHIR SEMESTER</th>
                 </tr>
                 <tr class="bg-[#17663B] text-white">
                     @foreach($babs as $bab)
-                    <th colspan="{{ max(1, count($tps[$bab->id] ?? [])) }}" class="border border-slate-300 px-2 py-2">{{ $bab->nama }}</th>
+                    <th scope="col" colspan="{{ max(1, count($tps[$bab->id] ?? [])) }}" class="border border-slate-300 px-2 py-2">{{ $bab->nama }}</th>
                     @endforeach
                     @foreach($babs as $bab)
-                    <th rowspan="2" class="border border-slate-300 px-2 py-2">{{ $bab->nama }}</th>
+                    <th scope="col" rowspan="2" class="border border-slate-300 px-2 py-2">{{ $bab->nama }}</th>
                     @endforeach
                 </tr>
                 <tr class="bg-[#17663B] text-white">
                     @foreach($babs as $bab)
                         @forelse(($tps[$bab->id] ?? collect()) as $tp)
-                        <th class="border border-slate-300 px-2 py-2" title="{{ $tp->nama }}">TP{{ $tp->urutan }}</th>
+                        <th scope="col" class="border border-slate-300 px-2 py-2" title="{{ $tp->nama }}">TP{{ $tp->urutan }}</th>
                         @empty
-                        <th class="border border-slate-300 px-2 py-2">-</th>
+                        <th scope="col" class="border border-slate-300 px-2 py-2">-</th>
                         @endforelse
                     @endforeach
                 </tr>

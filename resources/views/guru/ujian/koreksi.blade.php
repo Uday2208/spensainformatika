@@ -82,9 +82,9 @@
                     @if($totalMhs > 0)
                         <span class="text-slate-500 font-medium">{{ $totalMhs }} peserta</span>
                         @if($needGrade > 0)
-                            <span class="block text-amber-600 font-bold mt-0.5 text-[11px]">{{ $needGrade }} belum dikoreksi</span>
+                            <span class="block text-amber-600 font-bold mt-0.5 text-[12px]">{{ $needGrade }} belum dikoreksi</span>
                         @else
-                            <span class="block text-emerald-600 font-bold mt-0.5 text-[11px]"> Selesai dinilai</span>
+                            <span class="block text-emerald-600 font-bold mt-0.5 text-[12px]"> Selesai dinilai</span>
                         @endif
                     @else
                         <span class="text-slate-400 italic">Belum ada peserta</span>
@@ -153,9 +153,9 @@
                                     <div class="flex items-center gap-2">
                                         <h4 class="font-bold text-slate-800 text-sm sm:text-base">{{ $studentName }}</h4>
                                         @if($hasil->status === 'dinilai')
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200"> Sudah Dinilai</span>
+                                            <span class="px-2 py-0.5 rounded text-[12px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200"> Sudah Dinilai</span>
                                         @else
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">⏳ Belum Dinilai</span>
+                                            <span class="px-2 py-0.5 rounded text-[12px] font-black bg-amber-100 text-amber-800 border border-amber-200">⏳ Belum Dinilai</span>
                                         @endif
                                     </div>
                                     <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
@@ -202,7 +202,7 @@
                                         <button type="button" 
                                                 @click="runAiGrading" 
                                                 :disabled="loading"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-2xs border transition-all cursor-pointer"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-extrabold shadow-2xs border transition-all cursor-pointer"
                                                 :class="kelasTombolAi">
                                             <span x-show="tidakLoading" x-text="teksTombolAi"></span>
                                             <span x-show="loading" class="inline-flex items-center gap-1">
@@ -214,7 +214,7 @@
                                     </div>
                                     <div class="text-slate-800 font-semibold mb-2 leading-relaxed bg-white/60 p-2.5 rounded-lg border border-slate-100">{!! nl2br(e($soal->pertanyaan)) !!}</div>
                                     
-                                    <div class="font-bold text-slate-500 mb-1 text-[11px] uppercase tracking-wider">Jawaban Siswa:</div>
+                                    <div class="font-bold text-slate-500 mb-1 text-[12px] uppercase tracking-wider">Jawaban Siswa:</div>
                                     @if($hasAnswer)
                                     <div class="text-slate-800 bg-white p-3 rounded-lg border border-slate-200 font-mono whitespace-pre-wrap leading-relaxed shadow-2xs">{{ $jwb->jawaban }}</div>
 
@@ -230,15 +230,15 @@
                                     <div x-cloak x-show="aiTampil" class="mt-2.5 p-3.5 rounded-xl border border-indigo-200 sp-solid-soft via-white space-y-2.5 shadow-2xs">
                                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-100">
                                             <div class="flex items-center gap-2">
-                                                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[10px] uppercase tracking-wider"> Koreksi AI</span>
-                                                <span class="text-[10px] text-slate-400 font-mono font-medium" x-text="teksModel"></span>
+                                                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-black text-[12px] uppercase tracking-wider"> Koreksi AI</span>
+                                                <span class="text-[12px] text-slate-400 font-mono font-medium" x-text="teksModel"></span>
                                             </div>
                                             <div class="flex items-center gap-3">
-                                                <div class="text-[11px] font-bold text-slate-600">
+                                                <div class="text-[12px] font-bold text-slate-600">
                                                     Confidence: <span class="text-indigo-700 font-extrabold" x-text="teksConfidence"></span>
                                                 </div>
                                                 <template x-if="aiDisetujui">
-                                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold rounded-md text-[10px] flex items-center gap-1">
+                                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold rounded-md text-[12px] flex items-center gap-1">
                                                          Skor AI Disetujui
                                                     </span>
                                                 </template>
@@ -248,11 +248,11 @@
                                         <!-- Baris Skor & Equivalent -->
                                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             <div class="bg-white p-2 rounded-lg border border-slate-200 text-center">
-                                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
+                                                <span class="text-[12px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
                                                 <span class="text-base font-black text-indigo-700" x-text="teksSkorAi"></span>
                                             </div>
                                             <div class="bg-white p-2 rounded-lg border border-indigo-200 text-center">
-                                                <span class="text-[10px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
+                                                <span class="text-[12px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
                                                 <span class="text-base font-black text-blue-700" x-text="teksSkorPersen"></span>
                                             </div>
                                             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">

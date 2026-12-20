@@ -77,7 +77,7 @@
                     <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
                     <button type="submit" class="btn-compact w-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm text-xs">
                         <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        Export PDF
+                        Unduh PDF
                     </button>
                 </form>
                 <a href="{{ url('/app/rekap-absensi') }}?{{ http_build_query(array_filter(['kelas_id' => $kelas_id, 'nama_siswa' => $nama_siswa, 'periode_id' => $periode_id ?? 'semua', 'cetak' => 1])) }}" target="_blank" rel="noopener noreferrer" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs px-3">
@@ -93,12 +93,12 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- Rata-rata Kehadiran -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Hadir</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Hadir</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold {{ $stats['avg_kehadiran'] >= 85 ? 'text-emerald-600' : ($stats['avg_kehadiran'] >= 75 ? 'text-amber-600' : 'text-red-600') }}">
                     {{ \App\Support\Laporan::desimal($stats['avg_kehadiran'], 1) }}%
                 </span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ $stats['avg_kehadiran'] >= 85 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
+                <span class="text-[12px] font-bold px-1.5 py-0.5 rounded {{ $stats['avg_kehadiran'] >= 85 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
                     {{ $stats['total_siswa'] }} Siswa
                 </span>
             </div>
@@ -106,7 +106,7 @@
 
         <!-- Total Hari Presensi -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-green-600">Total Hari Presensi</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-green-600">Total Hari Presensi</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-green-700">{{ $stats['total_hadir'] }} <span class="text-xs font-bold">hari</span></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
@@ -115,7 +115,7 @@
 
         <!-- Total Sakit -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Total Sakit (S)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-blue-600">Total Sakit (S)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-blue-700">{{ $stats['total_sakit'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
@@ -124,7 +124,7 @@
 
         <!-- Total Izin -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Total Izin (I)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Total Izin (I)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-amber-700">{{ $stats['total_izin'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -133,7 +133,7 @@
 
         <!-- Total Dispensasi -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600">Dispen (D)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-purple-600">Dispen (D)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-purple-700">{{ $stats['total_dispen'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
@@ -142,7 +142,7 @@
 
         <!-- Total Alpa -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-red-700">{{ $stats['total_alpha'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
@@ -171,18 +171,18 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
-                        <th class="w-12 text-center py-3">No</th>
-                        <th class="py-3">NISN</th>
-                        <th class="py-3">Nama Siswa</th>
-                        <th class="py-3">Kelas</th>
-                        <th class="text-center w-16 py-3 text-green-700 bg-green-50/50 font-bold">H</th>
-                        <th class="text-center w-16 py-3 text-blue-700 bg-blue-50/50 font-bold">S</th>
-                        <th class="text-center w-16 py-3 text-amber-700 bg-amber-50/50 font-bold">I</th>
-                        <th class="text-center w-16 py-3 text-purple-700 bg-purple-50/50 font-bold">D</th>
-                        <th class="text-center w-16 py-3 text-red-700 bg-red-50/50 font-bold">A</th>
-                        <th class="text-center w-24 py-3 bg-slate-100 font-bold">% Kehadiran</th>
-                        <th class="text-center w-24 py-3 no-print">Aksi</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[12px] uppercase tracking-wider text-slate-500">
+                        <th scope="col" class="w-12 text-center py-3">No</th>
+                        <th scope="col" class="py-3">NISN</th>
+                        <th scope="col" class="py-3">Nama Siswa</th>
+                        <th scope="col" class="py-3">Kelas</th>
+                        <th scope="col" class="text-center w-16 py-3 text-green-700 bg-green-50/50 font-bold">H</th>
+                        <th scope="col" class="text-center w-16 py-3 text-blue-700 bg-blue-50/50 font-bold">S</th>
+                        <th scope="col" class="text-center w-16 py-3 text-amber-700 bg-amber-50/50 font-bold">I</th>
+                        <th scope="col" class="text-center w-16 py-3 text-purple-700 bg-purple-50/50 font-bold">D</th>
+                        <th scope="col" class="text-center w-16 py-3 text-red-700 bg-red-50/50 font-bold">A</th>
+                        <th scope="col" class="text-center w-24 py-3 bg-slate-100 font-bold">% Kehadiran</th>
+                        <th scope="col" class="text-center w-24 py-3 no-print">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs">
@@ -216,7 +216,7 @@
                                 {{ $totalHari > 0 ? \App\Support\Laporan::desimal($persen, 1) . '%' : '-' }}
                             </td>
                             <td class="text-center no-print">
-<button type="button" data-aksi="bukaDetailPresensi" data-aksi-arg="{{ $siswa->id }}" class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors text-[11px] font-bold px-2.5 py-1 inline-flex items-center justify-center rounded-lg">
+<button type="button" data-aksi="bukaDetailPresensi" data-aksi-arg="{{ $siswa->id }}" class="btn-compact bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white transition-colors text-[12px] font-bold px-2.5 py-1 inline-flex items-center justify-center rounded-lg">
                                     <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                     Detail
                                 </button>
@@ -235,7 +235,7 @@
 
 
 <!-- Popup detail presensi siswa -->
-<div id="popupDetailPresensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print" data-aksi="tutupDetailPresensi" data-aksi-latar>
+<div id="popupDetailPresensi" role="dialog" aria-modal="true" aria-label="Detail presensi" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print" data-aksi="tutupDetailPresensi" data-aksi-latar>
     <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5">
         <div class="flex items-start justify-between gap-3">
             <h3 id="popupNamaSiswa" class="font-bold text-slate-900 text-base"></h3>
