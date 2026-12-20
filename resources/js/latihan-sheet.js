@@ -8,8 +8,17 @@ function spInitLatihanSheet(){
  const adaSoal=root.dataset.soal==='1';
  let COLS=['A','B','C','D','E'],ROWS=12;
  const lebarTabel=Math.max(0,...tabelAwal.map(r=>r.length));
- while(COLS.length<lebarTabel)COLS.push(String.fromCharCode(65+COLS.length));
- ROWS=Math.max(12,tabelAwal.length);
+ if(adaSoal){
+  // Soal: baris/kolom persis tabel soal, tanpa sisa dan tanpa tambah.
+  const target=root.dataset.target||'A1';
+  const kolomTarget=target.charCodeAt(0)-64, barisTarget=parseInt(target.slice(1),10)||1;
+  const jumlahKolom=Math.max(lebarTabel,kolomTarget,1);
+  COLS=Array.from({length:jumlahKolom},(_,i)=>String.fromCharCode(65+i));
+  ROWS=Math.max(tabelAwal.length,barisTarget,1);
+ }else{
+  while(COLS.length<lebarTabel)COLS.push(String.fromCharCode(65+COLS.length));
+  ROWS=Math.max(12,tabelAwal.length);
+ }
  const FUNGSI=['SUM','AVERAGE','MAX','MIN','COUNT','IF','SQRT','ABS','ROUND','POWER','MOD','INT','PRODUCT'];
  let data={},aktif=root.dataset.target||'D2',sedangEdit=false,pilihAwal=false;
  const contoh={A1:'Menu',B1:'Penjualan (Rp)',C1:'Diskon',D1:'Harga',A2:'Nasi bungkus',B2:'120000',C2:'10%',A3:'Mie goreng',B3:'85000',C3:'10%',A4:'Es teh',B4:'40000',C4:'10%',A5:'Gorengan',B5:'55000',C5:'10%',A6:'Total penjualan'};
@@ -99,12 +108,21 @@ function spInitLatihanSheet(){
  document.addEventListener('pointerup',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null,dari=drag;drag=null;
   if(td){const a=pa(dari),b=pa(td.dataset.a);if(b.c===a.c&&b.r>a.r){for(let r=a.r+1;r<=b.r;r++)data[COLS[a.c]+r]=geser(data[dari]||'',r-a.r);aktif=td.dataset.a;sedangEdit=false}}render()});
  $('contoh').onclick=()=>{data={...contoh};aktif='D2';sedangEdit=false;render()};
- $('tambahbaris').onclick=()=>{ROWS++;render()};
- $('tambahkolom').onclick=()=>{if(COLS.length<26)COLS.push(String.fromCharCode(65+COLS.length));render()};
+ if($('tambahbaris'))$('tambahbaris').onclick=()=>{ROWS++;render()};
+ if($('tambahkolom'))$('tambahkolom').onclick=()=>{if(COLS.length<26)COLS.push(String.fromCharCode(65+COLS.length));render()};
  $('kosong').onclick=()=>{data={};aktif='A1';sedangEdit=false;render()};
  // Sambungan soal/database (di luar kartu v8): Cek Jawaban + petunjuk.
  const form=$('ls-form');
- if(form)form.addEventListener('submit',()=>{$('ls-rumus-kirim').value=data[root.dataset.target]||''});
+ if(form)form.addEventListener('submit',e=>{
+  // Sinkronkan isi kotak rumus yang sedang diketik, lalu periksa sel target.
+  if(sedangEdit)data[aktif]=f.value;
+  const rumus=(data[root.dataset.target]||'').trim();
+  $('ls-rumus-kirim').value=rumus;
+  if(!rumus){e.preventDefault();
+   const ket=$('ls-keterangan');
+   if(ket){ket.hidden=false;ket.textContent='Sel target '+root.dataset.target+' masih kosong. Ketuk sel kuning '+root.dataset.target+', tulis rumusmu di kotak rumus, lalu Cek Jawaban lagi.';ket.scrollIntoView({block:'center'});}
+   aktif=root.dataset.target;sedangEdit=false;render();f.focus();}
+ });
  const petunjuk=JSON.parse(root.dataset.petunjuk||'[]');
  let dipakai=+($('ls-petunjuk-kirim')?.value||0);
  const tombol=$('ls-petunjuk');

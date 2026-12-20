@@ -57,11 +57,18 @@ class LatihanSheetController extends Controller {
   return view('siswa.latihan-sheet-soal',compact('soal','hasil','berikutnya'));
  }
  public function siswaCek(Request $r,int $id){
-  $data=$r->validate(['rumus'=>'required|string|max:255','petunjuk_dipakai'=>'nullable|integer|min:0|max:3']);
+  $data=$r->validate(['rumus'=>'nullable|string|max:255','petunjuk_dipakai'=>'nullable|integer|min:0|max:3']);
   $soal=LatihanSheetSoal::where('aktif',true)->findOrFail($id); $siswa=$this->siswa($r);
+  // Sel target kosong (belum diisi / rumus ditulis di sel lain) wajib
+  // diberi keterangan jelas, bukan ditolak validasi diam-diam.
+  if(!trim((string)($data['rumus']??'')))
+   return back()->with('error','Sel target '.$soal->sel_target.' masih kosong. Ketuk sel kuning '.$soal->sel_target.', tulis rumusmu di kotak rumus, lalu Cek Jawaban lagi.');
   $benar=RumusSheet::benar($data['rumus'],$soal);
-  if($siswa){ $h=LatihanSheetHasil::firstOrCreate(['siswa_id'=>$siswa->id,'soal_id'=>$soal->id],['mulai_at'=>now()]);
-   $h->percobaan++; $h->petunjuk_dipakai=max($h->petunjuk_dipakai,(int)($data['petunjuk_dipakai']??0));
+  if($siswa){ $h=LatihanSheetHasil::firstOrCreate(['siswa_id'=>$siswa->id,'soal_id'=>$soal->id],
+     ['mulai_at'=>now(),'percobaan'=>0,'petunjuk_dipakai'=>0,'benar'=>false]);
+   // (int) wajib: max(null,0) di PHP menghasilkan null dan simpan hasil
+   // gagal NOT NULL (500) pada percobaan pertama tanpa petunjuk.
+   $h->percobaan=(int)$h->percobaan+1; $h->petunjuk_dipakai=max((int)$h->petunjuk_dipakai,(int)($data['petunjuk_dipakai']??0));
    $h->rumus_siswa=$data['rumus']; if($benar){$h->benar=true;$h->selesai_at=now();} $h->save(); }
   return back()->with($benar?'success':'error',$benar
     ?((int)($data['petunjuk_dipakai']??0)>0?'Benar dengan petunjuk. Kerja bagus!':'Benar! Kerja bagus, tanpa petunjuk.')

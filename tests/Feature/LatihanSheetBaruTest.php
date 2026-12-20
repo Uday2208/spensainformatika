@@ -52,9 +52,11 @@ class LatihanSheetBaruTest extends TestCase {
     ?? LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
   $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
   // Struktur kartu v8: bar fx, Hasil, tabel di antara kotak rumus dan +Baris.
-  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Contoh Kantin','Kosongkan','+ Baris','+ Kolom','Tarik titik hijau'] as $penanda)
+  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Contoh Kantin','Kosongkan','Tarik titik hijau'] as $penanda)
    $this->assertStringContainsString($penanda,$html);
-  $this->assertLessThan(strpos($html,'+ Baris'),strpos($html,'id="grid"'));
+  // Soal: tanpa tombol tambah baris/kolom, grid sesuai tabel soal saja.
+  $this->assertStringNotContainsString('+ Baris',$html);
+  $this->assertStringNotContainsString('+ Kolom',$html);
   $this->assertGreaterThan(strpos($html,'id="formula"'),strpos($html,'id="grid"'));
   // Data tabel soal ikut terkirim ke mesin v8 dan sel target jadi sel aktif awal.
   $this->assertStringContainsString('data-target="'.$soal->sel_target.'"',$html);
@@ -154,8 +156,10 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringNotContainsString('name="tabel_sel[][]"',$kelola);
   $js=file_get_contents(resource_path('js/latihan-sheet.js'));
   $this->assertStringContainsString("'tabel_sel['+ri+'][]'",$js);
-  // Grid siswa persis v8: kolom A-E selalu, lebar kolom rumus v8.
+  // Grid soal sesuai tabel soal saja; Excel Mini bebas tetap A-E/12 baris.
   $this->assertStringContainsString("let COLS=['A','B','C','D','E'],ROWS=12;",$js);
+  $this->assertStringContainsString('ROWS=Math.max(tabelAwal.length,barisTarget,1);',$js);
+  $this->assertStringContainsString('COLS=Array.from({length:jumlahKolom}',$js);
   $this->assertStringNotContainsString('COLS=COLS.slice',$js);
   $this->assertStringContainsString('Math.max(64,Math.ceil(m*1.2)+28)',$js);
   // Pratinjau mempertahankan dua kolom, bukan data berurutan ke bawah.
@@ -193,5 +197,34 @@ class LatihanSheetBaruTest extends TestCase {
    'td.ls-sel-target{box-shadow:inset 0 0 0 2px #eab308',
    'thead input{display:inline-block'] as $t)
    $this->assertStringContainsString($t,$css);
+ }
+
+ public function test_cek_jawaban_selalu_ada_keterangan(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $siswa=Siswa::firstOrFail();
+  $soal=LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
+  $url='/app/latihan-sheet/soal/'.$soal->id;
+  // Keterangan hasil tampil di bawah tombol Cek Jawaban.
+  $html=$this->actingAs($siswa->user)->get($url)->assertOk()->getContent();
+  $this->assertStringContainsString('id="ls-keterangan"',$html);
+  $js=file_get_contents(resource_path('js/latihan-sheet.js'));
+  $this->assertStringContainsString('masih kosong. Ketuk sel kuning',$js);
+  $bebas=$this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
+  $this->assertStringContainsString('+ Baris',$bebas);
+  $this->assertStringContainsString('+ Kolom',$bebas);
+  // Sel target kosong: keterangan jelas, bukan diam.
+  $this->actingAs($siswa->user)->from($url)->followingRedirects()
+   ->post($url.'/cek',['rumus'=>'','petunjuk_dipakai'=>0])
+   ->assertOk()->assertSee('masih kosong')->assertSee($soal->sel_target);
+  // Benar pada percobaan pertama tanpa petunjuk tidak boleh 500
+  // (max(null,0) menghasilkan null, simpan hasil gagal NOT NULL).
+  LatihanSheetHasil::where('siswa_id',$siswa->id)->where('soal_id',$soal->id)->delete();
+  $this->actingAs($siswa->user)->from($url)->followingRedirects()
+   ->post($url.'/cek',['rumus'=>$soal->rumus_diharapkan,'petunjuk_dipakai'=>0])
+   ->assertOk()->assertSee('Benar!');
+  // Salah: keterangan belum tepat tampil.
+  $this->actingAs($siswa->user)->from($url)->followingRedirects()
+   ->post($url.'/cek',['rumus'=>'=SUM(B2:B2)','petunjuk_dipakai'=>0])
+   ->assertOk()->assertSee('belum tepat');
  }
 }
