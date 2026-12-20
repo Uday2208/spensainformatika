@@ -83,7 +83,8 @@
         <div class="flex flex-wrap items-center gap-2 mb-3">
             <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanPrev }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">← Bulan lalu</a>
             <a href="{{ url('/app/wali-kelas') }}?bulan={{ $bulanNext }}" class="btn-compact bg-white border border-slate-200 min-h-[44px] px-3 inline-flex items-center">Bulan depan →</a>
-            <a href="{{ url('/app/wali-kelas/export') }}" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3 inline-flex items-center ml-auto">Unduh PDF</a>
+            <a href="{{ url('/app/wali-kelas/export') }}?cetak=1" target="_blank" rel="noopener noreferrer" class="btn-compact bg-slate-800 hover:bg-slate-900 text-white min-h-[44px] px-3 inline-flex items-center ml-auto">Cetak Resmi</a>
+            <a href="{{ url('/app/wali-kelas/export') }}" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white min-h-[44px] px-3 inline-flex items-center">Unduh PDF</a>
         </div>
         <div class="overflow-x-auto"><table class="w-full text-left border-collapse table-compact">
             <thead><tr><th scope="col">Hari, Tanggal</th><th scope="col" class="text-center">H</th><th scope="col" class="text-center">S</th><th scope="col" class="text-center">I</th><th scope="col" class="text-center">D</th><th scope="col" class="text-center">A</th><th scope="col">Tidak Hadir</th></tr></thead>

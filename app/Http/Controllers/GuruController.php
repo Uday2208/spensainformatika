@@ -819,9 +819,12 @@ class GuruController extends Controller
         $pdf = ExportPdfPresensi::buatPresensiSemuaKelas($kelasList, auth()->user()->name ?? '-');
         $filename = 'rekap_presensi_' . str_replace(' ', '_', $namaKelas) . '.pdf';
 
+        // Tombol Cetak (cetak=1) membuka PDF yang sama persis dengan
+        // Unduh PDF di tab baru untuk dicetak, bukan tampilan HTML lain.
+        $disposisi = $request->boolean('cetak') ? 'inline' : 'attachment';
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => $disposisi . '; filename="' . $filename . '"',
         ]);
     }
 
