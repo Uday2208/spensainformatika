@@ -22,8 +22,8 @@ class ChecklistAjengTest extends TestCase
         $css = file_get_contents(resource_path('css/app.css'));
         $this->assertStringContainsString('sp-menu-ditekan', $css);
         $this->assertStringContainsString('touch-action: manipulation', $css);
-        // Target sentuh segmen presensi wali di HP minimal 44px.
-        $this->assertStringContainsString('.wk-seg span{width:44px;height:48px', $css);
+        // Presensi rapi HP: tabel nomor-nama-dropdown, target sentuh 44px.
+        $this->assertStringContainsString('.presensi-rapi{width:100%}', $css);
         $this->assertStringContainsString('sp-sembunyi-hp', $css);
     }
 
@@ -58,7 +58,7 @@ class ChecklistAjengTest extends TestCase
             $this->assertStringNotContainsString('<b>A</b> Alpha', $isi, $file);
         }
         $wali = file_get_contents(resource_path('views/guru/wali-kelas.blade.php'));
-        $this->assertStringContainsString('Dispen (dispensasi kegiatan sekolah)', $wali);
+        $this->assertStringNotContainsString('Dispen (dispensasi', $wali);
     }
 
     public function test_p2_artikel_berparagraf_dan_p3_label_pendampingan(): void

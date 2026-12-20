@@ -194,13 +194,13 @@ window.updateRowColor = updateRowColor;
 
 function wkHitung() {
     const c = {hadir:0, sakit:0, izin:0, dispen:0, alpha:0};
-    document.querySelectorAll('#wkForm input[type=radio]:checked').forEach(r => c[r.value]++);
+    document.querySelectorAll('#wkForm .wk-select').forEach(r => c[r.value]++);
     const tidak = c.sakit + c.izin + c.dispen + c.alpha;
     document.getElementById('wkRingkasan').textContent =
         'H ' + c.hadir + (tidak ? ' · S' + c.sakit + ' I' + c.izin + ' D' + c.dispen + ' A' + c.alpha : ' · semua hadir');
 }
 function semuaHadirWali() {
-    document.querySelectorAll('#wkForm input[type=radio][value=hadir]').forEach(r => r.checked = true);
+    document.querySelectorAll('#wkForm .wk-select').forEach(r => r.value = 'hadir');
     wkHitung();
 }
 function spInitWaliKelas() {
