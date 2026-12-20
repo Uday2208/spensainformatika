@@ -41,4 +41,20 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertTrue(RumusSheet::benar('=IF(B2>=75;"Lulus";"Remedial")',$soal));
   $this->assertFalse(RumusSheet::benar('=IF(B2>=90;"Lulus";"Remedial")',$soal));
  }
+ public function test_layar_soal_persis_excel_mini_v8_tabel_tampil(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $siswa=Siswa::firstOrFail();
+  $soal=LatihanSheetSoal::where('judul','like','%Belanja Alat Tulis%')->first()
+    ?? LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
+  $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
+  // Struktur kartu v8: bar fx, Hasil, tabel di antara kotak rumus dan +Baris.
+  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','Contoh Kantin','Kosongkan','+ Baris','+ Kolom','Tarik titik hijau'] as $penanda)
+   $this->assertStringContainsString($penanda,$html);
+  $this->assertLessThan(strpos($html,'+ Baris'),strpos($html,'id="grid"'));
+  $this->assertGreaterThan(strpos($html,'id="formula"'),strpos($html,'id="grid"'));
+  // Data tabel soal ikut terkirim ke mesin v8 dan sel target jadi sel aktif awal.
+  $this->assertStringContainsString('data-target="'.$soal->sel_target.'"',$html);
+  $this->assertStringContainsString((string)$soal->tabel[0][0],$html);
+  $this->assertStringContainsString((string)$soal->tabel[1][0],$html);
+ }
 }
