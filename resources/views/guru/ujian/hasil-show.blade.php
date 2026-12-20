@@ -103,8 +103,8 @@
     </div>
 </div>
 
-<!-- Tab Pemilih Rombel / Kelas -->
-@if(isset($kelasList) && $kelasList->count() > 0)
+<!-- Tab Pemilih Rombel / Kelas: hanya saat kelas sudah dipilih, agar tidak duplikat dengan kartu kelas di bawah -->
+@if(!empty($selectedKelas) && isset($kelasList) && $kelasList->count() > 0)
 <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4 no-print">
     <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap mr-1 flex items-center gap-1">
