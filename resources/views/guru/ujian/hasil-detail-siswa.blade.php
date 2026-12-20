@@ -26,8 +26,8 @@
 
 <!-- Top Navigation & Action -->
 <div class="mb-6 flex justify-between items-center">
-    <a href="{{ route('guru.hasil.show', $ujian->id) }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition-all inline-flex items-center gap-1.5">
-        ← Kembali ke Rekap Hasil Ujian
+    <a href="{{ route('guru.hasil.show', $ujian->id) }}{{ $siswa->kelas_id ? '?kelas_id=' . $siswa->kelas_id : '' }}" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-sm transition-all inline-flex items-center gap-1.5">
+        ← Kembali ke Kelas {{ $siswa->kelas->nama_kelas ?? '' }}
     </a>
 </div>
 
