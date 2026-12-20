@@ -124,27 +124,48 @@ spInitLatihanSheet();
 document.addEventListener('spensa:halaman',spInitLatihanSheet);
 
 // Editor tabel soal guru: tambah/hapus baris dan kolom, tanpa JSON mentah.
+// Tampilan seperti gambar Wahyu: header hijau A · Judul, nomor baris kiri.
 function spInitEditorTabel(){
  const root=document.querySelector('[data-editor-tabel]');if(!root||root.dataset.siap)return;root.dataset.siap='1';
- const grid=root.querySelector('[data-editor-grid]');
- const selBaru=ri=>{const td=document.createElement('td');td.className='border p-1';
-  const i=document.createElement('input');i.name='tabel_sel['+ri+'][]';i.className='w-full border rounded p-2';
-  i.setAttribute('aria-label','Sel tabel data');td.appendChild(i);return td;};
- const tombolHapus=()=>{const td=document.createElement('td');td.className='p-1';
-  const b=document.createElement('button');b.type='button';b.className='border rounded px-2 py-1';
-  b.dataset.hapusBaris='';b.textContent='Hapus baris';b.setAttribute('aria-label','Hapus baris ini');
-  td.appendChild(b);return td;};
+ const grid=root.querySelector('[data-editor-grid]'),body=grid.tBodies[0],head=grid.tHead.rows[0];
+ const buatInput=(ri,ci)=>{const i=document.createElement('input');
+  i.name='tabel_sel['+ri+'][]';i.setAttribute('aria-label','Sel '+String.fromCharCode(65+ci)+(ri+1));return i;};
+ const selBaru=(ri,ci)=>{const td=document.createElement('td');td.appendChild(buatInput(ri,ci));return td;};
+ const judulBaru=ci=>{const th=document.createElement('th');th.scope='col';
+  const sp=document.createElement('span');sp.className='ls-huruf-kolom';sp.textContent=String.fromCharCode(65+ci)+' ·';
+  const i=buatInput(0,ci);i.setAttribute('aria-label','Judul kolom '+String.fromCharCode(65+ci));
+  th.append(sp,i);return th;};
+ const tombolHapus=()=>{const td=document.createElement('td');td.className='ls-aksi-sel';
+  const b=document.createElement('button');b.type='button';b.dataset.hapusBaris='';b.textContent='×';
+  b.title='Hapus baris';b.setAttribute('aria-label','Hapus baris ini');td.appendChild(b);return td;};
+ const segarkan=()=>{
+  [...head.cells].forEach((th,ci)=>{if(ci===0||ci===head.cells.length-1)return;
+   th.querySelector('.ls-huruf-kolom').textContent=String.fromCharCode(64+ci)+' ·';
+   th.querySelector('input').setAttribute('aria-label','Judul kolom '+String.fromCharCode(64+ci));});
+  [...body.rows].forEach((tr,bi)=>{const ri=bi+1;
+   tr.querySelector('.ls-nomor-baris').textContent=ri+1;
+   [...tr.querySelectorAll('input')].forEach((i,ci)=>{
+    i.name='tabel_sel['+ri+'][]';
+    i.setAttribute('aria-label','Sel '+String.fromCharCode(65+ci)+(ri+1));
+    i.classList.toggle('ls-angka',/^-?\d+([.,]\d+)?$/.test(i.value.trim()));});});
+ };
+ root.addEventListener('input',e=>{if(e.target.matches('[data-editor-grid] tbody input'))segarkan();});
  root.addEventListener('click',e=>{
   if(e.target.closest('[data-tambah-baris]')){
-   const kolom=grid.rows[0].cells.length-1,ri=grid.rows.length;const tr=grid.insertRow();
-   for(let c=0;c<kolom;c++)tr.appendChild(selBaru(ri));tr.appendChild(tombolHapus());}
+   const kolom=head.cells.length-2,ri=body.rows.length+1,tr=body.insertRow();
+   const th=document.createElement('th');th.scope='row';th.className='ls-nomor-baris';th.textContent=ri+1;tr.appendChild(th);
+   for(let c=0;c<kolom;c++)tr.appendChild(selBaru(ri,c));tr.appendChild(tombolHapus());segarkan();}
   else if(e.target.closest('[data-tambah-kolom]')){
-   [...grid.rows].forEach((tr,ri)=>tr.insertBefore(selBaru(ri),tr.lastElementChild));}
+   const ci=head.cells.length-2;
+   head.insertBefore(judulBaru(ci),head.lastElementChild);
+   [...body.rows].forEach((tr,bi)=>tr.insertBefore(selBaru(bi+1,ci),tr.lastElementChild));segarkan();}
   else if(e.target.closest('[data-hapus-kolom]')){
-   if(grid.rows[0].cells.length>2)[...grid.rows].forEach(tr=>tr.deleteCell(tr.cells.length-2));}
+   if(head.cells.length>3){head.deleteCell(head.cells.length-2);
+    [...body.rows].forEach(tr=>tr.deleteCell(tr.cells.length-2));segarkan();}}
   else if(e.target.closest('[data-hapus-baris]')){
-   if(grid.rows.length>2)e.target.closest('tr').remove();}
+   if(body.rows.length>1){e.target.closest('tr').remove();segarkan();}}
  });
+ segarkan();
 }
 spInitEditorTabel();
 document.addEventListener('spensa:halaman',spInitEditorTabel);
