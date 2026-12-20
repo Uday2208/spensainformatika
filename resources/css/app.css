@@ -816,10 +816,17 @@ select option{color:#1C2E24;background:#fff}
 .excel-mini .card{min-width:0;max-width:100%}
 .excel-mini .gridwrap{max-width:100%;min-width:0}
 
-/* Hasil Siswa Latihan Sheet: nama lebar font kecil 1-2 baris, detail pop up. */
-.ls-tabel-hasil{table-layout:fixed}
-.ls-kolom-nama{width:58%}.ls-kolom-ringkas{width:32%}.ls-kolom-tanda{width:10%}
-.ls-nama-siswa{font-size:13px;line-height:1.3;overflow-wrap:break-word}
+/* Hasil Siswa Latihan Sheet: tabel muat HP tanpa geser samping, ringkasan
+   selalu terlihat. Wadah sengaja bukan .overflow-x-auto agar aturan tabel
+   global width:max-content + kolom pertama lengket tidak memaksa tabel
+   lebih lebar dari layar (Wahyu 20 Des 2026). */
+.ls-hasil-wrap{max-width:100%;overflow-x:hidden}
+table.ls-tabel-hasil{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse}
+table.ls-tabel-hasil thead th{background:#065f46;color:#fff}
+table.ls-tabel-hasil th,table.ls-tabel-hasil td{overflow-wrap:break-word;vertical-align:middle}
+.ls-kolom-nama{width:52%}.ls-kolom-ringkas{width:36%}.ls-kolom-tanda{width:12%}
+.ls-nama-siswa{font-size:13px;line-height:1.3;overflow-wrap:break-word;max-width:100%}
+.ls-ringkas-siswa{font-size:12.5px;line-height:1.35;white-space:normal}
 .ls-dialog-detail{border:0;border-radius:16px;padding:16px;width:min(94vw,640px);max-height:86vh;overflow:auto}
 .ls-dialog-detail::backdrop{background:rgba(0,0,0,.45)}
 details[data-menu-aksi]>summary::-webkit-details-marker{display:none}
