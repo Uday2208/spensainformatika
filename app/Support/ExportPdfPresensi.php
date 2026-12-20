@@ -15,54 +15,140 @@ class ExportPdfPresensi extends ExportPdfSiswa
     private const MARGIN = 36;
     private const KOLOM_TETAP = 244; // No 26 + NISN 68 + Nama 150
     private const KOLOM_REKAP = 110; // H S I D A, masing-masing 22
-    private const MAKS_TANGGAL = 48; // tanggal per halaman agar tetap terbaca
 
     /**
-     * @param array $rows  [['no','nisn','nama','status'=>['Y-m-d'=>'H'|'S'|'I'|'D'|'A'], 'total'=>['H'=>n,'S'=>n,'I'=>n,'D'=>n,'A'=>n]], ...]
-     * @param array $bulan [['label'=>'Januari 2027','tanggal'=>['2027-01-05', ...]], ...] hari aktif per bulan
-     * $subjudul diterima demi kompatibilitas pemanggil, tidak ditampilkan.
+     * Laporan presensi guru mata pelajaran (keputusan Wahyu 20 Des 2026):
+     * satu lembar penuh per kelas, font kecil, margin dimaksimalkan,
+     * judul disesuaikan (tidak terlalu besar), tanda tangan + nama guru
+     * mata pelajaran di bawah tiap lembar.
+     *
+     * @param array $kelasList [['nama_kelas'=>string,'rows'=>array,'bulan'=>array], ...]
+     *        rows/bulan sama bentuknya dengan laporan wali bulanan.
      */
-    public static function buatPresensi(string $judul, string $subjudul, array $rows, array $bulan, string $namaGuru = '', string $jabatan = 'Guru Mata Pelajaran'): string
+    public static function buatPresensiSemuaKelas(array $kelasList, string $namaGuru): string
     {
-        // Kelompokkan bulan ke halaman: semua bulan tampil berdampingan
-        // dalam satu tabel, pindah halaman hanya bila tanggal terlalu padat.
-        $setBulan = [];
-        $set = [];
-        $jumlah = 0;
-        foreach ($bulan as $b) {
-            $n = count($b['tanggal'] ?? []);
-            if ($set && $jumlah + $n > self::MAKS_TANGGAL) {
-                $setBulan[] = $set;
-                $set = [];
-                $jumlah = 0;
-            }
-            $set[] = $b;
-            $jumlah += $n;
+        if (!$kelasList) {
+            $kelasList = [['nama_kelas' => '-', 'rows' => [], 'bulan' => []]];
         }
-        if ($set || !$setBulan) $setBulan[] = $set;
-
         $pages = [];
-        // 22 baris per halaman menyisakan ruang tanda tangan di kanan bawah
-        // halaman terakhir tanpa menimpa tabel.
-        $chunks = array_chunk($rows, 22) ?: [[]];
-        $totalHalaman = count($setBulan) * count($chunks);
-        $nomorHalaman = 0;
-        foreach ($setBulan as $si => $set) {
-            foreach ($chunks as $ci => $chunk) {
-                $nomorHalaman++;
-                $pages[] = self::halamanPresensi(
-                    $judul,
-                    $set,
-                    $chunk,
-                    $si === 0 && $ci === 0,
-                    $nomorHalaman === $totalHalaman,
-                    $namaGuru,
-                    $jabatan
-                );
-            }
+        foreach ($kelasList as $kelas) {
+            $pages[] = self::halamanKelasMapel(
+                'Rekap Presensi Kelas ' . ($kelas['nama_kelas'] ?? '-'),
+                $kelas['rows'] ?? [],
+                array_values($kelas['bulan'] ?? []),
+                $namaGuru
+            );
         }
 
         return self::rakitPdf($pages);
+    }
+
+    /** Satu lembar penuh satu kelas: seluruh siswa + semua tanggal hari aktif kelas itu. */
+    private static function halamanKelasMapel(string $judul, array $rows, array $bulan, string $namaGuru): string
+    {
+        $margin = 24; // margin dimaksimalkan agar tabel selebar mungkin
+        $kanan = self::LEBAR - $margin;
+        $lebar = $kanan - $margin;
+
+        // Kop ringkas + judul 11pt (tidak terlalu besar).
+        $y = self::TINGGI - $margin;
+        $c = "q 44 0 0 45 $margin " . ($y - 45) . " cm /LogoKiri Do Q\n";
+        $c .= "q 44.2 0 0 45 " . ($kanan - 44.2) . " " . ($y - 45) . " cm /LogoKanan Do Q\n";
+        $c .= self::teksTengahL('PEMERINTAH KABUPATEN SUMEDANG', $y - 11, 11, true, $margin);
+        $c .= self::teksTengahL('DINAS PENDIDIKAN', $y - 23, 11, true, $margin);
+        $c .= self::teksTengahL('SMP NEGERI 1 SUMEDANG', $y - 37, 13, true, $margin);
+        $c .= self::teksTengahL('Jalan Kebonkol No. 18 Kelurahan Regolwetan Kecamatan Sumedang Selatan 45311', $y - 48, 8, false, $margin);
+        $c .= "1.4 w $margin " . ($y - 54) . " m $kanan " . ($y - 54) . " l S\n";
+        $c .= "0.5 w $margin " . ($y - 56.5) . " m $kanan " . ($y - 56.5) . " l S\n";
+        $y -= 70;
+        $c .= self::teksTengahL(strtoupper($judul), $y, 11, true, $margin);
+        $y -= 10;
+
+        $tanggal = [];
+        foreach ($bulan as $b) {
+            foreach ($b['tanggal'] ?? [] as $t) $tanggal[] = $t;
+        }
+        // Kolom tetap ramping: No 22 + NISN 62 + Nama 138; rekap 5 x 18.
+        $xTanggal = $margin + 222;
+        $xRekap = $kanan - 90;
+        $wTgl = $tanggal ? ($xRekap - $xTanggal) / count($tanggal) : 0;
+        $fontTgl = $wTgl >= 14 ? 7.5 : ($wTgl >= 10 ? 6.5 : ($wTgl >= 7 ? 6 : 4.5));
+
+        $x = [$margin, $margin + 22, $margin + 84, $xTanggal];
+        foreach ($tanggal as $i => $_) $x[] = $xTanggal + $wTgl * ($i + 1);
+        foreach ([18, 36, 54, 72] as $d) $x[] = $xRekap + $d;
+        $x[] = $kanan;
+
+        // Header tiga baris ringkas: BULAN/REKAP, nama bulan, tanggal kecil.
+        $h1 = 11; $h2 = 11; $h3 = 11;
+        $tinggiHeader = $h1 + $h2 + $h3;
+        $c .= "0.09 0.23 0.39 rg $margin " . ($y - $tinggiHeader) . " $lebar $tinggiHeader re f 0 g\n";
+        $c .= self::teks('No', $x[0], $x[1], $y - $h1 - $h2 - 8, 7.5, true, true, true);
+        $c .= self::teks('NISN', $x[1], $x[2], $y - $h1 - $h2 - 8, 7.5, true, true, true);
+        $c .= self::teks('Nama Siswa', $x[2], $x[3], $y - $h1 - $h2 - 8, 7.5, true, true, true);
+        if ($tanggal) $c .= self::teks('BULAN', $xTanggal, $xRekap, $y - 8.5, 7.5, true, true, true);
+        $c .= self::teks('REKAP', $xRekap, $kanan, $y - 8.5, 7.5, true, true, true);
+        $xi = $xTanggal;
+        foreach ($bulan as $b) {
+            $n = count($b['tanggal'] ?? []);
+            if (!$n) continue;
+            $label = self::labelBulan($b);
+            $c .= self::teks($label, $xi, $xi + $wTgl * $n, $y - $h1 - 8.5, $wTgl * $n >= 70 ? 7.5 : ($wTgl * $n >= 45 ? 6.5 : 5.5), true, true, true);
+            $xi += $wTgl * $n;
+        }
+        foreach ($tanggal as $i => $t) {
+            $c .= self::teks((string) (int) substr($t, 8, 2), $x[3 + $i] - 4, $x[4 + $i] + 4, $y - $h1 - $h2 - 8, $fontTgl, true, true, true);
+        }
+        foreach (['H', 'S', 'I', 'D', 'A'] as $i => $k) {
+            $c .= self::teks($k, $xRekap + 18 * $i, $xRekap + 18 * ($i + 1), $y - $h1 - $h2 - 8, 7.5, true, true, true);
+        }
+        $c .= "1 1 1 RG 0.5 w $margin " . ($y - $h1) . " m $kanan " . ($y - $h1) . " l S\n";
+        $c .= "$xTanggal " . ($y - $h1 - $h2) . " m $xRekap " . ($y - $h1 - $h2) . " l S\n";
+        $c .= "0 G 0.5 w\n";
+        $y -= $tinggiHeader;
+
+        if (!$rows) {
+            $c .= self::teks('Belum ada data presensi.', $margin, $kanan, $y - 14, 9, false, true, false);
+
+            return $c . self::tandaTangan($namaGuru, 'Guru Mata Pelajaran', $margin, 58, 26);
+        }
+        $pemisahBulan = [];
+        $akum = 0;
+        foreach ($bulan as $b) {
+            $akum += count($b['tanggal'] ?? []);
+            if ($akum > 0 && $akum < count($tanggal)) $pemisahBulan[] = $xTanggal + $wTgl * $akum;
+        }
+        // Tinggi baris menyesuaikan agar seluruh siswa satu kelas muat
+        // satu lembar, menyisakan ruang tanda tangan di bawah.
+        $h = min(11.5, ($y - 76) / count($rows));
+        $font = $h >= 10.5 ? 7.5 : 7;
+        foreach ($rows as $r) {
+            $c .= "0.5 w $margin " . ($y - $h) . " $lebar $h re S\n";
+            foreach ($x as $xx) $c .= "$xx $y m $xx " . ($y - $h) . " l S\n";
+            foreach ($pemisahBulan as $xx) {
+                $c .= "0.85 0.1 0.1 RG 1.4 w $xx $y m $xx " . ($y - $h) . " l S 0 G 0.5 w\n";
+            }
+            $vals = [(string) $r['no'], (string) $r['nisn'], (string) $r['nama']];
+            foreach ($tanggal as $t) $vals[] = $r['status'][$t] ?? '-';
+            foreach (['H', 'S', 'I', 'D', 'A'] as $k) $vals[] = (string) ($r['total'][$k] ?? 0);
+            foreach ($vals as $i => $val) {
+                $isRekap = $i >= count($vals) - 5;
+                $isTanggal = $i >= 3 && !$isRekap;
+                if ($isTanggal && $val === 'H') {
+                    // Hadir = centang vektor, diskalakan ke tinggi baris.
+                    $cx = ($x[$i] + $x[$i + 1]) / 2;
+                    $s = min(3, $wTgl / 2.4);
+                    $c .= "1 w " . ($cx - $s) . " " . ($y - $h * 0.55) . " m " . ($cx - $s * 0.3) . " " . ($y - $h * 0.78)
+                        . " l " . ($cx + $s * 1.15) . " " . ($y - $h * 0.22) . " l S 0.5 w\n";
+                    continue;
+                }
+                $fontVal = $isTanggal ? $fontTgl + 0.5 : ($i === 2 && strlen($val) > 26 ? 6.5 : $font);
+                $c .= self::teks($val, $x[$i] - ($isTanggal ? 4 : 0), $x[$i + 1] + ($isTanggal ? 4 : 0), $y - $h + 3, $fontVal, $isRekap, $i !== 2, false);
+            }
+            $y -= $h;
+        }
+
+        return $c . self::tandaTangan($namaGuru, 'Guru Mata Pelajaran', $margin, 58, 26);
     }
 
     private static function rakitPdf(array $pages): string
@@ -105,7 +191,7 @@ class ExportPdfPresensi extends ExportPdfSiswa
      * satu lembar penuh per bulan berisi seluruh siswa kelas (32 anak),
      * lembar terakhir rekapan jumlah H/S/I/D/A tiap bulan per siswa,
      * paling bawah blok tanda tangan nama wali kelas.
-     * Format presensi kelas/mapel (buatPresensi) tidak diubah.
+     * Format presensi mapel ada di buatPresensiSemuaKelas.
      */
     public static function buatPresensiWaliBulanan(string $judul, array $rows, array $bulan, string $namaWali): string
     {
@@ -325,130 +411,20 @@ class ExportPdfPresensi extends ExportPdfSiswa
         return $c . self::tandaTangan($namaWali, 'Wali Kelas');
     }
 
-    private static function halamanPresensi(string $judul, array $setBulan, array $rows, bool $kop, bool $terakhir, string $namaGuru, string $jabatan): string
-    {
-        $kanan = self::LEBAR - self::MARGIN;
-        $c = '';
-        $y = self::TINGGI - 36;
-        if ($kop) {
-            $c .= "q 62.6 0 0 64 " . self::MARGIN . " " . ($y - 64) . " cm /LogoKiri Do Q\n";
-            $c .= "q 62.8 0 0 64 " . ($kanan - 62.8) . " " . ($y - 64) . " cm /LogoKanan Do Q\n";
-            $c .= self::teksTengahL('PEMERINTAH KABUPATEN SUMEDANG', $y - 14, 13, true);
-            $c .= self::teksTengahL('DINAS PENDIDIKAN', $y - 30, 13, true);
-            $c .= self::teksTengahL('SMP NEGERI 1 SUMEDANG', $y - 48, 16, true);
-            $c .= self::teksTengahL('Jalan Kebonkol No. 18 Kelurahan Regolwetan Kecamatan Sumedang Selatan 45311', $y - 63, 9.5, false);
-            $c .= "1.6 w " . self::MARGIN . " " . ($y - 74) . " m $kanan " . ($y - 74) . " l S\n";
-            $c .= "0.5 w " . self::MARGIN . " " . ($y - 76.5) . " m $kanan " . ($y - 76.5) . " l S\n";
-            $y -= 98;
-        }
-        $c .= self::teksTengahL(strtoupper($judul), $y, 13, true);
-        $y -= 14;
-
-        // Semua tanggal hari aktif dari bulan-bulan di halaman ini.
-        $tanggal = [];
-        foreach ($setBulan as $b) {
-            foreach ($b['tanggal'] ?? [] as $t) $tanggal[] = $t;
-        }
-        $xTanggal = self::MARGIN + self::KOLOM_TETAP;
-        $xRekap = $kanan - self::KOLOM_REKAP;
-        $wTgl = $tanggal ? ($xRekap - $xTanggal) / count($tanggal) : 0;
-        $fontTgl = $wTgl >= 16 ? 8 : ($wTgl >= 11 ? 7 : 6);
-
-        // Batas kolom: No | NISN | Nama | tanggal... | H S I D A
-        $x = [self::MARGIN, self::MARGIN + 26, self::MARGIN + 94, $xTanggal];
-        foreach ($tanggal as $i => $_) $x[] = $xTanggal + $wTgl * ($i + 1);
-        foreach ([22, 44, 66, 88] as $d) $x[] = $xRekap + $d;
-        $x[] = $kanan;
-
-        // Header tiga baris: BULAN/REKAP, nama bulan, tanggal kecil.
-        $h1 = 15; $h2 = 15; $h3 = 14;
-        $tinggiHeader = $h1 + $h2 + $h3;
-        $c .= "0.09 0.23 0.39 rg " . self::MARGIN . " " . ($y - $tinggiHeader) . " " . ($kanan - self::MARGIN) . " $tinggiHeader re f 0 g\n";
-        $c .= self::teks('No', $x[0], $x[1], $y - $h1 - $h2 - 10, 8.5, true, true, true);
-        $c .= self::teks('NISN', $x[1], $x[2], $y - $h1 - $h2 - 10, 8.5, true, true, true);
-        $c .= self::teks('Nama Siswa', $x[2], $x[3], $y - $h1 - $h2 - 10, 8.5, true, true, true);
-        if ($tanggal) $c .= self::teks('BULAN', $xTanggal, $xRekap, $y - 11, 9, true, true, true);
-        $c .= self::teks('REKAP', $xRekap, $kanan, $y - 11, 9, true, true, true);
-        // Baris 2: nama bulan membentang selebar tanggalnya
-        $xi = $xTanggal;
-        foreach ($setBulan as $b) {
-            $n = count($b['tanggal'] ?? []);
-            if (!$n) continue;
-            // Nama bulan selalu Bahasa Indonesia, apa pun locale pemanggil.
-            $label = strtr(strtoupper($b['label'] ?? ''), [
-                'JANUARY' => 'JANUARI', 'FEBRUARY' => 'FEBRUARI', 'MARCH' => 'MARET',
-                'APRIL' => 'APRIL', 'MAY' => 'MEI', 'JUNE' => 'JUNI', 'JULY' => 'JULI',
-                'AUGUST' => 'AGUSTUS', 'SEPTEMBER' => 'SEPTEMBER', 'OCTOBER' => 'OKTOBER',
-                'NOVEMBER' => 'NOVEMBER', 'DECEMBER' => 'DESEMBER',
-            ]);
-            $c .= self::teks($label, $xi, $xi + $wTgl * $n, $y - $h1 - 11, $wTgl * $n >= 70 ? 8.5 : 7, true, true, true);
-            $xi += $wTgl * $n;
-        }
-        // Baris 3: tanggal kecil + H S I D A
-        foreach ($tanggal as $i => $t) {
-            $c .= self::teks((string) (int) substr($t, 8, 2), $x[3 + $i], $x[4 + $i], $y - $h1 - $h2 - 10, $fontTgl, true, true, true);
-        }
-        foreach (['H', 'S', 'I', 'D', 'A'] as $i => $k) {
-            $c .= self::teks($k, $xRekap + 22 * $i, $xRekap + 22 * ($i + 1), $y - $h1 - $h2 - 10, 8.5, true, true, true);
-        }
-        $c .= "1 1 1 RG 0.5 w " . self::MARGIN . " " . ($y - $h1) . " m $kanan " . ($y - $h1) . " l S\n";
-        $c .= "$xTanggal " . ($y - $h1 - $h2) . " m $xRekap " . ($y - $h1 - $h2) . " l S\n";
-        $c .= "0 G 0.5 w\n";
-        $y -= $tinggiHeader;
-
-        if (!$rows) {
-            $c .= self::teks('Belum ada data presensi.', self::MARGIN, $kanan, $y - 16, 10, false, true, false);
-            if ($terakhir) $c .= self::tandaTangan($namaGuru, $jabatan);
-            return $c;
-        }
-        $pemisahBulan = [];
-        $akum = 0;
-        foreach ($setBulan as $b) {
-            $akum += count($b['tanggal'] ?? []);
-            if ($akum > 0 && $akum < count($tanggal)) $pemisahBulan[] = $xTanggal + $wTgl * $akum;
-        }
-        foreach ($rows as $r) {
-            $h = 13.5;
-            $c .= "0.5 w " . self::MARGIN . " " . ($y - $h) . " " . ($kanan - self::MARGIN) . " $h re S\n";
-            foreach ($x as $xx) $c .= "$xx $y m $xx " . ($y - $h) . " l S\n";
-            foreach ($pemisahBulan as $xx) {
-                $c .= "0.85 0.1 0.1 RG 1.6 w $xx $y m $xx " . ($y - $h) . " l S 0 G 0.5 w\n";
-            }
-            $vals = [(string) $r['no'], (string) $r['nisn'], (string) $r['nama']];
-            foreach ($tanggal as $t) $vals[] = $r['status'][$t] ?? '-';
-            foreach (['H', 'S', 'I', 'D', 'A'] as $k) $vals[] = (string) ($r['total'][$k] ?? 0);
-            foreach ($vals as $i => $val) {
-                $isRekap = $i >= count($vals) - 5;
-                $isTanggal = $i >= 3 && !$isRekap;
-                if ($isTanggal && $val === 'H') {
-                    // Hadir = centang, digambar garis vektor (√ tidak ada di Helvetica WinAnsi).
-                    $cx = ($x[$i] + $x[$i + 1]) / 2;
-                    $c .= "1.1 w " . ($cx - 3) . " " . ($y - 7.5) . " m " . ($cx - 1) . " " . ($y - 10)
-                        . " l " . ($cx + 3.5) . " " . ($y - 3.5) . " l S 0.5 w\n";
-                    continue;
-                }
-                $c .= self::teks($val, $x[$i], $x[$i + 1], $y - 10, $isTanggal ? $fontTgl + 0.5 : 8, $isRekap, $i !== 2, false);
-            }
-            $y -= $h;
-        }
-        if ($terakhir) $c .= self::tandaTangan($namaGuru, $jabatan);
-        return $c;
-    }
-
     /** Blok tanda tangan di kanan bawah halaman terakhir. */
-    private static function tandaTangan(string $namaGuru, string $jabatan): string
+    private static function tandaTangan(string $namaGuru, string $jabatan, float $margin = self::MARGIN, float $yJabatan = 96, float $yNama = 42): string
     {
-        $kanan = self::LEBAR - self::MARGIN;
+        $kanan = self::LEBAR - $margin;
         $kiri = $kanan - 220;
         $nama = trim($namaGuru) !== '' ? trim($namaGuru) : '-';
-        $c = self::teks($jabatan . ',', $kiri, $kanan, 96, 10, false, true, false);
+        $c = self::teks($jabatan . ',', $kiri, $kanan, $yJabatan, 9.5, false, true, false);
         // Ruang kosong di antara jabatan dan nama untuk tanda tangan basah.
-        $c .= self::teks($nama, $kiri, $kanan, 42, 10, true, true, false);
+        $c .= self::teks($nama, $kiri, $kanan, $yNama, 9.5, true, true, false);
         return $c;
     }
 
-    private static function teksTengahL(string $t, float $y, float $size, bool $bold): string
+    private static function teksTengahL(string $t, float $y, float $size, bool $bold, float $margin = self::MARGIN): string
     {
-        return self::teks($t, self::MARGIN, self::LEBAR - self::MARGIN, $y, $size, $bold, true, false);
+        return self::teks($t, $margin, self::LEBAR - $margin, $y, $size, $bold, true, false);
     }
 }

@@ -757,8 +757,6 @@ class GuruController extends Controller
         if ($kelas_id) $this->assertKelasAmpuan($kelas_id);
         $nama_siswa = $request->nama_siswa;
         $periode_id = $this->periodeFilter($request);
-        $periodeLabel = Laporan::labelPeriode($periode_id);
-
         $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
                 $q->sumber(Absensi::SUMBER_MAPEL);
                 if ($periode_id) $q->where('periode_id', $periode_id);
@@ -782,42 +780,43 @@ class GuruController extends Controller
         $siswas = $query->get();
         $detail = $this->hitungPresensi($siswas, $periode_id);
 
-        // Hari aktif = tanggal yang benar-benar ada presensinya, per bulan.
-        $hariAktif = [];
-        foreach ($detail as $d) {
-            foreach (array_keys($d['per_tanggal']) as $tgl) $hariAktif[$tgl] = true;
-        }
-        $bulan = [];
-        foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
-            $kunci = substr($tgl, 0, 7);
-            $bulan[$kunci]['label'] = \Carbon\Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
-            $bulan[$kunci]['tanggal'][] = $tgl;
-        }
-
+        // Satu lembar per kelas (keputusan Wahyu 20 Des 2026): siswa
+        // dikelompokkan per kelas, hari aktif dihitung per kelas agar
+        // kolom tanggal hanya tanggal kelas itu sendiri.
         $huruf = ['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'];
-        $rows = [];
-        foreach ($siswas as $i => $siswa) {
-            $status = [];
-            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) {
-                $status[$tgl] = $huruf[$st] ?? '-';
+        $kelasList = [];
+        foreach ($siswas->groupBy('kelas_id') as $grup) {
+            $hariAktif = [];
+            $rows = [];
+            $no = 0;
+            foreach ($grup as $siswa) {
+                $status = [];
+                foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) {
+                    $status[$tgl] = $huruf[$st] ?? '-';
+                    $hariAktif[$tgl] = true;
+                }
+                $rows[] = [
+                    'no' => ++$no,
+                    'nisn' => (string) $siswa->nisn,
+                    'nama' => $siswa->user->name ?? '-',
+                    'status' => $status,
+                    'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count],
+                ];
             }
-            $rows[] = [
-                'no' => $i + 1,
-                'nisn' => (string) $siswa->nisn,
-                'nama' => $siswa->user->name ?? '-',
-                'status' => $status,
-                'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count],
+            $bulan = [];
+            foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
+                $kunci = substr($tgl, 0, 7);
+                $bulan[$kunci]['label'] = \Carbon\Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
+                $bulan[$kunci]['tanggal'][] = $tgl;
+            }
+            $kelasList[] = [
+                'nama_kelas' => $grup->first()->kelas->nama_kelas ?? $namaKelas,
+                'rows' => $rows,
+                'bulan' => array_values($bulan),
             ];
         }
 
-        $pdf = ExportPdfPresensi::buatPresensi(
-            'Rekap Presensi Kelas ' . $namaKelas,
-            'Periode: ' . $periodeLabel . ' | Guru: ' . auth()->user()->name,
-            $rows,
-            array_values($bulan),
-            auth()->user()->name ?? '-',
-            'Guru Mata Pelajaran'
-        );
+        $pdf = ExportPdfPresensi::buatPresensiSemuaKelas($kelasList, auth()->user()->name ?? '-');
         $filename = 'rekap_presensi_' . str_replace(' ', '_', $namaKelas) . '.pdf';
 
         return response($pdf, 200, [
