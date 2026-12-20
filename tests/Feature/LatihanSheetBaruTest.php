@@ -29,6 +29,9 @@ class LatihanSheetBaruTest extends TestCase {
   // Klik tab Hasil Siswa: kosong dulu, data kelas belum ditampilkan.
   $kosongHtml=$this->actingAs($guru)->get('/app/latihan-sheet-guru?tab=hasil')->assertOk()->assertSee('Hasil Siswa')->getContent();
   $this->assertStringContainsString('Data siswa belum ditampilkan',$kosongHtml);
+  // Keterangan kosong kartu info seperti Presensi Kelas.
+  $this->assertStringContainsString('Silakan Pilih Kelas Terlebih Dahulu',$kosongHtml);
+  $this->assertStringContainsString('bg-blue-50 border border-blue-200 rounded-2xl',$kosongHtml);
   $this->assertStringNotContainsString('ls-tabel-hasil',$kosongHtml);
   $this->assertStringNotContainsString('Ringkasan kelas',$kosongHtml);
   // Tanpa filter Tanggal dan tombol Unduh Excel; filter kartu seperti Presensi Kelas.
@@ -117,6 +120,7 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString('Tampilkan Soal',$html);
   // Filter kartu seperti Presensi Kelas: label, dropdown selebar kartu, tombol besar di bawah.
   $this->assertStringContainsString('Filter Tampilan',$html);
+  $this->assertStringContainsString('Silakan Pilih Saringan Terlebih Dahulu',$html);
   $this->assertMatchesRegularExpression('/Filter Kelas.*name="fungsi".*w-full flex items-center justify-center.*Tampilkan Soal\s*<\/button>/s',$html);
   $this->assertStringNotContainsString('>Ringkasan<',$html);
   $this->assertStringContainsString('Tambah Soal',$html);
