@@ -90,7 +90,7 @@ class HariAktifWaliKelasTest extends TestCase
                 if ($bongkar !== false) $isi .= $bongkar;
             }
         }
-        foreach (['(H)', '(S)', '(I)', '(D)', '(A)', '(REKAP)', '(Wali Kelas,)'] as $teks) {
+        foreach (['(H)', '(S)', '(I)', '(D)', '(A)', '(REKAP BULAN INI)', '(JUMLAH KELAS)', '(Wali Kelas,)'] as $teks) {
             $this->assertStringContainsString($teks, $isi);
         }
     }

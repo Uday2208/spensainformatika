@@ -185,7 +185,7 @@ class WaliKelasController extends Controller
             ->with('success', "Presensi wali tanggal $label dihapus ($count siswa). Tanggal itu tidak lagi dihitung hari aktif.");
     }
 
-    /** Export PDF landscape berkop khusus kelas wali (format sama Rekap Presensi). */
+    /** Export PDF wali: satu lembar per bulan, lembar terakhir rekapan tiap bulan + tanda tangan wali. */
     public function exportWaliKelas(Request $request)
     {
         Audit::catat('export_presensi_wali', null, null, 'Export oleh guru');
@@ -214,7 +214,7 @@ class WaliKelasController extends Controller
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
-        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, 'Periode: ' . Laporan::labelPeriode($periode_id) . ' | Guru: ' . auth()->user()->name, $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
+        $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
@@ -253,7 +253,7 @@ class WaliKelasController extends Controller
         return view('guru.laporan-presensi-wali', compact('wali', 'siswas', 'detailPresensi', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'nama_siswa'));
     }
 
-    /** Export PDF Laporan Presensi wali, format sama export presensi. */
+    /** Export PDF Laporan Presensi wali: satu lembar per bulan, rekapan tiap bulan, tanda tangan wali. */
     public function exportLaporanPresensiWali(Request $request)
     {
         Audit::catat('export_laporan_presensi_wali', null, null, 'Export oleh wali kelas');
@@ -282,7 +282,7 @@ class WaliKelasController extends Controller
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
         }
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
-        $pdf = ExportPdfPresensi::buatPresensi('Rekap Presensi Kelas ' . $namaKelas, 'Periode: ' . Laporan::labelPeriode($periode_id) . ' | Guru: ' . auth()->user()->name, $rows, array_values($bulan), auth()->user()->name ?? '-', 'Wali Kelas');
+        $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
     }
