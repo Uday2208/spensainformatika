@@ -50,7 +50,7 @@ class LaporanPresensiSemuaKelasTest extends TestCase
         $kosong = ExportPdfPresensi::buatPresensiSemuaKelas([], 'Wahyu Heryanto, S.Kom.');
         $this->assertSame(1, substr_count($kosong, '/Type /Page '));
 
-        $controller = file_get_contents(app_path('Http/Controllers/GuruController.php'));
+        $controller = file_get_contents(app_path('Http/Controllers/Concerns/GuruRekapAbsensi.php'));
         $this->assertStringContainsString('buatPresensiSemuaKelas', $controller);
         $this->assertStringContainsString("groupBy('kelas_id')", $controller);
     }
