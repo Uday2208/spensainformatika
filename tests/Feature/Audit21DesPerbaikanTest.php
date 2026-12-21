@@ -29,7 +29,7 @@ class Audit21DesPerbaikanTest extends TestCase
 
     public function test_rekap_presensi_agregasi_sql_dan_paginasi_query(): void
     {
-        $isi = $this->isi('app/Http/Controllers/GuruController.php');
+        $isi = $this->isi('app/Http/Controllers/Concerns/GuruRekapAbsensi.php');
         $this->assertStringContainsString("selectRaw('status, COUNT(*) as total')", $isi);
         $this->assertStringContainsString('$query->paginate(35)', $isi);
         $this->assertStringNotContainsString('$allSiswas = $query->get();', $isi);
