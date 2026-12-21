@@ -11,8 +11,9 @@ class AuditAjeng4720261220Test extends TestCase
     }
     public function test_pagination_dan_cache_terpasang(): void
     {
+        $adminSiswa = file_get_contents(app_path('Http/Controllers/Concerns/AdminSiswa.php'));
+        $this->assertStringContainsString('paginate(50)', $adminSiswa);
         $admin = file_get_contents(app_path('Http/Controllers/AdminController.php'));
-        $this->assertStringContainsString('paginate(50)', $admin);
         $this->assertStringContainsString('Kelas::daftarTersimpan()', $admin);
         $publik = file_get_contents(app_path('Http/Controllers/PublicController.php'));
         $this->assertStringContainsString('Cache::remember', $publik);

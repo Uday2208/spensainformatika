@@ -47,7 +47,7 @@ class Audit21DesPerbaikanTest extends TestCase
     {
         $this->assertStringContainsString(
             'SesiPengguna::tendangSemua($siswa->user);',
-            $this->isi('app/Http/Controllers/AdminController.php')
+            $this->isi('app/Http/Controllers/Concerns/AdminSiswa.php')
         );
         $this->assertStringContainsString(
             'SesiPengguna::tendangSemua($user, $request->session()->getId())',
