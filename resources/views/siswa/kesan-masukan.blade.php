@@ -115,6 +115,7 @@
                 </div>
                 @endforeach
             </div>
+            <div class="mt-4">{{ $komentars->links() }}</div>
             @endif
         </div>
     </div>

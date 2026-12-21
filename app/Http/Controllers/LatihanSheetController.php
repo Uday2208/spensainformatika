@@ -89,18 +89,21 @@ class LatihanSheetController extends Controller {
  public function guruIndex(Request $r){
   $tab=in_array($r->query('tab'),['kelola','hasil'],true)?$r->query('tab'):'kelola'; $siap=$this->siap();
   $kelasList=Kelas::orderBy('nama_kelas')->get();
-  $semua=$siap?LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])->get():collect();
-  if($siap) $this->pulihkanTabelRata($semua);
   $tampil=$r->boolean('tampil')||$r->filled('kelas')||$r->filled('fungsi');
-  $soals=$tampil?$semua->when($r->kelas,fn($q)=>$q->where('kelas',(int)$r->kelas))
+  $soals=collect();
+  if($siap&&$tampil){
+   $soals=LatihanSheetSoal::withCount(['hasils','hasils as benar_count'=>fn($q)=>$q->where('benar',true)])
+    ->when($r->kelas,fn($q)=>$q->where('kelas',(int)$r->kelas))
     ->when($r->fungsi,fn($q)=>$q->where('fungsi',$r->fungsi))
-    ->sortBy([['kelas','asc'],['tingkat','asc'],['fungsi','asc'],['urutan','asc']])->values():collect();
+    ->orderBy('kelas')->orderBy('tingkat')->orderBy('fungsi')->orderBy('urutan')->get();
+   $this->pulihkanTabelRata($soals);
+  }
   // Filter kelas awal "Pilih Kelas": belum ada kelas terpilih sampai guru memilih.
   $kelasId=$r->filled('kelas_id')?(int)$r->kelas_id:null;
   // Hasil Siswa kosong dulu: data kelas hanya dimuat setelah guru memilih
   // kelas lalu menekan Tampilkan.
   $tampilHasil=$tab==='hasil'&&$r->boolean('tampil_hasil')&&$kelasId;
-  $siswaKelas=collect(); $totalAktif=$semua->where('aktif',true)->count();
+  $siswaKelas=collect(); $totalAktif=$siap?LatihanSheetSoal::where('aktif',true)->count():0;
   if($tampilHasil&&$siap&&$kelasId){
    $siswaKelas=Siswa::with(['user','kelas'])->where('kelas_id',$kelasId)
     ->join('users','users.id','=','siswas.user_id')->orderByRaw('LOWER(users.name) ASC')->select('siswas.*')->get();
@@ -128,8 +131,10 @@ class LatihanSheetController extends Controller {
  public function guruStore(Request $r){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
   LatihanSheetSoal::create($d);
   return redirect()->route('guru.latihan-sheet',['tab'=>'kelola'])->with('success','Soal tersimpan.'); }
- public function guruUpdate(Request $r,int $id){ $d=$this->dataSoal($r); if(!is_array($d)) return $d;
-  unset($d['guru_id'],$d['urutan']); LatihanSheetSoal::findOrFail($id)->update($d);
+ private function soalMilikGuru(Request $r,int $id){ $s=LatihanSheetSoal::findOrFail($id);
+  abort_if($s->guru_id && (int)$s->guru_id!==(int)$r->user()->id,403,'Soal ini milik guru lain.'); return $s; }
+ public function guruUpdate(Request $r,int $id){ $soal=$this->soalMilikGuru($r,$id); $d=$this->dataSoal($r); if(!is_array($d)) return $d;
+  unset($d['guru_id'],$d['urutan']); $soal->update($d);
   return redirect()->route('guru.latihan-sheet',['tab'=>'kelola','tampil'=>1])->with('success','Soal diperbarui.'); }
  public function guruPreview(Request $r){
   // Pratinjau boleh dari draf belum lengkap: isi bawaan agar layar siswa tetap tampil.
@@ -141,13 +146,16 @@ class LatihanSheetController extends Controller {
   $d=$this->dataSoal($r); if(!is_array($d)) return $d;
   $soal=new LatihanSheetSoal($d); $soal->id=0;
   return view('siswa.latihan-sheet-soal',['soal'=>$soal,'hasil'=>null,'berikutnya'=>null,'pratinjau'=>true]); }
- public function guruToggle(int $id){ $s=LatihanSheetSoal::findOrFail($id); $s->aktif=false; $s->save();
+ public function guruToggle(Request $r,int $id){ $s=$this->soalMilikGuru($r,$id); $s->aktif=false; $s->save();
   return back()->with('success','Soal dinonaktifkan, riwayat hasil tetap utuh.'); }
- public function guruExport(){
-  $rows=LatihanSheetHasil::with(['soal','siswa.user','siswa.kelas'])->latest('updated_at')->get();
-  return response()->streamDownload(function()use($rows){ $o=fopen('php://output','w');
+ public function guruExport(Request $r){
+  $kelasIds=\App\Models\Kelas::whereHas('gurus',fn($q)=>$q->where('users.id',$r->user()->id))->pluck('id');
+  $rows=LatihanSheetHasil::with(['soal','siswa.user','siswa.kelas'])
+   ->whereHas('siswa',fn($q)=>$q->whereIn('kelas_id',$kelasIds))->latest('updated_at')->get();
+  $aman=fn($v)=>is_string($v)&&preg_match('/^[=+\-@\t\r]/',$v)?"'".$v:$v;
+  return response()->streamDownload(function()use($rows,$aman){ $o=fopen('php://output','w');
    fputcsv($o,['Nama','Kelas','Latihan','Tingkat','Benar','Percobaan','Petunjuk','Rumus Siswa','Selesai']);
-   foreach($rows as $h) fputcsv($o,[$h->siswa?->user?->name,$h->siswa?->kelas?->nama_kelas,$h->soal?->judul,$h->soal?->tingkat,$h->benar?'Ya':'Tidak',$h->percobaan,$h->petunjuk_dipakai,$h->rumus_siswa,$h->selesai_at]);
+   foreach($rows as $h) fputcsv($o,array_map($aman,[$h->siswa?->user?->name,$h->siswa?->kelas?->nama_kelas,$h->soal?->judul,$h->soal?->tingkat,$h->benar?'Ya':'Tidak',$h->percobaan,$h->petunjuk_dipakai,$h->rumus_siswa,$h->selesai_at]));
    fclose($o); },'hasil-latihan-sheet.csv',['Content-Type'=>'text/csv']);
  }
 }

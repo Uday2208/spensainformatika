@@ -85,11 +85,11 @@
      KARTU JURNAL MENGAJAR HARIAN (DENGAN AUTO-LOAD TEMPLATE)
      ============================================================ --}}
 @php
-    $currentJurnal = \App\Models\JurnalMengajar::where('kelas_id', $kelas_id)->where('tanggal', $tanggal)->first();
-    $bankJurnals = \App\Models\JurnalMengajar::with('kelas')
+    $currentJurnal = \App\Models\JurnalMengajar::where('guru_id', auth()->id())->where('kelas_id', $kelas_id)->where('tanggal', $tanggal)->first();
+    $bankJurnals = \App\Models\JurnalMengajar::where('guru_id', auth()->id())->with('kelas')
         ->select('pertemuan', 'materi', 'tujuan_pembelajaran', 'kegiatan', 'tindak_lanjut', 'kelas_id', 'tanggal')
         ->orderBy('tanggal', 'desc')
-        ->get()
+        ->limit(100)->get()
         ->unique('pertemuan')
         ->values();
 @endphp
