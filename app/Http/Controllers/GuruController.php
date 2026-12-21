@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\StorePresensiRequest;
+use App\Http\Requests\HapusPresensiRequest;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use App\Models\Absensi;
@@ -34,63 +36,7 @@ class GuruController extends Controller
 {
     use \App\Http\Controllers\Concerns\KelasAmpuan;
     use \App\Http\Controllers\Concerns\PresensiBersama;
-
-    public function dashboard()
-    {
-        $kelasGuru = $this->getKelasGuru();
-        $kelasIds = $kelasGuru->pluck('id');
-        $totalKelas = $kelasGuru->count();
-        $totalSiswa = Siswa::whereIn('kelas_id', $kelasIds)->count();
-
-        $today = now()->toDateString();
-        
-        $agregasiHariIni = Absensi::sumber(Absensi::SUMBER_MAPEL)->where('tanggal', $today)
-            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $kelasIds))
-            ->selectRaw('count(*) as total, 
-                         sum(case when status = "hadir" then 1 else 0 end) as hadir,
-                         sum(case when status = "sakit" then 1 else 0 end) as sakit,
-                         sum(case when status = "izin" then 1 else 0 end) as izin,
-                         sum(case when status = "alpha" then 1 else 0 end) as alpha')
-            ->first();
-
-        $sudahDiabsen  = (int)($agregasiHariIni->total ?? 0);
-        $hadirHariIni  = (int)($agregasiHariIni->hadir ?? 0);
-        $sakitHariIni  = (int)($agregasiHariIni->sakit ?? 0);
-        $izinHariIni   = (int)($agregasiHariIni->izin ?? 0);
-        $alphaHariIni  = (int)($agregasiHariIni->alpha ?? 0);
-
-        // Data grafik kehadiran 7 hari terakhir (dari DB nyata)
-        $startDate = now()->subDays(6)->toDateString();
-        
-        $agregasi7Hari = Absensi::sumber(Absensi::SUMBER_MAPEL)->whereBetween('tanggal', [$startDate, $today])
-            ->whereHas('siswa', fn ($q) => $q->whereIn('kelas_id', $kelasIds))
-            ->selectRaw('tanggal, count(*) as total, sum(case when status = "hadir" then 1 else 0 end) as hadir')
-            ->groupBy('tanggal')
-            ->get()
-            ->keyBy('tanggal');
-
-        $chartLabels = [];
-        $chartData   = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $dateObj = now()->subDays($i);
-            $dateStr = $dateObj->toDateString();
-            $chartLabels[] = $dateObj->locale('id')->translatedFormat('D d');
-            
-            $stats = $agregasi7Hari->get($dateStr);
-            if ($stats && $stats->total > 0) {
-                $chartData[] = round(($stats->hadir / $stats->total) * 100);
-            } else {
-                $chartData[] = 0;
-            }
-        }
-
-        return view('guru.dashboard', compact(
-            'totalSiswa', 'totalKelas',
-            'hadirHariIni', 'sakitHariIni', 'izinHariIni', 'alphaHariIni',
-            'sudahDiabsen',
-            'chartLabels', 'chartData'
-        ) + ['periodeAktif' => PeriodeAkademik::aktif()]);
-    }
+    use \App\Http\Controllers\Concerns\GuruDashboard;
 
     public function absensi(Request $request)
     {
@@ -121,13 +67,8 @@ class GuruController extends Controller
         return view('guru.absensi', compact('kelas', 'siswas', 'tanggal', 'kelas_id', 'existingAbsensi', 'sudahDiisi'));
     }
 
-    public function storeAbsensi(Request $request)
+    public function storeAbsensi(StorePresensiRequest $request)
     {
-        $request->validate([
-            'tanggal' => 'required|date',
-            'absensi' => 'required|array',
-            'absensi.*' => 'required|in:hadir,sakit,izin,alpha,dispen',
-        ]);
         $this->assertSiswaAmpuan(array_keys($request->absensi));
         $hasil = $this->simpanPresensi(Absensi::SUMBER_MAPEL, $request->tanggal, $request->absensi);
         Audit::catat('simpan_presensi_mapel', 'absensis', null,
@@ -140,12 +81,8 @@ class GuruController extends Controller
         return back()->with('success', $pesan);
     }
 
-    public function destroyAbsensiByDate(Request $request)
+    public function destroyAbsensiByDate(HapusPresensiRequest $request)
     {
-        $request->validate([
-            'tanggal_hapus' => 'required|date',
-            'kelas_id_hapus' => 'required',
-        ]);
 
         $tanggal = $request->tanggal_hapus;
         $kelas_id = $request->kelas_id_hapus;
