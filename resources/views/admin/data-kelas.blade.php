@@ -86,7 +86,7 @@
                                 @endif
                             </td>
                             <td class="text-center">
-                                <form action="{{ url('/app/admin/data-kelas', $k->id) }}" method="POST" data-confirm="Menghapus kelas akan menghapus seluruh data siswa di dalamnya beserta nilai dan absensi mereka! Yakin?">
+                                <form action="{{ url('/app/admin/data-kelas', $k->id) }}" method="POST" data-confirm="Menghapus kelas akan menghapus seluruh data siswa di dalamnya beserta nilai dan presensi mereka! Yakin?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 rounded" title="Hapus Kelas">

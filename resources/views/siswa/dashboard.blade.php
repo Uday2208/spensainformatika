@@ -85,7 +85,7 @@
                 <div>
                     <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Kehadiran Bulan Ini</p>
                     <h2 id="kehadiran-bulan-ini" class="text-sm font-semibold text-[#1C2E24] mt-1">
-                        Hadir {{ $hadir }} · Sakit {{ $sakit }} · Izin {{ $izin }} · Dispen (dispensasi) {{ $dispen }} · Alpa {{ $alpha }}
+                        Hadir {{ $hadir }} · Sakit {{ $sakit }} · Ijin {{ $izin }} · Dispen (dispensasi) {{ $dispen }} · Alpa {{ $alpha }}
                     </h2>
                 </div>
                 <a href="{{ route('siswa.kehadiran') }}" aria-label="Lihat kehadiran saya"
@@ -112,6 +112,16 @@
                 @endif
             </div>
             @endif
+        </section>
+
+        <section class="py-5 border-t border-[#DDE4D6]" aria-labelledby="kesan-masukan">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#A84B0B]">Kesan &amp; Masukan</p>
+                    <h2 id="kesan-masukan" class="text-sm font-semibold text-[#1C2E24] mt-1">Ceritakan pengalaman belajarmu atau beri saran untuk guru.</h2>
+                </div>
+                <a href="{{ url('/app/kesan-masukan') }}" class="flex min-h-[44px] shrink-0 items-center rounded-md bg-[#17663B] px-4 text-sm font-bold text-white">Kirim</a>
+            </div>
         </section>
     </div>
 </div>

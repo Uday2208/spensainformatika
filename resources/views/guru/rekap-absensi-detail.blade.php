@@ -68,7 +68,7 @@
             <p class="text-2xl font-bold text-blue-600">{{ $sakit }}</p>
         </div>
         <div class="p-4 text-center">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Izin</p>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Ijin</p>
             <p class="text-2xl font-bold text-yellow-600">{{ $izin }}</p>
         </div>
         <div class="p-4 text-center">
@@ -115,7 +115,7 @@
                                     @elseif($absensi->status == 'sakit')
                                         <span class="inline-block px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">Sakit</span>
                                     @elseif($absensi->status == 'izin')
-                                        <span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">Izin</span>
+                                        <span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded-full">Ijin</span>
                                     @elseif($absensi->status == 'dispen')
                                         <span class="inline-block px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full">Dispen</span>
                                     @else

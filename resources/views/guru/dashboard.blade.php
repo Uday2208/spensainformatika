@@ -23,7 +23,7 @@
         <div class="flex-1 min-w-0">
             <p class="text-xs font-black uppercase tracking-widest text-amber-700">Tugas Hari Ini</p>
             <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Catat presensi kelas hari ini</h2>
-            <p class="text-sm text-slate-600 mt-1.5">Belum ada absensi hari ini. Rekam kehadiran siswa sekarang lewat menu Presensi Kelas.</p>
+            <p class="text-sm text-slate-600 mt-1.5">Belum ada presensi hari ini. Rekam kehadiran siswa sekarang lewat menu Presensi Kelas.</p>
         </div>
         <a href="{{ url('/app/absensi') }}"
            class="flex w-full sm:w-auto justify-center items-center gap-2 bg-amber-400 hover:bg-amber-300 text-amber-900 font-black text-base px-6 min-h-[52px] py-3 rounded-xl border border-amber-500/40 shadow-none transition-colors active:scale-95 flex-shrink-0">
@@ -38,7 +38,7 @@
         <div class="flex-1 min-w-0">
             <p class="text-xs font-black uppercase tracking-widest text-emerald-700">Tugas Hari Ini</p>
             <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Presensi hari ini sudah direkam</h2>
-            <p class="text-sm text-slate-600 mt-1.5">{{ $sudahDiabsen }} data tercatat &mdash; Hadir: {{ $hadirHariIni }}, Sakit: {{ $sakitHariIni }}, Izin: {{ $izinHariIni }}, Alpa: {{ $alphaHariIni }}</p>
+            <p class="text-sm text-slate-600 mt-1.5">{{ $sudahDiabsen }} data tercatat &mdash; Hadir: {{ $hadirHariIni }}, Sakit: {{ $sakitHariIni }}, Ijin: {{ $izinHariIni }}, Alpa: {{ $alphaHariIni }}</p>
         </div>
         <a href="{{ url('/app/absensi') }}"
            class="flex w-full sm:w-auto justify-center items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base px-6 min-h-[52px] py-3 rounded-xl border border-emerald-700 shadow-none transition-colors active:scale-95 flex-shrink-0">
@@ -64,7 +64,7 @@
         <p class="text-xl font-black text-emerald-700 leading-tight">{{ $hadirHariIni }}</p>
     </div>
     <div class="p-3.5 bg-amber-50">
-        <p class="text-[12px] font-bold text-amber-600 uppercase tracking-wide">Sakit/Izin</p>
+        <p class="text-[12px] font-bold text-amber-600 uppercase tracking-wide">Sakit/Ijin</p>
         <p class="text-xl font-black text-amber-700 leading-tight">{{ $sakitHariIni + $izinHariIni }}</p>
     </div>
     <div class="p-3.5 bg-red-50">
@@ -125,7 +125,7 @@
                 <div class="w-7 h-7 bg-teal-100 rounded-lg flex items-center justify-center mb-2 group-hover:bg-teal-500 transition-colors">
                     <svg class="w-4 h-4 text-teal-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 </div>
-                <h4 class="font-bold text-xs text-slate-800">Rekap Absensi</h4>
+                <h4 class="font-bold text-xs text-slate-800">Rekap Presensi</h4>
                 <p class="text-[12px] text-slate-400 mt-0.5">Laporan Presensi</p>
             </a>
 

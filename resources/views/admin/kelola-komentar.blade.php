@@ -132,7 +132,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="p-12 text-center text-slate-400 italic">Belum ada komentar dari siswa.</td>
+                    <td colspan="6" class="p-12 text-center text-slate-400 italic">Belum ada komentar dari siswa.<br><a href="{{ url('/app/admin/dashboard') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Kembali ke Beranda Admin</a></td>
                 </tr>
                 @endforelse
             </tbody>

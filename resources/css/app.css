@@ -187,6 +187,14 @@
         *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
 
+
+    /* UI 21 Des: target sentuh & fokus keyboard */
+    summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
+    button { min-width:44px; }
+    summary:focus-visible, a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+        outline:3px solid #A84B0B; outline-offset:2px;
+    }
+
     /* --- Target sentuh minimum 44px --- */
     button, [role="button"], input[type="submit"], input[type="button"],
     a.sp-btn, .btn-compact {

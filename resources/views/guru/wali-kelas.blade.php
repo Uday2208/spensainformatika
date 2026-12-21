@@ -27,7 +27,7 @@
         </form>
     </div>
 
-    <input type="search" id="wkCari" placeholder="Cari nama siswa…" autocomplete="off"
+    <input type="search" id="wkCari" placeholder="Cari nama siswa…" aria-label="Cari nama siswa" autocomplete="off"
         class="w-full border border-slate-300 rounded px-3 min-h-[44px] text-sm mt-3">
 
     <form method="POST" action="{{ route('guru.wali-kelas.presensi') }}" id="wkForm">

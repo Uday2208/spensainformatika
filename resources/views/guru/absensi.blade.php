@@ -52,7 +52,7 @@
             </select>
         </div>
         <div>
-            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal Absensi</label>
+            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal Presensi</label>
             <input id="f-tanggal" type="date" name="tanggal" value="{{ $tanggal }}"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all min-h-[44px]">
         </div>
@@ -290,7 +290,7 @@
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
     </div>
     <div>
-        <p class="font-bold text-emerald-800 text-sm">Data absensi <span class="font-black">{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}</span> sudah ada.</p>
+        <p class="font-bold text-emerald-800 text-sm">Data presensi <span class="font-black">{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}</span> sudah ada.</p>
         <p class="text-emerald-700 text-xs">Anda bisa mengubah status kehadiran di bawah, lalu klik <strong>Simpan Presensi</strong>.</p>
     </div>
 </div>
@@ -301,7 +301,7 @@
             <svg class="w-4 h-4 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
         </div>
         <div>
-            <p class="font-bold text-amber-800 text-sm">Belum ada data absensi untuk tanggal ini.</p>
+            <p class="font-bold text-amber-800 text-sm">Belum ada data presensi untuk tanggal ini.</p>
             <p class="text-amber-700 text-xs">Silakan tentukan status kehadiran siswa kelas Anda di bawah, lalu klik <strong>Simpan Presensi</strong>.</p>
             <a href="#absensiForm" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Isi Presensi di Bawah</a>
         </div>
@@ -405,12 +405,12 @@
             <details class="group">
                 <summary class="flex items-center gap-2 cursor-pointer text-xs font-bold text-red-500 list-none select-none hover:text-red-700 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                     Zona Bahaya: Hapus Semua Data Absensi Tanggal Ini
+                     Zona Bahaya: Hapus Semua Data Presensi Tanggal Ini
                     <svg class="w-3 h-3 ml-auto group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                 </summary>
                 <form action="{{ url('/app/absensi/delete-by-date') }}" method="POST"
                     class="flex flex-col sm:flex-row items-end gap-3 mt-4"
-                    data-confirm=" YAKIN ingin menghapus SELURUH data absensi tanggal {{ \Carbon\Carbon::parse($tanggal)->format('d/m/Y') }} untuk kelas yang dipilih? Tindakan ini tidak dapat dibatalkan!">
+                    data-confirm=" YAKIN ingin menghapus SELURUH data presensi tanggal {{ \Carbon\Carbon::parse($tanggal)->format('d/m/Y') }} untuk kelas yang dipilih? Tindakan ini tidak dapat dibatalkan!">
                     @csrf
                     @method('DELETE')
                     <input type="hidden" name="tanggal_hapus" value="{{ $tanggal }}">

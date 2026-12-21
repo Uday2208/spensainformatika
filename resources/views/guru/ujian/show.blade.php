@@ -290,7 +290,7 @@
                         </label>
 
                         <div x-show="tokenCustom" class="pt-2 pl-6" x-cloak>
-                            <input type="text" name="custom_token" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="Contoh: K7M2PX" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
+                            <input type="text" name="custom_token" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" placeholder="Contoh: K7M2PX" aria-label="Token ujian khusus" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-widest text-slate-800 focus:ring-2 focus:ring-blue-500">
                             <p class="text-[12px] text-slate-500 mt-1">6 karakter campuran huruf dan angka, tidak berurutan/mudah ditebak. Token berlaku sampai akhir hari tanggal ujian.</p>
                         </div>
                     </div>
