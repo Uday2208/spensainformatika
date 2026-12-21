@@ -415,6 +415,7 @@ class AdminController extends Controller
                 $siswa->user->update($dataUser);
                 if ($resetKredensial) {
                     NisnService::tandaiPasswordSelesai($siswa->user->id);
+            SesiPengguna::tendangSemua($siswa->user);
                 }
             }
 

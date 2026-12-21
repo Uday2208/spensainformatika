@@ -176,7 +176,7 @@ class GuruController extends Controller
         $kelas_id = request('kelas_id');
         $periode_id = $this->periodeFilter(request());
         [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang(request());
-        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $daftar_periode = PeriodeAkademik::daftar();
 
         if ($kelas_id && !$kelas->contains('id', $kelas_id)) {
             $kelas_id = null;
@@ -527,7 +527,7 @@ class GuruController extends Controller
         $kelas_id = $request->kelas_id;
         $periode_id = $this->periodeFilter($request);
         [$rentangMulai, $rentangSelesai, $rentangLabel] = Laporan::rentang($request);
-        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $daftar_periode = PeriodeAkademik::daftar();
         $cetak = $request->boolean('cetak');
 
         if ($kelas_id && !$kelas->contains('id', $kelas_id)) {
@@ -684,7 +684,7 @@ class GuruController extends Controller
         $periode_id = $this->periodeFilter($request);
         $cetak = $request->boolean('cetak');
         $periodeLabel = Laporan::labelPeriode($periode_id);
-        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $daftar_periode = PeriodeAkademik::daftar();
 
         if ($kelas_id && !$kelas->contains('id', $kelas_id)) {
             $kelas_id = null;
@@ -698,55 +698,39 @@ class GuruController extends Controller
             return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'kelasObj', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'cetak', 'detailPresensi'));
         }
 
-        $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id) {
-                $q->sumber(Absensi::SUMBER_MAPEL);
-                if ($periode_id) $q->where('periode_id', $periode_id);
-                $q->orderBy('tanggal');
-            }])
+        $query = Siswa::with(['user', 'kelas'])
             ->whereIn('kelas_id', $this->kelasIdsGuru())
             ->join('users', 'users.id', '=', 'siswas.user_id')
             ->select('siswas.*')
             ->orderByRaw('LOWER(users.name) ASC');
-
-        if ($kelas_id) {
-            $query->where('siswas.kelas_id', $kelas_id);
-        }
-        if ($nama_siswa) {
-            $query->where('users.name', 'like', '%' . $nama_siswa . '%');
-        }
-
-        $allSiswas = $query->get();
-        $detailPresensi = $this->hitungPresensi($allSiswas, $periode_id);
-
-        $totalHadir = $allSiswas->sum('hadir_count');
-        $totalSakit = $allSiswas->sum('sakit_count');
-        $totalIzin = $allSiswas->sum('izin_count');
-        $totalDispen = $allSiswas->sum('dispen_count');
-        $totalAlpha = $allSiswas->sum('alpha_count');
-        $grandTotal = $totalHadir + $totalSakit + $totalIzin + $totalDispen + $totalAlpha;
-        $avgKehadiran = $grandTotal > 0 ? round(($totalHadir / $grandTotal) * 100, 1) : 0;
-
-        // Total Hadir hanya menampilkan total hari yang ada presensinya
-        // (tanggal unik), bukan jumlah siswa yang hadir di semua hari.
-        $totalHariPresensi = collect($detailPresensi)
-            ->flatMap(fn ($d) => array_keys($d['per_tanggal']))
-            ->unique()
-            ->count();
-
-        $stats = [
-            'total_siswa' => $allSiswas->count(),
-            'total_hadir' => $totalHariPresensi,
-            'total_sakit' => $totalSakit,
-            'total_izin' => $totalIzin,
-            'total_dispen' => $totalDispen,
-            'total_alpha' => $totalAlpha,
-            'avg_kehadiran' => $avgKehadiran,
-        ];
-
-        $page = max(1, (int) $request->input('page', 1));
-        $siswas = $cetak
-            ? new \Illuminate\Pagination\LengthAwarePaginator($allSiswas, $allSiswas->count(), max(1, $allSiswas->count()), 1, ['path' => $request->url(), 'query' => $request->query()])
-            : new \Illuminate\Pagination\LengthAwarePaginator($allSiswas->forPage($page, 35)->values(), $allSiswas->count(), 35, $page, ['path' => $request->url(), 'query' => $request->query()]);
+        if ($kelas_id) $query->where('siswas.kelas_id', $kelas_id);
+        if ($nama_siswa) $query->where('users.name', 'like', '%' . $nama_siswa . '%');
+        // Statistik agregasi SQL (audit 21 Des): tidak memuat semua siswa
+        // + absensi ke memori hanya untuk dipaginasi di PHP.
+        $idsQuery = (clone $query)->reorder()->select('siswas.id');
+        $agg = Absensi::sumber(Absensi::SUMBER_MAPEL)->whereIn('siswa_id', $idsQuery)
+            ->when($periode_id, fn ($q) => $q->where('periode_id', $periode_id))
+            ->selectRaw('status, COUNT(*) as total')->groupBy('status')->get()->keyBy('status');
+        $totalHariPresensi = (int) Absensi::sumber(Absensi::SUMBER_MAPEL)
+            ->whereIn('siswa_id', clone $idsQuery)
+            ->when($periode_id, fn ($q) => $q->where('periode_id', $periode_id))
+            ->distinct()->count('tanggal');
+        $perStatus = fn ($st) => (int) ($agg[$st]->total ?? 0);
+        $totalHadir=$perStatus('hadir'); $totalSakit=$perStatus('sakit');
+        $totalIzin=$perStatus('izin'); $totalDispen=$perStatus('dispen'); $totalAlpha=$perStatus('alpha');
+        $grandTotal=$totalHadir+$totalSakit+$totalIzin+$totalDispen+$totalAlpha;
+        $avgKehadiran=$grandTotal>0?round(($totalHadir/$grandTotal)*100,1):0;
+        $siswas = $cetak ? $query->paginate(max(1,(clone $query)->count()))->withQueryString()
+                         : $query->paginate(35)->withQueryString();
+        $siswas->getCollection()->load(['absensis' => function ($q) use ($periode_id) {
+            $q->sumber(Absensi::SUMBER_MAPEL);
+            if ($periode_id) $q->where('periode_id', $periode_id);
+            $q->orderBy('tanggal');
+        }]);
+        $detailPresensi = $this->hitungPresensi($siswas->getCollection(), $periode_id);
+        $stats = ['total_siswa'=>$siswas->total(),'total_hadir'=>$totalHariPresensi,
+            'total_sakit'=>$totalSakit,'total_izin'=>$totalIzin,'total_dispen'=>$totalDispen,
+            'total_alpha'=>$totalAlpha,'avg_kehadiran'=>$avgKehadiran];
 
         return view('guru.rekap-absensi', compact('kelas', 'kelas_id', 'kelasObj', 'nama_siswa', 'siswas', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'cetak', 'detailPresensi'));
     }
@@ -847,7 +831,7 @@ class GuruController extends Controller
             $q->orderBy('tanggal', 'desc');
         }])->findOrFail($id);
         $this->assertKelasAmpuan($siswa->kelas_id);
-        $daftar_periode = PeriodeAkademik::orderByDesc('tahun_ajaran')->orderBy('semester')->get();
+        $daftar_periode = PeriodeAkademik::daftar();
         $periodeLabel = Laporan::labelPeriode($periode_id);
         $rentangLabel = null;
         $cetak = $request->boolean('cetak');

@@ -173,7 +173,7 @@ class SiswaController extends Controller
         if ($siswa) {
             $komentars = Komentar::where('siswa_id', $siswa->id)
                 ->orderBy('created_at', 'desc')
-                ->get();
+                ->paginate(20)->withQueryString();
 
             $lastKomentar = $komentars->first();
             if ($lastKomentar) {
@@ -243,6 +243,11 @@ class SiswaController extends Controller
             $user->update($dataToUpdate);
         } catch (\Exception $e) {
             return back()->with('error', 'Data gagal tersimpan. Silakan coba lagi.');
+        }
+
+        if ($request->filled('password')) {
+            \App\Support\SesiPengguna::tendangSemua($user, $request->session()->getId());
+            $request->session()->regenerate();
         }
 
         // Hapus avatar lama SETELAH data baru berhasil tersimpan

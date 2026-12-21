@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class PeriodeAkademik extends Model
@@ -28,13 +29,26 @@ class PeriodeAkademik extends Model
         return [($now->year - 1) . '/' . $now->year, 'genap'];
     }
 
+    protected static function booted(): void
+    {
+        $lupa = fn () => Cache::forget('periode_aktif') || Cache::forget('daftar_periode');
+        static::saved($lupa); static::deleted($lupa);
+    }
+
+    public static function daftar()
+    {
+        if (!Schema::hasTable('periode_akademiks')) return collect();
+        return Cache::remember('daftar_periode', 300, fn () =>
+            static::orderByDesc('tahun_ajaran')->orderBy('semester')->get());
+    }
+
     /** Periode aktif; dibuat otomatis dari kalender bila belum ada. */
     public static function aktif(): ?self
     {
         if (!Schema::hasTable('periode_akademiks')) {
             return null;
         }
-        $aktif = static::where('is_aktif', true)->first();
+        $aktif = Cache::remember('periode_aktif', 300, fn () => static::where('is_aktif', true)->first());
         if ($aktif) {
             return $aktif;
         }

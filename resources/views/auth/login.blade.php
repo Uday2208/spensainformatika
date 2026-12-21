@@ -45,7 +45,7 @@
     <label class="rk-label" for="password">Password</label>
     <div class="rk-pw">
      <input class="rk-input" id="password" name="password" type="password" required placeholder="Password Anda" autocomplete="current-password">
-     <button type="button" id="rk-toggle-pw" aria-label="Lihat password">Lihat</button>
+     <button type="button" id="rk-toggle-pw" aria-label="Lihat password" aria-pressed="false">Lihat</button>
     </div>
     <span class="rk-line" aria-hidden="true"></span>
    </div>
