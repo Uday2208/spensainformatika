@@ -62,7 +62,7 @@
             <div class="mt-1"><span class="text-xl font-extrabold text-blue-700">{{ $stats['total_sakit'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Izin (I)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Ijin (I)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-amber-700">{{ $stats['total_izin'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">

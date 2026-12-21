@@ -25,7 +25,7 @@
                 <input type="text" 
                        name="search" 
                        value="{{ request('search') }}" 
-                       placeholder="Cari materi / tugas..." 
+                       placeholder="Cari materi / tugas..." aria-label="Cari materi atau tugas" 
                        class="w-full bg-white border-2 border-[#FFF18A] rounded-2xl px-4 py-2.5 pl-10 text-sm font-semibold text-[#1C2E24] placeholder:text-[#3F5548] focus:bg-white focus:text-slate-800 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
                 <svg class="w-4 h-4 text-[#17663B] absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 @if(request('search'))

@@ -161,7 +161,7 @@
  <div class="space-y-1">
  <!-- Dropdown Tugas -->
  <div x-data="menuDropdown" data-open="{{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? '1' : '0' }}" class="space-y-1">
- <button @click="toggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <button @click="toggle" aria-haspopup="true" :aria-expanded="open" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/tugas*') || request()->is('app/latihan-sheet*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <div class="flex items-center gap-3">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                                 Tugas Siswa
@@ -189,7 +189,7 @@
  @if($waliSaya)
  <div>
  <div x-data="menuDropdown" data-open="{{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? '1' : '0' }}" class="space-y-1">
- <button @click="toggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <button @click="toggle" aria-haspopup="true" :aria-expanded="open" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/wali-kelas*') || request()->is('app/anak-bermasalah*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <div class="flex items-center gap-3">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8z"/></svg>
                                 Kelas Saya
@@ -217,7 +217,7 @@
  <div class="space-y-1">
  <!-- Dropdown Laporan -->
  <div x-data="menuDropdown" data-open="{{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? '1' : '0' }}" class="space-y-1">
- <button @click="toggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
+ <button @click="toggle" aria-haspopup="true" :aria-expanded="open" class="w-full flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/rekap-absensi*') || request()->is('app/rekap-jurnal*') || request()->is('app/rekap-nilai*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <div class="flex items-center gap-3">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                 Laporan

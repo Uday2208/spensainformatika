@@ -40,7 +40,7 @@
             <p class="text-xs font-black uppercase tracking-widest {{ $sudahDiabsen ? 'text-emerald-700' : 'text-amber-700' }}">Tugas Hari Ini</p>
             @if($sudahDiabsen)
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Presensi hari ini sudah tercatat</h2>
-                <p class="text-sm text-slate-600 mt-1.5">Hadir {{ $hadirHariIni }} &middot; Sakit/Izin {{ $sakitHariIni + $izinHariIni }} &middot; Alpa {{ $alphaHariIni }} &middot; Ujian aktif {{ $ujianAktif }}</p>
+                <p class="text-sm text-slate-600 mt-1.5">Hadir {{ $hadirHariIni }} &middot; Sakit/Ijin {{ $sakitHariIni + $izinHariIni }} &middot; Alpa {{ $alphaHariIni }} &middot; Ujian aktif {{ $ujianAktif }}</p>
             @else
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Presensi hari ini belum tercatat</h2>
                 <p class="text-sm text-slate-600 mt-1.5">Belum ada data kehadiran masuk hari ini. Periksa guru yang bertugas mencatat presensi kelas.</p>
@@ -79,7 +79,7 @@
         <p class="text-[12px] text-emerald-600 font-semibold">Siswa di kelas</p>
     </div>
     <div class="p-3.5 bg-amber-50">
-        <p class="text-[12px] font-bold text-amber-700 uppercase tracking-wider">Sakit / Izin</p>
+        <p class="text-[12px] font-bold text-amber-700 uppercase tracking-wider">Sakit / Ijin</p>
         <p class="text-xl font-black text-amber-800 leading-tight">{{ $sakitHariIni + $izinHariIni }}</p>
         <p class="text-[12px] text-amber-600 font-semibold">S: {{ $sakitHariIni }} | I: {{ $izinHariIni }}</p>
     </div>

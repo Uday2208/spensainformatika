@@ -98,7 +98,7 @@
         <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
         <input id="f-lingkup-baru" type="text" name="nama" required maxlength="255" placeholder="Nama lingkup materi baru"
                class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-        <input type="number" name="urutan" min="1" max="99" placeholder="No"
+        <input type="number" name="urutan" min="1" max="99" placeholder="No" aria-label="Nomor urutan"
                class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
         <button type="submit" class="px-4 py-2 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Tambah Lingkup Materi</button>
     </form>
@@ -114,7 +114,7 @@
                     <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
                     <input type="text" name="nama" required maxlength="255" value="{{ $bab->nama }}"
                            class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-                    <input type="number" name="urutan" min="1" max="99" value="{{ $bab->urutan ?: '' }}" placeholder="No"
+                    <input type="number" name="urutan" min="1" max="99" value="{{ $bab->urutan ?: '' }}" placeholder="No" aria-label="Nomor urutan"
                            class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
                     <button type="submit" class="px-4 py-2 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Simpan Lingkup</button>
                 </form>
@@ -162,9 +162,9 @@
             <input type="hidden" name="bab_id" value="{{ $bab->id }}">
             <input type="hidden" name="periode_id" value="{{ $periodeId }}">
             <input type="hidden" name="kelas_id" value="{{ $kelasId }}">
-            <input type="text" name="nama" required maxlength="255" placeholder="Nama TP baru"
+            <input type="text" name="nama" required maxlength="255" placeholder="Nama TP baru" aria-label="Nama TP baru"
                    class="flex-1 min-w-[180px] text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
-            <input type="number" name="urutan" min="1" max="99" placeholder="No"
+            <input type="number" name="urutan" min="1" max="99" placeholder="No" aria-label="Nomor urutan"
                    class="w-20 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[44px]">
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#17663B] text-white text-sm font-semibold min-h-[44px]">Tambah TP</button>
         </form>

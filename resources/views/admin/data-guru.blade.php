@@ -49,7 +49,7 @@
                     <input type="text" 
                            name="search" 
                            value="{{ $search ?? request('search') }}" 
-                           placeholder="Cari nama guru atau username..." 
+                           placeholder="Cari nama guru atau username..." aria-label="Cari nama guru atau username" 
                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
                 </div>
                 <button type="submit" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">

@@ -51,9 +51,9 @@
                 <span class="text-[12px] text-yellow-600 font-medium mt-1 block">Hari</span>
             </div>
 
-            <!-- Izin (Biru) -->
+            <!-- Ijin (Biru) -->
             <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
-                <span class="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">Izin</span>
+                <span class="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">Ijin</span>
                 <span class="text-3xl font-black text-blue-800 block">{{ $rekap['izin'] }}</span>
                 <span class="text-[12px] text-blue-600 font-medium mt-1 block">Hari</span>
             </div>
@@ -137,7 +137,7 @@
                                 </span>
                             @elseif($st === 'izin')
                                 <span class="inline-block px-3 py-1 bg-blue-100 text-blue-800 border border-blue-300 font-black rounded-full text-[12px] shadow-2xs">
-                                    Izin
+                                    Ijin
                                 </span>
                             @elseif($st === 'alpha' || $st === 'alpa')
                                 <span class="inline-block px-3 py-1 bg-red-100 text-red-800 border border-red-300 font-black rounded-full text-[12px] shadow-2xs">

@@ -56,7 +56,7 @@
             <form action="{{ url('/app/rekap-absensi') }}" method="GET" class="flex gap-2">
                 @if($kelas_id) <input type="hidden" name="kelas_id" value="{{ $kelas_id }}"> @endif
                 <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
-                <input type="text" name="nama_siswa" value="{{ request('nama_siswa') }}" placeholder="Ketik nama siswa..." class="input-compact bg-slate-50 flex-1">
+                <input type="text" name="nama_siswa" value="{{ request('nama_siswa') }}" placeholder="Ketik nama siswa..." aria-label="Nama siswa" class="input-compact bg-slate-50 flex-1">
                 <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-3">Cari</button>
                 @if(request('nama_siswa') || request('kelas_id'))
                     <a href="{{ url('/app/rekap-absensi') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 flex items-center justify-center" title="Reset Filter" aria-label="Reset Filter"><span aria-hidden="true" class="text-base font-black leading-none">&times;</span></a>
@@ -122,9 +122,9 @@
             </div>
         </div>
 
-        <!-- Total Izin -->
+        <!-- Total Ijin -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Total Izin (I)</span>
+            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Total Ijin (I)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-amber-700">{{ $stats['total_izin'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
