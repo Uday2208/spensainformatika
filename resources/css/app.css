@@ -861,3 +861,24 @@ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td.ls-sel-target{box-sha
  div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tbody th.ls-nomor-baris:first-child{background:#f7f1df;position:sticky;left:0;z-index:4}
  div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid tr.ls-baris-target th.ls-nomor-baris:first-child{background:#fef3c7}
 }
+
+/* Ribbon hijau gaya Excel asli di grid soal (SPENSA Mini Excel v7). */
+.excel-mini .ls-ribbon{background:#217346;border-radius:12px;margin-bottom:10px;overflow:visible}
+.excel-mini .ls-rtabs{display:flex;gap:2px;overflow-x:auto;padding:6px 6px 0}
+.excel-mini .ls-rtabs button{border:0;background:transparent;color:#fff;font-weight:700;padding:9px 10px;font-size:14px;border-radius:8px 8px 0 0;white-space:nowrap;min-height:44px}
+.excel-mini .ls-rtabs button.on{background:#f3f2f1;color:#217346}
+.excel-mini .ls-rpanel{display:none;background:#f3f2f1;padding:8px;gap:6px;flex-wrap:wrap;align-items:center;border-radius:0 0 12px 12px}
+.excel-mini .ls-rpanel.on{display:flex}
+.excel-mini .ls-rpanel>button,.excel-mini .ls-dd>button{border:1px solid #c8c6c4;background:#fff;color:#173d2a;border-radius:8px;padding:9px 12px;font-weight:700;min-height:44px}
+.excel-mini .ls-dd{position:relative}
+.excel-mini .ls-ddmenu{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:30;background:#fff;border:1px solid #c8c6c4;border-radius:10px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.2);min-width:180px}
+.excel-mini .ls-ddmenu.open{display:block}
+.excel-mini .ls-ddmenu button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:10px;border-radius:8px;font-weight:700;color:#173d2a;min-height:44px}
+.excel-mini #menu{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.excel-mini table td.rentang{background:#cfe8d8}
+.excel-mini table td.aktif{background:#fef9c3}
+.excel-mini .handle{background:#f2c94c;border:2px solid #217346;width:18px;height:18px}
+.excel-mini table.tanpa-grid td{border-color:transparent}
+.excel-mini #ls-chart{background:#fff;border:1px solid #ddd0ae;border-radius:14px;padding:10px;margin-bottom:10px}
+.excel-mini #ls-chart canvas{width:100%;height:auto}
+.excel-mini #ls-chart-close{width:100%;border:0;background:#217346;color:#fff;border-radius:10px;padding:12px;font-weight:700;min-height:44px}

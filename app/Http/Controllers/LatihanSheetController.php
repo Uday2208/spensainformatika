@@ -84,7 +84,8 @@ class LatihanSheetController extends Controller {
   }
   return back()->with($benar?'success':'error',$pesan);
  }
- public function siswaBebas(){ return view('siswa.latihan-sheet-soal',['soal'=>null,'hasil'=>null,'berikutnya'=>null]); }
+ public function siswaBebas(){ return view('siswa.mini-excel',['mode'=>'excel']); }
+ public function siswaLearn(){ return view('siswa.mini-excel',['mode'=>'learn']); }
  // GURU
  public function guruIndex(Request $r){
   $tab=in_array($r->query('tab'),['kelola','hasil'],true)?$r->query('tab'):'kelola'; $siap=$this->siap();

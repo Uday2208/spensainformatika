@@ -79,7 +79,7 @@ class LatihanSheetBaruTest extends TestCase {
     ?? LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
   $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
   // Struktur kartu v8: bar fx, Hasil, tabel di antara kotak rumus dan +Baris.
-  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Tarik titik hijau'] as $penanda)
+  foreach(['id="addr"','id="fxbtn"','fx ▾','id="formula"','Hasil:','id="grid"','gridwrap ls-tabel-geser','Tarik titik kuning'] as $penanda)
    $this->assertStringContainsString($penanda,$html);
   // Soal: tanpa tombol tambah baris/kolom, grid sesuai tabel soal saja.
   $this->assertStringNotContainsString('+ Baris',$html);
@@ -242,8 +242,8 @@ class LatihanSheetBaruTest extends TestCase {
   $js=file_get_contents(resource_path('js/latihan-sheet.js'));
   $this->assertStringContainsString('masih kosong. Ketuk sel kuning',$js);
   $bebas=$this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
-  $this->assertStringContainsString('+ Baris',$bebas);
-  $this->assertStringContainsString('+ Kolom',$bebas);
+  $this->assertStringContainsString('+ Rows',$bebas);
+  $this->assertStringContainsString('+ Columns',$bebas);
   // Sel target kosong: keterangan jelas, bukan diam.
   $this->actingAs($siswa->user)->from($url)->followingRedirects()
    ->post($url.'/cek',['rumus'=>'','petunjuk_dipakai'=>0])
@@ -265,13 +265,14 @@ class LatihanSheetBaruTest extends TestCase {
   $siswa=Siswa::firstOrFail();
   $soal=LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
   $url='/app/latihan-sheet/soal/'.$soal->id;
-  // Soal siswa: tanpa Contoh Kantin/Kosongkan. Excel Mini bebas: tetap ada.
+  // Soal siswa: tanpa Contoh Kantin/Kosongkan, tetapi ribbon v7 ada.
   $html=$this->actingAs($siswa->user)->get($url)->assertOk()->getContent();
   $this->assertStringNotContainsString('Contoh Kantin',$html);
   $this->assertStringNotContainsString('>Kosongkan<',$html);
   $bebas=$this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
-  $this->assertStringContainsString('Contoh Kantin',$bebas);
-  $this->assertStringContainsString('>Kosongkan<',$bebas);
+  // Bebas kini workbook SPENSA Mini Excel v7: ribbon hijau + Example/New.
+  foreach(['Home','Insert','Formulas','Data','View','Merge &amp; Center','Insert Chart','Filter','spensa-mini-excel.js'] as $penanda)
+   $this->assertStringContainsString($penanda,$bebas);
   // Cek lewat JSON (tanpa tukar halaman): kosong/salah/benar ada pesan.
   $this->actingAs($siswa->user)->postJson($url.'/cek',['rumus'=>'','petunjuk_dipakai'=>0])
    ->assertOk()->assertJson(['benar'=>false])->assertJsonPath('pesan',fn($p)=>str_contains($p,'masih kosong'));
@@ -285,5 +286,37 @@ class LatihanSheetBaruTest extends TestCase {
   $js=file_get_contents(resource_path('js/latihan-sheet.js'));
   $this->assertStringContainsString("headers:{'Accept':'application/json'",$js);
   $this->assertStringContainsString('e.stopPropagation()',$js);
+ }
+
+ public function test_mini_excel_v7_learn_dan_fungsi_kelas8(): void {
+  $this->withoutVite(); $this->artisan('db:seed');
+  $siswa=Siswa::firstOrFail();
+  $landing=$this->actingAs($siswa->user)->get('/app/latihan-sheet')->assertOk()->getContent();
+  $this->assertStringContainsString('18 Bab Bergambar',$landing);
+  $learn=$this->actingAs($siswa->user)->get('/app/latihan-sheet/learn')->assertOk()->getContent();
+  $this->assertStringContainsString('data-mode="learn"',$learn);
+  $this->assertStringContainsString('spensa-mini-excel.js',$learn);
+  $soal=LatihanSheetSoal::where('fungsi','SUM')->orderBy('urutan')->firstOrFail();
+  $html=$this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
+  foreach(['Home','Insert','Formulas','Data','View','Merge &amp; Center','AutoSum','Insert Chart'] as $penanda)
+   $this->assertStringContainsString($penanda,$html);
+  // Evaluator server fungsi Kelas 8 untuk soal Kelas 8 berikutnya.
+  $tabel=[['Nama','Kelas','Nilai'],['Andi','8A',80],['Budi','8A',65],['Citra','8B',92]];
+  $cek=function($rumus,$harap)use($tabel){
+   $soal8=LatihanSheetSoal::make(['fungsi'=>'SUMIF','pemeriksaan'=>'bebas',
+    'tabel'=>$tabel,'rumus_diharapkan'=>$harap]);
+   $this->assertTrue(RumusSheet::benar($rumus,$soal8),$rumus);};
+  $cek('=COUNTIF(B2:B4;"8A")','=COUNTIF(B2:B4;"8A")');
+  $cek('=SUMIF(B2:B4;"8A";C2:C4)','=SUMIF(B2:B4;"8A";C2:C4)');
+  $cek('=AVERAGEIF(B2:B4;"8A";C2:C4)','=AVERAGEIF(B2:B4;"8A";C2:C4)');
+  $cek('=MEDIAN(C2:C4)','=MEDIAN(C2:C4)');
+  $cek('=LARGE(C2:C4;2)','=LARGE(C2:C4;2)');
+  $cek('=SMALL(C2:C4;1)','=SMALL(C2:C4;1)');
+  $cek('=VLOOKUP("Citra";A2:C4;3;0)','=VLOOKUP("Citra";A2:C4;3;0)');
+  $cek('=AND(C2>70;C4>70)','=AND(C2>70;C4>70)');
+  $cek('=OR(C3>70;C4>70)','=OR(C3>70;C4>70)');
+  $cek('=NOT(C3>70)','=NOT(C3>70)');
+  $this->assertSame(145.0,RumusSheet::nilai('=SUMIF(B2:B4;"8A";C2:C4)',$tabel));
+  $this->assertSame(92,RumusSheet::nilai('=VLOOKUP("Citra";A2:C4;3;0)',$tabel));
  }
 }

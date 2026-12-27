@@ -12,6 +12,9 @@
   <span class="block mt-2">Selesai {{ $t['selesai'] }} dari {{ $t['total'] }} soal @if($t['bintang'])· <span role="img" aria-label="Bintang">★</span> {{ $t['bintang'] }} tanpa petunjuk @endif</span>
  </a>
  @endforeach
- <a href="{{ route('siswa.latihan-sheet.bebas') }}" class="block text-center bg-emerald-700 text-white rounded-xl p-4 font-bold">Excel Mini — Latihan Bebas</a>
+ <div class="grid grid-cols-2 gap-3">
+  <a href="{{ route('siswa.latihan-sheet.bebas') }}" class="block text-center bg-emerald-700 text-white rounded-xl p-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Excel Mini<span class="block text-sm font-normal">Latihan Bebas</span></a>
+  <a href="{{ route('siswa.latihan-sheet.learn') }}" class="block text-center bg-white border-2 border-emerald-700 text-emerald-800 rounded-xl p-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Learn<span class="block text-sm font-normal">18 Bab Bergambar</span></a>
+ </div>
 </div>
 @endsection

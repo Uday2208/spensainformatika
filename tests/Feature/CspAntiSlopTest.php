@@ -72,7 +72,7 @@ class CspAntiSlopTest extends TestCase
             if (preg_match('/\son(click|change|submit|input|error|load|keydown|keyup)="/', $isi)) {
                 $pelanggaran[] = $file->getFilename().': handler inline';
             }
-            if (preg_match('/<script(?![^>]*application\/json)[^>]*>\s*\S/', $isi)) {
+            if (preg_match('/<script(?![^>]*(application\/json|src=))[^>]*>\s*\S/', $isi)) {
                 $pelanggaran[] = $file->getFilename().': script inline';
             }
             // style-src 'self': tanpa blok <style> dan atribut style=
