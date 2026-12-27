@@ -27,11 +27,16 @@ function spInitLatihanSheet(){
  tabelAwal.forEach((r,ri)=>r.forEach((v,ci)=>{if(v!==''&&v!==null)dataSoal[String.fromCharCode(65+ci)+(ri+1)]=String(v)}));
  const $=id=>document.getElementById(id),f=$('formula');
  function pa(a){const m=a.match(/^([A-Z])(\d+)$/);return{c:COLS.indexOf(m[1]),r:+m[2]}}
- function nilai(a,seen){seen=seen||new Set();if(seen.has(a))throw Error('Rumus berputar.');seen.add(a);const raw=(data[a]||'').trim();if(!raw)return 0;if(raw[0]==='=')return hitung(raw.slice(1),seen);if(/^-?[0-9.,]+%$/.test(raw))return Number(raw.slice(0,-1).replace(',','.'))/100;const n=Number(raw.replace(/\./g,''));return isNaN(n)?raw:n}
- function pisahArg(isi){const out=[];let buf='',dalam=false,depth=0;
+ function nilai(a,seen){seen=seen||new Set();if(seen.has(a))throw Error('Rumus berputar.');seen.add(a);const raw=(data[a]||'').trim();if(!raw)return 0;if(raw[0]==='=')return hitung(raw.slice(1),seen);if(/^-?[0-9.,]+%$/.test(raw))return Number(raw.slice(0,-1).replace(',','.'))/100;const t=raw.trim();const n=/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?Number(t.replace(/\./g,'').replace(',','.')):Number(t.replace(',','.'));return isNaN(n)?raw:n}
+ function pisahArg(isi){
+  // Ada ; di tingkat atas => koma adalah desimal (ROUND(3,14;2)).
+  let adaTitikKoma=false,dalam0=false,depth0=0;
+  for(const ch of isi){if(ch==='"')dalam0=!dalam0;
+   if(!dalam0){if(ch==='(')depth0++;if(ch===')')depth0--;if(ch===';'&&depth0===0)adaTitikKoma=true}}
+  const out=[];let buf='',dalam=false,depth=0;
   for(const ch of isi){if(ch==='"')dalam=!dalam;
    if(!dalam){if(ch==='(')depth++;if(ch===')')depth--;
-    if((ch===';'||ch===',')&&depth===0){out.push(buf);buf='';continue}}
+    if(depth===0&&(ch===';'||(ch===','&&!adaTitikKoma))){out.push(buf);buf='';continue}}
    buf+=ch}
   out.push(buf);return out}
  function selMentah(a,seen){if(!(data[a]||'').trim())return null;return nilai(a,new Set(seen))}
@@ -41,7 +46,10 @@ function spInitLatihanSheet(){
    for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)row.push(selMentah(COLS[c]+r,seen));
    rows.push(row)}
   return rows}
- function cocokKriteria(v,crit){if(v===null||v===undefined)return false;
+ function cocokKriteria(v,crit){if(v===null||v===undefined||v==='')return crit===''||crit===null;
+  if(typeof crit==='string'&&/[*?]/.test(crit)&&!/^(>=|<=|<>|>|<|=)/.test(crit)){
+   const rx=new RegExp('^'+crit.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','i');
+   return rx.test(String(v))}
   if(typeof crit==='string'){const m=crit.match(/^(>=|<=|<>|>|<|=)(.+)$/);
    if(m){const kanan=isNaN(Number(m[2]))?m[2]:Number(m[2]);
     return{'>':v>kanan,'<':v<kanan,'>=':v>=kanan,'<=':v<=kanan,'<>':String(v)!==String(kanan),'=':String(v)===String(kanan)}[m[1]]}
@@ -62,34 +70,43 @@ function spInitLatihanSheet(){
     const rows=barisRentang(bagian[0],seen);if(!rows)throw Error(nama+' butuh rentang.');
     const crit=hitung(bagian[1],new Set(seen));
     const sumRows=bagian[2]?barisRentang(bagian[2],seen):rows;
-    let total=0,jumlah=0;
+    let total=0,jumlah=0,jumlahAngka=0;
     rows.forEach((row,i)=>row.forEach((v,j)=>{if(cocokKriteria(v,crit)){jumlah++;
-     const sv=sumRows[i]&&typeof sumRows[i][j]==='number'?sumRows[i][j]:(typeof v==='number'?v:0);total+=sv}}));
+     const sv=sumRows[i]?sumRows[i][j]:null;
+     if(typeof sv==='number'){total+=sv;jumlahAngka++}}}));
     if(nama==='COUNTIF')return jumlah;
-    if(nama==='AVERAGEIF'){if(!jumlah)throw Error('Tidak ada data yang cocok.');return total/jumlah}
+    if(nama==='AVERAGEIF'){if(!jumlahAngka)throw Error('Tidak ada data yang cocok.');return total/jumlahAngka}
     return total}
    if(nama==='COUNTA'){let n=0;bagian.forEach(p=>{const rows=barisRentang(p,seen);
      if(rows)rows.forEach(row=>row.forEach(v=>{if(v!==null&&v!=='')n++}));
-     else if(p.trim())n++});return n}
+     else if(p.trim()){const a=p.trim().toUpperCase();if(/^[A-Z]\d+$/.test(a)){if(selMentah(a,seen)!==null&&selMentah(a,seen)!=='')n++}else n++}});return n}
    if(nama==='AND'||nama==='OR'){const bs=[];
     bagian.forEach(p=>{const rows=barisRentang(p,seen);
-     if(rows)rows.forEach(row=>row.forEach(v=>{if(v!==null)bs.push(!!v)}));
+     if(rows)rows.forEach(row=>row.forEach(v=>{if(typeof v==='boolean'||typeof v==='number')bs.push(!!v)}));
      else bs.push(!!hitung(p,new Set(seen)))});
-    return nama==='AND'?bs.every(Boolean):bs.some(Boolean)}
+    if(!bs.length)throw Error(nama+' butuh syarat benar/salah.');return nama==='AND'?bs.every(Boolean):bs.some(Boolean)}
    if(nama==='NOT')return !hitung(bagian[0],new Set(seen));
    if(nama==='VLOOKUP'){const cari=hitung(bagian[0],new Set(seen)),rows=barisRentang(bagian[1],seen);
     const kolom=Math.round(hitung(bagian[2],new Set(seen)));
     if(!rows||kolom<1)throw Error('VLOOKUP belum lengkap.');
-    const ketemu=rows.find(row=>String(row[0]).toLowerCase()===String(cari).toLowerCase());
-    if(!ketemu)throw Error('#N/A tidak ditemukan.');
-    return ketemu[kolom-1]??''}
+    const persis=!(bagian[3]&&/^(true|1)$/i.test(bagian[3].trim()));
+    if(persis){const ketemu=rows.find(row=>String(row[0]).toLowerCase()===String(cari).toLowerCase());
+     if(!ketemu)throw Error('#N/A tidak ditemukan.');
+     return ketemu[kolom-1]??''}
+    let terbaik=null;rows.forEach(row=>{if(typeof row[0]==='number'&&typeof cari==='number'&&row[0]<=cari)terbaik=row});
+    if(!terbaik)throw Error('#N/A tidak ditemukan.');
+    return terbaik[kolom-1]??''}
    if(nama==='INDEX'){const rows=barisRentang(bagian[0],seen);
     const r=Math.round(hitung(bagian[1],new Set(seen))),c=bagian[2]?Math.round(hitung(bagian[2],new Set(seen))):1;
     if(!rows||!rows[r-1])throw Error('#REF! di luar rentang.');
     return rows[r-1][c-1]??''}
    if(nama==='MATCH'){const cari=hitung(bagian[0],new Set(seen)),rows=barisRentang(bagian[1],seen);
     if(!rows)throw Error('MATCH butuh rentang.');
-    const datar=rows.flat(),i=datar.findIndex(v=>String(v).toLowerCase()===String(cari).toLowerCase());
+    const datar=rows.flat();
+    if(bagian[2]&&/^(1|true)$/i.test(bagian[2].trim())){
+     let terbaik=-1;datar.forEach((v,i)=>{if(typeof v==='number'&&typeof cari==='number'&&v<=cari)terbaik=i});
+     if(terbaik<0)throw Error('#N/A tidak ditemukan.');return terbaik+1}
+    const i=datar.findIndex(v=>String(v).toLowerCase()===String(cari).toLowerCase());
     if(i<0)throw Error('#N/A tidak ditemukan.');return i+1}
    if(nama==='LARGE'||nama==='SMALL'){
     const rows=barisRentang(bagian[0],seen);let vs=[];
@@ -99,16 +116,20 @@ function spInitLatihanSheet(){
     const k=Math.round(hitung(bagian[1]||'1',new Set(seen)));
     if(k<1||k>vs.length)throw Error('#NUM! urutan di luar data.');
     return vs[k-1]}
-   let vals=[];bagian.forEach(p=>{p=p.trim();const rg=p.match(/^([A-Z]\d+):([A-Z]\d+)$/i);
-    if(rg){const x=pa(rg[1].toUpperCase()),y=pa(rg[2].toUpperCase());for(let c=Math.min(x.c,y.c);c<=Math.max(x.c,y.c);c++)for(let r=Math.min(x.r,y.r);r<=Math.max(x.r,y.r);r++){const v=nilai(COLS[c]+r,new Set(seen));if(typeof v==='number')vals.push(v)}}
+   let vals=[];bagian.forEach(p=>{p=p.trim();const rg=p.match(/^\$?([A-Z])\$?(\d+):\$?([A-Z])\$?(\d+)$/i);
+    if(rg){const x={c:COLS.indexOf(rg[1].toUpperCase()),r:+rg[2]},y={c:COLS.indexOf(rg[3].toUpperCase()),r:+rg[4]};for(let c=Math.min(x.c,y.c);c<=Math.max(x.c,y.c);c++)for(let r=Math.min(x.r,y.r);r<=Math.max(x.r,y.r);r++){const v=nilai(COLS[c]+r,new Set(seen));if(typeof v==='number')vals.push(v)}}
     else{const v=hitung(p,new Set(seen));if(typeof v==='number')vals.push(v)}});
    if(!vals.length)throw Error('Rentang kosong.');
    const urut=[...vals].sort((a,b)=>a-b),tengah=Math.floor(urut.length/2);
    return {SUM:vals.reduce((a,b)=>a+b,0),AVERAGE:vals.reduce((a,b)=>a+b,0)/vals.length,MAX:Math.max(...vals),MIN:Math.min(...vals),COUNT:vals.length,PRODUCT:vals.reduce((a,b)=>a*b,1),MEDIAN:urut.length%2?urut[tengah]:(urut[tengah-1]+urut[tengah])/2}[nama]}
-  const cmp=expr.match(/^(.+?)(>=|<=|<>|>|<|=)(.+)$/);
-  if(cmp&&!/^[A-Z]\d+$/i.test(expr)){const l=hitung(cmp[1],new Set(seen)),r=hitung(cmp[3],new Set(seen));return{'>':l>r,'<':l<r,'>=':l>=r,'<=':l<=r,'<>':l!==r,'=':l===r}[cmp[2]]}
-  if(/^[A-Z]\d+$/i.test(expr)){const v=nilai(expr.toUpperCase(),seen);return typeof v==='number'?v:0}
   if(/^".*"$/.test(expr))return expr.slice(1,-1);
+  if(/^true$/i.test(expr))return true;
+  if(/^false$/i.test(expr))return false;
+  const cmp=expr.match(/^(.+?)(>=|<=|<>|>|<|=)(.+)$/);
+  if(cmp&&!/^\$?[A-Z]\$?\d+$/i.test(expr)){const l=hitung(cmp[1],new Set(seen)),r=hitung(cmp[3],new Set(seen));
+   const sama=(typeof l==='number'&&typeof r==='number')?l===r:String(l).toLowerCase()===String(r).toLowerCase();
+   return{'>':l>r,'<':l<r,'>=':l>=r,'<=':l<=r,'<>':!sama,'=':sama}[cmp[2]]}
+  if(/^\$?[A-Z]\$?\d+$/i.test(expr)){const v=nilai(expr.replace(/\$/g,'').toUpperCase(),seen);return v===null?0:v}
   return aritmatika(expr,seen)}
  function aritmatika(expr,seen){
   const token=[];let i=0;
@@ -117,8 +138,8 @@ function spInitLatihanSheet(){
    const fnc=expr.slice(i).match(new RegExp('^('+FUNGSI.join('|')+')\\(','i'));
    if(fnc){let depth=0,j=i+fnc[0].length-1;for(;j<expr.length;j++){if(expr[j]==='(')depth++;if(expr[j]===')'){depth--;if(!depth)break}}
     token.push(hitung(expr.slice(i,j+1),new Set(seen)));i=j+1;continue}
-   const ref=expr.slice(i).match(/^[A-Z]\d+/i);
-   if(ref){const v=nilai(ref[0].toUpperCase(),new Set(seen));token.push(typeof v==='number'?v:0);i+=ref[0].length;continue}
+   const ref=expr.slice(i).match(/^\$?[A-Z]\$?\d+/i);
+   if(ref){const v=nilai(ref[0].replace(/\$/g,'').toUpperCase(),new Set(seen));token.push(typeof v==='number'?v:0);i+=ref[0].length;continue}
    const num=expr.slice(i).match(/^[0-9]+([.,][0-9]+)?/);
    if(num){let v=Number(num[0].replace(',','.'));i+=num[0].length;if(expr[i]==='%'){v/=100;i++}token.push(v);continue}
    if('+-*/^()'.includes(ch)){token.push(ch);i++;continue}
@@ -169,7 +190,12 @@ function spInitLatihanSheet(){
  $('menu').innerHTML=FUNGSI.map(x=>'<button type="button" data-f="'+x+'">'+x+'</button>').join('');
  $('fxbtn').onclick=()=>{const m=$('menu');m.style.display=m.style.display==='block'?'none':'block'};
  $('menu').querySelectorAll('button').forEach(b=>b.onclick=()=>{sedangEdit=true;if(!f.value.trim())f.value='=';f.value+=b.dataset.f+'(';data[aktif]=f.value;$('menu').style.display='none';render();f.focus()});
- function geser(rumus,dr,dc){dc=dc||0;if(!rumus||rumus.trim()[0]!=='=')return rumus;return rumus.replace(/(\$?)([A-Z])(\$?)(\d+)/gi,(m,d1,c,d2,r)=>d1+(d1?c:String.fromCharCode(c.toUpperCase().charCodeAt(0)+dc))+d2+(d2?r:+r+dr))}
+ function geser(rumus,dr,dc){dc=dc||0;if(!rumus||rumus.trim()[0]!=='=')return rumus;
+  return rumus.split(/("[^"]*")/).map(bagian=>bagian.startsWith('"')?bagian:
+   bagian.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Z])(\$?)(\d+)(?!\()/gi,(m,d1,c,d2,r)=>{
+    const nc=d1?c.toUpperCase():String.fromCharCode(c.toUpperCase().charCodeAt(0)+dc);
+    const nr=d2?+r:+r+dr;
+    return(nc<'A'||nc>'Z'||nr<1)?'#REF!':d1+nc+d2+nr})).join('')}
  let drag=null;
  document.addEventListener('pointerdown',e=>{if(e.target.id==='handle'){e.preventDefault();drag=aktif}});
  document.addEventListener('pointerup',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null,dari=drag;drag=null;
@@ -195,6 +221,8 @@ function spInitLatihanSheet(){
  if($('ls-merge'))$('ls-merge').onclick=()=>{
   if(!rentang||(rentang.r1===rentang.r2&&rentang.c1===rentang.c2)){
    $('pesan').textContent='Seret dulu untuk memilih rentang, lalu Merge & Center.';return}
+  const tabrak=Object.values(merges).some(rg=>rentang.r1<=rg.r2&&rentang.r2>=rg.r1&&rentang.c1<=rg.c2&&rentang.c2>=rg.c1);
+  if(tabrak){$('pesan').textContent='Rentang ini menimpa sel yang sudah digabung. Unmerge Cells dulu.';return}
   merges[COLS[rentang.c1]+rentang.r1]={...rentang};aktif=COLS[rentang.c1]+rentang.r1;render();};
  if($('ls-unmerge'))$('ls-unmerge').onclick=()=>{
   Object.keys(merges).forEach(k=>{const rg=merges[k],p=pa(aktif);
@@ -205,11 +233,23 @@ function spInitLatihanSheet(){
   selTerpilih().forEach(a=>{formatSel[a]={...(formatSel[a]||{}),align:b.dataset.lsalign}});render();});
  if($('ls-insert-fn'))$('ls-insert-fn').onclick=()=>$('fxbtn').click();
  document.querySelectorAll('[data-lsautosum]').forEach(b=>b.onclick=()=>{
+  if(rentang&&(rentang.r2>rentang.r1||rentang.c2>rentang.c1)){
+   // Tulis di bawah (rentang tegak) / kanan (rentang mendatar), bukan
+   // di sel aktif di dalam rentang yang membuat rumus melingkar.
+   const tegak=rentang.c1===rentang.c2;
+   const tr=tegak?rentang.r2+1:rentang.r1,tc=tegak?rentang.c1:rentang.c2+1;
+   while(ROWS<tr)ROWS++;
+   while(COLS.length<=tc&&COLS.length<26)COLS.push(String.fromCharCode(65+COLS.length));
+   const tujuan=COLS[tc]+tr;
+   data[tujuan]='='+b.dataset.lsautosum+'('+COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2+')';
+   aktif=tujuan;rentang=null;sedangEdit=false;render();
+   $('pesan').textContent='AutoSum '+b.dataset.lsautosum+' ditulis di '+tujuan+'.';
+   return}
   sedangEdit=true;
-  const rg=rentang?COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2:'';
-  f.value='='+b.dataset.lsautosum+'('+rg+(rg?')':'');data[aktif]=f.value;render();f.focus();});
+  f.value='='+b.dataset.lsautosum+'(';data[aktif]=f.value;render();f.focus();});
  if($('ls-filter'))$('ls-filter').onclick=()=>{
   const p=pa(aktif),nilaiAktif=tampil(aktif);
+  if(p.r<2){$('pesan').textContent='Filter: ketuk sel data di bawah judul kolom dulu, lalu Filter.';return}
   barisSembunyi=new Set();
   for(let r=2;r<=ROWS;r++)if(tampil(COLS[p.c]+r)!==nilaiAktif)barisSembunyi.add(r);
   $('pesan').textContent='Filter '+COLS[p.c]+': hanya baris "'+nilaiAktif+'" yang tampil. Clear Filter untuk semua.';
@@ -218,7 +258,10 @@ function spInitLatihanSheet(){
  if($('ls-gridlines'))$('ls-gridlines').onclick=()=>$('grid').classList.toggle('tanpa-grid');
  document.querySelectorAll('[data-lschart]').forEach(b=>b.onclick=()=>{
   const items=[];
-  selTerpilih().forEach(a=>{try{const v=nilai(a);if(typeof v==='number')items.push({label:a,v})}catch(e){}});
+  selTerpilih().forEach(a=>{try{const v=nilai(a);if(typeof v==='number'){
+   const p=pa(a);let label=a;
+   if(p.c>0){const kiri=tampil(COLS[p.c-1]+p.r);if(kiri&&!/^-?[0-9.,%]+$/.test(kiri))label=kiri}
+   items.push({label,v})}}catch(e){}});
   if(!items.length){$('pesan').textContent='Pilih rentang berisi angka dulu, lalu Insert Chart.';return}
   const kotak=$('ls-chart'),cv=$('ls-chart-canvas'),ctx=cv.getContext('2d');
   kotak.hidden=false;ctx.clearRect(0,0,cv.width,cv.height);
@@ -238,10 +281,14 @@ function spInitLatihanSheet(){
     ctx.fillStyle='#f2c94c';ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();
     ctx.fillStyle='#173d2a';ctx.fillText(x.label,px-10,345)});}
   else{const lebar=Math.min(80,500/items.length);
-   items.forEach((x,i)=>{const tinggi=Math.abs(x.v)/maks*270;
-    ctx.fillStyle=warna[i%warna.length];ctx.fillRect(50+i*(500/items.length),320-tinggi,lebar*.7,tinggi);
+   const vMax=Math.max(...items.map(x=>x.v),0),vMin=Math.min(...items.map(x=>x.v),0),span=(vMax-vMin)||1;
+   const y0=320-270*(0-vMin)/span;
+   ctx.strokeStyle='#5b7488';ctx.beginPath();ctx.moveTo(40,y0);ctx.lineTo(580,y0);ctx.stroke();
+   items.forEach((x,i)=>{const tinggi=270*x.v/span;
+    ctx.fillStyle=warna[i%warna.length];
+    ctx.fillRect(50+i*(500/items.length),Math.min(y0,y0-tinggi),lebar*.7,Math.abs(tinggi));
     ctx.fillStyle='#173d2a';ctx.fillText(x.label,50+i*(500/items.length),345);
-    ctx.fillText(fmt(x.v),50+i*(500/items.length),310-tinggi)});}
+    ctx.fillText(fmt(x.v),50+i*(500/items.length),x.v>=0?y0-tinggi-8:y0-tinggi+18)});}
   kotak.scrollIntoView({block:'center'});});
  if($('ls-chart-close'))$('ls-chart-close').onclick=()=>{$('ls-chart').hidden=true};
  // Drag memilih rentang (sentuh/mouse) di grid soal.

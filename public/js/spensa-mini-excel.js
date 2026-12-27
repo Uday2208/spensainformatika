@@ -27,17 +27,32 @@ $("redoBtn").onclick=()=>{if(!redoStack.length)return;undoStack.push(snapshot())
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?$("redoBtn").click():$("undoBtn").click()}});
 function msg(t,cls){const m=$("msg");m.textContent=t;m.className=cls||""}
 function save(){try{localStorage.setItem(LS,JSON.stringify(wb));const d=new Date();$("saveStatus").textContent="Saved "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")}catch(e){$("saveStatus").textContent="Save failed on this device"}}
-function load(){try{const s=localStorage.getItem(LS);if(s){wb=JSON.parse(s);uid=Math.max(...wb.sheets.map(x=>x.id))+1}}catch(e){}}
+function load(){try{const s=localStorage.getItem(LS);if(!s)return;const w=JSON.parse(s);
+ if(!w||!Array.isArray(w.sheets)||!w.sheets.length)throw new Error("rusak");
+ w.sheets.forEach(sh=>{if(!sh||typeof sh.rows!=="number"||typeof sh.cols!=="number"||!sh.cells)throw new Error("rusak");
+  sh.merges=sh.merges||{};sh.hiddenRows=sh.hiddenRows||[];sh.hiddenCols=sh.hiddenCols||[];sh.name=sh.name||"Sheet1"});
+ wb=w;wb.active=Math.min(Math.max(wb.active||0,0),wb.sheets.length-1);
+ uid=Math.max(...wb.sheets.map(x=>x.id||0))+1}catch(e){wb={sheets:[newSheet()],active:0};try{localStorage.removeItem(LS)}catch(_){}}}
 /* ===== Mesin rumus: parser sendiri, tanpa eval ===== */
-function tokenize(s){const t=[];let i=0;while(i<s.length){const ch=s[i];
+function tokenize(s){const t=[];let i=0;
+ /* Pemisah Indonesia: bila ada ; di luar tanda kutip, koma adalah desimal
+    dan ; pemisah argumen. Tanpa ;, koma pemisah argumen seperti biasa,
+    kecuali rumus angka polos tanpa fungsi, mis. =1,5+1,5. */
+ const noStr=s.replace(/"[^"]*"/g,"");
+ const semi=noStr.includes(";");
+ const decimalComma=semi||!/\(/.test(noStr);
+ while(i<s.length){const ch=s[i];
  if(/\s/.test(ch)){i++;continue}
- if(/[0-9.]/.test(ch)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;t.push({t:"num",v:parseFloat(s.slice(i,j))});i=j;continue}
+ if(/[0-9]/.test(ch)||(ch==="."&&/[0-9]/.test(s[i+1]||""))){let j=i;let seenDot=false;
+  while(j<s.length&&/[0-9]/.test(s[j]))j++;
+  if((s[j]==="."||(decimalComma&&s[j]===","))&&/[0-9]/.test(s[j+1]||"")){j++;while(j<s.length&&/[0-9]/.test(s[j]))j++}
+  t.push({t:"num",v:parseFloat(s.slice(i,j).replace(",","."))});i=j;continue}
  if(ch==='"'){let j=s.indexOf('"',i+1);if(j<0)throw new Error("Tanda kutip belum ditutup");t.push({t:"str",v:s.slice(i+1,j)});i=j+1;continue}
  if(/[A-Za-z_$]/.test(ch)){let j=i;while(j<s.length&&/[A-Za-z0-9_$]/.test(s[j]))j++;const w=s.slice(i,j).toUpperCase();
    if(/^\$?[A-Z]+\$?[0-9]+$/.test(w)&&s[j]!=="("){const m=w.match(/^\$?([A-Z]+)\$?([0-9]+)$/);let c=0;for(const L of m[1])c=c*26+(L.charCodeAt(0)-64);t.push({t:"ref",r:+m[2]-1,c:c-1});}
    else t.push({t:"name",v:w});i=j;continue}
  const two=s.slice(i,i+2);if([">=","<=","<>"].includes(two)){t.push({t:"op",v:two});i+=2;continue}
- if("+-*/^%(),:<>=".includes(ch)){t.push({t:"op",v:ch});i++;continue}
+ if("+-*/^%(),:<>=".includes(ch)||ch===";"){t.push({t:"op",v:ch});i++;continue}
  throw new Error("Tanda '"+ch+"' tidak dikenal");}
  t.push({t:"end"});return t}
 function parseFormula(s){const toks=tokenize(s);let p=0;const peek=()=>toks[p],next=()=>toks[p++];
@@ -54,7 +69,7 @@ function parseFormula(s){const toks=tokenize(s);let p=0;const peek=()=>toks[p],n
   if(tk.t==="str")return{k:"str",v:tk.v};
   if(tk.t==="ref"){if(peek().v===":"){next();const e=next();if(e.t!=="ref")throw new Error("Rentang harus seperti B2:B6");return{k:"range",r1:Math.min(tk.r,e.r),c1:Math.min(tk.c,e.c),r2:Math.max(tk.r,e.r),c2:Math.max(tk.c,e.c)}}return{k:"ref",r:tk.r,c:tk.c}}
   if(tk.t==="name"){if(tk.v==="TRUE")return{k:"bool",v:true};if(tk.v==="FALSE")return{k:"bool",v:false};
-   expect("(");const args=[];if(peek().v!==")"){args.push(expr());while(peek().v===","){next();args.push(expr())}}expect(")");return{k:"call",name:tk.v,args}}
+   expect("(");const args=[];if(peek().v!==")"){args.push(expr());while(peek().v===","||peek().v===";"){next();args.push(expr())}}expect(")");return{k:"call",name:tk.v,args}}
   if(tk.v==="("){const a=expr();expect(")");return a}
   throw new Error("Rumus belum lengkap")}
  const ast=expr();if(peek().t!=="end")throw new Error("Ada sisa tanda di akhir rumus");return ast}
@@ -113,14 +128,14 @@ function evalAst(a,seen){seen=seen||new Set();
      const critRows=rangeVals(evalAst(a.args[0],seen),seen);
      const crit=evalAst(a.args[1],seen);
      const sumRows=a.args[2]?rangeVals(evalAst(a.args[2],seen),seen):critRows;
-     let total=0,count=0;
+     let total=0,count=0,numCount=0;
      critRows.forEach((row,i)=>row.forEach((v,j)=>{if(critMatch(v,crit)){
        count++;const sv=sumRows[i]&&sumRows[i][j];
-       if(typeof sv==="number")total+=sv}}));
+       if(typeof sv==="number"){total+=sv;numCount++}}}));
      if(name==="COUNTIF")return count;
      if(name==="SUMIF")return total;
-     if(!count)throw new Error("AVERAGEIF: tidak ada data yang cocok");
-     return total/count}
+     if(!numCount)throw new Error("AVERAGEIF: tidak ada data yang cocok");
+     return total/numCount}
    if(name==="MEDIAN"){
      let vs=[];for(const arg of a.args)vs=vs.concat(flat(evalAst(arg,seen),seen));
      vs=vs.filter(v=>typeof v==="number").sort((x,y)=>x-y);
@@ -443,7 +458,7 @@ fillHandle.addEventListener("pointerup",endFill);
 fillHandle.addEventListener("pointercancel",endFill);
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function normRange(a,b){return{r1:Math.min(a.r,b.r),c1:Math.min(a.c,b.c),r2:Math.max(a.r,b.r),c2:Math.max(a.c,b.c)}}
-function syncBar(){const cl=cell(sel.r,sel.c);$("addr").textContent=addr(sel.r,sel.c);
+function syncBar(){const cl=cell(sel.r,sel.c);$("addr").textContent=range?addr(range.r1,range.c1)+":"+addr(range.r2,range.c2):addr(sel.r,sel.c);
  if(document.activeElement!==$("fxInput")||!editingFormula)$("fxInput").value=cl?cl.v:"";
  const d=displayVal(sel.r,sel.c);
  if(d.err)msg("Rumus di "+addr(sel.r,sel.c)+" bermasalah: "+d.err+". Perbaiki di kotak rumus lalu Enter.","bad");
@@ -541,13 +556,15 @@ function drawChart(type){const items=chartData();
  const cv=$("chartCanvas"),ctx=cv.getContext("2d");ctx.clearRect(0,0,600,400);
  const palette=["#0b7db8","#f5b301","#137a4a","#b42318","#7a3ea1","#e07a1f","#2a9d8f","#4361ee"];
  ctx.font="14px system-ui";ctx.fillStyle="#16324a";
- if(type==="bar"){const max=Math.max(...items.map(i=>i.value),1),bw=Math.min(70,520/items.length);
+ if(type==="bar"){const max=Math.max(...items.map(i=>i.value),0),min=Math.min(...items.map(i=>i.value),0),span=(max-min)||1,bw=Math.min(70,520/items.length);
+  const y0=340-300*(0-min)/span;
   ctx.strokeStyle="#c9d8e6";ctx.beginPath();ctx.moveTo(50,20);ctx.lineTo(50,340);ctx.lineTo(580,340);ctx.stroke();
-  items.forEach((it,i)=>{const h=300*it.value/max,x=60+i*(520/items.length);
-   ctx.fillStyle=palette[i%palette.length];ctx.fillRect(x,340-h,bw*0.7,h);
-   ctx.fillStyle="#16324a";ctx.textAlign="center";ctx.fillText(String(it.value),x+bw*0.35,330-h);
+  ctx.strokeStyle="#5b7488";ctx.beginPath();ctx.moveTo(50,y0);ctx.lineTo(580,y0);ctx.stroke();
+  items.forEach((it,i)=>{const h=300*it.value/span,x=60+i*(520/items.length);
+   ctx.fillStyle=palette[i%palette.length];ctx.fillRect(x,Math.min(y0,y0-h),bw*0.7,Math.abs(h));
+   ctx.fillStyle="#16324a";ctx.textAlign="center";ctx.fillText(String(it.value),x+bw*0.35,it.value>=0?y0-h-8:y0-h+16);
    ctx.fillText(it.label.slice(0,10),x+bw*0.35,362)});
- }else if(type==="line"){const max=Math.max(...items.map(i=>i.value),1),min=Math.min(...items.map(i=>i.value),0);
+ }else if(type==="line"){const max=Math.max(...items.map(i=>i.value)),min=Math.min(...items.map(i=>i.value));
   const span=(max-min)||1;
   ctx.strokeStyle="#c9d8e6";ctx.beginPath();ctx.moveTo(50,20);ctx.lineTo(50,340);ctx.lineTo(580,340);ctx.stroke();
   const px=i=>60+i*(500/Math.max(items.length-1,1)),py=v=>340-300*(v-min)/span;
@@ -860,6 +877,15 @@ function insertDelete(axis,delta){const sh=sheet(),at=axis==="r"?sel.r:sel.c;
   merges[key(nr,nc)]={r2:nr2,c2:nc2}}
  sh.cells=cells;sh.merges=merges;
  if(axis==="r")sh.rows+=delta;else sh.cols+=delta;
+ const adjIdx=v=>delta>0?(v>=at?v+1:v):(v>at?v-1:v);
+ if(axis==="r"){sh.hiddenRows=(sh.hiddenRows||[]).filter(v=>!(delta<0&&v===at)).map(adjIdx)}
+ else{sh.hiddenCols=(sh.hiddenCols||[]).filter(v=>!(delta<0&&v===at)).map(adjIdx)}
+ if(sh.filter){if(axis==="r"){sh.filter.r1=adjIdx(sh.filter.r1);sh.filter.r2=adjIdx(sh.filter.r2)}
+  else{sh.filter.c1=adjIdx(sh.filter.c1);sh.filter.c2=adjIdx(sh.filter.c2);
+   const cols={};for(const c in sh.filter.cols){if(delta<0&&+c===at)continue;cols[adjIdx(+c)]=sh.filter.cols[c]}sh.filter.cols=cols}}
+ if(sh.freeze){if(axis==="r")sh.freeze.r=Math.max(0,adjIdx(sh.freeze.r));else sh.freeze.c=Math.max(0,adjIdx(sh.freeze.c));
+  if(!sh.freeze.r&&!sh.freeze.c)sh.freeze=null}
+ sel={r:Math.min(sel.r,sh.rows-1),c:Math.min(sel.c,sh.cols-1)};
  range=null;render();save();
  msg((delta>0?"Insert ":"Delete ")+(axis==="r"?"Rows":"Columns")+" di "+(axis==="r"?"row "+(at+1):"column "+colName(at))+" selesai.","good")}
 document.querySelectorAll("[data-inscell]").forEach(b=>b.onclick=()=>{
@@ -874,6 +900,8 @@ $("insertSheetBtn").onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.
 /* Sort A to Z / Z to A pada rentang terpilih */
 function sortRange(dir){const rg=range;
  if(!rg||rg.r2<=rg.r1){msg("Pilih rentang minimal dua rows dulu (seret jari), lalu Sort.","bad");return}
+ for(const k in sheet().merges){const[a,b]=k.split(",").map(Number),m=sheet().merges[k];
+  if(rg.r1<=m.r2&&rg.r2>=a&&rg.c1<=m.c2&&rg.c2>=b){msg("Sort tidak bisa pada rentang yang ada sel gabungannya. Unmerge Cells dulu.","bad");return}}
  pushUndo();const sh=sheet(),rows=[];
  for(let r=rg.r1;r<=rg.r2;r++){const row=[];
   for(let c=rg.c1;c<=rg.c2;c++)row.push(sh.cells[key(r,c)]?JSON.parse(JSON.stringify(sh.cells[key(r,c)])):null);
@@ -931,6 +959,7 @@ document.querySelectorAll("[data-freeze]").forEach(b=>b.onclick=()=>{const sh=sh
  if(mode==="off")sh.freeze=null;
  else if(mode==="top")sh.freeze={r:1,c:0};
  else if(mode==="first")sh.freeze={r:0,c:1};
+ else if(sel.r===0&&sel.c===0){msg("Freeze Panes: ketuk sel di bawah-kanan judul dulu, misalnya B2, lalu Freeze Panes.","bad");return}
  else sh.freeze={r:sel.r,c:sel.c};
  $("freezeBtn").classList.toggle("on",!!sh.freeze);
  render();save();

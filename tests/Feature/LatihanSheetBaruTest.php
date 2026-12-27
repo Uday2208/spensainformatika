@@ -318,5 +318,22 @@ class LatihanSheetBaruTest extends TestCase {
   $cek('=NOT(C3>70)','=NOT(C3>70)');
   $this->assertSame(145.0,RumusSheet::nilai('=SUMIF(B2:B4;"8A";C2:C4)',$tabel));
   $this->assertSame(92,RumusSheet::nilai('=VLOOKUP("Citra";A2:C4;3;0)',$tabel));
+  // Audit fitur: kriteria perbandingan, fungsi tambahan, desimal koma,
+  // aritmetika dengan fungsi, dan referensi $ harus sama dengan grid siswa.
+  $this->assertSame(2,RumusSheet::nilai('=COUNTIF(C2:C4;">=75")',$tabel));
+  $this->assertSame(172.0,RumusSheet::nilai('=SUMIF(C2:C4;">=75")',$tabel));
+  $this->assertEqualsWithDelta(86.0,RumusSheet::nilai('=AVERAGEIF(C2:C4;">=75")',$tabel),0.001);
+  $this->assertSame(9.0,RumusSheet::nilai('=SQRT(81)',$tabel));
+  $this->assertSame(5.0,RumusSheet::nilai('=ABS(-5)',$tabel));
+  $this->assertEqualsWithDelta(3.14,RumusSheet::nilai('=ROUND(3,14159;2)',$tabel),0.001);
+  $this->assertSame(8.0,RumusSheet::nilai('=POWER(2;3)',$tabel));
+  $this->assertSame(1.0,RumusSheet::nilai('=MOD(10;3)',$tabel));
+  $this->assertSame(3.0,RumusSheet::nilai('=INT(3,9)',$tabel));
+  $this->assertSame(5200.0,RumusSheet::nilai('=PRODUCT(C2:C3)',$tabel));
+  $this->assertSame(474.0,RumusSheet::nilai('=SUM(C2:C4)*2',$tabel));
+  $this->assertSame(474.0,RumusSheet::nilai('=SUM(C2:C3)+SUM(C4:C4)+237',$tabel));
+  $this->assertSame(145.0,RumusSheet::nilai('=$C$2+C3',$tabel));
+  $this->assertSame(12,RumusSheet::nilai('=COUNTA(A1:C4)',$tabel));
+  $this->assertTrue(RumusSheet::nilai('=IF(C3>=75;"Lulus")',$tabel)===false);
  }
 }

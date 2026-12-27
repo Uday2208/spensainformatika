@@ -161,7 +161,7 @@
   <div class="quick">
    <button id="fxBtn"><i>fx</i> Insert Function ▾</button>
    <div id="fxMenu"></div>
-   <button data-ins="=">=</button><button data-ins="+">+</button><button data-ins="-">−</button><button data-ins="*">×</button><button data-ins="/">÷</button><button data-ins=":">:</button><button data-ins="(">(</button><button data-ins=")">)</button><button data-ins="%">%</button>
+   <button data-ins="=">=</button><button data-ins="+">+</button><button data-ins="-">−</button><button data-ins="*">×</button><button data-ins="/">÷</button><button data-ins=":">:</button><button data-ins="(">(</button><button data-ins=")">)</button><button data-ins="%">%</button><button data-ins=";">;</button><button data-ins=",">,</button>
   </div>
   <div id="msg">Ketuk sel, lalu ketik isinya. Untuk memilih rentang: <b>seret jari/mouse dari sel awal ke sel akhir</b> (atau Data &gt; Select Range), lalu Home &gt; Merge &amp; Center / Borders. Titik kuning di pojok kanan bawah sel terpilih: <b>seret titik itu</b> untuk menyalin isi/rumus ke sel lain. Rumus diawali tanda = contoh <code>=SUM(B2:B6)</code>. Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya.</div>
  </div>
