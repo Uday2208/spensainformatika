@@ -4,6 +4,7 @@
 const $=id=>document.getElementById(id);
 const LS="spensaMiniExcelV1", LSP="spensaMiniExcelProgressV1";
 const FUNCS=["SUM","AVERAGE","MAX","MIN","COUNT","COUNTA","IF","SUMIF","COUNTIF","AVERAGEIF","MEDIAN","LARGE","SMALL","AND","OR","NOT","VLOOKUP","INDEX","MATCH","SQRT","ABS","ROUND","POWER","MOD","INT","PRODUCT"];
+const FONT_FAMILIES=["Calibri","Arial","Georgia","Times New Roman","Courier New","Verdana"];
 let uid=1;
 function newSheet(name){return{id:uid++,name:name||"Sheet1",rows:60,cols:10,cells:{},merges:{},hiddenRows:[],hiddenCols:[],filter:null,freeze:null}}
 let wb={sheets:[newSheet()],active:0};
@@ -74,7 +75,12 @@ function parseFormula(s){const toks=tokenize(s);let p=0;const peek=()=>toks[p],n
   throw new Error("Rumus belum lengkap")}
  const ast=expr();if(peek().t!=="end")throw new Error("Ada sisa tanda di akhir rumus");return ast}
 function rawVal(r,c,seen){const cl=cell(r,c);if(!cl||cl.v===""||cl.v==null)return null;
- const v=String(cl.v);if(v.startsWith("="))return evalAst(parseFormula(v.slice(1)),seen);
+ const v=String(cl.v);
+ if(v.startsWith("=")){seen=seen||new Set();const k=key(r,c);
+  /* Penjaga melingkar di sini (bukan hanya di ref) agar =SUM(A1:A3) di A1
+     berhenti dengan pesan ramah, bukan Maximum call stack. */
+  if(seen.has(k))throw new Error("Rumus melingkar: sel "+addr(r,c)+" ikut menghitung dirinya sendiri. Ubah rumusnya agar tidak menunjuk sel itu.");
+  seen.add(k);try{return evalAst(parseFormula(v.slice(1)),seen)}finally{seen.delete(k)}}
  if(/^-?[0-9]+([.,][0-9]+)?%?$/.test(v.trim())){let n=parseFloat(v.replace(",","."));if(v.trim().endsWith("%"))n/=100;return n}
  return v}
 function num(x){if(x==null||x==="")return 0;if(typeof x==="boolean")return x?1:0;const n=Number(x);if(isNaN(n))throw new Error("Ada teks di tempat angka");return n}
@@ -103,7 +109,7 @@ function eqVal(a,b){if(typeof a==="number"&&typeof b==="number")return a===b;
 function evalAst(a,seen){seen=seen||new Set();
  switch(a.k){
   case"num":return a.v;case"str":return a.v;case"bool":return a.v;
-  case"ref":{const k=key(a.r,a.c);if(seen.has(k))throw new Error("Rumus melingkar, sel menunjuk dirinya");seen.add(k);const v=rawVal(a.r,a.c,seen);seen.delete(k);return v}
+  case"ref":{const k=key(a.r,a.c);if(seen.has(k))throw new Error("Rumus melingkar: sel "+addr(a.r,a.c)+" ikut menghitung dirinya sendiri. Ubah rumusnya agar tidak menunjuk sel itu.");seen.add(k);const v=rawVal(a.r,a.c,seen);seen.delete(k);return v}
   case"range":return{__range:1,r1:a.r1,c1:a.c1,r2:a.r2,c2:a.c2};
   case"neg":return -num(evalAst(a.a,seen));
   case"pct":return num(evalAst(a.a,seen))/100;
@@ -201,7 +207,7 @@ function evalAst(a,seen){seen=seen||new Set();
   }}
  throw new Error("Rumus tidak bisa dihitung")}
 function displayVal(r,c){const cl=cell(r,c);if(!cl||cl.v===""||cl.v==null)return{text:""};
- try{const v=rawVal(r,c,new Set([key(r,c)]));
+ try{const v=rawVal(r,c,new Set());
   if(v==null)return{text:""};
   if(typeof v==="boolean")return{text:v?"TRUE":"FALSE"};
   if(typeof v==="number"){const fmt=cl.fmt||"general";let text;
@@ -213,7 +219,9 @@ function displayVal(r,c){const cl=cell(r,c);if(!cl||cl.v===""||cl.v==null)return
    else text=String(Math.round(v*1e10)/1e10);
    return{text,num:v}}
   return{text:String(v)}}
- catch(e){return{text:"#"+e.message,err:e.message}}}
+ catch(e){const m=(e instanceof RangeError||/call stack/i.test(e.message||""))
+   ?"Rumus melingkar: sel ini ikut menghitung dirinya sendiri. Ubah rumusnya agar tidak menunjuk sel itu.":e.message;
+  return{text:"#"+m,err:m}}}
 
 /* ===== Grid ===== */
 function inRange(r,c){return range&&r>=range.r1&&r<=range.r2&&c>=range.c1&&c<=range.c2}
@@ -237,9 +245,15 @@ function render(){
    const cov=coveredBy(r,c);if(cov)continue;
    const cl=cell(r,c),m=sh.merges[key(r,c)],d=displayVal(r,c);
    let st="";if(cl){if(cl.bold)st+="font-weight:800;";if(cl.italic)st+="font-style:italic;";
-    st+="text-align:"+(cl.align||(d.num!==undefined?"right":"left"))+";";
-    if(cl.color)st+="color:"+cl.color+";";if(cl.bg)st+="background:"+cl.bg+";";
-    if(cl.border==="bottom")st+="border-bottom:2px solid #323130;";
+    if(cl.underline)st+="text-decoration:underline;";
+    if(cl.fontSize)st+="font-size:"+Math.min(28,Math.max(8,+cl.fontSize||14))+"px;";
+    if(cl.fontFamily&&FONT_FAMILIES.includes(cl.fontFamily))st+='font-family:"'+cl.fontFamily+'",sans-serif;';
+    st+="text-align:"+((["left","center","right"].includes(cl.align)?cl.align:(d.num!==undefined?"right":"left")))+";";
+    if(/^#[0-9a-fA-F]{6}$/.test(cl.color||""))st+="color:"+cl.color+";";
+    if(/^#[0-9a-fA-F]{6}$/.test(cl.bg||""))st+="background:"+cl.bg+";";
+    if(cl.borders){for(const sd of["top","right","bottom","left"])
+      if(cl.borders[sd])st+="border-"+sd+":2px solid #323130;"}
+    else if(cl.border==="bottom")st+="border-bottom:2px solid #323130;";
      else if(cl.border)st+="border:2px solid #323130;"}
    const isFrz=frz&&(r<frz.r||c<frz.c);
    if(isFrz){if(r<frz.r)st+="top:"+(34+r*34)+"px;";if(c<frz.c)st+="left:"+(38+c*84)+"px;"}
@@ -317,10 +331,17 @@ gridWrap.addEventListener("pointermove",e=>{
 });
 function endDrag(e){
  if(!dragStart)return;
- const wasDragging=dragging;
+ const wasDragging=dragging,start=dragStart;
  clearInterval(dragScrollTimer);dragScrollTimer=null;dragXY=null;
  dragStart=null;dragCur=null;dragging=false;
- if(!wasDragging)return; /* ketukan biasa: biar event click yang menangani */
+ if(e&&e.type==="pointercancel")return;
+ if(!wasDragging||(range&&range.r1===range.r2&&range.c1===range.c2)){
+  /* Satu klik/ketuk: pindah sel aktif dan hapus rentang lama.
+     Ditangani di pointerup karena setPointerCapture di gridWrap membuat
+     event click ter-retarget ke gridWrap (tidak sampai ke td), untuk
+     mouse maupun sentuh. Click susulan ditekan agar tidak dobel. */
+  suppressClickUntil=Date.now()+500;
+  onCellTap(start.r,start.c);return}
  suppressClickUntil=Date.now()+500;
  rangeMode=0;rangeStart=null;
  $("rangeBtn").textContent="Select Range";$("rangeBtn").classList.remove("on");
@@ -459,6 +480,11 @@ fillHandle.addEventListener("pointercancel",endFill);
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function normRange(a,b){return{r1:Math.min(a.r,b.r),c1:Math.min(a.c,b.c),r2:Math.max(a.r,b.r),c2:Math.max(a.c,b.c)}}
 function syncBar(){const cl=cell(sel.r,sel.c);$("addr").textContent=range?addr(range.r1,range.c1)+":"+addr(range.r2,range.c2):addr(sel.r,sel.c);
+ $("boldBtn").classList.toggle("on",!!(cl&&cl.bold));
+ $("italicBtn").classList.toggle("on",!!(cl&&cl.italic));
+ $("underlineBtn").classList.toggle("on",!!(cl&&cl.underline));
+ $("fontFamilyLabel").textContent=(cl&&cl.fontFamily)||"Calibri";
+ $("fontSizeLabel").textContent=(cl&&cl.fontSize)||14;
  if(document.activeElement!==$("fxInput")||!editingFormula)$("fxInput").value=cl?cl.v:"";
  const d=displayVal(sel.r,sel.c);
  if(d.err)msg("Rumus di "+addr(sel.r,sel.c)+" bermasalah: "+d.err+". Perbaiki di kotak rumus lalu Enter.","bad");
@@ -472,7 +498,13 @@ function onCellTap(r,c){
 function insertAtCursor(txt){const inp=$("fxInput");const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;
  inp.value=inp.value.slice(0,s)+txt+inp.value.slice(e);inp.focus();const p=s+txt.length;inp.setSelectionRange(p,p);editingFormula=inp.value.startsWith("=")}
 $("fxInput").addEventListener("input",e=>{editingFormula=e.target.value.startsWith("=")});
-$("fxInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();commit(true)}});
+$("fxInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){e.preventDefault();commit(true)}
+ else if(e.key==="Escape"){e.preventDefault();cancelEdit()}});
+function cancelEdit(){const cl=cell(sel.r,sel.c);
+ $("fxInput").value=cl?cl.v:"";editingFormula=false;closeFxPanel();
+ render();$("fxInput").blur();
+ msg("Dibatalkan. Isi "+addr(sel.r,sel.c)+" kembali seperti semula: "+((cl&&cl.v)||"(kosong)")+".")}
 $("enterBtn").onclick=()=>commit(true);
 function commit(move){const v=$("fxInput").value;pushUndo();ensure(sel.r,sel.c).v=v;editingFormula=false;
  const d=displayVal(sel.r,sel.c);
@@ -484,21 +516,67 @@ $("addRowBtn").onclick=()=>{pushUndo();sheet().rows+=5;render();save();msg("Rows
 $("addColBtn").onclick=()=>{pushUndo();sheet().cols+=2;render();save();msg("Columns ditambah, sekarang "+sheet().cols+" columns.","good")};
 $("rangeBtn").onclick=()=>{rangeMode=rangeMode?0:1;rangeStart=null;$("rangeBtn").textContent=rangeMode?"Ketuk sel awal…":"Select Range";$("rangeBtn").classList.toggle("on",!!rangeMode);
  msg(rangeMode?"Select Range: ketuk sel awal rentang.":"Select Range mati.")};
-/* fx menu */
-const fxMenu=$("fxMenu");
-function fillFuncMenu(menu){menu.innerHTML=FUNCS.map(f=>"<button data-f='"+f+"'>"+f+"</button>").join("")+"<div class=\"funcHint\">Scroll \u25be</div>";
- menu.querySelectorAll("button").forEach(b=>b.onclick=()=>{menu.style.display="none";menu.classList.remove("open");
+/* Panel fx: terbuka di dalam formula bar di bawah grid (tidak menutup grid),
+   daftar fungsi bisa digeser (SUM paling atas, PRODUCT paling bawah),
+   klik fungsi menyisipkan lalu panel tutup. Kepala panel bisa diseret
+   (mouse/sentuh) untuk memindahkan panel ke mana saja. */
+const fxMenu=$("fxMenu"),fxList=$("fxList");
+function closeFxPanel(){fxMenu.classList.remove("open");document.querySelector(".formulaBar").classList.remove("fx-open")}
+function fillFuncMenu(menu,close){menu.innerHTML=FUNCS.map(f=>"<button data-f='"+f+"'>"+f+"</button>").join("")+"<div class=\"funcHint\">Scroll \u25be</div>";
+ menu.querySelectorAll("button").forEach(b=>b.onclick=()=>{close();
   if(!$("fxInput").value.startsWith("="))$("fxInput").value="=";
   insertAtCursor(b.dataset.f+"(");msg("Function "+b.dataset.f+" dipilih. Ketuk sel awal, ketik :, ketuk sel akhir, lalu ) dan Enter.")})}
-fillFuncMenu(fxMenu);fillFuncMenu($("funcMenu"));
-$("fxBtn").onclick=e=>{e.stopPropagation();const open=fxMenu.style.display!=="block";fxMenu.style.display=open?"block":"none";if(open)fxMenu.scrollTop=0};
-document.addEventListener("click",e=>{if(!fxMenu.contains(e.target))fxMenu.style.display="none"});
+fillFuncMenu(fxList,closeFxPanel);
+fillFuncMenu($("funcMenu"),()=>$("funcMenu").classList.remove("open"));
+$("fxBtn").onclick=e=>{e.stopPropagation();
+ const open=!fxMenu.classList.contains("open");
+ if(open){fxMenu.classList.remove("floating");fxMenu.style.left="";fxMenu.style.top="";fxMenu.style.width="";
+  fxMenu.classList.add("open");document.querySelector(".formulaBar").classList.add("fx-open");fxList.scrollTop=0;
+  fxMenu.scrollIntoView({block:"nearest"})}
+ else closeFxPanel()};
+$("fxClose").onclick=e=>{e.stopPropagation();closeFxPanel()};
+document.addEventListener("click",e=>{
+ if(fxMenu.classList.contains("open")&&!fxMenu.contains(e.target)&&e.target!==$("fxBtn")&&!$("fxBtn").contains(e.target))closeFxPanel()});
+/* Seret panel dari kepalanya */
+(function(){const head=$("fxHead");let drag=null;
+ head.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#fxClose"))return;
+  if(e.button!==undefined&&e.button>0)return;
+  const r=fxMenu.getBoundingClientRect();
+  fxMenu.classList.add("floating");
+  fxMenu.style.width=r.width+"px";fxMenu.style.left=r.left+"px";fxMenu.style.top=r.top+"px";
+  drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+  try{head.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault()});
+ head.addEventListener("pointermove",e=>{if(!drag)return;
+  const w=fxMenu.offsetWidth,h=fxMenu.offsetHeight;
+  fxMenu.style.left=Math.min(Math.max(4,e.clientX-drag.dx),Math.max(4,window.innerWidth-w-4))+"px";
+  fxMenu.style.top=Math.min(Math.max(4,e.clientY-drag.dy),Math.max(4,window.innerHeight-Math.min(h,120)-4))+"px"});
+ const end=()=>{drag=null};
+ head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end)})();
 document.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>insertAtCursor(b.dataset.ins));
 /* format */
 function applyToRange(fn){pushUndo();const rg=range||{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c};
- for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++)fn(ensure(r,c));render();save()}
-$("boldBtn").onclick=()=>applyToRange(cl=>cl.bold=!cl.bold);
-$("italicBtn").onclick=()=>applyToRange(cl=>cl.italic=!cl.italic);
+ for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+  if(coveredBy(r,c))continue;fn(ensure(r,c),r,c)}
+ render();save()}
+/* Toggle seragam: rentang campuran -> klik pertama menyalakan SEMUA sel,
+   klik berikutnya mematikan semua. (Toggle per sel membuat judul yang
+   sudah tebal justru mati saat rentang di-Bold.) */
+function toggleFormat(prop){const rg=range||{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c};
+ let all=true;
+ for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+  if(coveredBy(r,c))continue;const cl=cell(r,c);if(!cl||!cl[prop])all=false}
+ applyToRange(cl=>{if(all)delete cl[prop];else cl[prop]=true})}
+$("boldBtn").onclick=()=>toggleFormat("bold");
+$("italicBtn").onclick=()=>toggleFormat("italic");
+$("underlineBtn").onclick=()=>toggleFormat("underline");
+document.querySelectorAll("[data-fontfamily]").forEach(b=>b.onclick=()=>{
+ applyToRange(cl=>cl.fontFamily=b.dataset.fontfamily);
+ msg("Jenis huruf "+b.dataset.fontfamily+" diterapkan pada sel terpilih.","good")});
+document.querySelectorAll("[data-fontsize]").forEach(b=>b.onclick=()=>{
+ applyToRange(cl=>cl.fontSize=+b.dataset.fontsize);
+ msg("Ukuran huruf "+b.dataset.fontsize+" diterapkan pada sel terpilih.","good")});
 document.querySelectorAll("[data-align]").forEach(b=>b.onclick=()=>applyToRange(cl=>cl.align=b.dataset.align));
 const COLORS=["#000000","#b42318","#e07a1f","#f5b301","#217346","#0b7db8","#4361ee","#7a3ea1","#5b7488","#ffffff","#7f6000","#375623"];
 const BGS=["#ffffff","#fff3cd","#fde2e2","#fbe4d5","#fff2cc","#e2efda","#d9edfb","#ddebf7","#e4dfec","#f2f2f2","#bfbfbf","#217346"];
@@ -507,11 +585,14 @@ BGS.forEach(col=>{const b=document.createElement("button");b.className="";b.styl
 document.querySelectorAll("[data-border]").forEach(b=>b.onclick=()=>{
  const style=b.dataset.border,rg=range||{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c};
  pushUndo();
- for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){const cl=ensure(r,c);
-  if(style==="none")delete cl.border;
-  else if(style==="all")cl.border="all";
-  else if(style==="bottom"){if(r===rg.r2)cl.border="bottom";else delete cl.border}
-  else if(style==="outside"){if(r===rg.r1||r===rg.r2||c===rg.c1||c===rg.c2)cl.border="all";else delete cl.border}}
+ for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+  if(coveredBy(r,c))continue;const cl=ensure(r,c);delete cl.border;
+  if(style==="none")delete cl.borders;
+  else if(style==="all")cl.borders={top:1,right:1,bottom:1,left:1};
+  else if(style==="bottom"){if(r===rg.r2)cl.borders={bottom:1};else delete cl.borders}
+  else if(style==="outside"){const bd={};
+   if(r===rg.r1)bd.top=1;if(r===rg.r2)bd.bottom=1;
+   if(c===rg.c1)bd.left=1;if(c===rg.c2)bd.right=1;cl.borders=bd}}
  render();save();msg("Borders diterapkan pada rentang terpilih.","good")});
 $("mergeBtn").onclick=()=>{if(!range||(range.r1===range.r2&&range.c1===range.c2)){msg("Pilih rentang lebih dari satu sel dulu: seret jari dari sel awal ke sel akhir, atau Data > Select Range.","bad");return}
  for(const k in sheet().merges){const[a,b]=k.split(",").map(Number),m=sheet().merges[k];
@@ -522,6 +603,24 @@ $("splitBtn").onclick=()=>{const k=key(sel.r,sel.c);const cov=coveredBy(sel.r,se
  const target=sheet().merges[k]?k:(cov?key(cov[0],cov[1]):null);
  if(!target){msg("Sel ini tidak sedang digabung.","bad");return}
  pushUndo();delete sheet().merges[target];render();save();msg("Unmerge Cells selesai.","good")};
+/* Dialog konfirmasi dalam halaman (pengganti dialog bawaan browser) */
+let confirmAction=null;
+function openConfirm(title,text,okLabel,action){
+ $("confirmTitle").textContent=title;$("confirmText").textContent=text;
+ $("confirmOk").textContent=okLabel||"Hapus";confirmAction=action;
+ $("confirmModal").classList.add("open");$("confirmCancel").focus()}
+function closeConfirm(){$("confirmModal").classList.remove("open");confirmAction=null}
+$("confirmCancel").onclick=closeConfirm;
+$("confirmOk").onclick=()=>{const a=confirmAction;closeConfirm();if(a)a()};
+$("confirmModal").addEventListener("click",e=>{if(e.target===$("confirmModal"))closeConfirm()});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&$("confirmModal").classList.contains("open"))closeConfirm()});
+function deleteActiveSheet(){
+ if(wb.sheets.length<=1){msg("Sheet terakhir tidak bisa dihapus.","bad");return}
+ const name=sheet().name;
+ openConfirm("Hapus sheet?","Sheet '"+name+"' beserta isinya akan dihapus. Tindakan ini bisa dibatalkan dengan Undo.","Hapus Sheet",()=>{
+  pushUndo();wb.sheets.splice(wb.active,1);wb.active=0;sel={r:0,c:0};range=null;render();save();
+  msg("Sheet '"+name+"' dihapus. Undo untuk mengembalikan.","good")})}
 /* sheet tabs */
 function renderTabs(){const t=$("sheetTabs");t.innerHTML="";
  wb.sheets.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.name;b.className=i===wb.active?"on":"";
@@ -529,11 +628,11 @@ function renderTabs(){const t=$("sheetTabs");t.innerHTML="";
   b.ondblclick=()=>{const n=prompt("Sheet name:",s.name);if(n){pushUndo();s.name=n.slice(0,24);render();save()}};
   t.appendChild(b)});
  const add=document.createElement("button");add.textContent="+ Insert Sheet";add.onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.sheets.length+1)));wb.active=wb.sheets.length-1;sel={r:0,c:0};render();save()};t.appendChild(add);
- if(wb.sheets.length>1){const del=document.createElement("button");del.textContent="Delete Sheet";del.onclick=()=>{if(confirm("Delete sheet '"+sheet().name+"'?")){pushUndo();wb.sheets.splice(wb.active,1);wb.active=0;sel={r:0,c:0};render();save()}};t.appendChild(del)}
+ if(wb.sheets.length>1){const del=document.createElement("button");del.textContent="Delete Sheet";del.onclick=deleteActiveSheet;t.appendChild(del)}
  const hint=document.createElement("small");hint.textContent="Double-click sheet name to rename.";t.appendChild(hint);
 }
-$("newBtn").onclick=()=>{if(!confirm("New workbook? Pekerjaan sekarang diganti (bisa di-Undo)."))return;
- pushUndo();wb={sheets:[newSheet()],active:0};sel={r:0,c:0};range=null;render();save();msg("New workbook kosong siap diisi.","good")};
+$("newBtn").onclick=()=>openConfirm("New workbook?","Pekerjaan sekarang diganti workbook kosong (bisa di-Undo).","New Workbook",()=>{
+ pushUndo();wb={sheets:[newSheet()],active:0};sel={r:0,c:0};range=null;render();save();msg("New workbook kosong siap diisi.","good")});
 function loadExample(){pushUndo();const sh=newSheet("Nilai Siswa");wb={sheets:[sh],active:0};
  const data=[["Nama","Nilai","Keterangan"],["Andi",80,""],["Budi",65,""],["Citra",92,""],["Dewi",74,""],["Eko",88,""],
  ["Jumlah","=SUM(B2:B6)",""],["Rata-rata","=AVERAGE(B2:B6)",""],["Tertinggi","=MAX(B2:B6)",""],["Terendah","=MIN(B2:B6)",""]];
@@ -611,40 +710,39 @@ const CHAPTERS=[
 ];
 
 /* ===== Gambar pembahasan Learn (SVG inline, offline) ===== */
-const FC={g:"#217346",gd:"#185c37",gl:"#e2efda",sky:"#d9edfb",gold:"#f5b301",goldl:"#fff2cc",ink:"#16324a",mut:"#5b7488",line:"#b9cdbd",red:"#b42318",redl:"#fde8e5"};
+const FC={g:"#217346",gd:"#185c37",gl:"#e2efda",sky:"#d9edfb",gold:"#f5b301",goldl:"#fff2cc",ink:"#16324a",mut:"#2f4f68",line:"#b9cdbd",red:"#b42318",redl:"#fde8e5"};
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function tx(x,y,t,size,fill,bold,anchor){return "<text x='"+x+"' y='"+y+"' font-size='"+(size||13)+"' fill='"+(fill||FC.ink)+"' "+(bold?"font-weight='700' ":"")+"text-anchor='"+(anchor||"middle")+"' font-family='system-ui,sans-serif'>"+esc(t)+"</text>"}
 function rc(x,y,w,h,fill,stroke,rx){return "<rect x='"+x+"' y='"+y+"' width='"+w+"' height='"+h+"' rx='"+(rx||4)+"' fill='"+(fill||"#fff")+"' stroke='"+(stroke||FC.line)+"'/>"}
 function arw(x1,y1,x2,y2,color){return "<line x1='"+x1+"' y1='"+y1+"' x2='"+x2+"' y2='"+y2+"' stroke='"+(color||FC.g)+"' stroke-width='2.5' marker-end='url(#ah)'/>"}
 /* tabel mini: rows array, hl {"r,c":fill}, colW array */
 function tbl(x,y,colW,rowH,rows,hl,fs){let o="",cx;rows.forEach((row,r)=>{cx=x;row.forEach((v,c)=>{const w=colW[c];
- const fill=(hl&&hl[r+","+c])||(r===0?FC.sky:"#fff");
+ const fill=(hl&&hl[r+","+c])||(r===0?FC.sky:(r%2?"#f4faf5":"#e9f4ec"));
  o+=rc(cx,y+r*rowH,w,rowH,fill,FC.line,0)+tx(cx+w/2,y+r*rowH+rowH/2+4.5,v,fs||12.5,FC.ink,r===0);
  cx+=w})});return o}
 function figWrap(h,inner,cap){return "<figure class='fig'><svg viewBox='0 0 360 "+h+"' role='img' aria-label='"+esc(cap)+"'>"+
  "<defs><marker id='ah' markerWidth='8' markerHeight='8' refX='7' refY='3' orient='auto'><path d='M0,0 L8,3 L0,6 Z' fill='"+FC.g+"'/></marker></defs>"+
- rc(1,1,358,h-2,"#ffffff",FC.line,10)+inner+"</svg><figcaption>"+cap+"</figcaption></figure>"}
+ rc(1,1,358,h-2,"#fbfefc",FC.line,10)+inner+"</svg><figcaption>"+cap+"</figcaption></figure>"}
 const NILAI=[["Nama","Nilai"],["Andi","80"],["Budi","65"],["Citra","92"],["Dewi","74"],["Eko","88"]];
 const K8=[["Nama","Kelas","Nilai"],["Andi","8A","80"],["Budi","8A","65"],["Citra","8B","92"],["Dewi","8B","74"],["Eko","8A","88"],["Fani","8C","70"]];
 function chapFigure(i){
  switch(i){
- case 0:return figWrap(196,tbl(30,18,[110,80],26,NILAI,{"6,0":FC.gl,"6,1":FC.gl})+
-   tbl(30,18,[110,80],26,[["",""],["",""],["",""],["",""],["",""],["",""],["Jumlah","399"]],{"6,0":FC.gl,"6,1":FC.gl})+
+ case 0:return figWrap(214,tbl(30,18,[110,80],26,NILAI.concat([["Jumlah","399"]]),{"6,0":FC.gl,"6,1":FC.gl})+
    arw(225,80,262,80)+rc(266,52,80,56,FC.gl,FC.g,10)+tx(306,76,"=SUM(...)",13,FC.gd,1)+tx(306,96,"399",17,FC.gd,1),
    "<b>Gambar:</b> data nilai tersusun dalam tabel, lalu spreadsheet menghitung jumlahnya otomatis. Data yang sama akan kamu buka saat praktik.");
- case 1:return figWrap(190,rc(45,25,190,140,"#fff",FC.g,8)+rc(60,40,160,110,FC.gl,FC.line,6)+
+ case 1:return figWrap(190,rc(45,25,190,140,"#f4faf5",FC.g,8)+rc(60,40,160,110,FC.gl,FC.line,6)+
    tbl(72,52,[70,66],24,[["Nama","Nilai"],["Andi","80"],["Budi","65"]],null,12)+
-   rc(60,150,52,20,FC.g,FC.g,4)+tx(86,164,"Sheet1",11,"#fff",1)+rc(116,150,52,20,"#fff",FC.line,4)+tx(142,164,"Sheet2",11,FC.ink)+
+   rc(60,150,52,20,FC.g,FC.g,4)+tx(86,164,"Sheet1",12,"#fff",1)+rc(116,150,52,20,FC.sky,FC.line,4)+tx(142,164,"Sheet2",12,FC.ink)+
    arw(245,60,278,60)+tx(312,52,"Workbook",13,FC.gd,1)+tx(312,70,"= 1 berkas",12)+arw(245,130,278,130)+tx(312,122,"Worksheet",13,FC.gd,1)+tx(312,140,"= 1 lembar",12),
    "<b>Gambar:</b> workbook itu bukunya, worksheet itu halamannya. Tab Sheet1 dan Sheet2 ada di bawah tabel.");
- case 2:{const rows=[["","A","B","C"],["1","","",""],["2","","",""],["3","","",""],["4","","","90"]];
+ case 2:{const rows=[["Sel","A","B","C"],["1","Nama","Nilai","Ket."],["2","Andi","80","Lulus"],["3","Budi","65","Belum"],["4","Citra","92","90"]];
   return figWrap(200,tbl(35,16,[34,72,72,72],30,rows,{"4,3":FC.goldl,"2,2":FC.gl,"3,2":FC.gl,"4,2":FC.gl})+
    rc(35+34+144,16+120,72,30,"none",FC.gold,0)+
    tx(35+34+180,172,"C4",14,FC.gd,1)+tx(35+34+72,172,"range B2:B4",12.5,FC.gd,1),
    "<b>Gambar:</b> sel kuning di kolom C baris 4 alamatnya <b>C4</b>. Sel hijau B2 sampai B4 disebut range, ditulis <b>B2:B4</b>.")}
- case 3:return figWrap(196,tbl(35,16,[110,80],26,[["Nama","Nilai"],["Andi","80"],["Budi",""]],{"2,1":FC.goldl})+
-   rc(35+110,16+52,80,26,"none",FC.g,0)+tx(35+150,16+52+18,"65",13,FC.ink,1)+
-   arw(150,112,150,132)+rc(35,138,215,34,"#fff",FC.line,8)+tx(52,160,"fx",13,FC.gd,1)+tx(140,160,"65",14)+
+ case 3:return figWrap(196,tbl(35,16,[110,80],26,[["Nama","Nilai"],["Andi","80"],["Budi","65"]],{"2,1":FC.goldl})+
+   rc(35+110,16+52,80,26,"none",FC.g,0)+
+   arw(150,112,150,132)+rc(35,138,215,34,"#f4faf5",FC.line,8)+tx(52,160,"fx",13,FC.gd,1)+tx(140,160,"65",14)+
    rc(258,138,72,34,FC.g,FC.g,8)+tx(294,160,"Enter ↵",14,"#fff",1),
    "<b>Gambar:</b> ketuk sel B3, ketik <b>65</b> di kotak rumus di bawah, lalu tekan <b>Enter</b>. Isi sel langsung terpasang.");
  case 4:return figWrap(190,rc(25,30,140,44,FC.goldl,FC.gold,10)+tx(95,58,"=(10+5)*2",17,FC.ink,1)+
@@ -678,14 +776,14 @@ function chapFigure(i){
   return figWrap(196,o+tx(180,182,"judul menyatu (Merge & Center) + Borders + warna",12,FC.gd,1),
    "<b>Gambar:</b> tabel rapi: judul menyatu di tengah, kepala tabel berwarna, garis Borders jelas, keterangan Lulus/Belum mudah dibaca.")}
  case 9:{let o="";const vals=[80,65,92,74,88],names=["Andi","Budi","Citra","Dewi","Eko"],cols=[FC.g,"#7fb069",FC.gold,"#4d96ff",FC.gd];
-  vals.forEach((v,i)=>{const h=v*1.15,x=30+i*42;o+=rc(x,160-h,30,h,cols[i],cols[i],3)+tx(x+15,152-h,v,11.5,FC.ink,1)+tx(x+15,176,names[i],10.5)});
+  vals.forEach((v,i)=>{const h=v*1.15,x=30+i*42;o+=rc(x,160-h,30,h,cols[i],cols[i],3)+tx(x+15,152-h,v,12,FC.ink,1)+tx(x+15,176,names[i],11.5)});
   o+="<line x1='22' y1='160' x2='245' y2='160' stroke='"+FC.mut+"' stroke-width='2'/>";
   o+="<circle cx='300' cy='88' r='52' fill='"+FC.g+"'/>"+
      "<path d='M300,88 L300,36 A52,52 0 0 1 348,108 Z' fill='"+FC.gold+"'/>"+
      "<path d='M300,88 L348,108 A52,52 0 0 1 268,130 Z' fill='#4d96ff'/>";
   return figWrap(196,o,"<b>Gambar:</b> grafik batang membandingkan nilai tiap siswa, grafik lingkaran menunjukkan bagian dari keseluruhan. Datanya dari tabel nilai yang sama.")}
  case 10:{const hl={};hl["6,0"]=FC.gl;hl["6,1"]=FC.gl;hl["7,0"]=FC.sky;hl["7,1"]=FC.sky;
-  const rows=[["Nama","Nilai","Ket."],["Andi","80","Lulus"],["Budi","65","Belum"],["Citra","92","Lulus"],["Dewi","74","Belum"],["Eko","88","Lulus"],["Jumlah","399",""],["Rata-rata","79,8",""]];
+  const rows=[["Nama","Nilai","Ket."],["Andi","80","Lulus"],["Budi","65","Belum"],["Citra","92","Lulus"],["Dewi","74","Belum"],["Eko","88","Lulus"],["Jumlah","399","✓"],["Rata-rata","79,8","✓"]];
   return figWrap(232,tbl(28,14,[95,70,70],25,rows,hl)+
    tx(297,60,"SUM",13,FC.gd,1)+tx(297,84,"AVERAGE",12,FC.gd,1)+tx(297,108,"MAX 92",13,FC.gd,1)+tx(297,132,"MIN 65",13,FC.red,1)+tx(297,156,"IF Lulus",13,FC.gd,1)+
    arw(240,100,262,100),
@@ -696,7 +794,7 @@ function chapFigure(i){
    "<b>Gambar:</b> contoh evaluasi: uang saku Senin–Jumat, totalnya <b>50000</b> dengan SUM dan rata-ratanya <b>10000</b> dengan AVERAGE. Nanti kamu buat tabelmu sendiri.")}
  case 12:{const hl={};[1,3,5].forEach(r=>hl[r+",2"]=FC.gl);
   return figWrap(216,tbl(25,14,[95,65,70],25,K8,hl)+
-   rc(248,30,92,52,FC.gl,FC.g,10)+tx(294,52,"≥ 75",15,FC.gd,1)+tx(294,72,"yang cocok",11.5)+
+   rc(248,30,92,52,FC.gl,FC.g,10)+tx(294,52,"≥ 75",15,FC.gd,1)+tx(294,72,"yang cocok",12.5)+
    arw(232,80,252,80)+tx(180,202,'=COUNTIF(C2:C13,">=75") → 7 siswa',12.5,FC.gd,1),
    "<b>Gambar:</b> hanya nilai <b>75 ke atas</b> yang dihitung. Pada data 12 siswa saat praktik, hasilnya <b>7 siswa</b>. SUMIF menjumlah yang cocok, AVERAGEIF merata-ratakannya.")}
  case 13:return figWrap(200,tx(180,30,"Nilai diurutkan: 60  65  68  70  74  77  80  83  88  90  92  95",13,FC.ink,1)+
@@ -726,7 +824,7 @@ function chapFigure(i){
   let o="<line x1='35' y1='150' x2='335' y2='150' stroke='"+FC.mut+"' stroke-width='2'/>";
   o+="<polyline points='"+pts.map(p=>p.join(",")).join(" ")+"' fill='none' stroke='"+FC.g+"' stroke-width='3'/>";
   const days=["Sen","Sel","Rab","Kam","Jum","Sab","Min"],vals=[29,31,30,33,32,34,31];
-  pts.forEach((p,i)=>{o+="<circle cx='"+p[0]+"' cy='"+p[1]+"' r='5' fill='"+FC.gold+"' stroke='"+FC.gd+"'/>"+tx(p[0],p[1]-12,vals[i]+"°",11.5,FC.ink,1)+tx(p[0],170,days[i],11.5,FC.mut)});
+  pts.forEach((p,i)=>{o+="<circle cx='"+p[0]+"' cy='"+p[1]+"' r='5' fill='"+FC.gold+"' stroke='"+FC.gd+"'/>"+tx(p[0],p[1]-12,vals[i]+"°",12.5,FC.ink,1)+tx(p[0],170,days[i],12.5,FC.mut)});
   return figWrap(196,o+tx(180,190,"suhu naik-turun tiap hari terlihat jelas",12.5,FC.gd,1),
    "<b>Gambar:</b> grafik garis suhu Senin–Minggu (29° sampai 34°). Cocok untuk data yang berubah menurut waktu.")}
  }
@@ -883,6 +981,8 @@ function insertDelete(axis,delta){const sh=sheet(),at=axis==="r"?sel.r:sel.c;
  if(sh.filter){if(axis==="r"){sh.filter.r1=adjIdx(sh.filter.r1);sh.filter.r2=adjIdx(sh.filter.r2)}
   else{sh.filter.c1=adjIdx(sh.filter.c1);sh.filter.c2=adjIdx(sh.filter.c2);
    const cols={};for(const c in sh.filter.cols){if(delta<0&&+c===at)continue;cols[adjIdx(+c)]=sh.filter.cols[c]}sh.filter.cols=cols}}
+ if(sh.table){if(axis==="r"){sh.table.r1=adjIdx(sh.table.r1);sh.table.r2=adjIdx(sh.table.r2)}
+  else{sh.table.c1=adjIdx(sh.table.c1);sh.table.c2=adjIdx(sh.table.c2)}}
  if(sh.freeze){if(axis==="r")sh.freeze.r=Math.max(0,adjIdx(sh.freeze.r));else sh.freeze.c=Math.max(0,adjIdx(sh.freeze.c));
   if(!sh.freeze.r&&!sh.freeze.c)sh.freeze=null}
  sel={r:Math.min(sel.r,sh.rows-1),c:Math.min(sel.c,sh.cols-1)};
@@ -892,29 +992,64 @@ document.querySelectorAll("[data-inscell]").forEach(b=>b.onclick=()=>{
  if(b.dataset.inscell==="sheet"){$("insertSheetBtn").click()}
  else insertDelete(b.dataset.inscell==="rows"?"r":"c",1)});
 document.querySelectorAll("[data-delcell]").forEach(b=>b.onclick=()=>{
- if(b.dataset.delcell==="sheet"){
-  if(wb.sheets.length<=1){msg("Sheet terakhir tidak bisa dihapus.","bad");return}
-  if(confirm("Delete sheet '"+sheet().name+"'?")){pushUndo();wb.sheets.splice(wb.active,1);wb.active=0;sel={r:0,c:0};range=null;render();save()}}
+ if(b.dataset.delcell==="sheet")deleteActiveSheet()
  else insertDelete(b.dataset.delcell==="rows"?"r":"c",-1)});
 $("insertSheetBtn").onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.sheets.length+1)));wb.active=wb.sheets.length-1;sel={r:0,c:0};range=null;render();save();msg("Insert Sheet selesai.","good")};
-/* Sort A to Z / Z to A pada rentang terpilih */
+/* Sort A to Z / Z to A: baris diurutkan UTUH semua kolom sheet,
+   kunci urutan kolom pertama rentang terpilih (atau kolom sel aktif di
+   dalam rentang). Memilih satu kolom saja tidak lagi memisahkan nama
+   dari nilainya. Sel kosong selalu di bawah. */
 function sortRange(dir){const rg=range;
  if(!rg||rg.r2<=rg.r1){msg("Pilih rentang minimal dua rows dulu (seret jari), lalu Sort.","bad");return}
- for(const k in sheet().merges){const[a,b]=k.split(",").map(Number),m=sheet().merges[k];
-  if(rg.r1<=m.r2&&rg.r2>=a&&rg.c1<=m.c2&&rg.c2>=b){msg("Sort tidak bisa pada rentang yang ada sel gabungannya. Unmerge Cells dulu.","bad");return}}
- pushUndo();const sh=sheet(),rows=[];
+ const sh=sheet();
+ for(const k in sh.merges){const[a,b]=k.split(",").map(Number),m=sh.merges[k];
+  if(rg.r1<=m.r2&&rg.r2>=a){msg("Sort tidak bisa pada rows yang ada sel gabungannya. Unmerge Cells dulu.","bad");return}}
+ const keyCol=(sel.c>=rg.c1&&sel.c<=rg.c2)?sel.c:rg.c1;
+ pushUndo();const rows=[];
  for(let r=rg.r1;r<=rg.r2;r++){const row=[];
-  for(let c=rg.c1;c<=rg.c2;c++)row.push(sh.cells[key(r,c)]?JSON.parse(JSON.stringify(sh.cells[key(r,c)])):null);
-  const d=displayVal(r,rg.c1);row._k=d.num!==undefined?d.num:d.text;rows.push(row)}
- rows.sort((a,b)=>{const x=a._k,y=b._k;
-  const cmp=(typeof x==="number"&&typeof y==="number")?x-y:String(x).localeCompare(String(y),"id");
+  for(let c=0;c<sh.cols;c++)row.push(sh.cells[key(r,c)]?JSON.parse(JSON.stringify(sh.cells[key(r,c)])):null);
+  const d=displayVal(r,keyCol);
+  row._k=d.err?"":(d.num!==undefined?d.num:d.text);
+  row._empty=d.text==="";
+  rows.push(row)}
+ rows.sort((a,b)=>{
+  if(a._empty&&b._empty)return 0;
+  if(a._empty)return 1;if(b._empty)return -1;
+  const x=a._k,y=b._k;
+  const cmp=(typeof x==="number"&&typeof y==="number")?x-y
+    :(typeof x==="number"?-1:typeof y==="number"?1:String(x).localeCompare(String(y),"id",{numeric:true}));
   return dir*cmp});
  rows.forEach((row,i)=>{const r=rg.r1+i;
-  for(let c=rg.c1;c<=rg.c2;c++){const cl=row[c-rg.c1];
+  for(let c=0;c<sh.cols;c++){const cl=row[c];
    if(cl)sh.cells[key(r,c)]=cl;else delete sh.cells[key(r,c)]}});
- render();save();msg("Sort "+(dir>0?"A to Z":"Z to A")+" selesai pada rentang terpilih.","good")}
+ sel={r:rg.r1,c:keyCol};render();save();
+ msg("Sort "+(dir>0?"A to Z":"Z to A")+" selesai: rows "+(rg.r1+1)+"-"+(rg.r2+1)+" diurutkan utuh semua kolom berdasarkan kolom "+colName(keyCol)+".","good")}
 $("sortAscBtn").onclick=()=>sortRange(1);
 $("sortDescBtn").onclick=()=>sortRange(-1);
+/* 9 Insert Table: rentang terpilih menjadi tabel berjudul —
+   baris pertama judul (tebal, putih di atas hijau, tengah), baris isi
+   belang-belang, Borders semua, tombol Filter di judul. Judul kosong
+   diisi nama kolomnya. Tanpa rentang, tabel data yang ada dipakai. */
+$("insertTableBtn").onclick=()=>{
+ const sh=sheet();
+ let rg=(range&&(range.r2>range.r1||range.c2>range.c1))?{...range}:usedRange();
+ if(!rg||rg.r2<=rg.r1){msg("Pilih rentang tabel minimal dua rows dulu (seret jari dari judul sampai data terakhir), lalu Insert > Insert Table.","bad");return}
+ for(const k in sh.merges){const[a,b]=k.split(",").map(Number),m=sh.merges[k];
+  if(rg.r1<=m.r2&&rg.r2>=a&&rg.c1<=m.c2&&rg.c2>=b){msg("Insert Table tidak bisa pada rentang yang ada sel gabungannya. Unmerge Cells dulu.","bad");return}}
+ pushUndo();
+ for(let c=rg.c1;c<=rg.c2;c++){const cl=ensure(rg.r1,c);
+  if(!cl.v)cl.v="Kolom "+colName(c);
+  cl.bold=true;cl.color="#ffffff";cl.bg="#217346";cl.align="center";
+  cl.borders={top:1,right:1,bottom:1,left:1};delete cl.border}
+ for(let r=rg.r1+1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+  if(coveredBy(r,c))continue;const cl=ensure(r,c);
+  cl.bg=(r-rg.r1)%2?"#e2efda":"#ffffff";
+  if(cl.color==="#ffffff")delete cl.color;
+  cl.borders={top:1,right:1,bottom:1,left:1};delete cl.border}
+ sh.table={...rg};
+ sh.filter={...rg,cols:{}};
+ range={...rg};sel={r:rg.r1,c:rg.c1};render();save();
+ msg("Insert Table selesai: "+addr(rg.r1,rg.c1)+":"+addr(rg.r2,rg.c2)+" menjadi tabel berjudul. Ketuk tombol \u29e9\u25be di judul untuk menyaring, Data > Clear Filter untuk menampilkan semua.","good")};
 /* Data: Filter */
 function usedRange(){const sh=sheet();let r2=0,c2=0,found=false;
  for(const k in sh.cells){const[r,c]=k.split(",").map(Number);

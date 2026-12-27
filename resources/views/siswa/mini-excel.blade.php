@@ -49,11 +49,32 @@
    <div class="rgroup"><div class="rrow">
     <button class="rbtn" id="boldBtn" title="Bold"><b>B</b></button>
     <button class="rbtn" id="italicBtn" title="Italic"><i>I</i></button>
+    <button class="rbtn" id="underlineBtn" title="Underline"><u>U</u></button>
     <span class="dd"><button class="rbtn" data-dd="fontColorMenu" title="Font Color"><b class="fontColorA">A</b> ▾</button>
      <span class="ddmenu" id="fontColorMenu"><span class="pal" id="textColors"></span></span></span>
     <span class="dd"><button class="rbtn" data-dd="fillColorMenu" title="Fill Color">🪣 ▾</button>
      <span class="ddmenu" id="fillColorMenu"><span class="pal" id="bgColors"></span></span></span>
    </div><div class="rrow">
+    <span class="dd"><button class="rbtn" data-dd="fontFamilyMenu" title="Jenis huruf"><span id="fontFamilyLabel">Calibri</span> ▾</button>
+     <span class="ddmenu" id="fontFamilyMenu">
+      <button data-fontfamily="Calibri">Calibri</button>
+      <button data-fontfamily="Arial">Arial</button>
+      <button data-fontfamily="Georgia">Georgia</button>
+      <button data-fontfamily="Times New Roman">Times New Roman</button>
+      <button data-fontfamily="Courier New">Courier New</button>
+      <button data-fontfamily="Verdana">Verdana</button>
+     </span></span>
+    <span class="dd"><button class="rbtn" data-dd="fontSizeMenu" title="Ukuran huruf"><span id="fontSizeLabel">14</span> ▾</button>
+     <span class="ddmenu" id="fontSizeMenu">
+      <button data-fontsize="10">10</button>
+      <button data-fontsize="11">11</button>
+      <button data-fontsize="12">12</button>
+      <button data-fontsize="14">14</button>
+      <button data-fontsize="16">16</button>
+      <button data-fontsize="18">18</button>
+      <button data-fontsize="20">20</button>
+      <button data-fontsize="24">24</button>
+     </span></span>
     <span class="dd"><button class="rbtn" data-dd="bordersMenu">▦ Borders ▾</button>
      <span class="ddmenu" id="bordersMenu">
       <button data-border="all">▦ All Borders</button>
@@ -109,7 +130,8 @@
       <button id="chartLineBtn">📈 Line</button>
      </span></span>
     <button class="rbtn big" id="insertSheetBtn"><span class="ic">▤</span>Sheet</button>
-   </div><div class="rlabel">Charts</div></div>
+    <button class="rbtn big" id="insertTableBtn"><span class="ic">▦</span>Insert Table</button>
+   </div><div class="rlabel">Charts &amp; Table</div></div>
   </div>
   <div class="rpanel" data-panel="formulas">
    <div class="rgroup"><div class="rrow">
@@ -160,8 +182,11 @@
   <div class="frow"><div id="addr">A1</div><input id="fxInput" placeholder="Type a value or a formula starting with =" autocomplete="off" autocapitalize="off"><button id="enterBtn" class="primary">Enter ⏎</button></div>
   <div class="quick">
    <button id="fxBtn"><i>fx</i> Insert Function ▾</button>
-   <div id="fxMenu"></div>
    <button data-ins="=">=</button><button data-ins="+">+</button><button data-ins="-">−</button><button data-ins="*">×</button><button data-ins="/">÷</button><button data-ins=":">:</button><button data-ins="(">(</button><button data-ins=")">)</button><button data-ins="%">%</button><button data-ins=";">;</button><button data-ins=",">,</button>
+  </div>
+  <div id="fxMenu" role="dialog" aria-label="Insert Function">
+   <div id="fxHead"><span><i>fx</i> Insert Function — seret kepala ini untuk menggeser panel</span><button id="fxClose" aria-label="Tutup panel fungsi">×</button></div>
+   <div id="fxList"></div>
   </div>
   <div id="msg">Ketuk sel, lalu ketik isinya. Untuk memilih rentang: <b>seret jari/mouse dari sel awal ke sel akhir</b> (atau Data &gt; Select Range), lalu Home &gt; Merge &amp; Center / Borders. Titik kuning di pojok kanan bawah sel terpilih: <b>seret titik itu</b> untuk menyalin isi/rumus ke sel lain. Rumus diawali tanda = contoh <code>=SUM(B2:B6)</code>. Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya.</div>
  </div>
@@ -174,6 +199,11 @@
  <canvas id="chartCanvas" width="600" height="400"></canvas>
  <p><small>Chart diambil dari rentang terpilih. Ubah data di sheet, lalu buka lagi chart-nya untuk melihat perubahan.</small></p>
  <button class="primary chartClose" id="chartClose">Close</button>
+</div></div>
+<div class="modal" id="confirmModal"><div class="sheetBox confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+ <h3 id="confirmTitle">Konfirmasi</h3>
+ <p id="confirmText"></p>
+ <div class="confirmBtns"><button id="confirmCancel">Batal</button><button class="danger" id="confirmOk">Hapus</button></div>
 </div></div>
 <script src="{{ asset('js/spensa-mini-excel.js') }}" defer></script>
 </body>

@@ -22,12 +22,24 @@ function spInitLatihanSheet(){
  const FUNGSI=['SUM','AVERAGE','MAX','MIN','COUNT','COUNTA','IF','SUMIF','COUNTIF','AVERAGEIF','MEDIAN','LARGE','SMALL','AND','OR','NOT','VLOOKUP','INDEX','MATCH','SQRT','ABS','ROUND','POWER','MOD','INT','PRODUCT'];
  let data={},aktif=root.dataset.target||'D2',sedangEdit=false,pilihAwal=false;
  let rentang=null,merges={},formatSel={},barisSembunyi=new Set();
+ let kolomSembunyi=new Set(),freeze=null,filterState=null;
+ let undoStack=[],redoStack=[],clipboard=null,rangeMode=0,rangeStart=null;
+ let editAwal='',editSnapshot=false,abaikanKlikSampai=0;
+ function snapshot(){return JSON.stringify({data,formatSel,merges,ROWS,COLS,
+  baris:[...barisSembunyi],kolom:[...kolomSembunyi],freeze,filterState,aktif,rentang,
+  target:root.dataset.target})}
+ function pushUndo(){undoStack.push(snapshot());if(undoStack.length>50)undoStack.shift();redoStack=[]}
+ function pulihkan(snap){const o=JSON.parse(snap);data=o.data;formatSel=o.formatSel;merges=o.merges;
+  ROWS=o.ROWS;COLS=o.COLS;barisSembunyi=new Set(o.baris);kolomSembunyi=new Set(o.kolom||[]);
+  freeze=o.freeze;filterState=o.filterState;aktif=o.aktif;rentang=o.rentang;
+  if(o.target)root.dataset.target=o.target;sedangEdit=false;render()}
+ function pesan(t){$('pesan').textContent=t}
  const contoh={A1:'Menu',B1:'Penjualan (Rp)',C1:'Diskon',D1:'Harga',A2:'Nasi bungkus',B2:'120000',C2:'10%',A3:'Mie goreng',B3:'85000',C3:'10%',A4:'Es teh',B4:'40000',C4:'10%',A5:'Gorengan',B5:'55000',C5:'10%',A6:'Total penjualan'};
  const dataSoal={};
  tabelAwal.forEach((r,ri)=>r.forEach((v,ci)=>{if(v!==''&&v!==null)dataSoal[String.fromCharCode(65+ci)+(ri+1)]=String(v)}));
  const $=id=>document.getElementById(id),f=$('formula');
  function pa(a){const m=a.match(/^([A-Z])(\d+)$/);return{c:COLS.indexOf(m[1]),r:+m[2]}}
- function nilai(a,seen){seen=seen||new Set();if(seen.has(a))throw Error('Rumus berputar.');seen.add(a);const raw=(data[a]||'').trim();if(!raw)return 0;if(raw[0]==='=')return hitung(raw.slice(1),seen);if(/^-?[0-9.,]+%$/.test(raw))return Number(raw.slice(0,-1).replace(',','.'))/100;const t=raw.trim();const n=/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?Number(t.replace(/\./g,'').replace(',','.')):Number(t.replace(',','.'));return isNaN(n)?raw:n}
+ function nilai(a,seen){seen=seen||new Set();if(seen.has(a))throw Error('Rumus melingkar: sel '+a+' menunjuk dirinya sendiri, jadi hasilnya berputar. Ubah alamat di dalam rumus agar menunjuk sel lain.');seen.add(a);const raw=(data[a]||'').trim();if(!raw)return 0;if(raw[0]==='=')return hitung(raw.slice(1),seen);if(/^-?[0-9.,]+%$/.test(raw))return Number(raw.slice(0,-1).replace(',','.'))/100;const t=raw.trim();const n=/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?Number(t.replace(/\./g,'').replace(',','.')):Number(t.replace(',','.'));return isNaN(n)?raw:n}
  function pisahArg(isi){
   // Ada ; di tingkat atas => koma adalah desimal (ROUND(3,14;2)).
   let adaTitikKoma=false,dalam0=false,depth0=0;
@@ -158,38 +170,141 @@ function spInitLatihanSheet(){
   if(pos<token.length)throw Error('Rumus belum lengkap, periksa kurungnya.');
   return hasil}
  function fmt(v){return typeof v==='number'?v.toLocaleString('id-ID'):typeof v==='boolean'?(v?'BENAR':'SALAH'):v}
- function tampil(a){const raw=(data[a]||'').trim();if(!raw)return'';if(raw[0]!=='=')return raw;try{return fmt(nilai(a))}catch(e){return'⚠'}}
+ function formatAngka(v,jenis){
+  if(jenis==='number')return v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+  if(jenis==='currency')return 'Rp'+Math.round(v).toLocaleString('id-ID');
+  if(jenis==='percentage')return (Math.round(v*10000)/100).toString().replace('.',',')+'%';
+  if(jenis==='date'){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);
+   return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear()}
+  return fmt(v)}
+ function tampil(a){const raw=(data[a]||'').trim();if(!raw)return'';
+  const jenis=(formatSel[a]||{}).numFmt;
+  if(raw[0]!=='='){if(jenis&&jenis!=='general'){try{const v=nilai(a);if(typeof v==='number')return formatAngka(v,jenis)}catch(e){}}return raw}
+  try{const v=nilai(a);return typeof v==='number'&&jenis?formatAngka(v,jenis):fmt(v)}catch(e){return'⚠'}}
+ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
  function render(){
   const ukur=document.createElement('canvas').getContext('2d');ukur.font='14px Arial';
-  const lebar=COLS.map(c=>{let m=ukur.measureText(c).width;for(let r=1;r<=ROWS;r++)m=Math.max(m,ukur.measureText(tampil(c+r)).width);return Math.min(260,Math.max(64,Math.ceil(m*1.2)+28))});
-  let h='<colgroup><col>'+lebar.map(()=>'<col>').join('')+'</colgroup><tr><th></th>'+COLS.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+  const lebar=COLS.map(c=>{let m=ukur.measureText(c).width;
+   for(let r=1;r<=ROWS;r++){const fs=(formatSel[c+r]||{}).size||14;
+    m=Math.max(m,ukur.measureText(tampil(c+r)).width*Math.max(1,fs/14))}
+   return Math.min(170,Math.max(56,Math.ceil(m*1.1)+20))});
+  const kolomTampil=COLS.map((c,i)=>i).filter(i=>!kolomSembunyi.has(i));
+  const kiriKolom={};let akum=36;kolomTampil.forEach(i=>{kiriKolom[i]=akum;akum+=lebar[i]});
+  let h='<colgroup><col>'+kolomTampil.map(()=>'<col>').join('')+'</colgroup><tr><th'+(freeze?' style="position:sticky;top:0;left:0;z-index:6"':'')+'></th>'
+   +kolomTampil.map(i=>'<th'+(freeze?' style="position:sticky;top:0;'+(i<freeze.c?'left:'+kiriKolom[i]+'px;z-index:5':'z-index:4')+'"':'')+'>'+COLS[i]+'</th>').join('')+'</tr>';
   const tertutup=new Set();
   Object.entries(merges).forEach(([jangkar,rg])=>{for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){const a=COLS[c]+r;if(a!==jangkar)tertutup.add(a)}});
-  for(let r=1;r<=ROWS;r++){if(barisSembunyi.has(r))continue;h+='<tr><td class="rn">'+r+'</td>';for(const c of COLS){const a=c+r;if(tertutup.has(a))continue;const t=tampil(a);
-   const ci=COLS.indexOf(c),dalamRentang=rentang&&ci>=rentang.c1&&ci<=rentang.c2&&r>=rentang.r1&&r<=rentang.r2;
-   const rgMerge=merges[a],fmtSel=formatSel[a]||{};
-   const gaya=(fmtSel.bold?'font-weight:700;':'')+(fmtSel.align?'text-align:'+fmtSel.align+';':(rgMerge?'text-align:center;':''));
-   h+='<td data-a="'+a+'"'+(rgMerge?' colspan="'+(rgMerge.c2-rgMerge.c1+1)+'" rowspan="'+(rgMerge.r2-rgMerge.r1+1)+'"':'')+(gaya?' style="'+gaya+'"':'')+' class="'+(a===aktif?'aktif ':'')+(dalamRentang?'rentang ':'')+(adaSoal&&a===root.dataset.target?'target ':'')+(/^-?[0-9.,%]+$/.test(t)?'num':'')+'">'+t.replace(/</g,'&lt;')+(a===aktif?'<span class="handle" id="handle"></span>':'')+'</td>'}h+='</tr>'}
-  const t=$('grid');t.style.width=(36+lebar.reduce((a,b)=>a+b,0))+'px';t.innerHTML=h;
-  t.querySelectorAll('col').forEach((col,i)=>{col.style.width=(i===0?36:lebar[i-1])+'px'});
-  t.querySelectorAll('td[data-a]').forEach(td=>td.addEventListener('click',e=>{if(e.target.id!=='handle')klikSel(td.dataset.a)}));
-  $('addr').textContent=aktif;
+  for(let r=1;r<=ROWS;r++){if(barisSembunyi.has(r))continue;
+   const atasBeku=freeze&&r<=freeze.r?'position:sticky;top:'+(37+(r-1)*37)+'px;':'';
+   h+='<tr><td class="rn"'+(freeze?' style="position:sticky;left:0;z-index:5;'+atasBeku+'"':'')+'>'+r+'</td>';
+   for(const ci of kolomTampil){const c=COLS[ci],a=c+r;if(tertutup.has(a))continue;const t=tampil(a);
+    const dalamRentang=rentang&&ci>=rentang.c1&&ci<=rentang.c2&&r>=rentang.r1&&r<=rentang.r2;
+    const rgMerge=merges[a],fs=formatSel[a]||{};
+    let gaya='';
+    if(fs.table==='header')gaya+='background:#217346;color:#fff;font-weight:700;';
+    else if(fs.table==='band')gaya+='background:#e2efda;';
+    if(fs.bold)gaya+='font-weight:700;';
+    if(fs.italic)gaya+='font-style:italic;';
+    if(fs.underline)gaya+='text-decoration:underline;';
+    if(fs.color)gaya+='color:'+fs.color+';';
+    if(fs.bg)gaya+='background:'+fs.bg+';';
+    if(fs.font)gaya+='font-family:'+fs.font+';';
+    if(fs.size)gaya+='font-size:'+fs.size+'px;';
+    if(fs.border==='all'||fs.table)gaya+='border:2px solid #323130;';
+    else if(fs.border==='bottom')gaya+='border-bottom:2px solid #323130;';
+    gaya+='text-align:'+(fs.align||(rgMerge?'center':(/^-?[0-9.,%]+$/.test(t)||/^Rp[0-9.]+$/.test(t)?'right':'left')))+';';
+    if(dalamRentang)gaya+='box-shadow:inset 0 0 0 999px rgba(33,115,70,.18);';
+    if(freeze&&(r<=freeze.r||ci<freeze.c)){
+     gaya+='position:sticky;z-index:3;'+atasBeku;
+     if(ci<freeze.c)gaya+='left:'+kiriKolom[ci]+'px;';
+     if(!fs.bg&&!fs.table)gaya+='background:#fff;';}
+    const fbtn=filterState&&r===filterState.r1&&ci>=filterState.c1&&ci<=filterState.c2
+     ?'<button type="button" class="ls-fbtn" data-filtercol="'+ci+'" title="Filter">⧩▾</button>':'';
+    h+='<td data-a="'+a+'"'+(rgMerge?' colspan="'+(rgMerge.c2-rgMerge.c1+1)+'" rowspan="'+(rgMerge.r2-rgMerge.r1+1)+'"':'')
+     +' style="'+gaya+'" class="'+(a===aktif?'aktif ':'')+(dalamRentang?'rentang ':'')
+     +(adaSoal&&a===root.dataset.target?'target ':'')+(/^-?[0-9.,%]+$/.test(t)?'num':'')+'">'
+     +esc(t)+fbtn+(a===aktif?'<span class="handle" id="handle"></span>':'')+'</td>'}
+   h+='</tr>'}
+  const t=$('grid');t.style.width=akum+'px';t.innerHTML=h;
+  t.querySelectorAll('col').forEach((col,i)=>{col.style.width=(i===0?36:lebar[kolomTampil[i-1]])+'px'});
+  t.querySelectorAll('td[data-a]').forEach(td=>td.addEventListener('click',e=>{
+   if(Date.now()<abaikanKlikSampai)return;
+   if(e.target.id!=='handle'&&!e.target.closest('[data-filtercol]'))klikSel(td.dataset.a)}));
+  t.querySelectorAll('[data-filtercol]').forEach(b=>{
+   b.addEventListener('pointerdown',e=>e.stopPropagation());
+   b.addEventListener('click',e=>{e.stopPropagation();bukaMenuFilter(+b.dataset.filtercol,b)});});
+  $('addr').textContent=rentang?COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2:aktif;
   if(!sedangEdit)f.value=data[aktif]||'';
-  try{$('hasil').textContent=(data[aktif]||'').trim()?fmt(nilai(aktif)):'—';$('pesan').textContent=''}
+  try{$('hasil').textContent=(data[aktif]||'').trim()?fmt(nilai(aktif)):'—';
+   if(!sedangEdit)$('pesan').textContent=''}
   catch(e){$('hasil').textContent='—';$('pesan').textContent=e.message}
+  if($('ls-undo'))$('ls-undo').disabled=!undoStack.length;
+  if($('ls-redo'))$('ls-redo').disabled=!redoStack.length;
+  if($('ls-numfmt-label')){const j=(formatSel[aktif]||{}).numFmt||'general';
+   $('ls-numfmt-label').textContent={general:'General',number:'Number',currency:'Currency',percentage:'Percentage',date:'Date'}[j]}
+  if($('ls-freeze'))$('ls-freeze').classList.toggle('on',!!freeze);
  }
+ function sisipDiKursor(teks){
+  const awal=f.selectionStart??f.value.length,akhir=f.selectionEnd??awal;
+  f.value=f.value.slice(0,awal)+teks+f.value.slice(akhir);
+  sedangEdit=true;data[aktif]=f.value;render();f.focus();
+  const pos=awal+teks.length;try{f.setSelectionRange(pos,pos)}catch(e){}}
  function klikSel(a){
-  if(sedangEdit&&f.value.trim()[0]==='='&&a!==aktif){f.value+=a;data[aktif]=f.value;render();f.focus();return}
+  if(rangeMode===1){rangeStart=pa(a);const q=pa(a);
+   rentang={r1:q.r,r2:q.r,c1:q.c,c2:q.c};rangeMode=2;aktif=a;
+   if($('ls-range')){$('ls-range').textContent='Ketuk sel akhir…';$('ls-range').classList.add('on')}
+   render();pesan('Sel awal '+a+'. Sekarang ketuk sel akhir rentang.');return}
+  if(rangeMode===2){const q=pa(a);
+   rentang={r1:Math.min(rangeStart.r,q.r),r2:Math.max(rangeStart.r,q.r),
+    c1:Math.min(rangeStart.c,q.c),c2:Math.max(rangeStart.c,q.c)};
+   rangeMode=0;rangeStart=null;aktif=COLS[rentang.c1]+rentang.r1;
+   if($('ls-range')){$('ls-range').textContent='▦ Select Range';$('ls-range').classList.remove('on')}
+   render();pesan('Rentang '+$('addr').textContent+' terpilih. Terapkan Borders, Merge & Center, Insert Table, atau Insert Chart.');return}
+  // Menyisipkan alamat hanya bila siswa benar-benar sedang mengetik rumus,
+  // bukan sekadar kotak rumus sedang fokus setelah Enter/ketukan sebelumnya.
+  if(sedangEdit&&f.value.trim()[0]==='='&&a!==aktif){sisipDiKursor(a);
+   pesan('Alamat '+a+' disisipkan ke rumus. Ketik : lalu ketuk sel lain untuk rentang, atau Enter untuk selesai.');return}
   aktif=a;rentang=null;sedangEdit=false;render();f.focus();
  }
- f.addEventListener('focus',()=>{sedangEdit=true});
- f.addEventListener('input',()=>{sedangEdit=true;data[aktif]=f.value;render()});
- f.addEventListener('keydown',e=>{if(e.key==='Enter'){let v=f.value.trim();
-  if(v[0]==='='){const b=(v.match(/\(/g)||[]).length,t=(v.match(/\)/g)||[]).length;if(b>t)v+=')'.repeat(b-t)}
-  data[aktif]=v;sedangEdit=false;const p=pa(aktif);if(p.r<ROWS)aktif=COLS[p.c]+(p.r+1);render();f.focus()}});
- $('menu').innerHTML=FUNGSI.map(x=>'<button type="button" data-f="'+x+'">'+x+'</button>').join('');
- $('fxbtn').onclick=()=>{const m=$('menu');m.style.display=m.style.display==='block'?'none':'block'};
- $('menu').querySelectorAll('button').forEach(b=>b.onclick=()=>{sedangEdit=true;if(!f.value.trim())f.value='=';f.value+=b.dataset.f+'(';data[aktif]=f.value;$('menu').style.display='none';render();f.focus()});
+ // Fokus saja bukan mengedit: catat isi awal untuk Escape/Undo.
+ f.addEventListener('focus',()=>{if(!sedangEdit){editAwal=data[aktif]||'';editSnapshot=false}});
+ f.addEventListener('input',()=>{
+  if(!editSnapshot&&f.value!==editAwal){pushUndo();editSnapshot=true}
+  sedangEdit=true;data[aktif]=f.value;render()});
+ f.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();
+   // Escape membatalkan tulisan: isi sel kembali seperti sebelum diketik.
+   if(editAwal)data[aktif]=editAwal;else delete data[aktif];
+   sedangEdit=false;editSnapshot=false;tutupSemuaMenu();render();f.value=editAwal;f.focus();
+   pesan('Tulisan dibatalkan, isi sel '+aktif+' kembali seperti semula.');return}
+  if(e.key==='Enter'){let v=f.value.trim();
+   if(v[0]==='='){const b=(v.match(/\(/g)||[]).length,t=(v.match(/\)/g)||[]).length;if(b>t)v+=')'.repeat(b-t)}
+   data[aktif]=v;sedangEdit=false;editSnapshot=false;
+   const q=pa(aktif);if(q.r<ROWS)aktif=COLS[q.c]+(q.r+1);rentang=null;render();f.focus()}});
+ function tutupSemuaMenu(){
+  document.querySelectorAll('.ls-ddmenu.open').forEach(x=>x.classList.remove('open'));
+  const m=$('menu');if(m)m.style.display='none';
+  const fm=$('ls-filter-menu');if(fm)fm.classList.remove('open');}
+ function posisikanPanel(panel,tombol){
+  // Panel fx/dropdown: fixed menempel tombol, dijepit ke layar HP dan
+  // bisa digeser (scroll) di dalamnya, tidak meluber keluar layar.
+  panel.style.position='fixed';panel.style.zIndex='60';
+  const r=tombol.getBoundingClientRect();
+  panel.style.top=(r.bottom+4)+'px';panel.style.left=r.left+'px';
+  const pr=panel.getBoundingClientRect();
+  if(pr.right>window.innerWidth-6)panel.style.left=Math.max(6,window.innerWidth-pr.width-6)+'px';
+  if(pr.bottom>window.innerHeight-6)panel.style.top=Math.max(6,r.top-pr.height-4)+'px';}
+ const tombolFungsi=x=>'<button type="button" data-f="'+x+'">'+x+'</button>';
+ $('menu').innerHTML=FUNGSI.map(tombolFungsi).join('');
+ if($('ls-func-menu'))$('ls-func-menu').innerHTML=FUNGSI.map(tombolFungsi).join('');
+ $('fxbtn').onclick=e=>{e.stopPropagation();const m=$('menu');
+  const buka=m.style.display!=='block';tutupSemuaMenu();
+  if(buka){m.style.display='block';m.scrollTop=0;posisikanPanel(m,$('fxbtn'))}};
+ document.querySelectorAll('#menu button,#ls-func-menu button').forEach(b=>b.onclick=()=>{
+  if(!editSnapshot){editAwal=data[aktif]||'';pushUndo();editSnapshot=true}
+  if(!f.value.trim())f.value='=';
+  tutupSemuaMenu();sisipDiKursor(b.dataset.f+'(');
+  pesan('Function '+b.dataset.f+' dipilih. Ketuk sel awal, ketik :, ketuk sel akhir, lalu ) dan Enter.');});
  function geser(rumus,dr,dc){dc=dc||0;if(!rumus||rumus.trim()[0]!=='=')return rumus;
   return rumus.split(/("[^"]*")/).map(bagian=>bagian.startsWith('"')?bagian:
    bagian.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Z])(\$?)(\d+)(?!\()/gi,(m,d1,c,d2,r)=>{
@@ -198,40 +313,317 @@ function spInitLatihanSheet(){
     return(nc<'A'||nc>'Z'||nr<1)?'#REF!':d1+nc+d2+nr})).join('')}
  let drag=null;
  document.addEventListener('pointerdown',e=>{if(e.target.id==='handle'){e.preventDefault();drag=aktif}});
- document.addEventListener('pointerup',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null,dari=drag;drag=null;
-  if(td){const a=pa(dari),b=pa(td.dataset.a);
+ document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null;
+  if(!td)return;const a=pa(drag),b=pa(td.dataset.a);
+  $('grid').querySelectorAll('td[data-a]').forEach(x=>{const q=pa(x.dataset.a);
+   x.classList.toggle('pratinjau-isi',
+    q.r>=Math.min(a.r,b.r)&&q.r<=Math.max(a.r,b.r)&&q.c>=Math.min(a.c,b.c)&&q.c<=Math.max(a.c,b.c)&&x.dataset.a!==drag)});});
+ document.addEventListener('pointerup',e=>{if(!drag)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null,dari=drag;drag=null;
+  abaikanKlikSampai=Date.now()+500;
+  if(td&&td.dataset.a!==dari){const a=pa(dari),b=pa(td.dataset.a);pushUndo();
    for(let r=Math.min(a.r,b.r);r<=Math.max(a.r,b.r);r++)for(let c=Math.min(a.c,b.c);c<=Math.max(a.c,b.c);c++){
-    if(r===a.r&&c===a.c)continue;data[COLS[c]+r]=geser(data[dari]||'',r-a.r,c-a.c)}
-   aktif=td.dataset.a;rentang=null;sedangEdit=false}render()});
+    if(r===a.r&&c===a.c)continue;data[COLS[c]+r]=geser(data[dari]||'',r-a.r,c-a.c);
+    if(formatSel[dari])formatSel[COLS[c]+r]={...formatSel[dari]}}
+   aktif=td.dataset.a;rentang=null;sedangEdit=false;
+   render();pesan('Isi '+dari+' disalin. Referensi relatif bergeser, $ tetap. Undo untuk membatalkan.');return}
+  render()});
 
  // Ribbon hijau gaya Excel: tab + dropdown, drag rentang, Merge & Center,
  // format dasar, AutoSum, Filter, Insert Chart, Gridlines.
  document.querySelectorAll('[data-lstab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-lstab]').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('[data-lspanel]').forEach(x=>x.classList.toggle('on',x.dataset.lspanel===b.dataset.lstab));});
+  document.querySelectorAll('[data-lspanel]').forEach(x=>x.classList.toggle('on',x.dataset.lspanel===b.dataset.lstab));
+  tutupSemuaMenu();});
  document.querySelectorAll('[data-lsdd]').forEach(b=>b.onclick=e=>{e.stopPropagation();
   const m=$(b.dataset.lsdd),buka=m.classList.contains('open');
-  document.querySelectorAll('.ls-ddmenu.open').forEach(x=>x.classList.remove('open'));
-  if(!buka)m.classList.add('open');});
- document.addEventListener('click',e=>{if(!e.target.closest('.ls-dd'))
-  document.querySelectorAll('.ls-ddmenu.open').forEach(x=>x.classList.remove('open'));});
+  tutupSemuaMenu();
+  if(!buka){m.classList.add('open');m.scrollTop=0;posisikanPanel(m,b)}});
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('.ls-dd')&&!e.target.closest('#menu')&&e.target.id!=='fxbtn'
+   &&!e.target.closest('#ls-filter-menu'))tutupSemuaMenu();});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')tutupSemuaMenu();
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();
+   e.shiftKey?$('ls-redo')?.click():$('ls-undo')?.click()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('ls-redo')?.click()}});
+ // Pilihan di dropdown menutup panelnya setelah dipilih.
+ document.querySelectorAll('.ls-ddmenu button').forEach(b=>
+  b.addEventListener('click',()=>tutupSemuaMenu()));
  const selTerpilih=()=>{const out=[];
   if(rentang){for(let r=rentang.r1;r<=rentang.r2;r++)for(let c=rentang.c1;c<=rentang.c2;c++)out.push(COLS[c]+r)}
   else out.push(aktif);return out};
+ const rentangAlamat=()=>rentang?COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2:aktif;
+ function terapkanFormat(ubah,teks){pushUndo();
+  selTerpilih().forEach(a=>{formatSel[a]={...(formatSel[a]||{})};ubah(formatSel[a],a)});
+  render();if(teks)pesan(teks+' diterapkan ke '+rentangAlamat()+'.')}
+ // Undo/Redo + Copy/Paste (sama Latihan Bebas, aman: hanya isi grid soal ini).
+ if($('ls-undo'))$('ls-undo').onclick=()=>{if(!undoStack.length)return;
+  redoStack.push(snapshot());pulihkan(undoStack.pop());pesan('Undo selesai.')};
+ if($('ls-redo'))$('ls-redo').onclick=()=>{if(!redoStack.length)return;
+  undoStack.push(snapshot());pulihkan(redoStack.pop());pesan('Redo selesai.')};
+ if($('ls-copy'))$('ls-copy').onclick=()=>{
+  const rg=rentang?{...rentang}:{r1:pa(aktif).r,r2:pa(aktif).r,c1:pa(aktif).c,c2:pa(aktif).c};
+  clipboard={rg,cells:{}};
+  for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+   const a=COLS[c]+r;
+   if(data[a]!==undefined||formatSel[a])
+    clipboard.cells[(r-rg.r1)+','+(c-rg.c1)]={v:data[a],fmt:formatSel[a]?{...formatSel[a]}:null}}
+  pesan('Copy '+COLS[rg.c1]+rg.r1+':'+COLS[rg.c2]+rg.r2+'. Ketuk sel tujuan lalu Paste.');};
+ if($('ls-paste'))$('ls-paste').onclick=()=>{
+  if(!clipboard){pesan('Belum ada yang di-Copy. Pilih sel/rentang lalu Copy.');return}
+  pushUndo();const tujuan=pa(aktif),dr=tujuan.r-clipboard.rg.r1,dc=tujuan.c-clipboard.rg.c1;
+  let n=0;
+  Object.entries(clipboard.cells).forEach(([k,isi])=>{const[rr,cc]=k.split(',').map(Number);
+   const r=tujuan.r+rr,c=tujuan.c+cc;
+   if(c>=26)return;
+   while(ROWS<r)ROWS++;
+   while(COLS.length<=c)COLS.push(String.fromCharCode(65+COLS.length));
+   const a=COLS[c]+r;
+   if(isi.v===undefined)delete data[a];else data[a]=geser(isi.v,dr,dc);
+   if(isi.fmt)formatSel[a]={...isi.fmt};else delete formatSel[a];n++});
+  sedangEdit=false;render();
+  pesan('Paste selesai, '+n+' sel. Referensi relatif bergeser, $ tetap.');};
  if($('ls-merge'))$('ls-merge').onclick=()=>{
   if(!rentang||(rentang.r1===rentang.r2&&rentang.c1===rentang.c2)){
-   $('pesan').textContent='Seret dulu untuk memilih rentang, lalu Merge & Center.';return}
+   pesan('Seret dulu untuk memilih rentang, lalu Merge & Center.');return}
   const tabrak=Object.values(merges).some(rg=>rentang.r1<=rg.r2&&rentang.r2>=rg.r1&&rentang.c1<=rg.c2&&rentang.c2>=rg.c1);
-  if(tabrak){$('pesan').textContent='Rentang ini menimpa sel yang sudah digabung. Unmerge Cells dulu.';return}
-  merges[COLS[rentang.c1]+rentang.r1]={...rentang};aktif=COLS[rentang.c1]+rentang.r1;render();};
+  if(tabrak){pesan('Rentang ini menimpa sel yang sudah digabung. Unmerge Cells dulu.');return}
+  pushUndo();merges[COLS[rentang.c1]+rentang.r1]={...rentang};
+  aktif=COLS[rentang.c1]+rentang.r1;render();pesan('Sel digabung, isi sel kiri atas dipertahankan di tengah.');};
  if($('ls-unmerge'))$('ls-unmerge').onclick=()=>{
-  Object.keys(merges).forEach(k=>{const rg=merges[k],p=pa(aktif);
-   if(p.c>=rg.c1&&p.c<=rg.c2&&p.r>=rg.r1&&p.r<=rg.r2)delete merges[k]});render();};
- if($('ls-bold'))$('ls-bold').onclick=()=>{selTerpilih().forEach(a=>{
-  formatSel[a]={...(formatSel[a]||{}),bold:!(formatSel[a]||{}).bold}});render();};
- document.querySelectorAll('[data-lsalign]').forEach(b=>b.onclick=()=>{
-  selTerpilih().forEach(a=>{formatSel[a]={...(formatSel[a]||{}),align:b.dataset.lsalign}});render();});
- if($('ls-insert-fn'))$('ls-insert-fn').onclick=()=>$('fxbtn').click();
+  const ada=Object.keys(merges).some(k=>{const rg=merges[k],q=pa(aktif);
+   return q.c>=rg.c1&&q.c<=rg.c2&&q.r>=rg.r1&&q.r<=rg.r2});
+  if(!ada){pesan('Sel ini tidak sedang digabung.');return}
+  pushUndo();
+  Object.keys(merges).forEach(k=>{const rg=merges[k],q=pa(aktif);
+   if(q.c>=rg.c1&&q.c<=rg.c2&&q.r>=rg.r1&&q.r<=rg.r2)delete merges[k]});
+  render();pesan('Unmerge Cells selesai.');};
+ // Bold/Italic/Underline: tampil di SEMUA sel terpilih (bukan sel aktif saja).
+ [['ls-bold','bold','Bold'],['ls-italic','italic','Italic'],['ls-underline','underline','Underline']]
+ .forEach(([id,kunci,nama])=>{if($(id))$(id).onclick=()=>{
+   const semua=selTerpilih().every(a=>(formatSel[a]||{})[kunci]);
+   terapkanFormat(fs=>{if(semua)delete fs[kunci];else fs[kunci]=true},
+    nama+(semua?' dimatikan':' dinyalakan'));}});
+ document.querySelectorAll('[data-lsalign]').forEach(b=>b.onclick=()=>
+  terapkanFormat(fs=>{fs.align=b.dataset.lsalign},'Alignment '+b.textContent.trim()));
+ document.querySelectorAll('[data-lsfont]').forEach(b=>b.onclick=()=>
+  terapkanFormat(fs=>{fs.font=b.dataset.lsfont},'Jenis huruf '+b.textContent.trim()));
+ document.querySelectorAll('[data-lssize]').forEach(b=>b.onclick=()=>
+  terapkanFormat(fs=>{fs.size=+b.dataset.lssize},'Ukuran huruf '+b.dataset.lssize));
+ const WARNA_TEKS=['#000000','#b42318','#e07a1f','#f5b301','#217346','#0b7db8','#4361ee','#7a3ea1','#5b7488','#ffffff','#7f6000','#375623'];
+ const WARNA_ISI=['#ffffff','#fff3cd','#fde2e2','#fbe4d5','#fff2cc','#e2efda','#d9edfb','#ddebf7','#e4dfec','#f2f2f2','#bfbfbf','#217346'];
+ WARNA_TEKS.forEach(w=>{const b=document.createElement('button');b.type='button';
+  b.style.background=w;b.title='Font Color '+w;b.setAttribute('aria-label','Font Color '+w);
+  b.onclick=()=>{tutupSemuaMenu();terapkanFormat(fs=>{fs.color=w},'Font Color')};
+  $('ls-text-colors')?.appendChild(b)});
+ WARNA_ISI.forEach(w=>{const b=document.createElement('button');b.type='button';
+  b.style.background=w;b.title='Fill Color '+w;b.setAttribute('aria-label','Fill Color '+w);
+  b.onclick=()=>{tutupSemuaMenu();terapkanFormat(fs=>{fs.bg=w},'Fill Color')};
+  $('ls-bg-colors')?.appendChild(b)});
+ document.querySelectorAll('[data-lsborder]').forEach(b=>b.onclick=()=>{
+  const gaya=b.dataset.lsborder,rg=rentang||{r1:pa(aktif).r,r2:pa(aktif).r,c1:pa(aktif).c,c2:pa(aktif).c};
+  pushUndo();
+  for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+   const a=COLS[c]+r;formatSel[a]={...(formatSel[a]||{})};
+   if(gaya==='none')delete formatSel[a].border;
+   else if(gaya==='all')formatSel[a].border='all';
+   else if(gaya==='bottom'){if(r===rg.r2)formatSel[a].border='bottom';else delete formatSel[a].border}
+   else if(gaya==='outside'){
+    if(r===rg.r1||r===rg.r2||c===rg.c1||c===rg.c2)formatSel[a].border='all';
+    else delete formatSel[a].border}}
+  render();pesan('Borders diterapkan pada '+rentangAlamat()+'.');});
+ document.querySelectorAll('[data-lsfmt]').forEach(b=>b.onclick=()=>
+  terapkanFormat(fs=>{if(b.dataset.lsfmt==='general')delete fs.numFmt;else fs.numFmt=b.dataset.lsfmt},
+   'Number Format '+b.textContent.trim()));
+ // Insert/Delete Rows & Columns: referensi rumus ikut bergeser.
+ function geserRefStruktur(rumus,sumbu,di,delta){
+  if(!rumus||rumus.trim()[0]!=='=')return rumus;
+  return rumus.split(/("[^"]*")/).map(bagian=>bagian.startsWith('"')?bagian:
+   bagian.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Z])(\$?)(\d+)(?!\()/gi,(m,d1,c,d2,r)=>{
+    let ci=c.toUpperCase().charCodeAt(0)-65,ri=+r;
+    if(sumbu==='r'){if(delta<0&&ri===di)return'#REF!';if(ri>di||(delta>0&&ri===di))ri+=delta}
+    else{if(delta<0&&ci===di)return'#REF!';if(ci>di||(delta>0&&ci===di))ci+=delta}
+    if(ci<0||ci>25||ri<1)return'#REF!';
+    return d1+String.fromCharCode(65+ci)+d2+ri})).join('')}
+ function sisipHapus(sumbu,delta){
+  const q=pa(aktif),di=sumbu==='r'?q.r:q.c;
+  if(delta<0&&(sumbu==='r'?ROWS:COLS.length)<=1){pesan('Tidak bisa menghapus yang terakhir.');return}
+  if(delta>0&&sumbu==='c'&&COLS.length>=26){pesan('Kolom sudah paling banyak (Z).');return}
+  const target=pa(root.dataset.target||'A1');
+  if(adaSoal&&delta<0&&((sumbu==='r'&&di===target.r)||(sumbu==='c'&&di===target.c))){
+   pesan('Baris/kolom sel target soal tidak bisa dihapus, nanti jawabanmu hilang.');return}
+  pushUndo();
+  const pindah=(r,c)=>{let nr=r,nc=c;
+   if(sumbu==='r'&&(r>di||(delta>0&&r===di)))nr=r+delta;
+   if(sumbu==='c'&&(c>di||(delta>0&&c===di)))nc=c+delta;
+   return[nr,nc]};
+  const dataBaru={},formatBaru={};
+  const semuaSel=new Set([...Object.keys(data),...Object.keys(formatSel)]);
+  semuaSel.forEach(a=>{const p=pa(a);
+   if(delta<0&&((sumbu==='r'&&p.r===di)||(sumbu==='c'&&p.c===di)))return;
+   const[nr,nc]=pindah(p.r,p.c),na=String.fromCharCode(65+nc)+nr;
+   if(data[a]!==undefined)dataBaru[na]=geserRefStruktur(data[a],sumbu,di,delta);
+   if(formatSel[a])formatBaru[na]={...formatSel[a]}});
+  data=dataBaru;formatSel=formatBaru;
+  const mergesBaru={};
+  Object.entries(merges).forEach(([jangkar,rg])=>{
+   const ses=(v,awal)=>delta>0?(v>=di?v+1:v):(v>di?v-1:v);
+   let r1=rg.r1,r2=rg.r2,c1=rg.c1,c2=rg.c2;
+   if(sumbu==='r'){r1=ses(r1);r2=ses(r2)}else{c1=ses(c1);c2=ses(c2)}
+   if(r2<r1||c2<c1||(r1===r2&&c1===c2))return;
+   mergesBaru[String.fromCharCode(65+c1)+r1]={r1,r2,c1,c2}});
+  merges=mergesBaru;
+  const sesIdx=v=>delta>0?(v>=di?v+1:v):(v>di?v-1:v);
+  if(sumbu==='r'){ROWS+=delta;
+   barisSembunyi=new Set([...barisSembunyi].filter(v=>!(delta<0&&v===di)).map(sesIdx))}
+  else{if(delta>0)COLS.push(String.fromCharCode(65+COLS.length));else COLS.pop();
+   kolomSembunyi=new Set([...kolomSembunyi].filter(v=>!(delta<0&&v===di)).map(sesIdx))}
+  if(filterState){if(sumbu==='r'){filterState.r1=sesIdx(filterState.r1);filterState.r2=sesIdx(filterState.r2)}
+   else{filterState.c1=sesIdx(filterState.c1);filterState.c2=sesIdx(filterState.c2);
+    const cols={};Object.entries(filterState.cols).forEach(([c,v])=>{
+     if(!(delta<0&&+c===di))cols[sesIdx(+c)]=v});filterState.cols=cols}
+   terapkanFilter()}
+  if(freeze){if(sumbu==='r')freeze.r=Math.max(0,sesIdx(freeze.r));
+   else freeze.c=Math.max(0,sesIdx(freeze.c));
+   if(!freeze.r&&!freeze.c)freeze=null}
+  if(adaSoal){const[tr,tc]=pindah(target.r,target.c);
+   root.dataset.target=String.fromCharCode(65+tc)+tr}
+  const[ar,ac]=pindah(q.r,q.c);
+  aktif=String.fromCharCode(65+Math.min(ac,COLS.length-1))+Math.min(ar,ROWS);
+  rentang=null;sedangEdit=false;render();
+  pesan((delta>0?'Insert ':'Delete ')+(sumbu==='r'?'Rows':'Columns')+' selesai. Referensi rumus ikut bergeser.');}
+ document.querySelectorAll('[data-lsinscell]').forEach(b=>b.onclick=()=>
+  sisipHapus(b.dataset.lsinscell==='rows'?'r':'c',1));
+ document.querySelectorAll('[data-lsdelcell]').forEach(b=>b.onclick=()=>
+  sisipHapus(b.dataset.lsdelcell==='rows'?'r':'c',-1));
+ // Insert Table: gaya tabel Excel pada rentang (judul hijau, baris belang).
+ function rentangTerpakai(){let r1=1e9,r2=0,c1=1e9,c2=-1;
+  Object.keys(data).forEach(a=>{if(!(data[a]||'').trim())return;const q=pa(a);
+   r1=Math.min(r1,q.r);r2=Math.max(r2,q.r);c1=Math.min(c1,q.c);c2=Math.max(c2,q.c)});
+  return c2<0?null:{r1,r2,c1,c2}}
+ if($('ls-insert-table'))$('ls-insert-table').onclick=()=>{
+  const rg=(rentang&&(rentang.r2>rentang.r1||rentang.c2>rentang.c1))?{...rentang}:rentangTerpakai();
+  if(!rg||rg.r2<=rg.r1){pesan('Pilih rentang tabel minimal dua baris dulu (seret jari), lalu Insert Table.');return}
+  pushUndo();
+  for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+   const a=COLS[c]+r;formatSel[a]={...(formatSel[a]||{}),
+    table:r===rg.r1?'header':((r-rg.r1)%2===0?'band':undefined)};
+   if(!formatSel[a].table)delete formatSel[a].table}
+  rentang=rg;aktif=COLS[rg.c1]+rg.r1;render();
+  pesan('Insert Table selesai pada '+rentangAlamat()+': baris judul hijau, baris data belang.');};
+ // Sort: hanya baris utuh (semua kolom) agar data sebaris tidak tercerai.
+ function urutkan(arah){
+  if(!rentang||rentang.r2<=rentang.r1||rentang.c1!==0||rentang.c2!==COLS.length-1){
+   pesan('Sort butuh baris utuh: seret dari kolom '+COLS[0]+' sampai kolom '+COLS[COLS.length-1]+' untuk memilih baris-baris yang mau diurutkan, lalu Sort.');return}
+  const tabrak=Object.values(merges).some(rg=>rentang.r1<=rg.r2&&rentang.r2>=rg.r1);
+  if(tabrak){pesan('Sort tidak bisa pada baris yang ada sel gabungannya. Unmerge Cells dulu.');return}
+  const mulai=rentang.r1===1?2:rentang.r1;
+  if(rentang.r2-mulai<1){pesan('Sort butuh minimal dua baris data di bawah judul.');return}
+  const kolomKunci=pa(aktif).c;
+  const baris=[];
+  for(let r=mulai;r<=rentang.r2;r++){
+   const sel=[];for(let c=0;c<COLS.length;c++){const a=COLS[c]+r;
+    sel.push({v:data[a],fmt:formatSel[a]?{...formatSel[a]}:null})}
+   let kunci;try{kunci=nilai(COLS[kolomKunci]+r)}catch(e){pesan(e.message);return}
+   baris.push({r,sel,kunci})}
+  pushUndo();
+  const terurut=[...baris].sort((x,y)=>{
+   const cmp=(typeof x.kunci==='number'&&typeof y.kunci==='number')
+    ?x.kunci-y.kunci:String(x.kunci).localeCompare(String(y.kunci),'id',{numeric:true});
+   return arah*cmp});
+  const target=pa(root.dataset.target||'A1');let targetBaru=null;
+  terurut.forEach((b,i)=>{const r=mulai+i;
+   if(adaSoal&&b.r===target.r)targetBaru=r;
+   b.sel.forEach((isi,c)=>{const a=COLS[c]+r;
+    if(isi.v===undefined)delete data[a];else data[a]=isi.v;
+    if(isi.fmt)formatSel[a]=isi.fmt;else delete formatSel[a]})});
+  if(targetBaru)root.dataset.target=COLS[target.c]+targetBaru;
+  render();
+  pesan('Sort '+(arah>0?'A to Z':'Z to A')+' selesai menurut kolom '+COLS[kolomKunci]+', baris utuh ikut berpindah.');}
+ if($('ls-sort-asc'))$('ls-sort-asc').onclick=()=>urutkan(1);
+ if($('ls-sort-desc'))$('ls-sort-desc').onclick=()=>urutkan(-1);
+ if($('ls-range'))$('ls-range').onclick=()=>{
+  rangeMode=rangeMode?0:1;rangeStart=null;
+  $('ls-range').textContent=rangeMode?'Ketuk sel awal…':'▦ Select Range';
+  $('ls-range').classList.toggle('on',!!rangeMode);
+  pesan(rangeMode?'Select Range: ketuk sel awal rentang.':'Select Range mati.');};
+ // Filter gaya Latihan Bebas: tombol ⧩ di judul kolom + pilihan nilai.
+ function terapkanFilter(){
+  barisSembunyi=new Set();
+  if(!filterState)return;
+  for(let r=filterState.r1+1;r<=filterState.r2;r++){
+   for(const c in filterState.cols){const boleh=filterState.cols[c];
+    if(boleh&&!boleh.includes(tampil(COLS[+c]+r))){barisSembunyi.add(r);break}}}}
+ function bukaMenuFilter(c,tombol){
+  if(!filterState)return;
+  const nilaiUnik=[];
+  for(let r=filterState.r1+1;r<=filterState.r2;r++){const t=tampil(COLS[c]+r);
+   if(!nilaiUnik.includes(t))nilaiUnik.push(t)}
+  const boleh=filterState.cols[c]||null,menu=$('ls-filter-menu');
+  menu.innerHTML='<b>Filter '+esc(tampil(COLS[c]+filterState.r1)||COLS[c])+'</b>'
+   +nilaiUnik.map(v=>'<label><input type="checkbox" data-fval="'+esc(v)+'"'
+     +(!boleh||boleh.includes(v)?' checked':'')+'>'+esc(v==='' ?'(kosong)':v)+'</label>').join('')
+   +'<div class="ls-filter-aksi"><button type="button" class="utama" id="ls-filter-ok">OK</button>'
+   +'<button type="button" id="ls-filter-bersih">Clear Filter</button></div>';
+  menu.classList.add('open');posisikanPanel(menu,tombol);
+  $('ls-filter-ok').onclick=()=>{pushUndo();
+   const dipilih=[...menu.querySelectorAll('[data-fval]:checked')].map(x=>x.dataset.fval);
+   if(dipilih.length===nilaiUnik.length)delete filterState.cols[c];
+   else filterState.cols[c]=dipilih;
+   tutupSemuaMenu();terapkanFilter();render();
+   pesan('Filter kolom '+COLS[c]+' diterapkan. Baris yang tidak cocok disembunyikan.');};
+  $('ls-filter-bersih').onclick=()=>{pushUndo();delete filterState.cols[c];
+   tutupSemuaMenu();terapkanFilter();render();
+   pesan('Clear Filter kolom '+COLS[c]+'.');};}
+ if($('ls-filter'))$('ls-filter').onclick=()=>{
+  if(filterState){pushUndo();filterState=null;terapkanFilter();render();
+   pesan('Filter dimatikan, semua baris tampil lagi.');return}
+  const rg=(rentang&&rentang.r2>rentang.r1)?{...rentang}:rentangTerpakai();
+  if(!rg||rg.r2<=rg.r1){pesan('Pilih rentang tabel dengan judul dulu (seret jari), lalu Data > Filter.');return}
+  pushUndo();filterState={...rg,cols:{}};terapkanFilter();render();
+  pesan('Filter aktif pada '+COLS[rg.c1]+rg.r1+':'+COLS[rg.c2]+rg.r2+'. Ketuk tombol ⧩▾ di judul kolom untuk memilih nilai yang ditampilkan.');};
+ if($('ls-clear-filter'))$('ls-clear-filter').onclick=()=>{
+  if(!filterState){pesan('Filter belum aktif.');return}
+  pushUndo();filterState.cols={};terapkanFilter();render();
+  pesan('Clear Filter: semua baris tampil lagi.');};
+ // View: Freeze Panes, Hide & Unhide, Gridlines.
+ document.querySelectorAll('[data-lsfreeze]').forEach(b=>b.onclick=()=>{
+  const mode=b.dataset.lsfreeze,q=pa(aktif);
+  if(mode==='sel'&&q.r===1&&q.c===0){
+   pesan('Freeze Panes: ketuk sel di bawah-kanan judul dulu, misalnya B2, lalu Freeze Panes.');return}
+  pushUndo();
+  if(mode==='off')freeze=null;
+  else if(mode==='top')freeze={r:1,c:0};
+  else if(mode==='first')freeze={r:0,c:1};
+  else freeze={r:q.r-1,c:q.c};
+  render();
+  pesan(freeze?'Freeze Panes aktif: baris/kolom judul tetap terlihat saat tabel digeser.'
+   :'Unfreeze Panes: bekukan dimatikan.');});
+ document.querySelectorAll('[data-lshide]').forEach(b=>b.onclick=()=>{
+  const mode=b.dataset.lshide,target=pa(root.dataset.target||'A1');
+  if(mode==='rows'||mode==='cols'){
+   const rg=rentang||{r1:pa(aktif).r,r2:pa(aktif).r,c1:pa(aktif).c,c2:pa(aktif).c};
+   if(adaSoal&&mode==='rows'&&target.r>=rg.r1&&target.r<=rg.r2){
+    pesan('Baris sel target soal tidak bisa disembunyikan, nanti jawabanmu tidak terlihat.');return}
+   if(adaSoal&&mode==='cols'&&target.c>=rg.c1&&target.c<=rg.c2){
+    pesan('Kolom sel target soal tidak bisa disembunyikan, nanti jawabanmu tidak terlihat.');return}
+   pushUndo();
+   if(mode==='rows')for(let r=rg.r1;r<=rg.r2;r++)barisSembunyi.add(r);
+   else for(let c=rg.c1;c<=rg.c2;c++)kolomSembunyi.add(c);
+   render();pesan((mode==='rows'?'Hide Rows':'Hide Columns')+' selesai. View > Hide & Unhide untuk menampilkan lagi.');
+   return}
+  pushUndo();
+  if(mode==='unrows'){barisSembunyi=new Set();if(filterState)terapkanFilter()}
+  else kolomSembunyi=new Set();
+  render();pesan(mode==='unrows'?'Unhide Rows: semua baris tampil lagi.'
+   :'Unhide Columns: semua kolom tampil lagi.');});
+ if($('ls-gridlines'))$('ls-gridlines').onclick=()=>{
+  const mati=$('grid').classList.toggle('tanpa-grid');
+  $('ls-gridlines').classList.toggle('on',mati);
+  pesan(mati?'Gridlines disembunyikan.':'Gridlines ditampilkan.');};
  document.querySelectorAll('[data-lsautosum]').forEach(b=>b.onclick=()=>{
   if(rentang&&(rentang.r2>rentang.r1||rentang.c2>rentang.c1)){
    // Tulis di bawah (rentang tegak) / kanan (rentang mendatar), bukan
@@ -240,22 +632,14 @@ function spInitLatihanSheet(){
    const tr=tegak?rentang.r2+1:rentang.r1,tc=tegak?rentang.c1:rentang.c2+1;
    while(ROWS<tr)ROWS++;
    while(COLS.length<=tc&&COLS.length<26)COLS.push(String.fromCharCode(65+COLS.length));
-   const tujuan=COLS[tc]+tr;
+   const tujuan=COLS[tc]+tr;pushUndo();
    data[tujuan]='='+b.dataset.lsautosum+'('+COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2+')';
    aktif=tujuan;rentang=null;sedangEdit=false;render();
    $('pesan').textContent='AutoSum '+b.dataset.lsautosum+' ditulis di '+tujuan+'.';
    return}
+  if(!editSnapshot){editAwal=data[aktif]||'';pushUndo();editSnapshot=true}
   sedangEdit=true;
   f.value='='+b.dataset.lsautosum+'(';data[aktif]=f.value;render();f.focus();});
- if($('ls-filter'))$('ls-filter').onclick=()=>{
-  const p=pa(aktif),nilaiAktif=tampil(aktif);
-  if(p.r<2){$('pesan').textContent='Filter: ketuk sel data di bawah judul kolom dulu, lalu Filter.';return}
-  barisSembunyi=new Set();
-  for(let r=2;r<=ROWS;r++)if(tampil(COLS[p.c]+r)!==nilaiAktif)barisSembunyi.add(r);
-  $('pesan').textContent='Filter '+COLS[p.c]+': hanya baris "'+nilaiAktif+'" yang tampil. Clear Filter untuk semua.';
-  render();};
- if($('ls-clear-filter'))$('ls-clear-filter').onclick=()=>{barisSembunyi=new Set();render();};
- if($('ls-gridlines'))$('ls-gridlines').onclick=()=>$('grid').classList.toggle('tanpa-grid');
  document.querySelectorAll('[data-lschart]').forEach(b=>b.onclick=()=>{
   const items=[];
   selTerpilih().forEach(a=>{try{const v=nilai(a);if(typeof v==='number'){
@@ -292,27 +676,69 @@ function spInitLatihanSheet(){
   kotak.scrollIntoView({block:'center'});});
  if($('ls-chart-close'))$('ls-chart-close').onclick=()=>{$('ls-chart').hidden=true};
  // Drag memilih rentang (sentuh/mouse) di grid soal.
- let dragRentang=null;
+ // Akar bug lama: pointermove memanggil render() yang mengganti td di
+ // bawah jari, sehingga event click ketukan hilang dan rentang tertinggal.
+ // Sekarang seretan hanya mengecat kelas di DOM; render sekali di akhir.
+ // Ketukan satu sel (tanpa pindah sel) = pindah aktif, rentang lama hilang.
+ let dragRentang=null,dragTimer=null;
+ function selDariTitik(x,y){
+  const el=document.elementFromPoint(x,y),td=el&&el.closest?el.closest('td[data-a]'):null;
+  return td&&$('grid').contains(td)?pa(td.dataset.a):null}
+ function catRentang(){
+  $('grid').querySelectorAll('td[data-a]').forEach(td=>{const q=pa(td.dataset.a);
+   td.classList.toggle('rentang',!!rentang&&q.c>=rentang.c1&&q.c<=rentang.c2&&q.r>=rentang.r1&&q.r<=rentang.r2)});
+  if(rentang)$('addr').textContent=COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2;}
+ function geserOtomatis(){
+  if(!dragRentang||!dragRentang.bergerak)return;
+  const wrap=$('grid').parentElement,b=wrap.getBoundingClientRect(),M=24;
+  let dx=0,dy=0;
+  if(dragRentang.x>b.right-M)dx=9;else if(dragRentang.x<b.left+M)dx=-9;
+  if(dragRentang.y>b.bottom-M)dy=9;else if(dragRentang.y<b.top+M)dy=-9;
+  if(!dx&&!dy)return;
+  wrap.scrollBy(dx,dy);
+  const q=selDariTitik(dragRentang.x,dragRentang.y);
+  if(q){dragRentang.akhir=q;
+   rentang={r1:Math.min(dragRentang.awal.r,q.r),r2:Math.max(dragRentang.awal.r,q.r),
+    c1:Math.min(dragRentang.awal.c,q.c),c2:Math.max(dragRentang.awal.c,q.c)};
+   catRentang()}}
  $('grid').addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button>0)return;
   const td=e.target.closest('td[data-a]');
-  if(!td||e.target.id==='handle'||(sedangEdit&&f.value.trim()[0]==='='))return;
-  dragRentang=pa(td.dataset.a);});
+  if(!td||e.target.id==='handle'||e.target.closest('[data-filtercol]'))return;
+  const q=pa(td.dataset.a);
+  dragRentang={awal:q,akhir:q,bergerak:false,x:e.clientX,y:e.clientY};
+  clearInterval(dragTimer);dragTimer=setInterval(geserOtomatis,60);});
  document.addEventListener('pointermove',e=>{
+  if(!dragRentang||drag)return;
+  dragRentang.x=e.clientX;dragRentang.y=e.clientY;
+  const q=selDariTitik(e.clientX,e.clientY);
+  if(!q)return;
+  dragRentang.akhir=q;
+  if(q.r!==dragRentang.awal.r||q.c!==dragRentang.awal.c)dragRentang.bergerak=true;
+  if(dragRentang.bergerak){e.preventDefault();
+   rentang={r1:Math.min(dragRentang.awal.r,q.r),r2:Math.max(dragRentang.awal.r,q.r),
+    c1:Math.min(dragRentang.awal.c,q.c),c2:Math.max(dragRentang.awal.c,q.c)};
+   catRentang();}});
+ function akhirDragRentang(batal){
   if(!dragRentang)return;
-  const el=document.elementFromPoint(e.clientX,e.clientY),td=el&&el.closest?el.closest('td[data-a]'):null;
-  if(!td)return;const b=pa(td.dataset.a);
-  rentang={r1:Math.min(dragRentang.r,b.r),r2:Math.max(dragRentang.r,b.r),
-   c1:Math.min(dragRentang.c,b.c),c2:Math.max(dragRentang.c,b.c)};
-  aktif=COLS[rentang.c1]+rentang.r1;render();});
- document.addEventListener('pointerup',()=>{
-  if(dragRentang&&rentang&&(rentang.r1!==rentang.r2||rentang.c1!==rentang.c2))
-   $('addr').textContent=COLS[rentang.c1]+rentang.r1+':'+COLS[rentang.c2]+rentang.r2;
-  dragRentang=null;});
+  const d=dragRentang;dragRentang=null;
+  clearInterval(dragTimer);dragTimer=null;
+  abaikanKlikSampai=Date.now()+500;
+  if(batal){render();return}
+  if(!d.bergerak){
+   // Ketukan/klik satu sel: aktif pindah ke sel itu, rentang lama hilang.
+   klikSel(COLS[d.awal.c]+d.awal.r);return}
+  aktif=COLS[rentang.c1]+rentang.r1;sedangEdit=false;render();
+  pesan('Rentang '+$('addr').textContent+' terpilih. Terapkan Bold, Borders, Merge & Center, Insert Table, atau Insert Chart.');}
+ document.addEventListener('pointerup',()=>akhirDragRentang(false));
+ document.addEventListener('pointercancel',()=>akhirDragRentang(true));
+ $('grid').addEventListener('contextmenu',e=>{
+  if(e.target.closest&&e.target.closest('td[data-a]'))e.preventDefault()});
  // Contoh Kantin/Kosongkan hanya Excel Mini bebas, bukan soal siswa.
- if($('contoh'))$('contoh').onclick=()=>{data={...contoh};aktif='D2';sedangEdit=false;render()};
- if($('tambahbaris'))$('tambahbaris').onclick=()=>{ROWS++;render()};
- if($('tambahkolom'))$('tambahkolom').onclick=()=>{if(COLS.length<26)COLS.push(String.fromCharCode(65+COLS.length));render()};
- if($('kosong'))$('kosong').onclick=()=>{data={};aktif='A1';sedangEdit=false;render()};
+ if($('contoh'))$('contoh').onclick=()=>{pushUndo();data={...contoh};formatSel={};merges={};filterState=null;barisSembunyi=new Set();kolomSembunyi=new Set();rentang=null;aktif='D2';sedangEdit=false;render()};
+ if($('tambahbaris'))$('tambahbaris').onclick=()=>{pushUndo();ROWS++;render()};
+ if($('tambahkolom'))$('tambahkolom').onclick=()=>{if(COLS.length<26){pushUndo();COLS.push(String.fromCharCode(65+COLS.length));render()}};
+ if($('kosong'))$('kosong').onclick=()=>{pushUndo();data={};formatSel={};merges={};filterState=null;barisSembunyi=new Set();kolomSembunyi=new Set();freeze=null;rentang=null;aktif='A1';sedangEdit=false;render()};
  // Sambungan soal/database (di luar kartu v8): Cek Jawaban + petunjuk.
  const form=$('ls-form');
  if(form)form.addEventListener('submit',e=>{

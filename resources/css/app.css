@@ -882,3 +882,27 @@ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td.ls-sel-target{box-sha
 .excel-mini #ls-chart{background:#fff;border:1px solid #ddd0ae;border-radius:14px;padding:10px;margin-bottom:10px}
 .excel-mini #ls-chart canvas{width:100%;height:auto}
 .excel-mini #ls-chart-close{width:100%;border:0;background:#217346;color:#fff;border-radius:10px;padding:12px;font-weight:700;min-height:44px}
+
+/* Ribbon grid soal Excel Mini (disamakan Latihan Bebas) */
+.excel-mini .ls-rgroup{display:flex;flex-direction:column;gap:2px;padding:2px 6px;border-right:1px solid #d8d5d2}
+.excel-mini .ls-rgroup:last-child{border-right:0}
+.excel-mini .ls-rrow{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.excel-mini .ls-rlabel{font-size:10px;color:#605e5c;text-align:center}
+.excel-mini .ls-rrow>button,.excel-mini .ls-rrow .ls-dd>button{border:1px solid #c8c6c4;background:#fff;color:#173d2a;border-radius:8px;padding:8px 10px;font-weight:700;min-height:44px}
+.excel-mini .ls-rrow>button.on,.excel-mini .ls-rrow .ls-dd>button.on{background:#cfe8d8;border-color:#217346}
+.excel-mini .ls-rrow>button:disabled{opacity:.45}
+.excel-mini .ls-ddmenu{max-height:min(320px,70vh);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;max-width:calc(100vw - 16px)}
+.excel-mini .ls-pal{display:grid;grid-template-columns:repeat(6,34px);gap:5px;padding:4px}
+.excel-mini .ls-pal button{width:34px;height:34px;min-height:34px;padding:0;border:1px solid #c8c6c4;border-radius:7px}
+.excel-mini #menu{max-height:min(320px,70vh);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;max-width:calc(100vw - 16px)}
+.excel-mini #grid td[data-a]{touch-action:none;-webkit-user-select:none;user-select:none}
+.excel-mini #grid td.isi-rentang{background:#cfe8d8}
+.excel-mini #grid td.pratinjau-isi{outline:2px dashed #217346;outline-offset:-2px;background:#e2efda}
+.excel-mini .ls-fbtn{margin-left:5px;border-radius:6px;background:#e2efda;border:1px solid #a9d08e;font-size:12px;padding:2px 6px;vertical-align:middle;min-height:28px}
+.excel-mini #ls-filter-menu{display:none;position:fixed;z-index:60;background:#fff;border:1px solid #c8c6c4;border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:calc(100vw - 16px);max-height:70vh;overflow-y:auto;touch-action:pan-y}
+.excel-mini #ls-filter-menu.open{display:block}
+.excel-mini #ls-filter-menu label{display:flex;gap:9px;align-items:center;padding:8px 4px;font-size:15px}
+.excel-mini #ls-filter-menu .ls-filter-aksi{display:flex;gap:6px;margin-top:8px}
+.excel-mini #ls-filter-menu .ls-filter-aksi button{flex:1;border:1px solid #217346;background:#fff;color:#173d2a;border-radius:8px;padding:10px;font-weight:700;min-height:44px}
+.excel-mini #ls-filter-menu .ls-filter-aksi button.utama{background:#217346;color:#fff}
+.excel-mini .ls-fontcolor-a{color:#b42318}

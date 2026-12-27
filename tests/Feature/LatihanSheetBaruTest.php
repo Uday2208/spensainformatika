@@ -193,7 +193,7 @@ class LatihanSheetBaruTest extends TestCase {
   $this->assertStringContainsString('ROWS=Math.max(tabelAwal.length,barisTarget,1);',$js);
   $this->assertStringContainsString('COLS=Array.from({length:jumlahKolom}',$js);
   $this->assertStringNotContainsString('COLS=COLS.slice',$js);
-  $this->assertStringContainsString('Math.max(64,Math.ceil(m*1.2)+28)',$js);
+  $this->assertStringContainsString('Math.min(170,Math.max(56,Math.ceil(m*1.1)+20))',$js);
   // Pratinjau mempertahankan dua kolom, bukan data berurutan ke bawah.
   $html=$this->actingAs($guru)->post('/app/latihan-sheet-guru/soal/pratinjau',[
    'judul'=>'Belanja Alat Tulis','kelas'=>7,'tingkat'=>'mudah','fungsi'=>'SUM','cerita'=>'Total?',

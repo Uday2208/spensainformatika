@@ -39,8 +39,19 @@ td.fillpreview{background:#fff3cd!important;box-shadow:inset 0 0 0 2px var(--gol
 #fxInput{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;position:relative}
 .quick button{min-height:40px}
-#fxMenu{position:absolute;bottom:48px;left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0003;padding:6px;display:none;z-index:40;min-width:220px;max-height:min(52vh,440px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-y}
-#fxMenu button{display:block;width:100%;text-align:left;border:0}
+/* Panel fx: terbuka di dalam formula bar (di bawah grid, tidak menutup grid),
+   bisa diseret dari kepalanya menjadi panel melayang. */
+#fxMenu{display:none;background:#fff;border:2px solid var(--excel);border-radius:12px;margin-top:8px;overflow:hidden}
+#fxMenu.open{display:block}
+#fxMenu.floating{position:fixed;z-index:80;width:min(320px,94vw);box-shadow:0 14px 36px #0005;margin-top:0}
+#fxHead{display:flex;align-items:center;gap:8px;background:var(--excel);color:#fff;font-weight:700;font-size:13px;padding:8px 10px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+#fxHead:active{cursor:grabbing}
+#fxHead span{flex:1}
+#fxClose{min-height:36px;min-width:40px;padding:4px 10px;background:#ffffff2b;color:#fff;border-color:#ffffff55;font-size:18px;line-height:1}
+#fxList{max-height:240px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-y;padding:6px}
+#fxMenu.floating #fxList{max-height:min(46vh,360px)}
+#fxList button{display:block;width:100%;text-align:left;border:0;min-height:44px}
+#fxList button:hover{background:#eaf4ee}
 #funcMenu{max-height:min(52vh,440px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-y}
 .funcHint{position:sticky;bottom:-6px;background:#eaf4ee;color:var(--excel-d);font-size:12px;font-weight:700;text-align:center;padding:6px;border-radius:8px;pointer-events:none}
 #msg{font-size:13px;margin-top:6px;min-height:18px;color:var(--mut)}
@@ -109,3 +120,20 @@ td.inrange{background:#cfe8d8}
 .fontColorA{border-bottom:4px solid #b42318}
 .chartTitle{margin:0 0 8px}
 .chartClose{width:100%}
+
+/* ===== Perbaikan: format terlihat, dialog dalam halaman, gambar Learn terbaca ===== */
+td{line-height:1.25}
+button.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.confirmBox{max-width:420px}
+.confirmBox h3{margin:0 0 8px;color:var(--ink)}
+.confirmBox p{color:var(--ink);line-height:1.5;margin:0 0 14px}
+.confirmBtns{display:flex;gap:8px}
+.confirmBtns button{flex:1}
+.fig{background:#f4faf5}
+.fig figcaption{font-size:14px;color:#23402f}
+@media(max-width:480px){
+ .fig{margin:10px -10px;padding:5px}
+ .card{padding:12px}
+}
+
+.formulaBar.fx-open{position:static}
