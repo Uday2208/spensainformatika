@@ -787,7 +787,7 @@ select option{color:#1C2E24;background:#fff}
 .excel-mini .hint{font-size:14px;color:#57534e;line-height:1.6}
 .excel-mini .ls-sukses{background:#d1fae5;padding:12px;border-radius:12px}
 .excel-mini .ls-gagal{background:#fef3c7;padding:12px;border-radius:12px}
-.excel-mini .ls-cek{margin-top:12px}
+.excel-mini .ls-cek{margin-top:12px;position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:35}
 .excel-mini .ls-cek-tombol{width:100%;background:#14532d;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:bold;font-size:16px}
 .excel-mini .ls-petunjuk-area{margin-top:12px}
 .excel-mini .ls-petunjuk-kotak{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:12px}
@@ -906,3 +906,9 @@ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td.ls-sel-target{box-sha
 .excel-mini #ls-filter-menu .ls-filter-aksi button{flex:1;border:1px solid #217346;background:#fff;color:#173d2a;border-radius:8px;padding:10px;font-weight:700;min-height:44px}
 .excel-mini #ls-filter-menu .ls-filter-aksi button.utama{background:#217346;color:#fff}
 .excel-mini .ls-fontcolor-a{color:#b42318}
+
+/* Halaman SOAL guru tanpa ribbon (Wahyu 27 Des 2026): grid + bar fx + Cek Jawaban lengket. Ribbon lengkap hanya Latihan Bebas + Learn. */
+@media (max-width:480px){
+ .excel-mini{padding:10px}
+ .excel-mini .card{padding:10px}
+}

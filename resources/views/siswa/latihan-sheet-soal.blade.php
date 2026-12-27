@@ -19,6 +19,7 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
 <h1>Excel Mini</h1><p>Ketuk sel, tulis di kotak rumus. Rumus diawali =.</p>
 @endif
 <div class="card">
+@unless($soal)
 <div class="ls-ribbon" id="ls-ribbon">
 <div class="ls-rtabs" role="tablist" aria-label="Ribbon">
 <button type="button" data-lstab="home" class="on">Home</button><button type="button" data-lstab="insert">Insert</button><button type="button" data-lstab="formulas">Formulas</button><button type="button" data-lstab="data">Data</button><button type="button" data-lstab="view">View</button>
@@ -126,13 +127,14 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
 </div><div class="ls-rlabel">Show</div></div>
 </div>
 </div>
+@endunless
 <div id="ls-chart" hidden><canvas id="ls-chart-canvas" width="600" height="360"></canvas><button type="button" id="ls-chart-close">Close</button></div>
 <div class="bar"><div class="addr" id="addr">{{ $soal?->sel_target ?? 'D2' }}</div><button id="fxbtn" type="button" aria-label="Pilih fungsi" aria-haspopup="true">fx ▾</button><input id="formula" aria-label="Kotak rumus" placeholder="Tulis isi sel di sini" autocomplete="off"></div>
 <div id="menu"></div><div class="hasil" aria-live="polite">Hasil: <b id="hasil">—</b></div>
 <div class="gridwrap ls-tabel-geser"><table id="grid"></table></div>
 <div id="ls-filter-menu" role="dialog" aria-label="Filter kolom"></div>
 @if(!$soal)<div class="aksi"><button class="utama" id="contoh" type="button">Contoh Kantin</button><button id="kosong" type="button">Kosongkan</button><button id="tambahbaris" type="button">+ Baris</button><button id="tambahkolom" type="button">+ Kolom</button></div>@endif
-<div id="pesan" role="status" aria-live="polite"></div><p class="hint">Ketuk satu sel untuk berpindah (rentang lama hilang). Seret sel untuk memilih rentang, lalu Home &gt; Merge &amp; Center / Borders / Insert Table. Tarik titik kuning di pojok sel aktif untuk menyalin rumus (referensi bergeser). Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya; Escape membatalkan tulisan, Enter selesai dan pindah ke bawah. Sort: seret baris-baris utuh (semua kolom) dulu, lalu Data &gt; Sort. Fungsi: SUM AVERAGE MAX MIN COUNT COUNTA IF SUMIF COUNTIF AVERAGEIF MEDIAN LARGE SMALL AND OR NOT VLOOKUP INDEX MATCH SQRT ABS ROUND POWER MOD INT PRODUCT. Simbol: + - * / ^ % ( ) &gt; &lt; &gt;= &lt;= = &lt;&gt;</p>
+<div id="pesan" role="status" aria-live="polite"></div>@if($soal)<p class="hint">Ketuk sel target, tulis rumus diawali =, atau ketuk fx untuk memilih fungsi. Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya. Escape membatalkan, Enter selesai.</p>@else<p class="hint">Ketuk satu sel untuk berpindah (rentang lama hilang). Seret sel untuk memilih rentang, lalu pakai ribbon untuk Merge &amp; Center / Borders / Insert Table. Tarik titik kuning di pojok sel aktif untuk menyalin rumus (referensi bergeser). Saat menulis rumus, ketuk sel lain untuk menyisipkan alamatnya; Escape membatalkan tulisan, Enter selesai dan pindah ke bawah. Fungsi: SUM AVERAGE MAX MIN COUNT COUNTA IF SUMIF COUNTIF AVERAGEIF MEDIAN LARGE SMALL AND OR NOT VLOOKUP INDEX MATCH SQRT ABS ROUND POWER MOD INT PRODUCT.</p>@endif
 </div>
 @if($soal)
 @if(empty($pratinjau))<form method="POST" action="{{ route('siswa.latihan-sheet.cek',$soal->id) }}" id="ls-form" class="ls-cek">
