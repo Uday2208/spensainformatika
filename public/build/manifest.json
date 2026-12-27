@@ -40,7 +40,7 @@
     "src": "../spensa-petunjuk/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-By6U-5Cv.css",
+    "file": "assets/app-DiNwh4YA.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -49,7 +49,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-22LU5Fpi.js",
+    "file": "assets/app-CZ9UcI8d.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

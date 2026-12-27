@@ -2,6 +2,9 @@
    Data awal dari backend (opsional) dibaca dari window.SPENSAMiniExcel yang disuntikkan Blade. */
 "use strict";
 const $=id=>document.getElementById(id);
+/* CSP live style-src 'self' memblokir atribut style= dari innerHTML,
+   jadi gaya dinamis disimpan di data-gaya lalu diterapkan lewat CSSOM. */
+function applyGaya(root){root.querySelectorAll("[data-gaya]").forEach(el=>{el.style.cssText=el.dataset.gaya})}
 const LS="spensaMiniExcelV1", LSP="spensaMiniExcelProgressV1";
 const FUNCS=["SUM","AVERAGE","MAX","MIN","COUNT","COUNTA","IF","SUMIF","COUNTIF","AVERAGEIF","MEDIAN","LARGE","SMALL","AND","OR","NOT","VLOOKUP","INDEX","MATCH","SQRT","ABS","ROUND","POWER","MOD","INT","PRODUCT"];
 const FONT_FAMILIES=["Calibri","Arial","Georgia","Times New Roman","Courier New","Verdana"];
@@ -233,14 +236,14 @@ function render(){
  const sh=sheet(),g=$("grid");
  const hiddenRows=new Set(sh.hiddenRows||[]),hiddenCols=new Set(sh.hiddenCols||[]);
  const frz=sh.freeze||null;
- let h="<col style='width:38px'>";
- for(let c=0;c<sh.cols;c++)h+="<col style='width:84px'>";
+ let h="<col data-w='38'>";
+ for(let c=0;c<sh.cols;c++)h+="<col data-w='84'>";
  h+="<tr><th class='rowh'></th>";
- for(let c=0;c<sh.cols;c++){if(hiddenCols.has(c)){h+="<th style='display:none'></th>";continue}
-  h+="<th"+(frz&&c<frz.c?" style='position:sticky;left:"+(38+c*84)+"px;z-index:4'":"")+">"+colName(c)+"</th>"}h+="</tr>";
+ for(let c=0;c<sh.cols;c++){if(hiddenCols.has(c)){h+="<th data-gaya='display:none'></th>";continue}
+  h+="<th"+(frz&&c<frz.c?" data-gaya='position:sticky;left:"+(38+c*84)+"px;z-index:4'":"")+">"+colName(c)+"</th>"}h+="</tr>";
  for(let r=0;r<sh.rows;r++){
   if(hiddenRows.has(r)||rowFilteredOut(r))continue;
-  h+="<tr><th class='rowh'"+(frz&&r<frz.r?" style='top:"+(34+r*34)+"px;z-index:5'":"")+">"+(r+1)+"</th>";
+  h+="<tr><th class='rowh'"+(frz&&r<frz.r?" data-gaya='top:"+(34+r*34)+"px;z-index:5'":"")+">"+(r+1)+"</th>";
   for(let c=0;c<sh.cols;c++){if(hiddenCols.has(c))continue;
    const cov=coveredBy(r,c);if(cov)continue;
    const cl=cell(r,c),m=sh.merges[key(r,c)],d=displayVal(r,c);
@@ -260,9 +263,13 @@ function render(){
    const cls=[r===sel.r&&c===sel.c?"sel":"",inRange(r,c)?"inrange":"",d.err?"err":"",isFrz?"frz":""].join(" ");
    const fbtn=(sh.filter&&r===sh.filter.r1&&c>=sh.filter.c1&&c<=sh.filter.c2)
      ?"<button class='fbtn' data-filtercol='"+c+"' title='Filter'>⧩▾</button>":"";
-   h+="<td data-r='"+r+"' data-c='"+c+"' class='"+cls+"' style='"+st+"'"+(m?" colspan='"+(m.c2-c+1)+"' rowspan='"+(m.r2-r+1)+"'":"")+">"+escapeHtml(d.text)+fbtn+"</td>"}
+   h+="<td data-r='"+r+"' data-c='"+c+"' class='"+cls+"' data-gaya='"+st+"'"+(m?" colspan='"+(m.c2-c+1)+"' rowspan='"+(m.r2-r+1)+"'":"")+">"+escapeHtml(d.text)+fbtn+"</td>"}
   h+="</tr>"}
  g.innerHTML=h;
+ /* CSP live style-src 'self' memblokir atribut style= dari innerHTML,
+    jadi format sel diterapkan lewat CSSOM sesudah render. */
+ applyGaya(g);
+ g.querySelectorAll("col[data-w]").forEach(el=>{el.style.width=el.dataset.w+"px"});
  g.querySelectorAll("td").forEach(td=>{
   td.addEventListener("click",()=>{if(Date.now()<suppressClickUntil)return;onCellTap(+td.dataset.r,+td.dataset.c)});
  });
@@ -299,6 +306,7 @@ function paintRange(){
 const gridWrap=$("gridWrap");
 gridWrap.addEventListener("pointerdown",e=>{
  if(e.button!==undefined&&e.button>0)return;
+ if(e.target.closest&&e.target.closest("[data-filtercol]"))return;
  if(editingFormula)return; /* saat menulis rumus, ketuk sel menyisipkan alamat */
  const cell=cellFromPoint(e.clientX,e.clientY);if(!cell)return;
  dragStart=cell;dragCur=cell;dragging=false;dragXY={x:e.clientX,y:e.clientY};
@@ -843,26 +851,26 @@ function saveProgress(){try{localStorage.setItem(LSP,JSON.stringify(progress))}c
     } */}
 let openChap=-1;
 function renderLearn(){const v=$("learnView");const doneCount=Object.keys(progress.done).length;
- let h="<div class='card'><b>Progres belajarmu</b><p><small>"+doneCount+" dari "+CHAPTERS.length+" bab selesai • "+progress.points+" poin</small></p><div class='progress'><i style='width:"+(doneCount/CHAPTERS.length*100)+"%'></i></div></div>";
+ let h="<div class='card'><b>Progres belajarmu</b><p><small>"+doneCount+" dari "+CHAPTERS.length+" bab selesai • "+progress.points+" poin</small></p><div class='progress'><i data-gaya='width:"+(doneCount/CHAPTERS.length*100)+"%'></i></div></div>";
  let lastGrade=0;
  CHAPTERS.forEach((ch,i)=>{const done=progress.done[i];const grade=ch.grade||7;
   if(grade!==lastGrade){lastGrade=grade;h+="<div class='gradeHead'>Kelas "+grade+"</div>"}
   h+="<div class='card'><button class='chap "+(done?"done":"")+"' data-chap='"+i+"'><span class='num'>"+(done?"✓":i+1)+"</span><span><b>Bab "+(i+1)+". "+ch.t+"</b> <small>(Kelas "+grade+")</small><br><small>"+ch.goal+"</small></span></button>";
-  if(openChap===i){h+="<div style='margin-top:10px'>"+chapFigure(i)+"<p><b>Tujuan:</b> "+ch.goal+"</p><p>"+ch.body+"</p><p><b>Contoh:</b> "+ch.ex+"</p><p><small>Lihat gambarnya, baca keterangannya, lalu praktik langsung dengan data yang sama:</small></p>"+
-   "<button class='primary' data-try='"+i+"' style='width:100%'>▶ Try in Workbook</button>"+
+  if(openChap===i){h+="<div data-gaya='margin-top:10px'>"+chapFigure(i)+"<p><b>Tujuan:</b> "+ch.goal+"</p><p>"+ch.body+"</p><p><b>Contoh:</b> "+ch.ex+"</p><p><small>Lihat gambarnya, baca keterangannya, lalu praktik langsung dengan data yang sama:</small></p>"+
+   "<button class='primary' data-try='"+i+"' data-gaya='width:100%'>▶ Try in Workbook</button>"+
    "<div class='quiz'><p><b>Latihan singkat:</b> "+ch.q+"</p>"+
    ch.opts.map((o,j)=>"<button data-quiz='"+i+":"+j+"'>"+o+"</button>").join("")+
    "<p id='quizMsg"+i+"'><small>"+(done?"Bab ini sudah selesai. Kamu boleh mengulang latihannya.":"Jawab dengan benar untuk menyelesaikan bab ini dan mendapat 10 poin.")+"</small></p></div></div>"}
   h+="</div>"});
- v.innerHTML=h;
+ v.innerHTML=h;applyGaya(v);
  v.querySelectorAll("[data-chap]").forEach(b=>b.onclick=()=>{openChap=openChap===+b.dataset.chap?-1:+b.dataset.chap;renderLearn()});
  v.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>tryChapter(+b.dataset.try));
  v.querySelectorAll("[data-quiz]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.quiz.split(":").map(Number);answerQuiz(i,j)});
 }
 function answerQuiz(i,j){const m=$("quizMsg"+i);
  if(j===CHAPTERS[i].a){if(!progress.done[i]){progress.done[i]=1;progress.points+=10;saveProgress()}
-  m.innerHTML="<b style='color:var(--ok)'>Benar! Bab "+(i+1)+" selesai, +10 poin.</b>";setTimeout(renderLearn,900)}
- else m.innerHTML="<b style='color:var(--bad)'>Belum tepat. Baca lagi penjelasannya di atas, lalu coba lagi.</b>"}
+  m.innerHTML="<b data-gaya='color:var(--ok)'>Benar! Bab "+(i+1)+" selesai, +10 poin.</b>";applyGaya(m);setTimeout(renderLearn,900)}
+ else{m.innerHTML="<b data-gaya='color:var(--bad)'>Belum tepat. Baca lagi penjelasannya di atas, lalu coba lagi.</b>";applyGaya(m)}}
 function tryChapter(i){showMode("excel");const kind=CHAPTERS[i].setup;
  if(kind==="example")loadExample();
  else if(kind==="ops"){pushUndo();const sh=newSheet("Operator");wb={sheets:[sh],active:0};
@@ -948,11 +956,24 @@ $("pasteBtn").onclick=()=>{if(!clipboard){msg("Belum ada yang di-Copy. Pilih sel
  render();save();msg("Paste selesai, "+n+" sel. Referensi relatif bergeser, $ tetap.","good")};
 /* Insert / Delete Rows & Columns (referensi rumus ikut bergeser) */
 function shiftRefs(v,axis,at,delta){if(!String(v).startsWith("="))return v;
+ const adj=(r,c,isEnd,isRange)=>{ /* delete di dalam rentang: rentang menyusut, bukan #REF! */
+  let v=axis==="r"?r:c;
+  if(delta>0){if(v>=at)v++}
+  else if(v>at)v--;
+  else if(v===at&&!isRange)return null;
+  else if(v===at&&isEnd)v--;
+  return v};
  return String(v).split(/("[^"]*")/).map(part=>part.startsWith('"')?part:
-  part.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Za-z]{1,3})(\$?)([0-9]+)(?!\()/g,(m,ca,letters,ra,row)=>{
-   let c=0;for(const L of letters.toUpperCase())c=c*26+(L.charCodeAt(0)-64);c--;let r=+row-1;
-   if(axis==="r"){if(delta<0&&r===at)return"#REF!";if(r>at||(delta>0&&r===at))r+=delta}
-   else{if(delta<0&&c===at)return"#REF!";if(c>at||(delta>0&&c===at))c+=delta}
+  part.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Za-z]{1,3})(\$?)([0-9]+)(?::(\$?)([A-Za-z]{1,3})(\$?)([0-9]+))?(?!\()/g,
+  (m,ca,letters,ra,row,ca2,letters2,ra2,row2)=>{
+   const colOf=L=>{let c=0;for(const ch of L.toUpperCase())c=c*26+(ch.charCodeAt(0)-64);return c-1};
+   let c=colOf(letters),r=+row-1;
+   if(letters2!==undefined){let c2=colOf(letters2),r2=+row2-1;
+    if(axis==="r"){const a=adj(r,c,false,true),b=adj(r2,c2,true,true);r=a;r2=b;if(r2<r)return"#REF!"}
+    else{const a=adj(r,c,false,true),b=adj(r2,c2,true,true);c=a;c2=b;if(c2<c)return"#REF!"}
+    return ca+colName(c)+ra+(r+1)+":"+ca2+colName(c2)+ra2+(r2+1)}
+   if(axis==="r"){const a=adj(r,c,false);if(a===null)return"#REF!";r=a}
+   else{const a=adj(r,c,false);if(a===null)return"#REF!";c=a}
    if(c<0||r<0)return"#REF!";
    return ca+colName(c)+ra+(r+1)})).join("")}
 function insertDelete(axis,delta){const sh=sheet(),at=axis==="r"?sel.r:sel.c;
@@ -1073,9 +1094,9 @@ function openFilterMenu(c,btn){const sh=sheet(),f=sh.filter;if(!f)return;
  const menu=$("filterMenu");
  menu.innerHTML="<b>Filter "+escapeHtml(displayVal(f.r1,c).text||colName(c))+"</b>"+
   vals.map(v=>"<label><input type='checkbox' data-fval='"+escapeHtml(v)+"'"+(!allowed||allowed.includes(v)?" checked":"")+">"+escapeHtml(v===""?"(kosong)":v)+"</label>").join("")+
-  "<div style='display:flex;gap:6px;margin-top:8px'><button class='primary' id='filterOk' style='flex:1'>OK</button>"+
-  "<button id='filterClearCol' style='flex:1'>Clear Filter</button></div>";
- menu.classList.add("open");
+  "<div data-gaya='display:flex;gap:6px;margin-top:8px'><button class='primary' id='filterOk' data-gaya='flex:1'>OK</button>"+
+  "<button id='filterClearCol' data-gaya='flex:1'>Clear Filter</button></div>";
+ applyGaya(menu);menu.classList.add("open");
  const r=btn.getBoundingClientRect();
  menu.style.top=Math.min(r.bottom+4,window.innerHeight-menu.offsetHeight-6)+"px";
  menu.style.left=Math.max(6,Math.min(r.left,window.innerWidth-menu.offsetWidth-6))+"px";

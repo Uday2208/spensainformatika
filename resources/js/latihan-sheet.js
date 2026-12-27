@@ -190,13 +190,13 @@ function spInitLatihanSheet(){
    return Math.min(170,Math.max(56,Math.ceil(m*1.1)+20))});
   const kolomTampil=COLS.map((c,i)=>i).filter(i=>!kolomSembunyi.has(i));
   const kiriKolom={};let akum=36;kolomTampil.forEach(i=>{kiriKolom[i]=akum;akum+=lebar[i]});
-  let h='<colgroup><col>'+kolomTampil.map(()=>'<col>').join('')+'</colgroup><tr><th'+(freeze?' style="position:sticky;top:0;left:0;z-index:6"':'')+'></th>'
-   +kolomTampil.map(i=>'<th'+(freeze?' style="position:sticky;top:0;'+(i<freeze.c?'left:'+kiriKolom[i]+'px;z-index:5':'z-index:4')+'"':'')+'>'+COLS[i]+'</th>').join('')+'</tr>';
+  let h='<colgroup><col>'+kolomTampil.map(()=>'<col>').join('')+'</colgroup><tr><th'+(freeze?' data-gaya="position:sticky;top:0;left:0;z-index:6"':'')+'></th>'
+   +kolomTampil.map(i=>'<th'+(freeze?' data-gaya="position:sticky;top:0;'+(i<freeze.c?'left:'+kiriKolom[i]+'px;z-index:5':'z-index:4')+'"':'')+'>'+COLS[i]+'</th>').join('')+'</tr>';
   const tertutup=new Set();
   Object.entries(merges).forEach(([jangkar,rg])=>{for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){const a=COLS[c]+r;if(a!==jangkar)tertutup.add(a)}});
   for(let r=1;r<=ROWS;r++){if(barisSembunyi.has(r))continue;
    const atasBeku=freeze&&r<=freeze.r?'position:sticky;top:'+(37+(r-1)*37)+'px;':'';
-   h+='<tr><td class="rn"'+(freeze?' style="position:sticky;left:0;z-index:5;'+atasBeku+'"':'')+'>'+r+'</td>';
+   h+='<tr><td class="rn"'+(freeze?' data-gaya="position:sticky;left:0;z-index:5;'+atasBeku+'"':'')+'>'+r+'</td>';
    for(const ci of kolomTampil){const c=COLS[ci],a=c+r;if(tertutup.has(a))continue;const t=tampil(a);
     const dalamRentang=rentang&&ci>=rentang.c1&&ci<=rentang.c2&&r>=rentang.r1&&r<=rentang.r2;
     const rgMerge=merges[a],fs=formatSel[a]||{};
@@ -221,11 +221,14 @@ function spInitLatihanSheet(){
     const fbtn=filterState&&r===filterState.r1&&ci>=filterState.c1&&ci<=filterState.c2
      ?'<button type="button" class="ls-fbtn" data-filtercol="'+ci+'" title="Filter">⧩▾</button>':'';
     h+='<td data-a="'+a+'"'+(rgMerge?' colspan="'+(rgMerge.c2-rgMerge.c1+1)+'" rowspan="'+(rgMerge.r2-rgMerge.r1+1)+'"':'')
-     +' style="'+gaya+'" class="'+(a===aktif?'aktif ':'')+(dalamRentang?'rentang ':'')
+     +' data-gaya="'+gaya+'" class="'+(a===aktif?'aktif ':'')+(dalamRentang?'rentang ':'')
      +(adaSoal&&a===root.dataset.target?'target ':'')+(/^-?[0-9.,%]+$/.test(t)?'num':'')+'">'
      +esc(t)+fbtn+(a===aktif?'<span class="handle" id="handle"></span>':'')+'</td>'}
    h+='</tr>'}
   const t=$('grid');t.style.width=akum+'px';t.innerHTML=h;
+  // CSP live style-src 'self' memblokir atribut style= dari innerHTML;
+  // format sel diterapkan lewat CSSOM sesudah render agar tampil.
+  t.querySelectorAll('[data-gaya]').forEach(el=>{el.style.cssText=el.dataset.gaya});
   t.querySelectorAll('col').forEach((col,i)=>{col.style.width=(i===0?36:lebar[kolomTampil[i-1]])+'px'});
   t.querySelectorAll('td[data-a]').forEach(td=>td.addEventListener('click',e=>{
    if(Date.now()<abaikanKlikSampai)return;
@@ -441,11 +444,23 @@ function spInitLatihanSheet(){
  // Insert/Delete Rows & Columns: referensi rumus ikut bergeser.
  function geserRefStruktur(rumus,sumbu,di,delta){
   if(!rumus||rumus.trim()[0]!=='=')return rumus;
+  const ses=(v,ujungAkhir,rentang)=>{ // delete di dalam rentang: menyusut, bukan #REF!
+   if(delta>0)return v>=di?v+1:v;
+   if(v>di)return v-1;
+   if(v===di&&!rentang)return null;
+   if(v===di&&ujungAkhir)return v-1;
+   return v};
   return rumus.split(/("[^"]*")/).map(bagian=>bagian.startsWith('"')?bagian:
-   bagian.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Z])(\$?)(\d+)(?!\()/gi,(m,d1,c,d2,r)=>{
+   bagian.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Z])(\$?)(\d+)(?::(\$?)([A-Z])(\$?)(\d+))?(?!\()/gi,
+   (m,d1,c,d2,r,d3,c2,d4,r2)=>{
     let ci=c.toUpperCase().charCodeAt(0)-65,ri=+r;
-    if(sumbu==='r'){if(delta<0&&ri===di)return'#REF!';if(ri>di||(delta>0&&ri===di))ri+=delta}
-    else{if(delta<0&&ci===di)return'#REF!';if(ci>di||(delta>0&&ci===di))ci+=delta}
+    if(c2!==undefined){let cj=c2.toUpperCase().charCodeAt(0)-65,rj=+r2;
+     if(sumbu==='r'){ri=ses(ri,false,true);rj=ses(rj,true,true);if(rj<ri)return'#REF!'}
+     else{ci=ses(ci,false,true);cj=ses(cj,true,true);if(cj<ci)return'#REF!'}
+     if(ci<0||cj>25||ri<1)return'#REF!';
+     return d1+String.fromCharCode(65+ci)+d2+ri+':'+d3+String.fromCharCode(65+cj)+d4+rj}
+    if(sumbu==='r'){ri=ses(ri,false,false);if(ri===null)return'#REF!'}
+    else{ci=ses(ci,false,false);if(ci===null)return'#REF!'}
     if(ci<0||ci>25||ri<1)return'#REF!';
     return d1+String.fromCharCode(65+ci)+d2+ri})).join('')}
  function sisipHapus(sumbu,delta){
