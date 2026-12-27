@@ -269,6 +269,12 @@ class LatihanSheetBaruTest extends TestCase {
   $html=$this->actingAs($siswa->user)->get($url)->assertOk()->getContent();
   $this->assertStringNotContainsString('Contoh Kantin',$html);
   $this->assertStringNotContainsString('>Kosongkan<',$html);
+  // Chip fungsi yang diuji + label sel target (ide disetujui Wahyu 27 Des).
+  $this->assertStringContainsString('id="ls-chip" data-f="SUM"',$html);
+  $this->assertStringContainsString('data-fungsi="SUM"',$html);
+  $jsChip=file_get_contents(resource_path('js/latihan-sheet.js'));
+  $this->assertStringContainsString('Jawaban di sini',$jsChip);
+  $this->assertStringContainsString("pilihFungsi(\$('ls-chip').dataset.f)",$jsChip);
   $bebas=$this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
   // Bebas kini workbook SPENSA Mini Excel v7: ribbon hijau + Example/New.
   foreach(['Home','Insert','Formulas','Data','View','Merge &amp; Center','Insert Chart','Filter','spensa-mini-excel.js'] as $penanda)

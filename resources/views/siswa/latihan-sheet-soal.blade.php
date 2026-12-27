@@ -8,6 +8,7 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
  data-tabel='@json($tabelAwal)'
  data-target="{{ $soal?->sel_target ?? 'D2' }}"
  data-soal="{{ $soal?1:0 }}"
+ data-fungsi="{{ $soal?->fungsi ?? '' }}"
  data-rumus-awal="{{ $hasil?->rumus_siswa ?? '' }}"
  data-petunjuk='@json($petunjukAwal)'>
 <main>
@@ -130,7 +131,9 @@ $petunjukAwal=$soal?[$soal->petunjuk1,$soal->petunjuk2,$soal->petunjuk3]:[]; @en
 @endunless
 <div id="ls-chart" hidden><canvas id="ls-chart-canvas" width="600" height="360"></canvas><button type="button" id="ls-chart-close">Close</button></div>
 <div class="bar"><div class="addr" id="addr">{{ $soal?->sel_target ?? 'D2' }}</div><button id="fxbtn" type="button" aria-label="Pilih fungsi" aria-haspopup="true">fx ▾</button><input id="formula" aria-label="Kotak rumus" placeholder="Tulis isi sel di sini" autocomplete="off"></div>
-<div id="menu"></div><div class="hasil" aria-live="polite">Hasil: <b id="hasil">—</b></div>
+<div id="menu"></div>
+@if($soal)<div class="ls-chip-fungsi"><span>Fungsi soal ini:</span><button type="button" id="ls-chip" data-f="{{ strtoupper($soal->fungsi) }}">{{ strtoupper($soal->fungsi) }}</button></div>@endif
+<div class="hasil" aria-live="polite">Hasil: <b id="hasil">—</b></div>
 <div class="gridwrap ls-tabel-geser"><table id="grid"></table></div>
 <div id="ls-filter-menu" role="dialog" aria-label="Filter kolom"></div>
 @if(!$soal)<div class="aksi"><button class="utama" id="contoh" type="button">Contoh Kantin</button><button id="kosong" type="button">Kosongkan</button><button id="tambahbaris" type="button">+ Baris</button><button id="tambahkolom" type="button">+ Kolom</button></div>@endif

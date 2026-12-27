@@ -223,7 +223,8 @@ function spInitLatihanSheet(){
     h+='<td data-a="'+a+'"'+(rgMerge?' colspan="'+(rgMerge.c2-rgMerge.c1+1)+'" rowspan="'+(rgMerge.r2-rgMerge.r1+1)+'"':'')
      +' data-gaya="'+gaya+'" class="'+(a===aktif?'aktif ':'')+(dalamRentang?'rentang ':'')
      +(adaSoal&&a===root.dataset.target?'target ':'')+(/^-?[0-9.,%]+$/.test(t)?'num':'')+'">'
-     +esc(t)+fbtn+(a===aktif?'<span class="handle" id="handle"></span>':'')+'</td>'}
+     +(adaSoal&&a===root.dataset.target&&!t?'<span class="ls-jawaban-di-sini">Jawaban di sini</span>':esc(t))
+     +fbtn+(a===aktif?'<span class="handle" id="handle"></span>':'')+'</td>'}
    h+='</tr>'}
   const t=$('grid');t.style.width=akum+'px';t.innerHTML=h;
   // CSP live style-src 'self' memblokir atribut style= dari innerHTML;
@@ -303,11 +304,15 @@ function spInitLatihanSheet(){
  $('fxbtn').onclick=e=>{e.stopPropagation();const m=$('menu');
   const buka=m.style.display!=='block';tutupSemuaMenu();
   if(buka){m.style.display='block';m.scrollTop=0;posisikanPanel(m,$('fxbtn'))}};
- document.querySelectorAll('#menu button,#ls-func-menu button').forEach(b=>b.onclick=()=>{
+ function pilihFungsi(nama){
+  // Chip fungsi soal: jawaban selalu mulai di sel target.
+  if(adaSoal&&aktif!==root.dataset.target){aktif=root.dataset.target;rentang=null;sedangEdit=false;render()}
   if(!editSnapshot){editAwal=data[aktif]||'';pushUndo();editSnapshot=true}
   if(!f.value.trim())f.value='=';
-  tutupSemuaMenu();sisipDiKursor(b.dataset.f+'(');
-  pesan('Function '+b.dataset.f+' dipilih. Ketuk sel awal, ketik :, ketuk sel akhir, lalu ) dan Enter.');});
+  tutupSemuaMenu();sisipDiKursor(nama+'(');
+  pesan('Function '+nama+' dipilih. Ketuk sel awal, ketik :, ketuk sel akhir, lalu ) dan Enter.');}
+ document.querySelectorAll('#menu button,#ls-func-menu button').forEach(b=>b.onclick=()=>pilihFungsi(b.dataset.f));
+ if($('ls-chip'))$('ls-chip').onclick=()=>pilihFungsi($('ls-chip').dataset.f);
  function geser(rumus,dr,dc){dc=dc||0;if(!rumus||rumus.trim()[0]!=='=')return rumus;
   return rumus.split(/("[^"]*")/).map(bagian=>bagian.startsWith('"')?bagian:
    bagian.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Z])(\$?)(\d+)(?!\()/gi,(m,d1,c,d2,r)=>{
