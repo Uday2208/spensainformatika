@@ -942,3 +942,12 @@ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td.ls-sel-target{box-sha
 }
 
 body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
+
+@media(max-width:767px){
+ table.sp-kelas-ringkas tbody tr{margin:.45rem .6rem;padding:.45rem .7rem}
+ table.sp-kelas-ringkas td{padding:.12rem 0!important}
+ table.sp-kelas-ringkas td::before{content:none}
+ table.sp-kelas-ringkas td:first-child{display:none}
+ table.sp-kelas-ringkas select{min-height:40px!important;font-size:13px}
+ table.sp-kelas-ringkas .sp-btn-aksi{min-height:40px}
+}

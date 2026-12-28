@@ -54,7 +54,7 @@
             </div>
             @else
             <div class="overflow-x-auto">
-                <table class="sp-tabel-kartu w-full text-left border-collapse table-compact">
+                <table class="sp-tabel-kartu sp-kelas-ringkas w-full text-left border-collapse table-compact">
                     <thead>
                         <tr>
                             <th scope="col" class="w-10 text-center">ID</th>
