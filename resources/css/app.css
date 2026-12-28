@@ -973,3 +973,12 @@ body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
  table.sp-kelas-ringkas td:nth-child(4) button{min-width:40px;padding:0}
  table.sp-kelas-ringkas td:nth-child(3) select{font-size:12px}
 }
+@media(max-width:767px){
+ table.sp-siswa-sejajar{table-layout:fixed;width:100%!important;min-width:0!important}
+ table.sp-siswa-sejajar th:nth-child(1),table.sp-siswa-sejajar td:nth-child(1){width:28px}
+ table.sp-siswa-sejajar th:nth-child(2),table.sp-siswa-sejajar td:nth-child(2){width:82px;font-size:11px}
+ table.sp-siswa-sejajar th:nth-child(4),table.sp-siswa-sejajar td:nth-child(4){width:26px}
+ table.sp-siswa-sejajar th.sp-aksi,table.sp-siswa-sejajar td.sp-aksi{width:122px;position:static!important;box-shadow:none!important}
+ div.overflow-x-auto:has(>table.sp-siswa-sejajar){overflow:visible}
+ body:has(table.sp-siswa-sejajar) .sp-geser-hint{display:none!important}
+}
