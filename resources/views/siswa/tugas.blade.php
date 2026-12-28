@@ -8,9 +8,6 @@
     <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-amber-950 font-black text-[12px] shadow-xs uppercase">
-                    Penugasan KBM
-                </span>
                 <span class="px-2.5 py-0.5 rounded-lg bg-white/10 text-blue-200 font-mono font-bold text-[12px] border border-white/10">
                     Kelas {{ $siswa->kelas->nama_kelas ?? '-' }}
                 </span>
@@ -26,7 +23,7 @@
                        name="search" 
                        value="{{ request('search') }}" 
                        placeholder="Cari materi / tugas..." aria-label="Cari materi atau tugas" 
-                       class="w-full bg-white border-2 border-[#FFF18A] rounded-2xl px-4 py-2.5 pl-10 text-sm font-semibold text-[#1C2E24] placeholder:text-[#3F5548] focus:bg-white focus:text-slate-800 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                       class="w-full bg-white border-2 border-[#FFF18A] rounded-2xl px-4 py-2.5 pl-10 text-sm font-semibold text-[#1C2E24] placeholder:text-[#3F5548] focus:bg-white focus:text-slate-800 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-colors">
                 <svg class="w-4 h-4 text-[#17663B] absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 @if(request('search'))
                 <a href="{{ route('siswa.materi') }}" class="absolute right-3 top-2 text-base text-[#A84B0B] hover:text-[#06472F] font-black" title="Reset pencarian" aria-label="Reset pencarian">&times;</a>
@@ -38,8 +35,8 @@
 
 <!-- Grid Daftar Tugas -->
 @if($tugasList->isEmpty())
-<div class="bg-white sp-radius-lg border border-dashed border-slate-300 p-12 text-center shadow-xs">
-    <div class="sp-kosong-ikon w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100" aria-hidden="true"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg></div>
+<div class="bg-white sp-radius-lg border border-dashed border-slate-300 p-6 text-center shadow-xs">
+    <div class="sp-kosong-ikon w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-blue-100" aria-hidden="true"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25"/></svg></div>
     <h3 class="font-extrabold text-slate-800 text-base mb-1">
         {{ request('search') ? 'Materi & Tugas Tidak Ditemukan' : 'Belum Ada Materi & Tugas Aktif' }}
     </h3>
@@ -47,7 +44,7 @@
         {{ request('search') ? 'Tidak ditemukan tugas dengan kata kunci "'.request('search').'". Coba gunakan kata kunci lainnya.' : 'Saat ini belum ada tugas yang dibagikan untuk kelasmu atau untukmu secara individu.' }}
     </p>
     @if(request('search'))
-    <a href="{{ route('siswa.materi') }}" class="inline-block mt-4 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 px-4 py-2 rounded-xl transition-all">
+    <a href="{{ route('siswa.materi') }}" class="inline-block mt-4 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 px-4 py-2 rounded-xl transition-colors">
         Lihat Semua Materi & Tugas
     </a>
     @endif
@@ -100,14 +97,14 @@
         <!-- Tombol Aksi Lampiran / Link -->
         <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2">
             @if($tugas->ada_file ?? $tugas->file_tugas)
-            <a href="{{ route('tugas.file', $tugas->id) }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs">
+            <a href="{{ route('tugas.file', $tugas->id) }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 <span>Unduh Lampiran / Lembar Kerja</span>
             </a>
             @endif
 
             @if($tugas->link)
-            <a href="{{ $tugas->link }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all border border-slate-200">
+            <a href="{{ $tugas->link }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors border border-slate-200">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 <span>Buka Link Referensi</span>
             </a>

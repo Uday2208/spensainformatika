@@ -363,7 +363,7 @@
     .sp-bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .sp-bottom-nav.grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .sp-bottom-nav a { min-width: 0; }
-    .sp-bottom-nav span { white-space: normal; text-align:center; line-height:1.1; overflow-wrap:anywhere; }
+    .sp-bottom-nav span { white-space: nowrap; text-align:center; line-height:1.1; font-size:11px; }
 
     /* --- Sidebar & header aplikasi --- */
     .sp-sidebar { width: min(85vw, 270px); }
@@ -455,7 +455,12 @@
    menutupi seluruh layar (temuan Wahyu 19 Des). Robot absolute
    tetap menempel karena nav fixed adalah containing block-nya. */
 .sp-bottom-nav{position:fixed!important;left:0;right:0;bottom:0;top:auto;height:auto;max-height:calc(72px + env(safe-area-inset-bottom))}
-.sp-robot-menu{position:absolute;top:-30px;left:0;width:36px;height:36px;pointer-events:none;z-index:5;opacity:0;transition:transform .75s cubic-bezier(.45,.05,.35,1),opacity .2s ease;will-change:transform}
+.sp-robot-menu{position:absolute;top:-42px;left:0;width:38px;height:38px;pointer-events:none;z-index:5;opacity:0;transition:transform .9s cubic-bezier(.45,.05,.35,1),opacity .2s ease;will-change:transform}
+.sp-robot-menu.sp-robot-lari::after{content:'';position:absolute;left:-10px;bottom:2px;width:14px;height:6px;border-radius:9999px;background:rgba(168,75,11,.28);animation:sp-debu-lari .28s ease-in-out infinite alternate}
+.sp-robot-lari .sp-robot-tangan-kiri{animation:sp-ayun-tangan .28s ease-in-out infinite alternate;transform-origin:34px 68px}
+.sp-robot-lari .sp-robot-tangan-kanan{animation:sp-ayun-tangan .28s ease-in-out infinite alternate-reverse}
+@keyframes sp-ayun-tangan{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes sp-debu-lari{from{transform:scaleX(.6);opacity:.35}to{transform:scaleX(1.25);opacity:.9}}
 .sp-robot-menu.sp-robot-menu-tampil{opacity:1}
 .sp-robot-menu .sp-robot{width:36px;height:36px}
 .sp-robot-menu.sp-menghadap-kiri .sp-robot{transform:scaleX(-1)}

@@ -71,7 +71,7 @@
                     @if(!empty($user->avatar))<img src="{{ $user->avatar_url }}" class="absolute inset-0 w-full h-full object-cover" alt="" data-img-error="remove">@endif
                 </div>
                 <div class="flex-1">
-                    <input type="file" id="siswaAvatarInput" name="avatar" accept=".jpg,.jpeg,.png,.webp" data-aksi-ubah="compressSiswaAvatar" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-2xl p-1 bg-slate-50 cursor-pointer">
+                    <input type="file" id="siswaAvatarInput" name="avatar" accept=".jpg,.jpeg,.png,.webp" data-aksi-ubah="compressSiswaAvatar" class="w-full min-w-0 text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-2xl p-1 bg-slate-50 cursor-pointer">
                     <p class="text-[12px] text-slate-400 mt-1.5">Format: JPG, PNG, WEBP (Foto otomatis dioptimasi agar hemat kuota).</p>
                 </div>
             </div>
@@ -104,21 +104,15 @@
         </div>
         
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
-            <a href="{{ route('siswa.dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">
+            <a href="{{ route('siswa.dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors">
                 Kembali ke Dashboard
             </a>
-            <button type="submit" id="siswaSimpanBtn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md active:scale-95 transition-all disabled:opacity-60 disabled:cursor-wait">
+            <button type="submit" id="siswaSimpanBtn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md active:scale-95 transition-colors disabled:opacity-60 disabled:cursor-wait">
                 Simpan Perubahan
             </button>
         </div>
         <p id="siswaProfilKeterangan" class="hidden text-xs font-semibold rounded-xl px-3 py-2 mt-3" role="status" aria-live="polite"></p>
     </form>
-</div>
-
-<div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
-    <h2 class="text-base sm:text-lg font-black text-slate-800">Kesan &amp; Masukan</h2>
-    <p class="text-xs text-slate-500 mt-1">Ceritakan pengalamanmu belajar Informatika, atau beri saran untuk guru.</p>
-    <a href="{{ url('/app/kesan-masukan') }}" class="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#17663B] px-5 text-sm font-bold text-white hover:bg-[#06472F]">Tulis Kesan &amp; Masukan</a>
 </div>
 
 <div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
@@ -132,7 +126,7 @@
 <div class="max-w-2xl mt-4 bg-white sp-radius-lg border border-slate-200 shadow-sm p-6 sm:p-8">
     <h2 class="text-base sm:text-lg font-black text-slate-800">Kesan &amp; Masukan</h2>
     <p class="text-xs text-slate-500 mt-1">Sampaikan kesan dan masukan pembelajaran Informatika kepada guru.</p>
-    <a href="{{ url('/app/kesan-masukan') }}" class="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[#17663B] px-5 py-2.5 text-xs font-extrabold text-white transition-all hover:opacity-90">Buka Kesan &amp; Masukan</a>
+    <a href="{{ url('/app/kesan-masukan') }}" class="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[#17663B] px-5 py-2.5 text-xs font-extrabold text-white transition-colors hover:opacity-90">Buka Kesan &amp; Masukan</a>
 </div>
 
 

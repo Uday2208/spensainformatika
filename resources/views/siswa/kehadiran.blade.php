@@ -35,47 +35,47 @@
         <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
             Rekap Kehadiran Presensi
         </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="grid grid-cols-3 lg:grid-cols-6 gap-2">
             
             <!-- Hadir (Hijau) -->
-            <div class="bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
+            <div class="bg-green-50 border border-green-200 rounded-xl p-3 text-center">
                 <span class="text-xs font-bold text-green-700 uppercase tracking-wider block mb-1">Hadir</span>
-                <span class="text-3xl font-black text-green-800 block">{{ $rekap['hadir'] }}</span>
+                <span class="text-2xl font-black text-green-800 block">{{ $rekap['hadir'] }}</span>
                 <span class="text-[12px] text-green-600 font-medium mt-1 block">Pertemuan</span>
             </div>
 
             <!-- Sakit (Kuning) -->
-            <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 text-center">
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-3 text-center">
                 <span class="text-xs font-bold text-yellow-700 uppercase tracking-wider block mb-1">Sakit</span>
-                <span class="text-3xl font-black text-yellow-800 block">{{ $rekap['sakit'] }}</span>
+                <span class="text-2xl font-black text-yellow-800 block">{{ $rekap['sakit'] }}</span>
                 <span class="text-[12px] text-yellow-600 font-medium mt-1 block">Hari</span>
             </div>
 
             <!-- Ijin (Biru) -->
-            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
                 <span class="text-xs font-bold text-blue-700 uppercase tracking-wider block mb-1">Ijin</span>
-                <span class="text-3xl font-black text-blue-800 block">{{ $rekap['izin'] }}</span>
+                <span class="text-2xl font-black text-blue-800 block">{{ $rekap['izin'] }}</span>
                 <span class="text-[12px] text-blue-600 font-medium mt-1 block">Hari</span>
             </div>
 
             <!-- Dispen (Ungu) -->
-            <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 text-center">
+            <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 text-center">
                 <span class="text-xs font-bold text-purple-700 uppercase tracking-wider block mb-1">Dispen (Dispensasi)</span>
-                <span class="text-3xl font-black text-purple-800 block">{{ $rekap['dispen'] }}</span>
+                <span class="text-2xl font-black text-purple-800 block">{{ $rekap['dispen'] }}</span>
                 <span class="text-[12px] text-purple-600 font-medium mt-1 block">Hari</span>
             </div>
 
             <!-- Alpa (Merah) -->
-            <div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-center">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
                 <span class="text-xs font-bold text-red-700 uppercase tracking-wider block mb-1">Alpa</span>
-                <span class="text-3xl font-black text-red-800 block">{{ $rekap['alpa'] }}</span>
+                <span class="text-2xl font-black text-red-800 block">{{ $rekap['alpa'] }}</span>
                 <span class="text-[12px] text-red-600 font-medium mt-1 block">Hari</span>
             </div>
 
             <!-- Total Pertemuan (Slate) -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center col-span-2 sm:col-span-1">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center ">
                 <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">Total Presensi</span>
-                <span class="text-3xl font-black text-slate-800 block">{{ $rekap['total'] }}</span>
+                <span class="text-2xl font-black text-slate-800 block">{{ $rekap['total'] }}</span>
                 <span class="text-[12px] text-slate-500 font-medium mt-1 block">Tercatat</span>
             </div>
 
@@ -108,10 +108,10 @@
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
                     <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200">
-                        <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
-                        <th scope="col" class="py-3 px-4 min-w-[140px]">Tanggal</th>
-                        <th scope="col" class="py-3 px-4 min-w-[100px] text-center">Status</th>
-                        <th scope="col" class="py-3 px-4 min-w-[180px]">Keterangan</th>
+                        <th scope="col" class="hidden py-3 px-4 w-12 text-center sm:table-cell">No</th>
+                        <th scope="col" class="py-3 px-4 ">Tanggal</th>
+                        <th scope="col" class="py-3 px-4  text-center">Status</th>
+                        <th scope="col" class="hidden py-3 px-4 sm:table-cell">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -120,7 +120,7 @@
                         $st = strtolower(trim($absen->status));
                     @endphp
                     <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-3.5 px-4 text-center font-bold text-slate-500">
+                        <td class="hidden py-3.5 px-4 text-center font-bold text-slate-500 sm:table-cell">
                             {{ $absensis->firstItem() + $index }}
                         </td>
                         <td class="py-3.5 px-4 font-bold text-slate-800">
@@ -153,7 +153,7 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4 text-slate-600 font-medium">
+                        <td class="hidden py-3.5 px-4 text-slate-600 font-medium sm:table-cell">
                             {{ $absen->catatan ?? $absen->keterangan ?? '-' }}
                         </td>
                     </tr>
