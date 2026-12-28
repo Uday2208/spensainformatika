@@ -464,6 +464,8 @@
 @keyframes sp-ayun-tangan{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
 @keyframes sp-debu-lari{from{transform:scaleX(.6);opacity:.35}to{transform:scaleX(1.25);opacity:.9}}
 .sp-robot-menu.sp-robot-menu-tampil{opacity:1}
+@keyframes sp-lambai{0%,100%{transform:rotate(0)}25%{transform:rotate(-38deg)}55%{transform:rotate(14deg)}80%{transform:rotate(-30deg)}}
+.sp-robot-lambai .sp-robot-tangan-kanan{animation:sp-lambai 1.1s ease-in-out .95s 2;transform-origin:62px 68px}
 .sp-robot-menu .sp-robot{width:36px;height:36px}
 .sp-robot-menu.sp-menghadap-kiri .sp-robot{transform:scaleX(-1)}
 .sp-centang-gambar path{stroke-dasharray:26;stroke-dashoffset:26;animation:sp-gambar .5s ease-out .25s forwards}
