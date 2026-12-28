@@ -152,8 +152,8 @@
                 <thead>
                     <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200">
                         <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
-                        <th scope="col" class="py-3 px-4 w-32">NISN (Nomor Induk Siswa Nasional)</th>
-                        <th scope="col" class="py-3 px-4">Nama Lengkap Siswa</th>
+                        <th scope="col" class="py-3 px-4 w-32">NISN</th>
+                        <th scope="col" class="py-3 px-4">Nama Siswa</th>
                         <th scope="col" class="py-3 px-4 w-14 text-center">JK</th>
                         <th scope="col" class="py-3 px-4 w-44">TTL</th>
                         <th scope="col" class="py-3 px-4 w-28">Kelas</th>
@@ -260,12 +260,12 @@
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
-                    <label for="f-nisn" class="block text-xs font-bold text-slate-600 mb-1">NISN (Nomor Induk Siswa Nasional) *</label>
+                    <label for="f-nisn" class="block text-xs font-bold text-slate-600 mb-1">NISN *</label>
                     <input id="f-nisn" type="text" name="nisn" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="Contoh: 0123456789" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label for="f-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Siswa *</label>
+                    <label for="f-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa *</label>
                     <input id="f-name" type="text" name="name" required placeholder="Nama lengkap siswa" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
@@ -325,7 +325,7 @@
                 @method('PUT')
                 
                 <div>
-                    <label for="f-nisn-2" class="block text-xs font-bold text-slate-600 mb-1">NISN (Nomor Induk Siswa Nasional)</label>
+                    <label for="f-nisn-2" class="block text-xs font-bold text-slate-600 mb-1">NISN</label>
                     <input id="f-nisn-2" type="text" name="nisn" x-model="editData.nisn" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
