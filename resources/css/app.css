@@ -455,7 +455,8 @@
    menutupi seluruh layar (temuan Wahyu 19 Des). Robot absolute
    tetap menempel karena nav fixed adalah containing block-nya. */
 .sp-bottom-nav{position:fixed!important;left:0;right:0;bottom:0;top:auto;height:auto;max-height:calc(72px + env(safe-area-inset-bottom))}
-.sp-robot-menu{position:absolute;top:-42px;left:0;width:38px;height:38px;pointer-events:none;z-index:5;opacity:0;transition:transform .9s cubic-bezier(.45,.05,.35,1),opacity .2s ease;will-change:transform}
+.sp-bottom-nav a>span{white-space:nowrap;font-size:11px}
+.sp-robot-menu{position:absolute;top:-48px;left:0;width:38px;height:38px;pointer-events:none;z-index:5;opacity:0;transition:transform .9s cubic-bezier(.45,.05,.35,1),opacity .2s ease;will-change:transform}
 .sp-robot-menu.sp-robot-lari::after{content:'';position:absolute;left:-10px;bottom:2px;width:14px;height:6px;border-radius:9999px;background:rgba(168,75,11,.28);animation:sp-debu-lari .28s ease-in-out infinite alternate}
 .sp-robot-lari .sp-robot-tangan-kiri{animation:sp-ayun-tangan .28s ease-in-out infinite alternate;transform-origin:34px 68px}
 .sp-robot-lari .sp-robot-tangan-kanan{animation:sp-ayun-tangan .28s ease-in-out infinite alternate-reverse}

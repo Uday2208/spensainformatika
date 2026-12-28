@@ -386,7 +386,7 @@
  @php
     $menuBawah = [
     ['Beranda', url('/app/dashboard-siswa'), request()->is('app/dashboard-siswa'), 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-    ['Materi & Tugas', url('/app/materi-siswa'), request()->is('app/materi-siswa*') || request()->is('app/tugas-siswa*'), 'M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25'],
+    ['Materi', url('/app/materi-siswa'), request()->is('app/materi-siswa*') || request()->is('app/tugas-siswa*'), 'M12 6.25v11.5m0-11.5C10.5 4.75 8 4 5.5 4H4v13.5h1.5c2.5 0 5 .75 6.5 2.25m0-13.5c1.5-1.5 4-2.25 6.5-2.25H20v13.5h-1.5c-2.5 0-5 .75-6.5 2.25'],
     ['Ujian', url('/app/ujian-siswa'), request()->is('app/ujian-siswa*'), 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
     ];
     $menuBawah[] = ['Latihan', url('/app/latihan-sheet'), request()->is('app/latihan-sheet*'), 'M3 10h18M3 14h18M10 3v18M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z'];
