@@ -148,7 +148,7 @@
         </div>
         @else
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="sp-siswa-sejajar w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200">
                         <th scope="col" class="py-3 px-4 w-12 text-center">No</th>

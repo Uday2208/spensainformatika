@@ -958,3 +958,12 @@ body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
  table.sp-kelas-ringkas td:nth-child(3) button{flex:0 0 auto;padding:0 .55rem}
  table.sp-kelas-ringkas td:nth-child(4) button{padding:0 .55rem}
 }
+
+@media(max-width:767px){
+ table.sp-siswa-sejajar th,table.sp-siswa-sejajar td{padding:.45rem .35rem!important;white-space:nowrap}
+ table.sp-siswa-sejajar th:nth-child(5),table.sp-siswa-sejajar td:nth-child(5),table.sp-siswa-sejajar th:nth-child(6),table.sp-siswa-sejajar td:nth-child(6),table.sp-siswa-sejajar th:nth-child(7),table.sp-siswa-sejajar td:nth-child(7){display:none}
+ table.sp-siswa-sejajar td:nth-child(3){max-width:118px;overflow:hidden;text-overflow:ellipsis}
+ table.sp-siswa-sejajar .sp-btn-aksi{min-width:36px!important;min-height:36px!important;padding:0!important}
+ table.sp-siswa-sejajar .sp-btn-aksi span{display:none}
+ table.sp-siswa-sejajar td.sp-aksi>div{flex-wrap:nowrap!important;gap:.3rem}
+}
