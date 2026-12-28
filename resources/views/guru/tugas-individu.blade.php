@@ -23,20 +23,7 @@
 @endif
 
 {{-- Banner Card --}}
-<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
-    </div>
-    <div class="w-12 h-12 bg-amber-400/90 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-amber-950 font-bold text-2xl">
-        
-    </div>
-    <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Penugasan Individu (Khusus)</h2>
-        <p class="text-blue-200 text-xs sm:text-sm mt-1 leading-relaxed">
-            Pilih siswa penerima tugas berdasarkan filter kelas. Anda dapat memilih <strong>satu atau beberapa siswa sekaligus</strong>, bahkan memilih <strong>siswa dari rombel kelas yang berbeda</strong>.
-        </p>
-    </div>
-</div>
+<div class="sp-guru-judul"><div><h2>Penugasan Individu</h2><p>Tugas khusus untuk siswa terpilih, misalnya remedial atau pengayaan.</p></div></div>
 
 @php
     $configSiswaTugas = $siswas->map(fn ($s) => [
@@ -50,6 +37,7 @@
 <script type="application/json" id="tugas-individu-config">@json($configSiswaTugas)</script>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="tugasIndividu">
 
+    <details class="sp-guru-form-lipat"><summary>Buat Tugas Individu</summary>
     <!-- Form Buat Tugas Individu -->
     <div class="lg:col-span-1">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-6">
@@ -67,14 +55,14 @@
                 </template>
                 
                 <div>
-                    <label for="f-judul" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
-                    <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Contoh: Remedial Bab 2 / Pengayaan Khusus">
+                    <label for="f-judul" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
+                    <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Judul tugas">
                 </div>
 
                 <!-- Bagian Filter & Pemilihan Siswa -->
                 <div class="border border-amber-200/80 bg-amber-50/40 rounded-2xl p-3.5 space-y-3">
                     <div>
-                        <label class="block text-[12px] font-bold text-slate-700 uppercase tracking-wider mb-1">1. Filter Kelas Siswa</label>
+                        <label class="block text-[12px] font-bold text-slate-700 tracking-wider mb-1">1. Filter Kelas Siswa</label>
                         <select x-model="activeFilterKelasId" class="input-compact w-full bg-white min-h-[44px] rounded-xl text-xs font-semibold">
                             <option value="">-- Pilih Rombel Kelas Terlebih Dahulu --</option>
                             @foreach($kelas as $k)
@@ -85,7 +73,7 @@
 
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-[12px] font-bold text-slate-700 uppercase tracking-wider">2. Centang Siswa</label>
+                            <label class="block text-[12px] font-bold text-slate-700 tracking-wider">2. Centang Siswa</label>
                             <div class="flex items-center gap-2" x-show="activeFilterKelasId">
                                 <button type="button" @click="selectAllInCurrentFilter" class="text-[12px] font-bold text-blue-600 hover:underline">Semua Rombel Ini</button>
                                 <span class="text-slate-300">|</span>
@@ -119,7 +107,7 @@
                     <!-- Siswa Terpilih (Akumulasi Lintas Kelas) -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="block text-[12px] font-bold text-amber-900 uppercase tracking-wider">
+                            <label class="block text-[12px] font-bold text-amber-900 tracking-wider">
                                 Siswa Terpilih: <span x-text="selectedSiswas.length" class="font-black"></span> orang
                             </label>
                             <button type="button" @click="kosongkanTerpilih" x-show="adaTerpilih" class="text-[12px] text-red-500 font-bold hover:underline">Kosongkan</button>
@@ -143,20 +131,20 @@
 
                 <!-- Tenggat Waktu / Deadline -->
                 <div>
-                    <label for="f-deadline" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
+                    <label for="f-deadline" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
                     <input id="f-deadline" type="datetime-local" name="deadline" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs">
                 </div>
 
                 <!-- Deskripsi / Petunjuk -->
                 <div>
-                    <label for="f-deskripsi" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Petunjuk / Soal Tugas</label>
-                    <textarea id="f-deskripsi" name="deskripsi" rows="4" class="input-compact w-full bg-slate-50 rounded-xl text-xs" placeholder="Tuliskan petunjuk remedial atau materi khusus yang perlu diselesaikan siswa..."></textarea>
+                    <label for="f-deskripsi" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Petunjuk / Soal Tugas</label>
+                    <textarea id="f-deskripsi" name="deskripsi" rows="4" class="input-compact w-full bg-slate-50 rounded-xl text-xs" placeholder="Petunjuk / soal…"></textarea>
                 </div>
 
                 <!-- Dokumen Lampiran -->
                 <div x-data="cekUkuranFile">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Soal</label>
+                        <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 tracking-wider">Lampiran Dokumen / Soal</label>
                         <span class="text-[12px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
                     </div>
                     <input id="f-file-tugas" type="file" 
@@ -174,8 +162,8 @@
 
                 <!-- Link Eksternal -->
                 <div>
-                    <label for="f-link" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
-                    <input id="f-link" type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="https://drive.google.com/... atau YouTube">
+                    <label for="f-link" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
+                    <input id="f-link" type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="Tautan (opsional)">
                 </div>
                 
                 <button type="submit" 
@@ -188,7 +176,7 @@
             </form>
         </div>
     </div>
-
+    </details>
     <!-- Daftar Tugas Individu -->
     <div class="lg:col-span-2 space-y-4">
         <!-- Filter Header -->
@@ -296,7 +284,7 @@
                 <p class="text-xs text-slate-500 max-w-sm mx-auto">
                     Gunakan panel di samping untuk memilih siswa dari satu atau beberapa rombel dan terbitkan tugas remedial/khusus.
                 </p>
-                <a href="#f-judul" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Buat Tugas Individu</a>
+                <a href="#f-judul" onclick="document.querySelector('.sp-guru-form-lipat').open=true" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Buat Tugas Individu</a>
             </div>
             @endforelse
         </div>

@@ -22,23 +22,10 @@
 </div>
 @endif
 
-{{-- Banner Card --}}
-<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
-    </div>
-    <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-        
-    </div>
-    <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Penugasan Rombel Kelas</h2>
-        <p class="text-blue-200 text-xs sm:text-sm mt-1 leading-relaxed">
-            Terbitkan tugas belajar untuk <strong>satu rombel</strong>, <strong>beberapa rombel sekaligus</strong>, atau <strong>seluruh kelas binaan Anda</strong> dalam satu kali klik.
-        </p>
-    </div>
-</div>
+<div class="sp-guru-judul"><div><h2>Penugasan Rombel Kelas</h2><p>Terbitkan tugas untuk satu rombel, beberapa rombel, atau seluruh kelas binaan.</p></div></div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <details class="sp-guru-form-lipat"><summary>Buat Tugas Kelas Baru</summary>
     <!-- Form Buat Tugas Kelas -->
     <div class="lg:col-span-1">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-6"
@@ -52,14 +39,14 @@
                 @csrf
                 
                 <div>
-                    <label for="f-judul" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
-                    <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Contoh: Tugas Praktikum Pemrograman Web">
+                    <label for="f-judul" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Judul Tugas <span class="text-red-500">*</span></label>
+                    <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Judul tugas">
                 </div>
 
                 <!-- Pemilih Rombel Kelas (Multi-Checkboxes) -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Target Kelas <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-600 tracking-wider">Target Kelas <span class="text-red-500">*</span></label>
                         <button type="button" @click="toggleAll" class="text-[12px] font-bold text-blue-600 hover:text-blue-800 transition-colors">
                             <span x-text="teksPilihSemua"></span>
                         </button>
@@ -78,20 +65,20 @@
 
                 <!-- Tenggat Waktu / Deadline -->
                 <div>
-                    <label for="f-deadline" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
+                    <label for="f-deadline" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Batas Waktu (Deadline Opsional)</label>
                     <input id="f-deadline" type="datetime-local" name="deadline" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs">
                 </div>
 
                 <!-- Deskripsi / Petunjuk -->
                 <div>
-                    <label for="f-deskripsi" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Petunjuk Pengerjaan</label>
-                    <textarea id="f-deskripsi" name="deskripsi" rows="4" class="input-compact w-full bg-slate-50 rounded-xl text-xs" placeholder="Tuliskan petunjuk pengerjaan tugas, instruksi tugas, format pengumpulan..."></textarea>
+                    <label for="f-deskripsi" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Petunjuk Pengerjaan</label>
+                    <textarea id="f-deskripsi" name="deskripsi" rows="4" class="input-compact w-full bg-slate-50 rounded-xl text-xs" placeholder="Petunjuk pengerjaan…"></textarea>
                 </div>
 
                 <!-- Dokumen Lampiran -->
                 <div x-data="cekUkuranFile">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Lampiran Dokumen / Modul</label>
+                        <label for="f-file-tugas" class="block text-xs font-bold text-slate-600 tracking-wider">Lampiran Dokumen / Modul</label>
                         <span class="text-[12px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Maks 4 MB</span>
                     </div>
                     <input id="f-file-tugas" type="file" 
@@ -109,8 +96,8 @@
 
                 <!-- Link Eksternal -->
                 <div>
-                    <label for="f-link" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
-                    <input id="f-link" type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="https://drive.google.com/... atau YouTube">
+                    <label for="f-link" class="block text-xs font-bold text-slate-600 tracking-wider mb-1.5">Tautan Referensi Eksternal (Opsional)</label>
+                    <input id="f-link" type="url" name="link" class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl text-xs" placeholder="Tautan (opsional)">
                 </div>
                 
                 <button type="submit" 
@@ -123,7 +110,7 @@
             </form>
         </div>
     </div>
-
+    </details>
     <!-- Daftar Tugas Kelas -->
     <div class="lg:col-span-2 space-y-4">
         <!-- Filter Header -->
@@ -231,7 +218,7 @@
                 <p class="text-xs text-slate-500 max-w-sm mx-auto">
                     Pilih satu atau beberapa rombel kelas di samping untuk menerbitkan tugas baru.
                 </p>
-                <a href="#f-judul" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Buat Tugas Kelas</a>
+                <a href="#f-judul" onclick="document.querySelector('.sp-guru-form-lipat').open=true" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Buat Tugas Kelas</a>
             </div>
             @endforelse
         </div>

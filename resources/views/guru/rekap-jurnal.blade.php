@@ -61,9 +61,12 @@
 
 <!-- Table Data -->
 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs whitespace-nowrap">
-            <thead class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
+    @if($jurnals->isEmpty())
+<div class="sp-guru-kosong">@include('partials.robot-kapur', ['gerak' => 'kosong', 'kelas' => 'w-16 h-16 mx-auto'])@if(!$kelas_id)<p>Pilih kelas terlebih dahulu untuk melihat rekap jurnal mengajar.</p><a href="#f-periode-id" class="sp-guru-kosong-btn">Pilih Kelas</a>@else<p>Belum ada jurnal mengajar untuk kelas ini. Data muncul setelah pembelajaran diinput.</p><a href="{{ url('/app/rekap-jurnal') }}" class="sp-guru-kosong-btn">Lihat Kelas Lain</a>@endif</div>
+@else
+<div class="overflow-x-auto">
+        <table class="sp-tabel-kartu sp-guru-ringkas w-full text-left text-xs whitespace-nowrap">
+            <thead class="bg-slate-50 text-slate-600 font-bold tracking-wider border-b border-slate-200">
                 <tr>
                     <th scope="col" class="px-4 py-3 w-12 text-center">No</th>
                     <th scope="col" class="px-4 py-3">Tanggal</th>
@@ -76,19 +79,19 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @forelse($jurnals as $index => $j)
+                @foreach($jurnals as $index => $j)
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="px-4 py-3 text-center text-slate-500 font-medium">{{ $jurnals->firstItem() + $index }}</td>
-                    <td class="px-4 py-3 font-semibold text-slate-700">
+                    <td data-label="Tanggal" class="px-4 py-3 font-semibold text-slate-700">
                         {{ \Carbon\Carbon::parse($j->tanggal)->translatedFormat('d F Y') }}
                     </td>
                     <td class="px-4 py-3">
                         <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-[12px]">{{ $j->kelas->nama_kelas ?? 'N/A' }}</span>
                     </td>
-                    <td class="px-4 py-3 text-center font-bold text-slate-700">
+                    <td data-label="Pertemuan" class="px-4 py-3 text-center font-bold text-slate-700">
                         Ke-{{ $j->pertemuan }}
                     </td>
-                    <td class="px-4 py-3">
+                    <td data-label="Materi / Topik" class="px-4 py-3">
                         <div class="whitespace-normal min-w-[200px]">
                             <p class="font-bold text-slate-900">{{ $j->materi ?: '-' }}</p>
                             @if($j->tujuan_pembelajaran)
@@ -114,7 +117,7 @@
                             @endif
                         </div>
                     </td>
-                    <td class="px-4 py-3 text-center no-print">
+                    <td data-label="Aksi" class="px-4 py-3 text-center no-print">
                         <form action="{{ route('guru.jurnal.destroy', $j->id) }}" method="POST" data-confirm="Yakin ingin menghapus jurnal pertemuan ini?">
                             @csrf
                             @method('DELETE')
@@ -124,28 +127,11 @@
                         </form>
                     </td>
                 </tr>
-                @empty
-                <tr>
-                    <td colspan="8" class="px-4 py-12 text-center text-slate-500 bg-slate-50/50">
-                        @if(!$kelas_id)
-                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                            </div>
-                            <p class="text-base font-bold text-slate-700">Silakan Pilih Kelas Terlebih Dahulu</p>
-                            <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Pilih salah satu kelas pada menu filter di atas untuk melihat Laporan Rekap Jurnal Mengajar.</p>
-                            <a href="#f-periode-id" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Pilih Kelas</a>
-                        @else
-                            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                            <p class="text-base font-medium text-slate-600">Belum ada jurnal mengajar untuk kelas ini</p>
-                            <p class="text-xs text-slate-400 mt-1">Data jurnal akan muncul setelah Anda menginput pembelajaran di kelas ini.</p>
-                            <a href="{{ url('/app/rekap-jurnal') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Lihat Kelas Lain</a>
-                        @endif
-                    </td>
-                </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
     </div>
+    @endif
 
     <div class="p-4 border-t border-slate-100 no-print">
         {{ $jurnals->links() }}

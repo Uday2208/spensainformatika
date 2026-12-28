@@ -12,7 +12,7 @@
 <div class="space-y-4 mb-6 no-print">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Filter Periode</h3>
+            <h3 class="font-bold text-slate-800 text-xs tracking-wider mb-2">Filter Periode</h3>
             <form action="{{ url('/app/wali-kelas/laporan') }}" method="GET">
                 @if($nama_siswa) <input type="hidden" name="nama_siswa" value="{{ $nama_siswa }}"> @endif
                 <select name="periode_id" class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700" data-autosubmit aria-label="Periode">
@@ -25,7 +25,7 @@
             </form>
         </div>
         <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Pencarian Siswa</h3>
+            <h3 class="font-bold text-slate-800 text-xs tracking-wider mb-2">Pencarian Siswa</h3>
             <form action="{{ url('/app/wali-kelas/laporan') }}" method="GET" class="flex gap-2">
                 <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
                 <input type="text" name="nama_siswa" value="{{ $nama_siswa }}" placeholder="Ketik nama siswa..." class="input-compact bg-slate-50 flex-1" aria-label="Nama siswa">
@@ -33,7 +33,7 @@
             </form>
         </div>
         <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Ekspor Laporan</h3>
+            <h3 class="font-bold text-slate-800 text-xs tracking-wider mb-2">Ekspor Laporan</h3>
             <div class="flex items-center gap-2">
                 <form action="{{ url('/app/wali-kelas/laporan/export') }}" method="GET" class="flex-1">
                     <input type="hidden" name="periode_id" value="{{ $periode_id ?? 'semua' }}">
@@ -85,7 +85,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-[12px] uppercase tracking-wider text-slate-500">
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[12px] tracking-wider text-slate-500">
                         <th scope="col" class="w-12 text-center py-3">No</th>
                         <th scope="col" class="py-3">NISN</th>
                         <th scope="col" class="py-3">Nama Siswa</th>

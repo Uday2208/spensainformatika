@@ -6,20 +6,7 @@
 {{-- ============================================================
      BANNER INFO UTAMA
      ============================================================ --}}
-<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 mb-5 sp-shadow relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-0 right-0 w-48 h-48 bg-white rounded-full -translate-y-24 translate-x-24"></div>
-    </div>
-    <div class="w-12 h-12 bg-amber-400 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg relative">
-        <svg class="w-7 h-7 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-    </div>
-    <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base leading-tight">Presensi Kelas</h2>
-        <p class="text-blue-200 text-xs mt-1 leading-relaxed">
-            Halaman ini digunakan untuk <strong class="text-amber-300">mencatat kehadiran siswa</strong> kelas Anda hari ini. Rekap dan laporan ada di menu Laporan Presensi.
-        </p>
-    </div>
-</div>
+<div class="sp-guru-judul"><div><h2>Presensi Kelas</h2><p>Catat kehadiran siswa kelas Anda hari ini. Rekap ada di menu Laporan.</p></div></div>
 
 @if(session('success'))
 <div class="mb-4 flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl shadow-sm">
@@ -42,7 +29,7 @@
     </div>
     <form action="{{ url('/app/absensi') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-            <label for="kelasFilter" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
+            <label for="kelasFilter" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Filter Kelas</label>
             <select name="kelas_id" id="kelasFilter"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer min-h-[44px]">
                 <option value="">Semua Kelas</option>
@@ -52,7 +39,7 @@
             </select>
         </div>
         <div>
-            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal Presensi</label>
+            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Tanggal Presensi</label>
             <input id="f-tanggal" type="date" name="tanggal" value="{{ $tanggal }}"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all min-h-[44px]">
         </div>
@@ -184,7 +171,7 @@
                            id="input_jurnal_materi"
                            required 
                            value="{{ $currentJurnal->materi ?? '' }}" 
-                           placeholder="Contoh: Berpikir Komputasional / Pengenalan Algoritma" 
+                           placeholder="Materi / topik…" 
                            class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
             </div>
@@ -260,7 +247,7 @@
                                 <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[12px] font-bold">P-{{ $bj->pertemuan }}</span>
                                 <span class="text-[12px] text-slate-400">{{ $bj->kelas->nama_kelas ?? '-' }} • {{ \Carbon\Carbon::parse($bj->tanggal)->format('d/m/Y') }}</span>
                             </div>
-                            <p class="font-bold text-slate-800 text-xs truncate">{{ $bj->materi }}</p>
+                            <p class="font-bold text-slate-800 text-xs">{{ $bj->materi }}</p>
                             @if($bj->tujuan_pembelajaran)
                             <p class="text-[12px] text-slate-500 line-clamp-1 mt-0.5">{{ $bj->tujuan_pembelajaran }}</p>
                             @endif
@@ -350,9 +337,9 @@
             <table class="w-full text-left border-collapse table-fixed presensi-rapi">
                 <thead>
                     <tr class="text-white">
-                        <th scope="col" class="w-11 text-center px-1 py-2.5 text-xs font-bold uppercase tracking-wide">No</th>
-                        <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide">Nama</th>
-                        <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide w-[7rem]">Status</th>
+                        <th scope="col" class="w-11 text-center px-1 py-2.5 text-xs font-bold tracking-wide">No</th>
+                        <th scope="col" class="px-2 py-2.5 text-xs font-bold tracking-wide">Nama</th>
+                        <th scope="col" class="px-2 py-2.5 text-xs font-bold tracking-wide w-[7rem]">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">

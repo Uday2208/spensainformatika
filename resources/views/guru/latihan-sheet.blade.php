@@ -18,11 +18,11 @@
     </div>
     <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="hidden" name="tab" value="kelola"><input type="hidden" name="tampil" value="1">
         <div>
-            <label for="ls-kelas" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
+            <label for="ls-kelas" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Filter Kelas</label>
             <select name="kelas" id="ls-kelas" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Saring kelas"><option value="">Semua kelas</option>@foreach([7,8,9] as $k)<option @selected(request('kelas')==$k)>{{ $k }}</option>@endforeach</select>
         </div>
         <div>
-            <label for="ls-fungsi" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Fungsi</label>
+            <label for="ls-fungsi" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Fungsi</label>
             <select name="fungsi" id="ls-fungsi" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
         </div>
         <div class="flex items-end">
@@ -37,7 +37,7 @@
  @else<div class="space-y-2">@foreach($soals as $s)
   <div class="bg-white border rounded-xl px-4 py-3" data-kartu-soal>
    <div class="flex items-center justify-between gap-3">
-    <div class="min-w-0"><b class="block truncate">{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ ucfirst($s->tingkat) }} · {{ $s->fungsi }}@if(!$s->aktif) · <span class="text-red-700 font-semibold">Nonaktif</span>@endif</span></div>
+    <div class="min-w-0"><b class="block">{{ $s->judul }}</b><span class="block text-sm">Kelas {{ $s->kelas }} · {{ ucfirst($s->tingkat) }} · {{ $s->fungsi }}@if(!$s->aktif) · <span class="text-red-700 font-semibold">Nonaktif</span>@endif</span></div>
     <details class="relative shrink-0" data-menu-aksi>
      <summary aria-label="Aksi soal {{ $s->judul }}" class="w-10 h-10 border rounded-full font-bold text-lg leading-10 text-center cursor-pointer list-none select-none">⋮</summary>
      <div data-panel-aksi role="menu" class="absolute right-0 top-11 z-30 w-44 bg-white border rounded-xl shadow-lg p-2">
@@ -118,11 +118,11 @@
     </div>
     <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="hidden" name="tab" value="hasil"><input type="hidden" name="tampil_hasil" value="1">
         <div>
-            <label for="ls-kelas-hasil" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Filter Kelas</label>
+            <label for="ls-kelas-hasil" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Filter Kelas</label>
             <select name="kelas_id" id="ls-kelas-hasil" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Pilih kelas"><option value="" @selected(!$kelasId)>Pilih Kelas</option>@foreach($kelasList as $k)<option value="{{ $k->id }}" @selected($kelasId==$k->id)>{{ $k->nama_kelas }}</option>@endforeach</select>
         </div>
         <div>
-            <label for="ls-fungsi-hasil" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Fungsi</label>
+            <label for="ls-fungsi-hasil" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Fungsi</label>
             <select name="fungsi" id="ls-fungsi-hasil" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-pointer min-h-[44px]" aria-label="Saring fungsi"><option value="">Semua fungsi</option>@foreach(['SUM','AVERAGE','MAX','MIN','COUNT','IF'] as $f)<option @selected(request('fungsi')==$f)>{{ $f }}</option>@endforeach</select>
         </div>
         <div class="flex items-end">

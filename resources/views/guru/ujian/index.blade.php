@@ -17,7 +17,7 @@
 </div>
 @endif
 
-<div class="sp-banner rounded-2xl p-5 mb-4"><h2 class="text-white font-black text-xl">Kelola Ujian Harian</h2><p class="text-[#D9EDDE] text-sm mt-1">Buat ujian, aktifkan token, pantau pengerjaan, lalu koreksi hasilnya.</p></div>
+<div class="sp-guru-judul"><div><h2>Kelola Ujian Harian</h2><p>Buat ujian, aktifkan token, pantau pengerjaan, lalu koreksi hasilnya.</p></div></div>
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
     <!-- Header Actions -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
@@ -39,10 +39,14 @@
     </div>
 
     <!-- Table -->
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse table-compact">
+    @if($ujians->isEmpty())
+<div class="sp-guru-kosong">@include('partials.robot-kapur', ['gerak' => 'kosong', 'kelas' => 'w-16 h-16 mx-auto'])<p>{{ request('status') === 'arsip' ? 'Belum ada ujian yang diarsipkan.' : 'Belum ada data ujian harian.' }}</p>
+@if(request('status') === 'arsip')<a href="{{ route('guru.ujian.index') }}" class="sp-guru-kosong-btn">Lihat Ujian Aktif</a>@else<a href="{{ route('guru.ujian.create') }}" class="sp-guru-kosong-btn">Buat Ujian Baru</a>@endif</div>
+@else
+<div class="overflow-x-auto">
+        <table class="sp-tabel-kartu sp-guru-ringkas w-full text-left border-collapse table-compact">
             <thead>
-                <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
+                <tr class="bg-slate-50 text-slate-700 text-xs font-bold border-b border-slate-200">
                     <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                     <th scope="col" class="py-3 px-4">Judul Ujian</th>
                     <th scope="col" class="py-3 px-4">Bab</th>
@@ -55,11 +59,11 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
-                @forelse($ujians as $index => $u)
+                @foreach($ujians as $index => $u)
                 <tr class="hover:bg-slate-50 transition-colors">
-                    <td class="py-3 px-4 text-center text-slate-500">{{ $index + 1 }}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-800">{{ $u->judul }}</td>
-                    <td class="py-3 px-4 text-slate-600">{{ $u->bab }}</td>
+                    <td class="sp-sembunyi-hp py-3 px-4 text-center text-slate-500">{{ $index + 1 }}</td>
+                    <td data-label="Judul Ujian" class="py-3 px-4 font-semibold text-slate-800">{{ $u->judul }}</td>
+                    <td data-label="Bab" class="py-3 px-4 text-slate-600">{{ $u->bab }}</td>
                     <td class="py-3 px-4 text-slate-600">{{ $u->tanggal ? \Carbon\Carbon::parse($u->tanggal)->locale('id')->translatedFormat('d M Y') : '-' }}</td>
                     <td class="py-3 px-4 text-slate-600">{{ $u->durasi }} Menit</td>
                     <td class="py-3 px-4">
@@ -69,7 +73,7 @@
                             @endforeach
                         </div>
                     </td>
-                    <td class="py-3 px-4 text-center">
+                    <td data-label="Status" class="py-3 px-4 text-center">
                         @if($u->isArchived())
                         <span class="inline-block px-2 py-0.5 bg-slate-200 text-slate-700 text-xs font-semibold rounded-full border border-slate-300">Arsip</span>
                         @elseif($u->isDraft())
@@ -87,7 +91,7 @@
                         <span class="text-slate-400">-</span>
                         @endif
                     </td>
-                    <td class="py-3 px-4 text-center">
+                    <td data-label="Aksi" class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1.5">
                             @if($u->isDraft())
                             <a href="{{ route('guru.ujian.show', $u->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 hover:bg-blue-100 py-1 px-2.5 rounded border border-blue-200 transition-colors">
@@ -146,20 +150,11 @@
                         </div>
                     </td>
                 </tr>
-                @empty
-                <tr>
-                    <td colspan="9" class="text-center py-10 text-slate-600 font-semibold whitespace-normal">{{ request('status') === 'arsip' ? 'Belum ada ujian yang diarsipkan.' : 'Belum ada data ujian harian.' }}<br>
-                        @if(request('status') === 'arsip')
-                        <a href="{{ route('guru.ujian.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Lihat Ujian Aktif</a>
-                        @else
-                        <a href="{{ route('guru.ujian.create') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Buat Ujian Baru</a>
-                        @endif
-                    </td>
-                </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
     </div>
+    @endif
     
     <div class="mt-4">
         {{ $ujians->links() }}

@@ -62,7 +62,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-[12px] uppercase tracking-wider text-slate-500">
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[12px] tracking-wider text-slate-500">
                         <th scope="col" class="w-12 text-center py-3">No</th>
                         <th scope="col" class="py-3">NISN</th>
                         <th scope="col" class="py-3">Nama Siswa</th>

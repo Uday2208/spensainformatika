@@ -6,9 +6,7 @@
 {{-- HEADER SELAMAT DATANG (ringkas; aksi utama ada di Tugas Hari Ini) --}}
 <div class="sp-banner sp-dash-banner relative overflow-hidden rounded-xl shadow-none p-5 mb-4">
     <div class="relative flex items-center gap-4">
-        <div class="w-12 h-12 bg-amber-400 rounded-xl flex items-center justify-center shadow-none flex-shrink-0">
-            <svg class="w-7 h-7 text-amber-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-        </div>
+        @include('partials.robot-kapur', ['gerak' => 'sambut', 'kelas' => 'w-14 h-14 flex-shrink-0'])
         <div class="flex-1 min-w-0">
             <h2 class="text-white font-bold text-xl leading-tight">Selamat Datang, {{ auth()->user()->name ?? 'Guru' }}!</h2>
             <p class="text-blue-200 text-sm mt-0.5">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
@@ -21,7 +19,7 @@
 <section class="bg-amber-50 border border-amber-200 rounded-xl shadow-none p-5 sm:p-6 mb-4" aria-label="Tugas hari ini">
     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
         <div class="flex-1 min-w-0">
-            <p class="text-xs font-black uppercase tracking-widest text-amber-700">Tugas Hari Ini</p>
+            <p class="text-xs font-black tracking-widest text-amber-700">Tugas Hari Ini</p>
             <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Catat presensi kelas hari ini</h2>
             <p class="text-sm text-slate-600 mt-1.5">Belum ada presensi hari ini. Rekam kehadiran siswa sekarang lewat menu Presensi Kelas.</p>
         </div>
@@ -36,7 +34,7 @@
 <section class="bg-emerald-50 border border-emerald-200 rounded-xl shadow-none p-5 sm:p-6 mb-4" aria-label="Tugas hari ini">
     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
         <div class="flex-1 min-w-0">
-            <p class="text-xs font-black uppercase tracking-widest text-emerald-700">Tugas Hari Ini</p>
+            <p class="text-xs font-black tracking-widest text-emerald-700">Tugas Hari Ini</p>
             <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Presensi hari ini sudah direkam</h2>
             <p class="text-sm text-slate-600 mt-1.5">{{ $sudahDiabsen }} data tercatat &mdash; Hadir: {{ $hadirHariIni }}, Sakit: {{ $sakitHariIni }}, Ijin: {{ $izinHariIni }}, Alpa: {{ $alphaHariIni }}</p>
         </div>
@@ -52,23 +50,23 @@
 {{-- STATISTIK: satu baris ringkas --}}
 <div class="sp-stat-strip bg-white border border-slate-200 rounded-xl shadow-none mb-6" aria-label="Statistik kelas">
     <div class="p-3.5">
-        <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wide">Total Siswa</p>
+        <p class="text-[12px] font-bold text-slate-400 tracking-wide">Total Siswa</p>
         <p class="text-xl font-black text-slate-800 leading-tight">{{ $totalSiswa }}</p>
     </div>
     <div class="p-3.5">
-        <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wide">Total Kelas</p>
+        <p class="text-[12px] font-bold text-slate-400 tracking-wide">Total Kelas</p>
         <p class="text-xl font-black text-slate-800 leading-tight">{{ $totalKelas }}</p>
     </div>
     <div class="p-3.5 bg-emerald-50">
-        <p class="text-[12px] font-bold text-emerald-600 uppercase tracking-wide">Hadir Hari Ini</p>
+        <p class="text-[12px] font-bold text-emerald-600 tracking-wide">Hadir Hari Ini</p>
         <p class="text-xl font-black text-emerald-700 leading-tight">{{ $hadirHariIni }}</p>
     </div>
     <div class="p-3.5 bg-amber-50">
-        <p class="text-[12px] font-bold text-amber-600 uppercase tracking-wide">Sakit/Ijin</p>
+        <p class="text-[12px] font-bold text-amber-600 tracking-wide">Sakit/Ijin</p>
         <p class="text-xl font-black text-amber-700 leading-tight">{{ $sakitHariIni + $izinHariIni }}</p>
     </div>
     <div class="p-3.5 bg-red-50">
-        <p class="text-[12px] font-bold text-red-600 uppercase tracking-wide">Alpa Hari Ini</p>
+        <p class="text-[12px] font-bold text-red-600 tracking-wide">Alpa Hari Ini</p>
         <p class="text-xl font-black text-red-700 leading-tight">{{ $alphaHariIni }}</p>
     </div>
 </div>

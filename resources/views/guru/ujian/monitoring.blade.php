@@ -42,7 +42,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
-                    <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
+                    <tr class="bg-slate-50 text-slate-700 text-xs font-bold border-b border-slate-200">
                         <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                         <th scope="col" class="py-3 px-4">Nama Siswa</th>
                         <th scope="col" class="py-3 px-4 text-center">Kelas</th>
@@ -102,7 +102,7 @@
         <div class="max-h-[500px] overflow-y-auto overflow-x-auto">
             <table class="w-full text-left border-collapse table-compact">
                 <thead>
-                    <tr class="bg-slate-50 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
+                    <tr class="bg-slate-50 text-slate-700 text-xs font-bold border-b border-slate-200">
                         <th scope="col" class="py-3 px-4">Waktu</th>
                         <th scope="col" class="py-3 px-4">Siswa</th>
                         <th scope="col" class="py-3 px-4 text-center">Event</th>

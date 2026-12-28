@@ -34,10 +34,14 @@
     </div>
 
     <!-- Table -->
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+    @if($ujians->isEmpty())
+<div class="sp-guru-kosong">@include('partials.robot-kapur', ['gerak' => 'kosong', 'kelas' => 'w-16 h-16 mx-auto'])<p>{{ request()->boolean('arsip') ? 'Belum ada ujian selesai yang diarsipkan.' : 'Belum ada ujian selesai. Hasil dan koreksi muncul setelah ujian diakhiri.' }}</p>
+@if(request()->boolean('arsip'))<a href="{{ route('guru.hasil.index') }}" class="sp-guru-kosong-btn">Lihat Ujian Selesai</a>@else<a href="{{ route('guru.hasil.index', ['arsip' => 1]) }}" class="sp-guru-kosong-btn">Lihat Arsip Ujian</a>@endif</div>
+@else
+<div class="overflow-x-auto">
+        <table class="sp-tabel-kartu sp-guru-ringkas w-full text-left border-collapse">
             <thead>
-                <tr class="bg-slate-50 text-slate-600 text-xs uppercase font-extrabold border-b border-slate-200">
+                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
                     <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                     <th scope="col" class="py-3 px-4">Judul Ujian & Bab</th>
                     <th scope="col" class="py-3 px-4">Tanggal & Durasi</th>
@@ -48,10 +52,10 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm font-medium">
-                @forelse($ujians as $index => $u)
+                @foreach($ujians as $index => $u)
                 <tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="py-4 px-4 text-center text-slate-400 font-bold text-xs">{{ $index + 1 }}</td>
-                    <td class="py-4 px-4">
+                    <td class="sp-sembunyi-hp py-4 px-4 text-center text-slate-400 font-bold text-xs">{{ $index + 1 }}</td>
+                    <td data-label="Judul Ujian" class="py-4 px-4">
                         <span class="font-extrabold text-slate-800 block leading-tight">{{ $u->judul }}</span>
                         <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold uppercase inline-block mt-1 border border-slate-200">{{ $u->bab }}</span>
                     </td>
@@ -68,7 +72,7 @@
                             @endforelse
                         </div>
                     </td>
-                    <td class="py-4 px-4 text-center">
+                    <td data-label="Peserta Selesai" class="py-4 px-4 text-center">
                         <span class="px-3 py-1 bg-slate-100 text-slate-800 rounded-xl font-black text-xs border border-slate-200">
                             {{ $u->selesai_count }} Siswa
                         </span>
@@ -89,28 +93,18 @@
                         <span class="inline-block px-2.5 py-0.5 bg-amber-100 text-amber-700 text-xs font-bold rounded-full border border-amber-200">Selesai</span>
                         @endif
                     </td>
-                    <td class="py-4 px-4 text-center">
+                    <td data-label="Aksi" class="py-4 px-4 text-center">
                         <a href="{{ route('guru.hasil.show', $u->id) }}" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs py-2 px-3.5 rounded-xl shadow-md transition-all active:scale-[0.98] inline-flex items-center gap-1.5 border border-blue-700">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             {{ $u->isArchived() ? 'Lihat Hasil Arsip' : 'Periksa Hasil' }}
                         </a>
                     </td>
                 </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="py-8 text-center text-slate-400 text-sm font-semibold">
-                        {{ request()->boolean('arsip') ? 'Belum ada ujian selesai yang diarsipkan.' : 'Belum ada ujian selesai. Hasil dan koreksi muncul setelah ujian diakhiri.' }}<br>
-                        @if(request()->boolean('arsip'))
-                        <a href="{{ route('guru.hasil.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Lihat Ujian Selesai</a>
-                        @else
-                        <a href="{{ route('guru.hasil.index', ['arsip' => 1]) }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Lihat Arsip Ujian</a>
-                        @endif
-                    </td>
-                </tr>
-                @endforelse
+                @endforeach
             </tbody>
         </table>
     </div>
+    @endif
 
     @if($ujians->hasPages())
     <div class="p-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">

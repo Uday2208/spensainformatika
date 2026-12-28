@@ -60,23 +60,23 @@
             $alpha = $siswa->absensis->where('status', 'alpha')->count();
         @endphp
         <div class="p-4 text-center">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Hadir</p>
+            <p class="text-xs font-bold text-slate-400 tracking-wider mb-1">Hadir</p>
             <p class="text-2xl font-bold text-green-600">{{ $hadir }}</p>
         </div>
         <div class="p-4 text-center">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Sakit</p>
+            <p class="text-xs font-bold text-slate-400 tracking-wider mb-1">Sakit</p>
             <p class="text-2xl font-bold text-blue-600">{{ $sakit }}</p>
         </div>
         <div class="p-4 text-center">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Ijin</p>
+            <p class="text-xs font-bold text-slate-400 tracking-wider mb-1">Ijin</p>
             <p class="text-2xl font-bold text-yellow-600">{{ $izin }}</p>
         </div>
         <div class="p-4 text-center">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Dispen</p>
+            <p class="text-xs font-bold text-slate-400 tracking-wider mb-1">Dispen</p>
             <p class="text-2xl font-bold text-purple-600">{{ $dispen }}</p>
         </div>
         <div class="p-4 text-center col-span-2 md:col-span-1">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Alpa</p>
+            <p class="text-xs font-bold text-slate-400 tracking-wider mb-1">Alpa</p>
             <p class="text-2xl font-bold text-red-600">{{ $alpha }}</p>
         </div>
     </div>

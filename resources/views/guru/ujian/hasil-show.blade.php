@@ -107,7 +107,7 @@
 @if(!empty($selectedKelas) && isset($kelasList) && $kelasList->count() > 0)
 <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs mb-4 no-print">
     <form method="GET" action="{{ route('guru.hasil.show', $ujian->id) }}" class="flex items-center gap-2">
-        <label for="pilih-kelas-hasil" class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Pilih Kelas</label>
+        <label for="pilih-kelas-hasil" class="text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap">Pilih Kelas</label>
         <select id="pilih-kelas-hasil" name="kelas_id" data-autosubmit aria-label="Pilih Kelas"
             class="input-compact bg-slate-50 w-full cursor-pointer font-semibold text-slate-700 min-h-[44px]">
             @foreach($kelasList as $k)
@@ -268,7 +268,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase font-extrabold border-b border-slate-200">
+                        <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
                             <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                             <th scope="col" class="py-3 px-4">Nama Siswa</th>
                             <th scope="col" class="py-3 px-4 text-center">Skor PG</th>

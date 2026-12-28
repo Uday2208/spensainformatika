@@ -198,10 +198,10 @@
  </button>
  <div x-show="open" x-collapse class="pl-11 pr-3 py-1 space-y-1">
  <a href="{{ url('/app/wali-kelas') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/wali-kelas') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
-                                Presensi Kelas
+                                Presensi Kelas Saya
  </a>
  <a href="{{ url('/app/wali-kelas/laporan') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/wali-kelas/laporan*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
-                                Laporan Presensi
+                                Laporan Kelas Saya
  </a>
  <a href="{{ url('/app/anak-bermasalah') }}" class="flex items-center px-3 py-2 rounded-lg text-sm min-h-[44px] {{ request()->is('app/anak-bermasalah*') ? 'text-white bg-white/10 font-semibold' : 'text-blue-200 hover:text-white hover:bg-white/5' }} transition-colors">
                                 Catatan Pendampingan Siswa

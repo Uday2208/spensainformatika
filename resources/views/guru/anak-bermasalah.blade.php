@@ -33,7 +33,7 @@
     <form action="{{ url('/app/anak-bermasalah') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         @csrf
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="siswa_id">Siswa</label>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide" for="siswa_id">Siswa</label>
             <select name="siswa_id" id="siswa_id" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
                 <option value="">Pilih siswa</option>
                 @foreach($grup as $g)
@@ -47,12 +47,12 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
             <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="tanggal">Tanggal</label>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide" for="tanggal">Tanggal</label>
                 <input type="date" name="tanggal" id="tanggal" required value="{{ old('tanggal', now()->format('Y-m-d')) }}"
                     class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="status">Status</label>
+                <label class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide" for="status">Status</label>
                 <select name="status" id="status" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
                     <option value="aktif" {{ old('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
                     <option value="selesai" {{ old('status') === 'selesai' ? 'selected' : '' }}>Selesai</option>
@@ -60,12 +60,12 @@
             </div>
         </div>
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="masalah">Masalah / Catatan</label>
-            <textarea name="masalah" id="masalah" required maxlength="2000" rows="3" placeholder="Contoh: Sering terlambat, tugas tidak dikumpulkan, perlu dipanggil orang tua"
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide" for="masalah">Masalah / Catatan</label>
+            <textarea name="masalah" id="masalah" required maxlength="2000" rows="3" placeholder="Masalah / catatan…"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">{{ old('masalah') }}</textarea>
         </div>
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="tindak_lanjut">Tindak Lanjut (opsional)</label>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide" for="tindak_lanjut">Tindak Lanjut (opsional)</label>
             <textarea name="tindak_lanjut" id="tindak_lanjut" maxlength="2000" rows="3" placeholder="Contoh: Sudah dibina, pantau seminggu"
                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">{{ old('tindak_lanjut') }}</textarea>
         </div>
@@ -101,12 +101,12 @@
                     @csrf @method('PUT')
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tanggal</label>
+                            <label for="f-tanggal" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Tanggal</label>
                             <input id="f-tanggal" type="date" name="tanggal" required value="{{ \Carbon\Carbon::parse($c->tanggal)->format('Y-m-d') }}"
                                 class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
                         </div>
                         <div>
-                            <label for="f-status" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Status</label>
+                            <label for="f-status" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Status</label>
                             <select id="f-status" name="status" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 min-h-[44px]">
                                 <option value="aktif" {{ $c->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                                 <option value="selesai" {{ $c->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
@@ -115,12 +115,12 @@
                     </div>
                     <div></div>
                     <div>
-                        <label for="f-masalah" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Masalah / Catatan</label>
+                        <label for="f-masalah" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Masalah / Catatan</label>
                         <textarea id="f-masalah" name="masalah" required maxlength="2000" rows="3"
                             class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">{{ $c->masalah }}</textarea>
                     </div>
                     <div>
-                        <label for="f-tindak-lanjut" class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Tindak Lanjut</label>
+                        <label for="f-tindak-lanjut" class="block text-xs font-semibold text-slate-500 mb-1.5 tracking-wide">Tindak Lanjut</label>
                         <textarea id="f-tindak-lanjut" name="tindak_lanjut" maxlength="2000" rows="3"
                             class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">{{ $c->tindak_lanjut }}</textarea>
                     </div>
@@ -139,8 +139,7 @@
         @endforeach
     </div>
     @else
-    <p class="text-xs text-slate-500">Belum ada catatan pendampingan di kelas ini.</p><a href="#masalah" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Tambah Catatan</a>
-    <a href="#siswa_id" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Tambah Catatan</a>
+    <div class="sp-guru-kosong">@include('partials.robot-kapur', ['gerak' => 'kosong', 'kelas' => 'w-16 h-16 mx-auto'])<p>Belum ada catatan pendampingan di kelas ini.</p><a href="#siswa_id" class="sp-guru-kosong-btn">Tambah Catatan</a></div>
     @endif
 </div>
 @empty

@@ -36,9 +36,9 @@
         <table class="w-full text-left border-collapse table-fixed presensi-rapi mt-3">
             <thead>
                 <tr class="text-white">
-                    <th scope="col" class="w-11 text-center px-1 py-2.5 text-xs font-bold uppercase tracking-wide">No</th>
-                    <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide">Nama</th>
-                    <th scope="col" class="px-2 py-2.5 text-xs font-bold uppercase tracking-wide w-[7rem]">Status</th>
+                    <th scope="col" class="w-11 text-center px-1 py-2.5 text-xs font-bold tracking-wide">No</th>
+                    <th scope="col" class="px-2 py-2.5 text-xs font-bold tracking-wide">Nama</th>
+                    <th scope="col" class="px-2 py-2.5 text-xs font-bold tracking-wide w-[7rem]">Status</th>
                 </tr>
             </thead>
             <tbody id="wkDaftar" class="divide-y divide-slate-100">

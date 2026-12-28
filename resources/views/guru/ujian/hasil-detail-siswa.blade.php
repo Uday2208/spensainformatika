@@ -60,20 +60,20 @@
                 @csrf
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 mb-3">
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-center">
-                        <label for="f-nilai-pg" class="text-slate-400 text-[12px] font-bold block uppercase mb-1">Skor PG</label>
+                        <label for="f-nilai-pg" class="text-slate-400 text-[12px] font-bold block mb-1">Skor PG</label>
                         <input id="f-nilai-pg" type="number" step="0.1" name="nilai_pg" min="0" max="100" 
                                x-model="nilaiPg" 
                                @input="hitungOtomatis" 
                                class="w-full bg-white border border-slate-300 rounded-md px-1 py-1 text-base font-black text-center text-slate-800 shadow-inner">
                     </div>
                     <div class="bg-indigo-50/50 p-2.5 rounded-xl border border-indigo-100 text-center">
-                        <label class="text-indigo-500 text-[12px] font-bold block uppercase mb-1">Skor Essay</label>
+                        <label class="text-indigo-500 text-[12px] font-bold block mb-1">Skor Essay</label>
                         <span class="text-base font-black text-indigo-700 block mt-1">{{ number_format($hasil->nilai_essay, 1) }}</span>
                     </div>
                 </div>
 
                 <div class="p-3.5 rounded-xl border text-center mb-4 {{ $hasil->nilai_akhir >= $kkm ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800' }}">
-                    <label class="text-xs font-bold block uppercase opacity-75">Nilai Akhir Ujian</label>
+                    <label class="text-xs font-bold block opacity-75">Nilai Akhir Ujian</label>
                     <span class="text-3xl font-black block my-0.5" x-text="nilaiAkhirTeks"></span>
                     <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full inline-block {{ $hasil->nilai_akhir >= $kkm ? 'bg-green-200 text-green-900' : 'bg-red-200 text-red-900' }}">
                         {{ $hasil->nilai_akhir >= $kkm ? 'LULUS KKM (' . $kkm . ')' : 'REMEDIAL (KKM ' . $kkm . ')' }}
@@ -251,7 +251,7 @@
                     <div class="text-slate-800 text-sm font-semibold leading-relaxed">{!! nl2br(e($soal->pertanyaan)) !!}</div>
 
                     <div class="bg-white border border-slate-200 rounded-xl p-3.5">
-                        <label class="text-[12px] font-bold text-slate-400 uppercase block mb-1">Jawaban Yang Diketik Siswa:</label>
+                        <label class="text-[12px] font-bold text-slate-400 block mb-1">Jawaban Yang Diketik Siswa:</label>
                         @if($hasAnswer)
                         <div class="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap font-medium">{{ $jawabanText }}</div>
                         @else
