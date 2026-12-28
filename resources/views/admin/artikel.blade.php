@@ -52,17 +52,17 @@
                 @csrf
                 
                 <div>
-                    <label for="f-judul" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
+                    <label for="f-judul" class="block text-xs font-bold text-slate-600 mb-1.5">Judul Artikel</label>
                     <input id="f-judul" type="text" name="judul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl" placeholder="Ketik judul artikel...">
                 </div>
                 
                 <div>
-                    <label for="f-konten" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Isi / Konten Artikel</label>
+                    <label for="f-konten" class="block text-xs font-bold text-slate-600 mb-1.5">Isi / Konten Artikel</label>
                     <textarea id="f-konten" name="konten" required rows="6" class="input-compact w-full bg-slate-50 rounded-xl" placeholder="Tuliskan isi atau paragraf artikel Anda..."></textarea>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Foto Sampul / Gambar</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Foto Sampul / Gambar</label>
                     <input type="file" name="gambar[]" multiple accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
                     <p class="text-[12px] text-slate-400 mt-1">Bisa pilih lebih dari satu gambar. Format JPG/PNG (Maks 5MB).</p>
                 </div>
@@ -120,7 +120,7 @@
                     <div class="flex items-center gap-1.5 flex-shrink-0 self-end sm:self-center">
                         <button type="button" 
                                 @click="bukaEdit" data-artikel="{{ json_encode(['id' => $artikel->id, 'judul' => $artikel->judul, 'konten' => $artikel->konten, 'url' => url('/app/admin/artikel/' . $artikel->id)]) }}" 
-                                class="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors font-semibold text-xs inline-flex items-center gap-1">
+                                class="min-h-[44px] px-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl transition-colors font-bold text-xs inline-flex items-center gap-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             <span>Edit</span>
                         </button>
@@ -128,8 +128,8 @@
                         <form action="{{ url('/app/admin/artikel/' . $artikel->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus artikel ini?">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl transition-colors" title="Hapus Artikel">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <button type="submit" class="min-h-[44px] px-3 bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 rounded-xl transition-colors font-bold text-xs inline-flex items-center gap-1" title="Hapus Artikel" aria-label="Hapus artikel">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg><span>Hapus</span>
                             </button>
                         </form>
                     </div>
@@ -162,17 +162,17 @@
             @method('PUT')
             
             <div>
-                <label for="f-judul-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Judul Artikel</label>
+                <label for="f-judul-2" class="block text-xs font-bold text-slate-600 mb-1.5">Judul Artikel</label>
                 <input id="f-judul-2" type="text" name="judul" x-model="editJudul" required class="input-compact w-full bg-slate-50 min-h-[44px] rounded-xl">
             </div>
             
             <div>
-                <label for="f-konten-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Isi / Konten Artikel</label>
+                <label for="f-konten-2" class="block text-xs font-bold text-slate-600 mb-1.5">Isi / Konten Artikel</label>
                 <textarea id="f-konten-2" name="konten" x-model="editKonten" required rows="6" class="input-compact w-full bg-slate-50 rounded-xl"></textarea>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Ganti Gambar (Opsional)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Ganti Gambar (Opsional)</label>
                 <input type="file" name="gambar[]" multiple accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1 bg-slate-50">
                 <p class="text-[12px] text-slate-400 mt-1">Kosongkan jika tidak ingin mengubah foto yang sudah ada.</p>
             </div>

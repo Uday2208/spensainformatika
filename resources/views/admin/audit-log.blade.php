@@ -2,25 +2,26 @@
 @section('title', 'Audit Log')
 @section('page_title', 'Audit Log')
 @section('content')
+@php $namaAksi = fn($a) => ['login'=>'Masuk','logout'=>'Keluar','backup_database'=>'Salinan data','export'=>'Unduh data','ai_grading'=>'Koreksi AI'][$a] ?? ucwords(str_replace('_',' ',$a)); @endphp
 
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-5">
     <h2 class="font-bold text-slate-800 text-base">Catatan Aktivitas Penting</h2>
     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-        Login, perubahan data, nilai, presensi, export, backup, dan pemakaian AI tercatat di sini:
-        siapa, kapan, dan dari alamat IP mana. Catatan hanya bisa dilihat admin dan tidak bisa diubah dari halaman ini.
+        Login, perubahan data, nilai, presensi, unduhan data, salinan data, dan pemakaian AI tercatat di sini:
+        siapa, kapan, dan dari perangkat mana. Catatan hanya bisa dilihat admin dan tidak bisa diubah dari halaman ini.
     </p>
     <form method="GET" action="{{ route('admin.audit-log') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="aksi">Jenis Aktivitas</label>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5" for="aksi">Jenis Aktivitas</label>
             <select id="aksi" name="aksi" class="input-compact w-full min-h-[44px]">
                 <option value="">Semua aktivitas</option>
                 @foreach($daftarAksi as $aksi)
-                <option value="{{ $aksi }}" @selected($aksiTerpilih === $aksi)>{{ $aksi }}</option>
+                <option value="{{ $aksi }}" @selected($aksiTerpilih === $aksi)>{{ $namaAksi($aksi) }}</option>
                 @endforeach
             </select>
         </div>
         <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide" for="cari">Cari Nama / Keterangan</label>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5" for="cari">Cari Nama / Keterangan</label>
             <input id="cari" type="search" name="cari" value="{{ $cari }}" class="input-compact w-full min-h-[44px]" placeholder="mis. nama guru">
         </div>
         <div class="flex items-end">
@@ -43,24 +44,24 @@
 @else
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="sp-tabel-kartu w-full text-sm">
             <thead>
-                <tr class="bg-[#FFFBE8] text-left text-xs uppercase tracking-wide text-slate-500">
+                <tr class="bg-[#FFFBE8] text-left text-xs text-slate-500">
                     <th scope="col" class="px-4 py-3">Waktu</th>
                     <th scope="col" class="px-4 py-3">Pengguna</th>
                     <th scope="col" class="px-4 py-3">Aktivitas</th>
                     <th scope="col" class="px-4 py-3">Keterangan</th>
-                    <th scope="col" class="px-4 py-3">IP</th>
+                    <th scope="col" class="px-4 py-3">Alamat Perangkat</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($logs as $log)
                 <tr class="border-t border-slate-100 align-top">
-                    <td class="px-4 py-3 whitespace-nowrap">{{ $log->created_at?->translatedFormat('d M Y H:i') }}</td>
-                    <td class="px-4 py-3 font-semibold text-slate-700">{{ $log->user_name ?? '—' }}</td>
-                    <td class="px-4 py-3"><span class="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">{{ $log->aksi }}</span></td>
-                    <td class="px-4 py-3 text-slate-600">{{ $log->keterangan ?? '—' }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap text-slate-500">{{ $log->ip ?? '—' }}</td>
+                    <td data-label="Waktu" class="px-4 py-3 whitespace-nowrap">{{ $log->created_at?->translatedFormat('d M Y H:i') }}</td>
+                    <td data-label="Pengguna" class="px-4 py-3 font-semibold text-slate-700">{{ $log->user_name ?? '—' }}</td>
+                    <td data-label="Aktivitas" class="px-4 py-3"><span class="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">{{ $namaAksi($log->aksi) }}</span></td>
+                    <td data-label="Keterangan" class="px-4 py-3 text-slate-600">{{ $log->keterangan ?? '—' }}</td>
+                    <td data-label="Alamat Perangkat" class="px-4 py-3 whitespace-nowrap text-slate-500">{{ $log->ip ?? '—' }}</td>
                 </tr>
                 @endforeach
             </tbody>

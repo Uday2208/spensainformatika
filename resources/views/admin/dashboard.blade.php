@@ -14,10 +14,6 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-700/60 border border-blue-400/30 text-blue-200 text-xs font-semibold mb-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    Panel Administrator
-                </div>
                 <h2 class="text-white font-bold text-xl leading-tight">Selamat Datang, {{ auth()->user()->name ?? 'Administrator' }}!</h2>
                 <p class="text-blue-200 text-xs sm:text-sm mt-0.5">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
             </div>
@@ -37,7 +33,6 @@
 <section class="{{ $sudahDiabsen ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200' }} border rounded-xl shadow-none p-5 sm:p-6 mb-4" aria-label="Tugas hari ini">
     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
         <div class="flex-1 min-w-0">
-            <p class="text-xs font-black uppercase tracking-widest {{ $sudahDiabsen ? 'text-emerald-700' : 'text-amber-700' }}">Tugas Hari Ini</p>
             @if($sudahDiabsen)
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-800 leading-tight mt-1">Presensi hari ini sudah tercatat</h2>
                 <p class="text-sm text-slate-600 mt-1.5">Hadir {{ $hadirHariIni }} &middot; Sakit/Ijin {{ $sakitHariIni + $izinHariIni }} &middot; Alpa {{ $alphaHariIni }} &middot; Ujian aktif {{ $ujianAktif }}</p>
@@ -59,42 +54,42 @@
 {{-- STATISTIK: satu baris ringkas --}}
 <div class="sp-stat-strip bg-white border border-slate-200 rounded-xl shadow-none mb-6" aria-label="Statistik sekolah">
     <div class="p-3.5">
-        <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wider">Total Guru</p>
+        <p class="text-[12px] font-bold text-slate-400">Total Guru</p>
         <p class="text-xl font-black text-slate-800 leading-tight">{{ $totalGuru }}</p>
         <p class="text-[12px] text-blue-600 font-semibold">Pengajar aktif</p>
     </div>
     <div class="p-3.5">
-        <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wider">Total Siswa</p>
+        <p class="text-[12px] font-bold text-slate-400">Total Siswa</p>
         <p class="text-xl font-black text-slate-800 leading-tight">{{ $totalSiswa }}</p>
         <p class="text-[12px] text-indigo-600 font-semibold">Siswa terdaftar</p>
     </div>
     <div class="p-3.5">
-        <p class="text-[12px] font-bold text-slate-400 uppercase tracking-wider">Total Kelas</p>
+        <p class="text-[12px] font-bold text-slate-400">Total Kelas</p>
         <p class="text-xl font-black text-slate-800 leading-tight">{{ $totalKelas }}</p>
         <p class="text-[12px] text-emerald-600 font-semibold">Rombel belajar</p>
     </div>
     <div class="p-3.5 bg-emerald-50">
-        <p class="text-[12px] font-bold text-emerald-700 uppercase tracking-wider">Hadir Hari Ini</p>
+        <p class="text-[12px] font-bold text-emerald-700">Hadir Hari Ini</p>
         <p class="text-xl font-black text-emerald-800 leading-tight">{{ $hadirHariIni }}</p>
         <p class="text-[12px] text-emerald-600 font-semibold">Siswa di kelas</p>
     </div>
     <div class="p-3.5 bg-amber-50">
-        <p class="text-[12px] font-bold text-amber-700 uppercase tracking-wider">Sakit / Ijin</p>
+        <p class="text-[12px] font-bold text-amber-700">Sakit / Ijin</p>
         <p class="text-xl font-black text-amber-800 leading-tight">{{ $sakitHariIni + $izinHariIni }}</p>
         <p class="text-[12px] text-amber-600 font-semibold">S: {{ $sakitHariIni }} | I: {{ $izinHariIni }}</p>
     </div>
     <div class="p-3.5 bg-red-50">
-        <p class="text-[12px] font-bold text-red-700 uppercase tracking-wider">Alpa Hari Ini</p>
+        <p class="text-[12px] font-bold text-red-700">Alpa Hari Ini</p>
         <p class="text-xl font-black text-red-800 leading-tight">{{ $alphaHariIni }}</p>
         <p class="text-[12px] text-red-600 font-semibold">Tanpa keterangan</p>
     </div>
     <div class="p-3.5 {{ $sudahDiabsen ? 'bg-teal-50' : 'bg-slate-50' }}">
-        <p class="text-[12px] font-bold {{ $sudahDiabsen ? 'text-teal-700' : 'text-slate-500' }} uppercase tracking-wider">Status Presensi</p>
+        <p class="text-[12px] font-bold {{ $sudahDiabsen ? 'text-teal-700' : 'text-slate-500' }}">Status Presensi</p>
         <p class="text-xl font-black {{ $sudahDiabsen ? 'text-teal-800' : 'text-slate-700' }} leading-tight">{{ $sudahDiabsen ? 'Sudah' : 'Belum' }}</p>
         <p class="text-[12px] {{ $sudahDiabsen ? 'text-teal-600' : 'text-slate-400' }} font-semibold">{{ $sudahDiabsen ? 'Diabsen hari ini' : 'Belum ada data' }}</p>
     </div>
     <div class="p-3.5 bg-violet-50">
-        <p class="text-[12px] font-bold text-violet-700 uppercase tracking-wider">Ujian Aktif</p>
+        <p class="text-[12px] font-bold text-violet-700">Ujian Aktif</p>
         <p class="text-xl font-black text-violet-800 leading-tight">{{ $ujianAktif }}</p>
         <p class="text-[12px] text-violet-600 font-semibold">Sedang berjalan</p>
     </div>
@@ -126,16 +121,20 @@
                 </div>
             </div>
             
+            @if(collect($chartData ?? [])->sum() > 0)
             <div class="h-64 relative">
                 <canvas id="chartKehadiran"></canvas>
             </div>
+            @else
+            <p class="text-sm text-slate-500 py-6 text-center">Belum ada data kehadiran 7 hari terakhir.</p>
+            @endif
         </div>
 
         {{-- Quick Links to Admin Pages --}}
         <div class="bg-white rounded-xl border border-slate-200 shadow-none p-5 sm:p-6">
             <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                Akses Cepat Menu Admin
+                Akses Cepat
             </h3>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -156,23 +155,6 @@
                     </svg>
                 </a>
 
-                {{-- Quick Link: Data Kelas --}}
-                <a href="{{ url('/app/admin/data-kelas') }}"
-                   class="flex items-center gap-3.5 p-3.5 border border-slate-200 rounded-xl hover:bg-emerald-50/70 hover:border-emerald-300 transition-all group">
-                    <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors shadow-none">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                        </svg>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <h4 class="font-bold text-sm text-slate-800 group-hover:text-emerald-700 transition-colors">Data Kelas</h4>
-                        <p class="text-xs text-slate-400 truncate">Atur rombongan belajar & tingkat</p>
-                    </div>
-                    <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                    </svg>
-                </a>
-
                 {{-- Quick Link: Data Siswa --}}
                 <a href="{{ url('/app/admin/data-siswa') }}"
                    class="flex items-center gap-3.5 p-3.5 border border-slate-200 rounded-xl hover:bg-indigo-50/70 hover:border-indigo-300 transition-all group">
@@ -186,24 +168,6 @@
                         <p class="text-xs text-slate-400 truncate">Impor CSV & manajemen akun siswa</p>
                     </div>
                     <svg class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                    </svg>
-                </a>
-
-                {{-- Quick Link: Pengaturan --}}
-                <a href="{{ url('/app/admin/pengaturan') }}"
-                   class="flex items-center gap-3.5 p-3.5 border border-slate-200 rounded-xl hover:bg-violet-50/70 hover:border-violet-300 transition-all group">
-                    <div class="w-10 h-10 bg-violet-100 text-violet-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-violet-600 group-hover:text-white transition-colors shadow-none">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <h4 class="font-bold text-sm text-slate-800 group-hover:text-violet-700 transition-colors">Pengaturan</h4>
-                        <p class="text-xs text-slate-400 truncate">Nama sekolah, logo, KKM, & testimoni</p>
-                    </div>
-                    <svg class="w-4 h-4 text-slate-400 group-hover:text-violet-600 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
                 </a>

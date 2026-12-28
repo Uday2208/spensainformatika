@@ -54,7 +54,7 @@
             </div>
             @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse table-compact">
+                <table class="sp-tabel-kartu w-full text-left border-collapse table-compact">
                     <thead>
                         <tr>
                             <th scope="col" class="w-10 text-center">ID</th>
@@ -66,13 +66,13 @@
                     <tbody>
                         @foreach($kelas as $k)
                         <tr class="hover:bg-slate-50">
-                            <td class="text-center text-slate-500 font-mono">{{ $k->id }}</td>
-                            <td class="font-bold text-slate-800">{{ $k->nama_kelas }}<div class="text-xs font-normal text-slate-500">{{ $k->siswas_count }} siswa</div></td>
-                            <td>
+                            <td data-label="ID" class="text-center text-slate-500 font-mono">{{ $k->id }}</td>
+                            <td data-label="Nama Kelas" class="font-bold text-slate-800">{{ $k->nama_kelas }}<div class="text-xs font-normal text-slate-500">{{ $k->siswas_count }} siswa</div></td>
+                            <td data-label="Wali Kelas">
                                 @if($waliTabelAda)
                                 <form action="{{ url('/app/admin/data-kelas', $k->id) }}/wali" method="POST" class="flex flex-wrap items-center gap-2">
                                     @csrf
-                                    <select name="guru_id" class="input-compact bg-slate-50 min-h-[44px]" aria-label="Wali kelas {{ $k->nama_kelas }}">
+                                    <select name="guru_id" class="input-compact bg-slate-50 min-h-[44px] w-full min-w-0" aria-label="Wali kelas {{ $k->nama_kelas }}">
                                         <option value="">— Nonaktif / belum ada wali —</option>
                                         @foreach($gurus as $g)
                                         <option value="{{ $g->id }}" @selected(($waliAktif[$k->id]->guru_id ?? null) == $g->id)>{{ $g->name }}</option>
@@ -85,12 +85,12 @@
                                 <span class="text-xs text-amber-700">Jalankan Pembaruan Database di Pengaturan dulu.</span>
                                 @endif
                             </td>
-                            <td class="text-center">
+                            <td data-label="Aksi" class="text-center">
                                 <form action="{{ url('/app/admin/data-kelas', $k->id) }}" method="POST" data-confirm="Menghapus kelas akan menghapus seluruh data siswa di dalamnya beserta nilai dan presensi mereka! Yakin?">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 rounded" title="Hapus Kelas">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    <button type="submit" class="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-lg border border-red-300 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100" title="Hapus Kelas" aria-label="Hapus kelas {{ $k->nama_kelas }}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg><span>Hapus</span>
                                     </button>
                                 </form>
                             </td>
@@ -112,7 +112,7 @@
     <div class="flex items-center justify-between py-2 border-t border-slate-100">
         <span class="text-sm">{{ $arsip->nama_kelas }}</span>
         <form method="POST" action="{{ route('admin.kelas.restore', $arsip->id) }}">@csrf
-            <button class="text-sm font-medium text-emerald-700 hover:underline">Pulihkan</button>
+            <button class="inline-flex items-center min-h-[44px] px-3 text-sm font-bold text-emerald-700 hover:underline">Pulihkan</button>
         </form>
     </div>
     @endforeach

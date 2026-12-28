@@ -48,7 +48,7 @@
         <form action="{{ route('admin.setting-komentar') }}" method="POST" class="space-y-4">
             @csrf
             <div>
-                <label for="komentar_homepage_limit" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Maks. Komentar di Homepage</label>
+                <label for="komentar_homepage_limit" class="block text-xs font-bold text-slate-600 mb-1.5">Maks. Komentar di Homepage</label>
                 <input id="komentar_homepage_limit" type="number" name="komentar_homepage_limit" value="{{ $limit }}" min="1" max="500" class="input-compact w-full bg-slate-50 min-h-[44px]" required>
                 <p class="text-[12px] text-slate-400 mt-1">Berapa banyak komentar terbaru yang ditampilkan pada slider halaman depan.</p>
             </div>
@@ -115,16 +115,16 @@
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1.5">
                         @if(($komentar->status ?? 'disetujui') !== 'disetujui')
-                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'disetujui']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-emerald-600 text-white rounded-lg text-[12px] font-bold" aria-label="Setujui komentar">Setujui</button></form>
+                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'disetujui']) }}" method="POST">@csrf<button type="submit" class="min-h-[44px] px-3 bg-emerald-600 text-white rounded-lg text-[12px] font-bold" aria-label="Setujui komentar">Setujui</button></form>
                         @endif
                         @if(($komentar->status ?? 'disetujui') !== 'ditolak')
-                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'ditolak']) }}" method="POST">@csrf<button type="submit" class="min-h-[36px] px-2.5 bg-white border border-red-300 text-red-700 rounded-lg text-[12px] font-bold" aria-label="Tolak komentar">Tolak</button></form>
+                        <form action="{{ route('admin.komentar.moderasi', [$komentar->id, 'ditolak']) }}" method="POST">@csrf<button type="submit" class="min-h-[44px] px-3 bg-white border border-red-300 text-red-700 rounded-lg text-[12px] font-bold" aria-label="Tolak komentar">Tolak</button></form>
                         @endif
                         <form action="{{ url('/app/admin/komentar/' . $komentar->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus komentar ini secara permanen?">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-red-500 hover:text-red-700 p-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors inline-flex items-center justify-center" title="Hapus Komentar">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <button type="submit" class="min-h-[44px] px-3 text-red-700 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg transition-colors inline-flex items-center gap-1 text-xs font-bold" title="Hapus Komentar" aria-label="Hapus komentar">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg><span>Hapus</span>
                             </button>
                         </form>
                         </div>

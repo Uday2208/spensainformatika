@@ -7,9 +7,6 @@
 
     {{-- Banner Header --}}
     <div class="sp-banner relative overflow-hidden   rounded-2xl p-5 text-white">
-        <div class="absolute inset-0 opacity-10 pointer-events-none">
-            <div class="absolute -bottom-10 left-20 w-40 h-40 bg-blue-400 rounded-full blur-xl"></div>
-        </div>
         <div class="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 bg-blue-500/30 border border-blue-400/30 rounded-2xl flex items-center justify-center shadow-inner flex-shrink-0 text-white">
@@ -19,13 +16,13 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold tracking-tight">Pengaturan & Konfigurasi Sistem</h2>
-                    <p class="text-blue-200 text-xs sm:text-sm mt-0.5">Kelola identitas website, standar nilai akademik KKM, dan konfigurasi komentar</p>
+                    <h2 class="text-xl font-bold tracking-tight">Pengaturan Sekolah</h2>
+                    <p class="text-blue-200 text-xs sm:text-sm mt-0.5">Kelola identitas sekolah, nilai KKM, komentar, dan periode ajaran</p>
                 </div>
             </div>
             <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white/10 border border-white/10 rounded-xl text-xs text-blue-100 font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                Admin Master Settings
+                Pengaturan utama
             </div>
         </div>
     </div>
@@ -78,11 +75,11 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="font-bold text-slate-800 text-base leading-tight">Identitas Aplikasi</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Konfigurasi nama sekolah, branding, dan logo utama aplikasi</p>
+                            <h3 class="font-bold text-slate-800 text-base leading-tight">Identitas Sekolah</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Nama sekolah dan logo utama</p>
                         </div>
                     </div>
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg flex-shrink-0">Branding</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg flex-shrink-0">Identitas</span>
                 </div>
 
                 {{-- Form Identitas --}}
@@ -92,7 +89,7 @@
 
                     {{-- Logo Upload Section with Live Preview --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Logo Sekolah / Institusi</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Logo Sekolah / Institusi</label>
                         <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 bg-slate-50 border border-slate-200 rounded-2xl">
                             <div class="flex-shrink-0">
                                 <template x-if="logoPreview">
@@ -124,7 +121,7 @@
                     {{-- Nama & Subnama --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
-                            <label for="f-app-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            <label for="f-app-name" class="block text-xs font-bold text-slate-700 mb-2">
                                 Judul / Nama Singkat <span class="text-rose-500">*</span>
                             </label>
                             <input id="f-app-name" type="text" 
@@ -137,7 +134,7 @@
                         </div>
 
                         <div>
-                            <label for="f-app-subname" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            <label for="f-app-subname" class="block text-xs font-bold text-slate-700 mb-2">
                                 Sub Judul / Keterangan
                             </label>
                             <input id="f-app-subname" type="text" 
@@ -190,7 +187,7 @@
                     <form id="form-kkm" action="{{ route('admin.setting-kkm') }}" method="POST" class="p-6 space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-2">
                                 Nilai KKM Acuan (0 - 100) <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
@@ -238,18 +235,18 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-slate-800 text-base leading-tight">Pengaturan Komentar</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Limit testimoni siswa di homepage</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Batas kesan siswa di beranda</p>
                             </div>
                         </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 bg-violet-50 text-violet-700 rounded-lg">Homepage</span>
+                        <span class="text-xs font-semibold px-2.5 py-1 bg-violet-50 text-violet-700 rounded-lg">Beranda</span>
                     </div>
 
                     {{-- Form Komentar --}}
                     <form id="form-komentar" action="{{ route('admin.setting-komentar') }}" method="POST" class="p-6 space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                                Limit Komentar Homepage (1 - 500) <span class="text-rose-500">*</span>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">
+                                Batas Komentar Beranda (1 - 500) <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
                                 <input type="number" 
@@ -265,7 +262,7 @@
                                 </div>
                             </div>
                             <p class="text-[12px] text-slate-400 mt-1.5 leading-relaxed">
-                                Jumlah maksimal testimoni / kesan siswa yang diputar pada slider halaman beranda utama.
+                                Jumlah maksimal testimoni / kesan siswa yang diputar pada tampilan halaman beranda utama.
                             </p>
                         </div>
                     </form>
@@ -289,25 +286,25 @@
 
     {{-- CARD KOREKSI ESSAY AI --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-            <div>
-                <h3 class="font-bold text-slate-800 text-base">Koreksi Essay AI (Gemini)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Yang dikirim ke AI hanya pertanyaan, kunci jawaban guru, dan teks jawaban essay — <strong>tanpa nama dan NISN siswa</strong>. Skor AI wajib diterima guru sebelum menjadi nilai. Kebijakan lengkap: <code>docs/KOREKSI-AI.md</code> di repo.</p>
-                <p class="text-xs text-slate-500 mt-0.5">Model gratis <strong>gemini-3.5-flash-lite</strong>. Ambil API key gratis di Google AI Studio (aistudio.google.com &rarr; Get API key), tempel di sini. Key disimpan terenkripsi, tidak pernah ditampilkan lagi, dan kartu ini satu-satunya sumber API key (environment tidak dipakai). Mengganti key langsung berlaku dan tercatat di audit.</p>
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-slate-800 text-base">Koreksi Essay dengan AI</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Yang dikirim ke AI hanya pertanyaan, kunci jawaban guru, dan teks jawaban essay — <strong>tanpa nama dan NISN siswa</strong>. Skor AI wajib diterima guru sebelum menjadi nilai. </p>
+                <p class="text-xs text-slate-500 mt-0.5">Ambil kunci gratis di Google AI Studio (aistudio.google.com), tempel di sini. Kunci disimpan terenkripsi, tidak pernah ditampilkan lagi. Mengganti kunci langsung berlaku dan tercatat di catatan aktivitas.</p>
             </div>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg {{ ($ai_key_terisi ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ ($ai_key_terisi ?? false) ? 'Key terisi — aktif' : 'Key belum diisi' }}</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 {{ ($ai_key_terisi ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ ($ai_key_terisi ?? false) ? 'Kunci terisi — aktif' : 'Kunci belum diisi' }}</span>
         </div>
         <form action="{{ route('admin.setting-ai') }}" method="POST" class="p-6 space-y-4">
             @csrf
             <div>
-                <label for="f-gemini-api-key" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">API Key Gemini</label>
-                <input id="f-gemini-api-key" type="password" name="gemini_api_key" autocomplete="off" placeholder="{{ ($ai_key_terisi ?? false) ? 'Sudah terisi — isi hanya bila ingin mengganti' : 'Tempel API key di sini' }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                <label for="f-gemini-api-key" class="block text-xs font-bold text-slate-700 mb-2">Kunci Koreksi AI</label>
+                <input id="f-gemini-api-key" type="password" name="gemini_api_key" autocomplete="off" placeholder="{{ ($ai_key_terisi ?? false) ? 'Sudah terisi — isi hanya bila ingin mengganti' : 'Tempel kunci di sini' }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                 @error('gemini_api_key')<p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>@enderror
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Simpan Key</button>
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">Simpan Kunci</button>
                 @if($ai_key_terisi ?? false)
-                <label class="text-xs text-slate-500 flex items-center gap-2"><input type="checkbox" name="hapus_gemini_api_key" value="1"> Hapus key tersimpan</label>
+                <label class="text-xs text-slate-500 flex items-center gap-2"><input type="checkbox" name="hapus_gemini_api_key" value="1"> Hapus kunci tersimpan</label>
                 @endif
             </div>
         </form>
@@ -316,25 +313,25 @@
     {{-- CARD PERIODE AKADEMIK --}}
     <div id="tahun-ajaran" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-5 border-b border-slate-100">
-            <h3 class="font-bold text-slate-800 text-base">Object Storage Gambar (Cloudinary)</h3>
-            <p class="text-xs text-slate-500 mt-1">Status: <strong>{{ ($cloudinary_terkonfigurasi ?? false) ? 'terkonfigurasi' : 'belum terkonfigurasi (gambar baru memakai fallback data URI)' }}</strong>. Sisa gambar base64 lama di database: <strong>{{ $gambar_base64_sisa ?? 0 }}</strong>.</p>
+            <h3 class="font-bold text-slate-800 text-base">Penyimpanan Gambar</h3>
+            <p class="text-xs text-slate-500 mt-1">Status: <strong>{{ ($cloudinary_terkonfigurasi ?? false) ? 'siap dipakai' : 'belum siap (gambar baru disimpan sementara di database)' }}</strong>. Sisa gambar lama di database: <strong>{{ $gambar_base64_sisa ?? 0 }}</strong>.</p>
             @error('cloudinary')<p class="mt-2 text-xs font-semibold text-rose-600">{{ $message }}</p>@enderror
             <form action="{{ route('admin.migrasi-gambar-cloudinary') }}" method="POST" class="mt-3">
                 @csrf
-                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#17663B] text-white text-sm font-bold rounded-xl">Pindahkan Gambar Lama ke Cloudinary</button>
-                <p class="text-xs text-slate-500 mt-2">Bertahap 20 gambar per klik; gambar lama hanya diganti setelah upload terkonfirmasi. Bila env belum diisi, isi CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET di Vercel lalu redeploy.</p>
+                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#17663B] text-white text-sm font-bold rounded-xl">Pindahkan Gambar Lama ke Penyimpanan</button>
+                <p class="text-xs text-slate-500 mt-2">Bertahap 20 gambar per klik; gambar lama hanya diganti setelah upload terkonfirmasi. Bila penyimpanan belum siap, minta pengelola server mengaktifkannya dulu.</p>
             </form>
             <h3 class="font-bold text-slate-800 text-base mt-6">Tahun Ajaran &amp; Semester</h3>
             <form action="{{ route('admin.backup-database') }}" method="POST" class="mt-3 flex flex-wrap items-end gap-2">
                 @csrf
                 <div>
-                    <label for="backup_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password Admin (konfirmasi backup)</label>
-                    <input id="backup_password" type="password" name="password" autocomplete="current-password" required placeholder="Password admin Anda" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                    <label for="backup_password" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Admin (konfirmasi salinan data)</label>
+                    <input id="backup_password" type="password" name="password" autocomplete="current-password" required placeholder="Kata sandi admin" class="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                 </div>
-                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#17663B] text-white text-sm font-bold rounded-xl">Unduh Backup Database Terenkripsi</button>
+                <button type="submit" class="inline-flex min-h-[44px] items-center px-4 py-2 bg-[#17663B] text-white text-sm font-bold rounded-xl">Unduh Salinan Data Terenkripsi</button>
                 @error('password')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
                 @error('backup')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
-                <p class="w-full text-xs text-slate-500">File hasil unduhan terenkripsi (.json.gz.enc) dan hanya bisa dibuka dengan APP_KEY aplikasi. Simpan di luar server; cara membuka ada di docs/BACKUP-RESTORE.md.</p>
+                <p class="w-full text-xs text-slate-500">File hasil unduhan terenkripsi dan hanya bisa dibuka dengan kunci aplikasi. Simpan di tempat aman di luar server.</p>
             </form>
             <p class="text-xs text-slate-500 mt-0.5">Periode aktif sekarang: <strong>{{ $periode_aktif?->label() ?? '-' }}</strong>. Presensi, nilai, jurnal, dan ujian baru tercatat di periode aktif. Mengganti periode tidak memindah data lama.</p>
         </div>
@@ -359,11 +356,11 @@
         <form action="{{ route('admin.periode.store') }}" method="POST" class="p-6 flex flex-col sm:flex-row gap-3 items-end">
             @csrf
             <div class="flex-1 w-full">
-                <label for="f-tahun-ajaran" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Tahun Ajaran</label>
+                <label for="f-tahun-ajaran" class="block text-xs font-bold text-slate-700 mb-2">Tahun Ajaran</label>
                 <input id="f-tahun-ajaran" type="text" name="tahun_ajaran" value="{{ old('tahun_ajaran', $periode_aktif?->tahun_ajaran) }}" placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
             </div>
             <div class="flex-1 w-full">
-                <label for="f-semester" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Semester</label>
+                <label for="f-semester" class="block text-xs font-bold text-slate-700 mb-2">Semester</label>
                 <select id="f-semester" name="semester" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-sm font-semibold">
                     <option value="ganjil" {{ ($periode_aktif?->semester ?? 'ganjil') === 'ganjil' ? 'selected' : '' }}>Ganjil</option>
                     <option value="genap" {{ ($periode_aktif?->semester ?? '') === 'genap' ? 'selected' : '' }}>Genap</option>

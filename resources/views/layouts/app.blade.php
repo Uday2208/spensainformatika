@@ -290,7 +290,7 @@
  <button @click="bukaSidebar" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-hamburger-siswa' : '' }} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
  </button>
- <h1 id="judul-halaman" class="text-base sm:text-lg font-bold text-slate-800 tracking-tight truncate min-w-0">@yield('page_title', 'Dashboard')</h1>
+ <h1 id="judul-halaman" class="text-sm sm:text-lg font-bold text-slate-800 tracking-tight leading-tight min-w-0">@yield('page_title', 'Dashboard')</h1>
  </div>
             
  <div class="flex items-center gap-3">

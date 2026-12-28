@@ -265,7 +265,7 @@
     .sp-btn-aksi {
         display: inline-flex; align-items: center; justify-content: center;
         /* Target sentuh 44px (audit butir 41), sebelumnya 36px. */
-        width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0;
+        width: auto; height: 44px; min-height: 44px; min-width: 44px; padding: 0 .6rem; gap: .3rem; font-size: 12px; font-weight: 700; white-space: nowrap;
         border: 1.5px solid; border-radius: 8px; line-height: 1;
         cursor: pointer; transition: background-color .15s ease, color .15s ease;
     }
@@ -284,6 +284,22 @@
     @media (max-width: 767px) {
         div.overflow-x-auto > table td.sp-aksi,
         div.overflow-x-auto > table th.sp-aksi { padding-left: .35rem; padding-right: .35rem; }
+    }
+
+
+    /* --- Tabel admin jadi kartu di HP (Data Guru/Kelas/Audit Log) --- */
+    @media (max-width: 767px) {
+        div.overflow-x-auto:has(> table.sp-tabel-kartu) { overflow: visible; background: none; }
+        table.sp-tabel-kartu { display: block; width: 100% !important; min-width: 0 !important; }
+        table.sp-tabel-kartu thead { display: none; }
+        table.sp-tabel-kartu tbody { display: block; }
+        table.sp-tabel-kartu tbody tr { display: block; border: 1px solid #e2e8f0; border-radius: 12px; margin: .6rem; padding: .35rem 0; background: #fff; }
+        table.sp-tabel-kartu td { display: block; position: static !important; width: auto !important; white-space: normal !important; box-shadow: none !important; border: 0 !important; padding: .4rem .85rem !important; text-align: left !important; overflow-wrap: anywhere; }
+        table.sp-tabel-kartu td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #52665A; margin-bottom: .15rem; }
+        table.sp-tabel-kartu td[data-label=""]::before, table.sp-tabel-kartu td[colspan]::before { content: none; }
+        table.sp-tabel-kartu .sp-col-tgl { display: block; }
+        table.sp-tabel-kartu td.sp-aksi > div { justify-content: flex-start !important; flex-wrap: wrap; }
+        table.sp-tabel-kartu select { width: 100% !important; min-width: 0 !important; }
     }
 
     /* --- Modal/dialog: tidak pernah melebihi layar --- */

@@ -50,7 +50,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Filter Per Kelas -->
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1">
+                <h3 class="font-bold text-slate-800 text-xs mb-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                     Pilih Kelas
                 </h3>
@@ -67,13 +67,13 @@
 
             <!-- Filter Pencarian Siswa -->
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1">
+                <h3 class="font-bold text-slate-800 text-xs mb-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     Pencarian Siswa
                 </h3>
                 <form action="{{ url('/app/admin/data-siswa') }}" method="GET" class="flex gap-2">
                     @if($kelas_id) <input type="hidden" name="kelas_id" value="{{ $kelas_id }}"> @endif
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari NISN / Nama siswa..." aria-label="Cari NISN atau nama siswa" class="input-compact bg-slate-50 flex-1 min-h-[44px]">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari siswa..." aria-label="Cari NISN atau nama siswa" class="input-compact bg-slate-50 flex-1 min-h-[44px]">
                     <button type="submit" class="btn-compact bg-blue-600 hover:bg-blue-700 text-white shadow-sm px-4 min-h-[44px] font-bold">Cari</button>
                     @if(request('search') || request('kelas_id'))
                         <a href="{{ url('/app/admin/data-siswa') }}" class="btn-compact bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 flex items-center justify-center min-h-[44px]" title="Reset Filter" aria-label="Reset Filter"><span aria-hidden="true" class="text-base font-black leading-none">&times;</span></a>
@@ -83,7 +83,7 @@
 
             <!-- Tombol Tambah Siswa & CSV Tools -->
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
-                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2 flex items-center gap-1">
+                <h3 class="font-bold text-slate-800 text-xs mb-2 flex items-center gap-1">
                     <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Aksi Data
                 </h3>
@@ -178,26 +178,26 @@
                             {{ $siswa->user->username ?? $siswa->nisn }}
                         </td>
                         <td class="sp-aksi py-3 px-4 text-center">
-                            <div class="flex items-center justify-center gap-1 flex-nowrap">
+                            <div class="flex items-center justify-center gap-1.5 flex-wrap">
                                 {{-- Reset Password --}}
                                 <form action="{{ url('/app/admin/data-siswa/'.$siswa->id.'/reset-password') }}" method="POST" data-confirm="Reset username dan password siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} ke default NISN ({{ $siswa->nisn }})?">
                                     @csrf
                                     <button type="submit" class="sp-btn-aksi sp-btn-aksi-reset" title="Reset Sandi Siswa ke NISN" aria-label="Reset sandi {{ $siswa->user->name ?? $siswa->nisn }} ke NISN">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg><span>Reset</span>
                                     </button>
                                 </form>
                                 {{-- Edit Siswa --}}
                                 <button type="button" 
                                     @click="bukaEditSiswa" data-siswa="{{ json_encode(['id' => (string) $siswa->id, 'nisn' => (string) $siswa->nisn, 'name' => $siswa->user->name ?? '', 'kelas_id' => (string) $siswa->kelas_id, 'jenis_kelamin' => $siswa->jenis_kelamin ?? '', 'tempat_lahir' => $siswa->tempat_lahir ?? '', 'tanggal_lahir' => $siswa->tanggal_lahir ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->format('Y-m-d') : '']) }}" 
                                     class="sp-btn-aksi sp-btn-aksi-ubah" title="Ubah Data Siswa" aria-label="Ubah data {{ $siswa->user->name ?? $siswa->nisn }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg><span>Ubah</span>
                                 </button>
                                 {{-- Hapus Siswa --}}
                                 <form action="{{ url('/app/admin/data-siswa', $siswa->id) }}" method="POST" data-confirm="Hapus siswa {{ addslashes($siswa->user->name ?? $siswa->nisn) }} secara permanen?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="sp-btn-aksi sp-btn-aksi-hapus" title="Hapus Siswa" aria-label="Hapus siswa {{ $siswa->user->name ?? $siswa->nisn }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg><span>Hapus</span>
                                     </button>
                                 </form>
                             </div>
@@ -232,7 +232,7 @@
                 @foreach($kelas as $k)
                 <a href="{{ url('/app/admin/data-siswa') }}?kelas_id={{ $k->id }}" 
                    class="p-4 bg-slate-50 hover:bg-blue-600 hover:text-white rounded-2xl border border-slate-200 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 group active:scale-95">
-                    <span class="text-xs font-bold text-slate-400 group-hover:text-blue-200 uppercase tracking-wider">Kelas</span>
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-blue-200">Kelas</span>
                     <span class="text-lg font-black text-slate-800 group-hover:text-white">{{ $k->nama_kelas }}</span>
                     <span class="text-[12px] px-2 py-0.5 rounded-full bg-white group-hover:bg-blue-500 text-blue-700 group-hover:text-white font-extrabold border border-slate-200 group-hover:border-blue-400 mt-1">
                         {{ $k->siswas_count }} Siswa
@@ -261,17 +261,17 @@
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
                 @csrf
                 <div>
-                    <label for="f-nisn" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional) *</label>
+                    <label for="f-nisn" class="block text-xs font-bold text-slate-600 mb-1">NISN (Nomor Induk Siswa Nasional) *</label>
                     <input id="f-nisn" type="text" name="nisn" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="Contoh: 0123456789" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label for="f-name" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap Siswa *</label>
+                    <label for="f-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Siswa *</label>
                     <input id="f-name" type="text" name="name" required placeholder="Nama lengkap siswa" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label for="f-kelas-id" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Pilih Kelas *</label>
+                    <label for="f-kelas-id" class="block text-xs font-bold text-slate-600 mb-1">Pilih Kelas *</label>
                     <select id="f-kelas-id" name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Kelas --</option>
                         @foreach($kelas as $k)
@@ -281,7 +281,7 @@
                 </div>
                 
                 <div>
-                    <label for="f-jenis-kelamin" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                    <label for="f-jenis-kelamin" class="block text-xs font-bold text-slate-600 mb-1">Jenis Kelamin</label>
                     <select id="f-jenis-kelamin" name="jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Jenis Kelamin --</option>
                         <option value="L">Laki-laki (L)</option>
@@ -289,11 +289,11 @@
                     </select>
                 </div>
                 <div>
-                    <label for="f-tempat-lahir" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
+                    <label for="f-tempat-lahir" class="block text-xs font-bold text-slate-600 mb-1">Tempat Lahir</label>
                     <input id="f-tempat-lahir" type="text" name="tempat_lahir" placeholder="Contoh: Sumedang" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 <div>
-                    <label for="f-tanggal-lahir" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
+                    <label for="f-tanggal-lahir" class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir</label>
                     <input id="f-tanggal-lahir" type="date" name="tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
@@ -326,17 +326,17 @@
                 @method('PUT')
                 
                 <div>
-                    <label for="f-nisn-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">NISN (Nomor Induk Siswa Nasional)</label>
+                    <label for="f-nisn-2" class="block text-xs font-bold text-slate-600 mb-1">NISN (Nomor Induk Siswa Nasional)</label>
                     <input id="f-nisn-2" type="text" name="nisn" x-model="editData.nisn" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label for="f-name-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Nama Lengkap</label>
+                    <label for="f-name-2" class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap</label>
                     <input id="f-name-2" type="text" name="name" x-model="editData.name" required class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
                 <div>
-                    <label for="f-kelas-id-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Kelas</label>
+                    <label for="f-kelas-id-2" class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
                     <select id="f-kelas-id-2" name="kelas_id" x-model="editData.kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         @foreach($kelas as $k)
                             <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
@@ -345,7 +345,7 @@
                 </div>
                 
                 <div>
-                    <label for="f-jenis-kelamin-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Jenis Kelamin</label>
+                    <label for="f-jenis-kelamin-2" class="block text-xs font-bold text-slate-600 mb-1">Jenis Kelamin</label>
                     <select id="f-jenis-kelamin-2" name="jenis_kelamin" x-model="editData.jenis_kelamin" class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Jenis Kelamin --</option>
                         <option value="L">Laki-laki (L)</option>
@@ -353,11 +353,11 @@
                     </select>
                 </div>
                 <div>
-                    <label for="f-tempat-lahir-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tempat Lahir</label>
+                    <label for="f-tempat-lahir-2" class="block text-xs font-bold text-slate-600 mb-1">Tempat Lahir</label>
                     <input id="f-tempat-lahir-2" type="text" name="tempat_lahir" x-model="editData.tempat_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 <div>
-                    <label for="f-tanggal-lahir-2" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Tanggal Lahir</label>
+                    <label for="f-tanggal-lahir-2" class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir</label>
                     <input id="f-tanggal-lahir-2" type="date" name="tanggal_lahir" x-model="editData.tanggal_lahir" class="input-compact w-full bg-slate-50 min-h-[44px]">
                 </div>
                 
@@ -389,7 +389,7 @@
             <form action="{{ url('/app/admin/import-siswa') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="f-kelas-id-3" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">Target Kelas *</label>
+                    <label for="f-kelas-id-3" class="block text-xs font-bold text-slate-600 mb-1">Target Kelas *</label>
                     <select id="f-kelas-id-3" name="kelas_id" required class="input-compact w-full bg-slate-50 cursor-pointer min-h-[44px]">
                         <option value="">-- Pilih Kelas Tujuan --</option>
                         @foreach($kelas as $k)
@@ -398,7 +398,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="f-file" class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1">File CSV *</label>
+                    <label for="f-file" class="block text-xs font-bold text-slate-600 mb-1">File CSV *</label>
                     <input id="f-file" type="file" name="file" accept=".csv, .txt" required class="w-full text-xs text-slate-500 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 cursor-pointer border border-slate-200 rounded-xl p-1.5">
                     <p class="text-[12px] text-slate-400 mt-1">Format kolom: <code>NISN;Nama Lengkap</code> (pemisah titik koma <code>;</code>)</p>
                 </div>
