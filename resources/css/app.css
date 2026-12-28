@@ -982,3 +982,8 @@ body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
  div.overflow-x-auto:has(>table.sp-siswa-sejajar){overflow:visible}
  body:has(table.sp-siswa-sejajar) .sp-geser-hint{display:none!important}
 }
+@media(max-width:767px){
+ table.sp-siswa-sejajar th:nth-child(2),table.sp-siswa-sejajar td:nth-child(2){width:74px}
+ table.sp-siswa-sejajar th.sp-aksi,table.sp-siswa-sejajar td.sp-aksi{width:112px!important;right:auto!important}
+ table.sp-siswa-sejajar .sp-btn-aksi{min-width:32px!important;min-height:32px!important}
+}
