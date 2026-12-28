@@ -951,3 +951,10 @@ body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
  table.sp-kelas-ringkas select{min-height:40px!important;font-size:13px}
  table.sp-kelas-ringkas .sp-btn-aksi{min-height:40px}
 }
+@media(max-width:767px){
+ table.sp-kelas-ringkas tbody tr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:.5rem}
+ table.sp-kelas-ringkas td:nth-child(3) form{flex-wrap:nowrap!important;gap:.35rem}
+ table.sp-kelas-ringkas td:nth-child(3) select{flex:1 1 auto;min-width:0}
+ table.sp-kelas-ringkas td:nth-child(3) button{flex:0 0 auto;padding:0 .55rem}
+ table.sp-kelas-ringkas td:nth-child(4) button{padding:0 .55rem}
+}
