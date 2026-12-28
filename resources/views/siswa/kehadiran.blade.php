@@ -35,7 +35,7 @@
         <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
             Rekap Kehadiran Presensi
         </h2>
-        <div class="grid grid-cols-3 lg:grid-cols-6 gap-2">
+        <div class="sp-rekap-kehadiran grid grid-cols-3 lg:grid-cols-6 gap-2">
             
             <!-- Hadir (Hijau) -->
             <div class="bg-green-50 border border-green-200 rounded-xl p-3 text-center">
