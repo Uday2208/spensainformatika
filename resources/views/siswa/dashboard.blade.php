@@ -26,7 +26,7 @@
             @if(!empty($periodeAktif)) · {{ $periodeAktif->label() }} @endif
         </p>
         <div class="mt-4 flex items-center gap-3">
-            @include('partials.robot-kapur', ['kelas' => 'sp-robot-sambut h-20 w-20 shrink-0', 'sentuh' => true])
+            @include('partials.robot-kapur', ['kelas' => 'sp-robot-sambut h-20 w-20 shrink-0', 'sentuh' => true, 'gerak' => 'sambut'])
             <p class="sp-gelembung max-w-xs rounded-2xl bg-[#FFFBE8] px-4 py-3 text-sm font-semibold text-[#17365B]">
                 <span id="sp-gelembung-teks">@if($ujianAktifList->isNotEmpty())Hari ini ada ujian. Semangat, kamu bisa!@elseif($tugasTerbaru->isNotEmpty())Ada materi &amp; tugas menunggumu. Kita selesaikan pelan-pelan, ya.@else Belum ada tugas baru. Selamat belajar!@endif</span>
             </p>

@@ -225,7 +225,7 @@
                                             <span class="font-bold"></span>
                                             <span x-text="errorMsg"></span>
                                         </div>
-                                        <button type="button" @click="tutupError" class="text-red-400 hover:text-red-600 font-bold"></button>
+                                        <button type="button" @click="tutupError" class="text-red-400 hover:text-red-600 font-bold" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
                                     </div>
 
                                     <div x-cloak x-show="aiTampil" class="mt-2.5 p-3.5 rounded-xl border border-indigo-200 sp-solid-soft via-white space-y-2.5 shadow-2xs">

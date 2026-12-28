@@ -140,10 +140,11 @@ window.updateRowColor = updateRowColor;
         }
         spGambarChartGuru();
     }
-    function spGambarChartGuru() {
+    async function spGambarChartGuru() {
         const elChart = document.getElementById('absensiChart');
         const cfgChartEl = document.getElementById('guru-chart-config');
-        if (!elChart || !cfgChartEl || typeof Chart === 'undefined') return;
+        if (!elChart || !cfgChartEl) return;
+        const Chart = await window.spMuatChart();
         if (Chart.getChart && Chart.getChart(elChart)) return;
         const cfgChart = JSON.parse(cfgChartEl.textContent);
         const ctx = elChart.getContext('2d');

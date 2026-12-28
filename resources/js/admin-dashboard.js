@@ -11,11 +11,12 @@
         }
         spGambarChartAdmin();
     }
-    function spGambarChartAdmin() {
+    async function spGambarChartAdmin() {
         const canvas = document.getElementById('chartKehadiran');
         const cfgEl = document.getElementById('chart-config');
         if (!canvas || !cfgEl) return;
-        if (window.Chart && Chart.getChart && Chart.getChart(canvas)) return;
+        const Chart = await window.spMuatChart();
+        if (Chart.getChart && Chart.getChart(canvas)) return;
         const cfg = JSON.parse(cfgEl.textContent);
 
         const ctx = canvas.getContext('2d');
@@ -60,8 +61,8 @@
                     },
                     tooltip: {
                         backgroundColor: 'rgba(6, 71, 47, 0.9)',
-                        titleFont: { size: 12, weight: 'bold', family: 'Inter, sans-serif' },
-                        bodyFont: { size: 12, family: 'Inter, sans-serif' },
+                        titleFont: { size: 12, weight: 'bold', family: 'Plus Jakarta Sans, sans-serif' },
+                        bodyFont: { size: 12, family: 'Plus Jakarta Sans, sans-serif' },
                         padding: 10,
                         cornerRadius: 8,
                         displayColors: false,
@@ -81,7 +82,7 @@
                             callback: function(value) {
                                 return value + '%';
                             },
-                            font: { size: 10, family: 'Inter, sans-serif' },
+                            font: { size: 10, family: 'Plus Jakarta Sans, sans-serif' },
                             color: '#94a3b8'
                         },
                         grid: {
@@ -91,7 +92,7 @@
                     },
                     x: {
                         ticks: {
-                            font: { size: 10, family: 'Inter, sans-serif' },
+                            font: { size: 10, family: 'Plus Jakarta Sans, sans-serif' },
                             color: '#52665A', maxRotation: 45, minRotation: 0,
                             autoSkip: true, maxTicksLimit: 7
                         },

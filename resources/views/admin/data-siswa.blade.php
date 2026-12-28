@@ -241,7 +241,7 @@
                     <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Tambah Siswa Baru</h3>
                 </div>
-                <button type="button" @click="tutupCreate" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
+                <button type="button" @click="tutupCreate" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             
             <form action="{{ url('/app/admin/data-siswa') }}" method="POST" class="space-y-3.5">
@@ -305,7 +305,7 @@
                     <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Ubah Data Siswa</h3>
                 </div>
-                <button type="button" @click="tutupEditSiswa" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
+                <button type="button" @click="tutupEditSiswa" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <form :action="actionEdit" method="POST" class="space-y-3.5">
                 @csrf
@@ -370,7 +370,7 @@
                     <span class="text-lg"></span>
                     <h3 class="font-bold text-slate-800 text-base">Impor Data Siswa (CSV)</h3>
                 </div>
-                <button type="button" @click="tutupImport" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs"></button>
+                <button type="button" @click="tutupImport" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <form action="{{ url('/app/admin/import-siswa') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf

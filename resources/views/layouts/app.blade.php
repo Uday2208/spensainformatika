@@ -429,7 +429,7 @@
              class="relative bg-white rounded-2xl sp-shadow w-full max-w-sm p-6 overflow-hidden transform transition-all text-center">
              
  <!-- Close Button -->
- <button @click="tutupAvatar" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors bg-slate-100 rounded-full p-1">
+ <button @click="tutupAvatar" aria-label="Tutup" class="absolute min-w-[44px] min-h-[44px] inline-flex items-center justify-center top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors bg-slate-100 rounded-full p-1">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
  </button>
 

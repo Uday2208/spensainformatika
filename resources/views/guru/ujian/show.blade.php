@@ -185,7 +185,7 @@
                             <form action="{{ route('guru.ujian.soal.destroy', [$ujian->id, $soal->id]) }}" method="POST" data-confirm="Hapus soal ini?" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-red-600 hover:text-red-800 p-1.5 hover:bg-white rounded-lg transition-all" title="Hapus Soal">
+                                <button type="submit" class="text-red-600 hover:text-red-800 p-1.5 hover:bg-white rounded-lg transition-all" title="Hapus Soal" aria-label="Hapus Soal">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
                             </form>
@@ -230,7 +230,7 @@
                 <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
                     Setting Ujian & Aktivasi Kelas
                 </h3>
-                <button @click="tutupSetting" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button @click="tutupSetting" aria-label="Tutup pengaturan" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-slate-600 p-1 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -308,7 +308,7 @@
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                    <button type="button" @click="tutupSetting" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
+                    <button type="button" @click="tutupSetting" aria-label="Tutup pengaturan" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">Batal</button>
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white shadow-md px-5 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-[0.98]">
                         Simpan Setting Ujian 
                     </button>

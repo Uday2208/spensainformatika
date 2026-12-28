@@ -1,13 +1,12 @@
 import './bootstrap';
 import Alpine from '@alpinejs/csp';
 import collapse from '@alpinejs/collapse';
-import Chart from 'chart.js/auto';
 
 // Self-host (anti-slop tahap 4): Alpine + Chart.js dibundel Vite,
 // tidak lagi dimuat dari CDN. window.Chart dipakai script inline dashboard.
 Alpine.plugin(collapse);
 window.Alpine = Alpine;
-window.Chart = Chart;
+window.spMuatChart = () => window.Chart ? Promise.resolve(window.Chart) : import('chart.js/auto').then(m => (window.Chart = m.default));
 Alpine.start();
 import './alpine-components';
 import './layout-app';

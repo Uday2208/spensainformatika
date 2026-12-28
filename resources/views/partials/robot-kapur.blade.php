@@ -1,5 +1,5 @@
 {{-- Robot Kapur: maskot siswa. SVG murni, gerakan hanya transform/opacity. --}}
-<span class="sp-robot {{ $kelas ?? '' }}" role="img" aria-label="Robot Kapur" @if(!empty($sentuh)) data-sp-robot-sentuh tabindex="0" @endif>
+<span class="sp-robot sp-robot-{{ $gerak ?? 'diam' }} {{ $kelas ?? '' }}" role="img" aria-label="Robot Kapur" @if(!empty($sentuh)) data-sp-robot-sentuh tabindex="0" @endif>
 <svg viewBox="0 0 96 96" fill="none" aria-hidden="true" focusable="false">
   <line x1="48" y1="8" x2="48" y2="20" stroke="#FFF18A" stroke-width="4" stroke-linecap="round"/>
   <circle cx="48" cy="7" r="5" fill="#E8C547"/>

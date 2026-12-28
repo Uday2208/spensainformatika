@@ -36,7 +36,7 @@
 </div>
 @elseif($logs->isEmpty())
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center text-sm text-slate-500">
-    @include('partials.robot-kapur', ['kelas' => 'w-12 h-12 mx-auto mb-2'])
+    @include('partials.robot-kapur', ['kelas' => 'w-12 h-12 mx-auto mb-2', 'gerak' => 'kosong'])
     <p>Belum ada catatan aktivitas yang cocok.</p>
     @if($aksiTerpilih || $cari)
     <br><a href="{{ route('admin.audit-log') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 mt-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold not-italic transition-colors">Lihat Semua Aktivitas</a>

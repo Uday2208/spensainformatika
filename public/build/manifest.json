@@ -39,8 +39,14 @@
     "file": "assets/source-serif-4-vietnamese-wght-normal-BsaNuasd.woff2",
     "src": "node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-vietnamese-wght-normal.woff2"
   },
+  "node_modules/chart.js/auto/auto.js": {
+    "file": "assets/auto-CquwA8NN.js",
+    "name": "auto",
+    "src": "node_modules/chart.js/auto/auto.js",
+    "isDynamicEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-Bctva9_r.css",
+    "file": "assets/app-DKEbhG9j.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -49,9 +55,12 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DhZhAsFy.js",
+    "file": "assets/app-Bqvqesn1.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/chart.js/auto/auto.js"
+    ]
   }
 }

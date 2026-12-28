@@ -8,7 +8,7 @@
 <div class="sp-banner sp-dash-banner relative overflow-hidden rounded-xl shadow-none p-5 mb-4">
     <div class="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-            @include('partials.robot-kapur', ['kelas' => 'w-14 h-14 shrink-0'])
+            @include('partials.robot-kapur', ['kelas' => 'w-14 h-14 shrink-0', 'gerak' => 'sambut'])
             <div class="min-w-0">
                 <h2 class="text-white font-bold text-xl leading-tight">Selamat Datang, {{ auth()->user()->name ?? 'Administrator' }}!</h2>
                 <p class="text-blue-200 text-xs sm:text-sm mt-0.5">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
@@ -122,7 +122,7 @@
                 <canvas id="chartKehadiran"></canvas>
             </div>
             @else
-            <div class="py-4 text-center">@include('partials.robot-kapur', ['kelas' => 'w-12 h-12 mx-auto'])<p class="text-sm text-slate-500 mt-1">Belum ada data kehadiran 7 hari terakhir.</p></div>
+            <div class="py-4 text-center">@include('partials.robot-kapur', ['kelas' => 'w-12 h-12 mx-auto', 'gerak' => 'kosong'])<p class="text-sm text-slate-500 mt-1">Belum ada data kehadiran 7 hari terakhir.</p></div>
             @endif
         </div>
 

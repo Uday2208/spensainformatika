@@ -254,7 +254,7 @@
                         <p class="text-xs text-slate-500">Guru: <strong class="text-indigo-700" x-text="assignGuru.name"></strong></p>
                     </div>
                 </div>
-                <button type="button" @click="tutupAssign" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
+                <button type="button" @click="tutupAssign" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             
             <form :action="actionAssign" method="POST" class="space-y-4">
@@ -326,7 +326,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-bold text-slate-800 text-base">Tambah Akun Guru Baru</h3>
                 </div>
-                <button type="button" @click="tutupTambah" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
+                <button type="button" @click="tutupTambah" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             
             <form action="{{ route('admin.guru.store') }}" method="POST" class="space-y-4">
@@ -400,7 +400,7 @@
                 <div class="flex items-center gap-2">
                     <h3 class="font-bold text-slate-800 text-base">Ubah Data Guru</h3>
                 </div>
-                <button type="button" @click="tutupEditGuru" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors"></button>
+                <button type="button" @click="tutupEditGuru" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-slate-100 text-slate-500 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center text-xs transition-colors" aria-label="Tutup"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             
             <form :action="actionEdit" method="POST" class="space-y-4">
