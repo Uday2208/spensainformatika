@@ -28,6 +28,8 @@ class AuditMaksimal20261220Test extends TestCase
         $a = new Artikel(['judul' => 'PENGARUH TEKNOLOGI', 'konten' => 'A. Pengertian teknologi adalah pengaruh besar bagi kelas.']);
         $this->assertSame('Pengaruh Teknologi', $a->judul_tampil);
         $this->assertStringStartsNotWith('A. Pengertian', $a->cuplikan());
+        $b = new Artikel(['judul' => 'Dampak', 'konten' => 'Dampak Positif 1. Kemudahan Akses Informasi. 2. Efisiensi Waktu.']);
+        $this->assertSame('Dampak Positif Kemudahan Akses Informasi. Efisiensi Waktu.', $b->cuplikan());
     }
 
     public function test_sitemap_dan_favicon(): void

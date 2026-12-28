@@ -90,7 +90,7 @@
     @endphp
     @if($rangkaianHadir >= 3)
     <div class="flex items-center gap-3 rounded-2xl border border-[#E8C547] bg-[#FFFBE8] p-4">
-        <span class="sp-api text-2xl" aria-hidden="true">🔥</span>
+        <svg class="h-7 w-7 shrink-0 text-[#A84B0B]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3.2-.7 5-2.2 6.7C8.4 10.2 7 11.8 7 14a5 5 0 0 0 10 0c0-1.5-.6-2.8-1.4-4-.3 1-.9 1.8-1.8 2.3.4-3.4-.4-7-1.8-10.3Z"/></svg>
         <p class="text-sm font-bold text-[#17365B]">Hadir {{ $rangkaianHadir }} pertemuan berturut-turut. Pertahankan semangatmu!</p>
     </div>
     @endif

@@ -7,8 +7,7 @@
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
  <div class="sp-rule pt-5 mb-10">
- <p class="sp-section-label">Arsip buletin</p>
- <h1 class="sp-serif text-4xl font-bold text-[#06472F] mt-2">Artikel &amp; informasi</h1>
+ <h1 class="sp-serif text-4xl font-bold text-[#06472F]">Artikel &amp; informasi</h1>
  <p class="text-[#52665A] mt-2 max-w-xl">Kumpulan kabar, wawasan, dan pengumuman seputar kegiatan pembelajaran.</p>
  </div>
 

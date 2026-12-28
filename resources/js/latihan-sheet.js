@@ -801,7 +801,7 @@ function spInitLatihanSheet(){
  }
  if(tombol)tombol.onclick=()=>{
   if(dipakai>=3)return;const kotak=$('ls-petunjuk-kotak');
-  kotak.classList.remove('hidden');kotak.textContent='💡 '+petunjuk[dipakai];dipakai++;segarkanPetunjuk();};
+  kotak.classList.remove('hidden');kotak.textContent='Petunjuk: '+petunjuk[dipakai];dipakai++;segarkanPetunjuk();};
  segarkanPetunjuk();
  data=adaSoal?{...dataSoal}:{...contoh};
  // Rumus terakhir siswa dipulihkan, tidak kosong lagi setelah muat ulang.

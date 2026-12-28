@@ -64,7 +64,8 @@ class Artikel extends Model
         $teks = trim(preg_replace('/\s+/', ' ', strip_tags((string) $this->konten)));
         $teks = preg_replace('/^[A-Z]\.\s*/', '', $teks);
         $teks = preg_replace('/^(Pengertian|Definisi|Pendahuluan)\b[^.]*\.\s*/i', '', $teks);
-        return \Illuminate\Support\Str::limit($teks, $panjang);
+        $teks = preg_replace('/(?:^|\s)\d{1,2}\.\s+(?=[A-Z])/', ' ', $teks);
+        return \Illuminate\Support\Str::limit(trim($teks), $panjang);
     }
 
     public function getSlugAttribute($value)
