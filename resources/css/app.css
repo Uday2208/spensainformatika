@@ -1065,3 +1065,4 @@ main input[type="checkbox"]{width:22px;height:22px;accent-color:#17663B;flex-shr
  table.sp-nilai-ringkas td input{width:100%!important;border:1px solid #cbd5e1}
 }
 @media(max-width:767px){table.sp-nilai-ringkas tbody tr{margin:.55rem 0;box-sizing:border-box;max-width:100%}table.sp-nilai-ringkas td[data-label]:not(.sp-nilai-nama){flex:1 1 42%}table.sp-nilai-ringkas td input{min-width:0;box-sizing:border-box}}
+@media(max-width:767px){div.overflow-x-auto:has(>table.sp-nilai-ringkas){max-width:100%;overflow:hidden}table.sp-nilai-ringkas{width:100%!important;min-width:0!important;table-layout:fixed}table.sp-nilai-ringkas tbody tr{display:grid!important;grid-template-columns:1fr 1fr;width:100%}table.sp-nilai-ringkas td.sp-nilai-nama{grid-column:1/-1}table.sp-nilai-ringkas td{min-width:0!important;max-width:100%}table.sp-nilai-ringkas td input{width:100%!important;max-width:100%}}
