@@ -940,3 +940,5 @@ div.overflow-x-auto.ls-tabel-geser>table.ls-editor-grid td.ls-sel-target{box-sha
  .excel-mini{padding:10px}
  .excel-mini .card{padding:10px}
 }
+
+body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
