@@ -50,27 +50,27 @@
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-green-600">Total Hari Aktif</span>
+            <span class="text-[12px] font-bold text-green-600">Total Hari Aktif</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-green-700">{{ $stats['total_hari_aktif'] }} <span class="text-xs font-bold">hari</span></span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-green-600">Hadir (H)</span>
+            <span class="text-[12px] font-bold text-green-600">Hadir (H)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-green-700">{{ $stats['total_hadir'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-blue-600">Sakit (S)</span>
+            <span class="text-[12px] font-bold text-blue-600">Sakit (S)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-blue-700">{{ $stats['total_sakit'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Ijin (I)</span>
+            <span class="text-[12px] font-bold text-amber-600">Ijin (I)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-amber-700">{{ $stats['total_izin'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-purple-600">Dispen (D)</span>
+            <span class="text-[12px] font-bold text-purple-600">Dispen (D)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-purple-700">{{ $stats['total_dispen'] }}</span></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
+            <span class="text-[12px] font-bold text-red-600">Alpa (A)</span>
             <div class="mt-1"><span class="text-xl font-extrabold text-red-700">{{ $stats['total_alpha'] }}</span></div>
         </div>
     </div>

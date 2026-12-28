@@ -22,11 +22,17 @@
         },
         {
             "src": "/css/(.*)",
-            "dest": "/public/css/$1"
+            "dest": "/public/css/$1",
+            "headers": {
+                "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"
+            }
         },
         {
             "src": "/js/(.*)",
-            "dest": "/public/js/$1"
+            "dest": "/public/js/$1",
+            "headers": {
+                "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400"
+            }
         },
         {
             "src": "/favicon.ico",
@@ -34,11 +40,24 @@
         },
         {
             "src": "/sw.js",
-            "dest": "/public/sw.js"
+            "dest": "/public/sw.js",
+            "headers": {
+                "Cache-Control": "no-cache"
+            }
         },
         {
             "src": "/robots.txt",
-            "dest": "/public/robots.txt"
+            "dest": "/public/robots.txt",
+            "headers": {
+                "Cache-Control": "public, max-age=86400"
+            }
+        },
+        {
+            "src": "/favicon.svg",
+            "dest": "/public/favicon.svg",
+            "headers": {
+                "Cache-Control": "public, max-age=86400"
+            }
         },
         {
             "src": "/(.*)",

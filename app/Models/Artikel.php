@@ -22,7 +22,15 @@ class Artikel extends Model
      */
     protected static function booted(): void
     {
-        $lupakan = fn () => \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
+        $lupakan = function ($artikel) {
+            $cache = \Illuminate\Support\Facades\Cache::class;
+            $cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
+            for ($i = 1; $i <= 20; $i++) {
+                $cache::forget('artikel_index_p' . $i);
+            }
+            $cache::forget('artikel_show_' . $artikel->slug);
+            $cache::forget('artikel_show_' . $artikel->id);
+        };
         static::saved($lupakan);
         static::deleted($lupakan);
     }

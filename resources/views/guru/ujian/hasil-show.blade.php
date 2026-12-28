@@ -186,7 +186,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
             <!-- Rata-rata Nilai -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Rata-Rata</span>
+                <span class="text-[12px] font-bold text-slate-400">Rata-Rata</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black {{ $stats['rata_kelas'] >= $kkm ? 'text-emerald-600' : 'text-amber-600' }}">
                         {{ \App\Support\Laporan::desimal($stats['rata_kelas'], 1) }}
@@ -197,7 +197,7 @@
 
             <!-- Tingkat Ketuntasan -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Ketuntasan</span>
+                <span class="text-[12px] font-bold text-slate-400">Ketuntasan</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black {{ $stats['persen_tuntas'] >= 75 ? 'text-emerald-600' : 'text-red-600' }}">
                         {{ $stats['persen_tuntas'] }}%
@@ -208,7 +208,7 @@
 
             <!-- Tuntas / Lulus -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[12px] font-bold uppercase tracking-wider text-emerald-600">Tuntas (≥ KKM)</span>
+                <span class="text-[12px] font-bold text-emerald-600">Tuntas (≥ KKM)</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-emerald-700">{{ $stats['tuntas_count'] }}</span>
                     <span class="text-[12px] font-bold text-slate-400">Siswa</span>
@@ -217,7 +217,7 @@
 
             <!-- Remedial -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[12px] font-bold uppercase tracking-wider text-red-500">Remedial (&lt; KKM)</span>
+                <span class="text-[12px] font-bold text-red-500">Remedial (&lt; KKM)</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-red-600">{{ $stats['belum_tuntas_count'] }}</span>
                     <span class="text-[12px] font-bold text-slate-400">Siswa</span>
@@ -226,7 +226,7 @@
 
             <!-- Nilai Tertinggi -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[12px] font-bold uppercase tracking-wider text-indigo-600">Tertinggi</span>
+                <span class="text-[12px] font-bold text-indigo-600">Tertinggi</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-indigo-700">{{ \App\Support\Laporan::desimal($stats['nilai_tertinggi'], 1) }}</span>
                     <span class="text-[12px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Maks</span>
@@ -235,7 +235,7 @@
 
             <!-- Nilai Terendah -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
-                <span class="text-[12px] font-bold uppercase tracking-wider text-slate-500">Terendah</span>
+                <span class="text-[12px] font-bold text-slate-500">Terendah</span>
                 <div class="flex items-baseline justify-between mt-1">
                     <span class="text-2xl font-black text-slate-700">{{ \App\Support\Laporan::desimal($stats['nilai_terendah'], 1) }}</span>
                     <span class="text-[12px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Min</span>

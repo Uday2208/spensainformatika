@@ -215,7 +215,7 @@
                                     </div>
                                     <div class="text-slate-800 font-semibold mb-2 leading-relaxed bg-white/60 p-2.5 rounded-lg border border-slate-100">{!! nl2br(e($soal->pertanyaan)) !!}</div>
                                     
-                                    <div class="font-bold text-slate-500 mb-1 text-[12px] uppercase tracking-wider">Jawaban Siswa:</div>
+                                    <div class="font-bold text-slate-500 mb-1 text-[12px]">Jawaban Siswa:</div>
                                     @if($hasAnswer)
                                     <div class="text-slate-800 bg-white p-3 rounded-lg border border-slate-200 font-mono whitespace-pre-wrap leading-relaxed shadow-2xs">{{ $jwb->jawaban }}</div>
 
@@ -249,11 +249,11 @@
                                         <!-- Baris Skor & Equivalent -->
                                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             <div class="bg-white p-2 rounded-lg border border-slate-200 text-center">
-                                                <span class="text-[12px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
+                                                <span class="text-[12px] font-bold text-slate-400 block">Skor Rubrik AI</span>
                                                 <span class="text-base font-black text-indigo-700" x-text="teksSkorAi"></span>
                                             </div>
                                             <div class="bg-white p-2 rounded-lg border border-indigo-200 text-center">
-                                                <span class="text-[12px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
+                                                <span class="text-[12px] font-bold text-indigo-500 block">Nilai Setara (Skala 100)</span>
                                                 <span class="text-base font-black text-blue-700" x-text="teksSkorPersen"></span>
                                             </div>
                                             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">

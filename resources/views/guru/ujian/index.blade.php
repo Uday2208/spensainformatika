@@ -41,7 +41,7 @@
     <!-- Table -->
     @if($ujians->isEmpty())
 <div class="sp-guru-kosong">@include('partials.robot-kapur', ['gerak' => 'kosong', 'kelas' => 'w-16 h-16 mx-auto'])<p>{{ request('status') === 'arsip' ? 'Belum ada ujian yang diarsipkan.' : 'Belum ada data ujian harian.' }}</p>
-@if(request('status') === 'arsip')<a href="{{ route('guru.ujian.index') }}" class="sp-guru-kosong-btn">Lihat Ujian Aktif</a>@else<a href="{{ route('guru.ujian.create') }}" class="sp-guru-kosong-btn">Buat Ujian Baru</a>@endif</div>
+@if(request('status') === 'arsip')<a href="{{ route('guru.ujian.index') }}" class="sp-guru-kosong-btn">Lihat Ujian Aktif</a>@endif</div>
 @else
 <div class="overflow-x-auto">
         <table class="sp-tabel-kartu sp-guru-ringkas w-full text-left border-collapse table-compact">

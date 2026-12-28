@@ -93,7 +93,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <!-- Rata-rata Kehadiran -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-slate-400">Rata-rata Hadir</span>
+            <span class="text-[12px] font-bold text-slate-400">Rata-rata Hadir</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold {{ $stats['avg_kehadiran'] >= 85 ? 'text-emerald-600' : ($stats['avg_kehadiran'] >= 75 ? 'text-amber-600' : 'text-red-600') }}">
                     {{ \App\Support\Laporan::desimal($stats['avg_kehadiran'], 1) }}%
@@ -106,7 +106,7 @@
 
         <!-- Total Hari Presensi -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-green-600">Total Hari Presensi</span>
+            <span class="text-[12px] font-bold text-green-600">Total Hari Presensi</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-green-700">{{ $stats['total_hadir'] }} <span class="text-xs font-bold">hari</span></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
@@ -115,7 +115,7 @@
 
         <!-- Total Sakit -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-blue-600">Total Sakit (S)</span>
+            <span class="text-[12px] font-bold text-blue-600">Total Sakit (S)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-blue-700">{{ $stats['total_sakit'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
@@ -124,7 +124,7 @@
 
         <!-- Total Ijin -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-amber-600">Total Ijin (I)</span>
+            <span class="text-[12px] font-bold text-amber-600">Total Ijin (I)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-amber-700">{{ $stats['total_izin'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -133,7 +133,7 @@
 
         <!-- Total Dispensasi -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-purple-600">Dispen (D)</span>
+            <span class="text-[12px] font-bold text-purple-600">Dispen (D)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-purple-700">{{ $stats['total_dispen'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
@@ -142,7 +142,7 @@
 
         <!-- Total Alpa -->
         <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm flex flex-col justify-between">
-            <span class="text-[12px] font-bold uppercase tracking-wider text-red-600">Alpa (A)</span>
+            <span class="text-[12px] font-bold text-red-600">Alpa (A)</span>
             <div class="flex items-baseline justify-between mt-1">
                 <span class="text-xl font-extrabold text-red-700">{{ $stats['total_alpha'] }}</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>

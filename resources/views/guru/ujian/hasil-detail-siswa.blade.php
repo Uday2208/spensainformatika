@@ -290,11 +290,11 @@
                         <!-- Baris Skor & Equivalent -->
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             <div class="bg-white p-2 rounded-lg border border-slate-200 text-center">
-                                <span class="text-[12px] font-bold text-slate-400 uppercase block">Skor Rubrik AI</span>
+                                <span class="text-[12px] font-bold text-slate-400 block">Skor Rubrik AI</span>
                                 <span class="text-base font-black text-indigo-700" x-text="teksSkorAi"></span>
                             </div>
                             <div class="bg-white p-2 rounded-lg border border-indigo-200 text-center">
-                                <span class="text-[12px] font-bold text-indigo-500 uppercase block">Nilai Setara (Skala 100)</span>
+                                <span class="text-[12px] font-bold text-indigo-500 block">Nilai Setara (Skala 100)</span>
                                 <span class="text-base font-black text-blue-700" x-text="teksSkorPersen"></span>
                             </div>
                             <div class="col-span-2 sm:col-span-1 flex items-center justify-center">
