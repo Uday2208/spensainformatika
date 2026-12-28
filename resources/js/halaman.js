@@ -13,7 +13,7 @@ function spInitHalamanUmum(){
   var wrap=tb.parentElement;
   var ths=tb.querySelectorAll("thead th");
   ths.forEach(function(th,i){ if(/aksi/i.test(th.textContent)){ th.classList.add("sp-aksi"); tb.querySelectorAll("tbody tr").forEach(function(tr){ if(tr.children[i]) tr.children[i].classList.add("sp-aksi"); }); }});
-  if((ths.length>4 || wrap.scrollWidth>wrap.clientWidth+8) && window.innerWidth<1024 && !wrap.previousElementSibling?.classList.contains("sp-geser-hint")){
+  if(!tb.classList.contains("sp-nilai-ringkas")&&!tb.classList.contains("sp-guru-ringkas")&&!tb.classList.contains("sp-tabel-kartu")&&(ths.length>4 || wrap.scrollWidth>wrap.clientWidth+8) && window.innerWidth<1024 && !wrap.previousElementSibling?.classList.contains("sp-geser-hint")){
    var h=document.createElement("p"); h.className="sp-geser-hint"; h.textContent="Geser tabel ke samping untuk kolom lain \u2192"; wrap.parentNode.insertBefore(h,wrap);
    wrap.addEventListener("scroll",function(){ if(wrap.scrollLeft>24) h.style.display="none"; },{passive:true});
   }
