@@ -73,7 +73,7 @@
                                 <form action="{{ url('/app/admin/data-kelas', $k->id) }}/wali" method="POST" class="flex flex-wrap items-center gap-2">
                                     @csrf
                                     <select name="guru_id" class="input-compact bg-slate-50 min-h-[44px] w-full min-w-0" aria-label="Wali kelas {{ $k->nama_kelas }}">
-                                        <option value="">— Nonaktif / belum ada wali —</option>
+                                        <option value="">Belum ada wali</option>
                                         @foreach($gurus as $g)
                                         <option value="{{ $g->id }}" @selected(($waliAktif[$k->id]->guru_id ?? null) == $g->id)>{{ $g->name }}</option>
                                         @endforeach
