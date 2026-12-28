@@ -21,16 +21,10 @@
 
 <div x-data="dataGuru" data-base-assign="{{ url('/app/admin/guru') }}" data-base-edit="{{ url('/app/admin/data-guru') }}">
 
-    {{-- Banner Info Card --}}
-    <div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
-        <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 015-3.87M12 12a4 4 0 100-8 4 4 0 000 8zm6-4a3 3 0 11-3-3"/></svg></div>
-        <div class="relative flex-1 min-w-0">
-            <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Manajemen Akun Guru & Penugasan Kelas</h2>
-            <p class="text-blue-200 text-xs sm:text-sm mt-1 leading-relaxed">
-                Kelola akun pengajar dan atur penugasan rombel (kelas yang diampu). Guru hanya dapat mengabsen, menilai, dan membuat ujian pada kelas yang ditugaskan.
-            </p>
-        </div>
-    </div>
+<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4 border-b-2 border-[#17663B] pb-2">
+    <h2 class="text-lg font-bold text-slate-800">Akun Guru & Penugasan Kelas</h2>
+    <p class="text-xs text-slate-500">Guru hanya mengabsen, menilai, dan membuat ujian pada kelas yang ditugaskan.</p>
+</div>
 
     {{-- Filter & Action Bar --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6">
@@ -118,9 +112,9 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="sp-table-guru sp-tabel-kartu w-full text-left border-collapse text-xs sm:text-sm">
+                <table class="sp-table-guru sp-tabel-kartu sp-guru-sejajar w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
-                        <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200 tracking-wider">
+                        <tr class="bg-slate-100/80 text-slate-600 font-bold text-[12px] border-b border-slate-200">
                             <th scope="col" class="py-3 px-3 sm:px-4 w-10 text-center">No</th>
                             <th scope="col" class="py-3 px-3 sm:px-4">Nama Guru</th>
                             <th scope="col" class="py-3 px-3 sm:px-4">Kelas yang Diampu</th>

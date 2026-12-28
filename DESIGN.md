@@ -21,9 +21,15 @@ Bukan template SaaS generik. Login Robot Kapur adalah wajah khas produk.
 - Kontras teks biasa minimal 4,5:1; status tidak dikode warna saja.
 
 ## 3. Tipografi
-Plus Jakarta Sans untuk antarmuka; Source Serif 4 untuk judul editorial.
-Angka data memakai bobot tegas dan mudah dipindai. Label bagian adalah
-judul/label fungsional, bukan kicker di atas heading.
+Plus Jakarta Sans untuk antarmuka; Source Serif 4 hanya judul editorial.
+Tiga tingkat ukuran per halaman admin: judul 18px, isi 14px, label/keterangan
+12px; angka strip statistik 20px. Judul tabel/form huruf biasa (bukan kapital
+semua); kapital hanya status. Label bagian adalah judul/label fungsional,
+bukan kicker di atas heading. Tombol utama hijau solid `#17663B`, sekunder
+garis hijau, hapus merah; radius tombol/input 10px, panel 12px, chip 999px;
+jarak antarblok 16px, padding panel 16px, baris tabel HP 8px vertikal.
+Hero hijau hanya Beranda; halaman data memakai judul ringkas satu baris.
+Statistik admin strip angka sejajar satu baris tanpa kartu pastel.
 
 ## 4. Spasi, bentuk, kedalaman
 Padat untuk admin/guru, lapang secukupnya untuk publik/siswa. Radius kecil

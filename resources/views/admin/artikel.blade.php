@@ -24,20 +24,9 @@
 </div>
 @endif
 
-{{-- Banner Card --}}
-<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
-    </div>
-    <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-        
-    </div>
-    <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Publikasi Artikel & Berita Sekolah</h2>
-        <p class="text-blue-200 text-xs sm:text-sm mt-1 leading-relaxed">
-            Kelola konten artikel edukasi, pengumuman, dan kabar terbaru yang ditampilkan pada portal informasi website SPENSA.
-        </p>
-    </div>
+<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4 border-b-2 border-[#17663B] pb-2">
+    <h2 class="text-lg font-bold text-slate-800">Publikasi Artikel & Berita Sekolah</h2>
+    <p class="text-xs text-slate-500">Artikel edukasi, pengumuman, dan kabar terbaru portal SPENSA.</p>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

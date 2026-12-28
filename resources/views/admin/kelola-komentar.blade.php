@@ -22,20 +22,9 @@
 </div>
 @endif
 
-{{-- Banner Card --}}
-<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 sm:p-6 mb-6 sp-shadow relative overflow-hidden text-white">
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-24 translate-x-24"></div>
-    </div>
-    <div class="w-12 h-12 bg-blue-500/80 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg text-white font-bold text-2xl">
-        
-    </div>
-    <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base sm:text-lg leading-tight">Moderasi & Kelola Komentar Siswa</h2>
-        <p class="text-blue-200 text-xs sm:text-sm mt-1 leading-relaxed">
-            Pantau dan moderasi pesan kesan maupun testimoni yang dikirimkan oleh siswa untuk ditampilkan pada halaman utama (homepage) website.
-        </p>
-    </div>
+<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4 border-b-2 border-[#17663B] pb-2">
+    <h2 class="text-lg font-bold text-slate-800">Moderasi Komentar Siswa</h2>
+    <p class="text-xs text-slate-500">Kesan dan testimoni siswa untuk halaman utama website.</p>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -83,7 +72,7 @@
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-                <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200 tracking-wider">
+                <tr class="bg-slate-100/80 text-slate-600 font-bold text-[12px] border-b border-slate-200">
                     <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                     <th scope="col" class="py-3 px-4 w-52">Siswa</th>
                     <th scope="col" class="py-3 px-4">Isi Komentar / Pesan</th>

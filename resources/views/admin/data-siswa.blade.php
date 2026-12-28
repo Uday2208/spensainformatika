@@ -3,22 +3,9 @@
 @section('page_title', 'Manajemen Data Siswa')
 @section('content')
 
-{{-- ============================================================
-     BANNER INFO UTAMA
-     ============================================================ --}}
-<div class="flex items-start gap-4 sp-solid-navy rounded-2xl p-5 mb-5 sp-shadow relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-0 right-0 w-48 h-48 bg-white rounded-full -translate-y-24 translate-x-24"></div>
-    </div>
-    <div class="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg relative text-white font-bold text-xl">
-        
-    </div>
-    <div class="relative flex-1 min-w-0">
-        <h2 class="text-white font-bold text-base leading-tight">Manajemen & Master Data Siswa</h2>
-        <p class="text-blue-200 text-xs mt-1 leading-relaxed">
-            Kelola data siswa per rombongan belajar (kelas), akun akses login siswa, serta ekspor & impor data siswa melalui CSV.
-        </p>
-    </div>
+<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4 border-b-2 border-[#17663B] pb-2">
+    <h2 class="text-lg font-bold text-slate-800">Data Siswa</h2>
+    <p class="text-xs text-slate-500">Data siswa per rombel, akun login, ekspor & impor CSV.</p>
 </div>
 
 @if(session('success'))
@@ -150,7 +137,7 @@
         <div class="overflow-x-auto">
             <table class="sp-siswa-sejajar w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-slate-100/80 text-slate-600 uppercase font-bold text-[12px] border-b border-slate-200">
+                    <tr class="bg-slate-100/80 text-slate-600 font-bold text-[12px] border-b border-slate-200">
                         <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                         <th scope="col" class="py-3 px-4 w-32">NISN</th>
                         <th scope="col" class="py-3 px-4">Nama Siswa</th>

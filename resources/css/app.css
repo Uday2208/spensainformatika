@@ -987,3 +987,17 @@ body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
  table.sp-siswa-sejajar th.sp-aksi,table.sp-siswa-sejajar td.sp-aksi{width:112px!important;right:auto!important}
  table.sp-siswa-sejajar .sp-btn-aksi{min-width:32px!important;min-height:32px!important}
 }
+
+/* Admin 8+: strip statistik sejajar, guru/audit baris ringkas HP */
+.sp-stat-strip{flex-wrap:nowrap;overflow-x:auto}
+.sp-stat-strip>*{flex:1 0 104px}
+@media(max-width:767px){
+ table.sp-guru-sejajar tbody tr,table.sp-audit-sejajar tbody tr{margin:.4rem .5rem;padding:.45rem .65rem}
+ table.sp-guru-sejajar td,table.sp-audit-sejajar td{padding:.12rem 0!important}
+ table.sp-guru-sejajar td::before,table.sp-audit-sejajar td::before{content:none}
+ table.sp-guru-sejajar td:first-child,table.sp-guru-sejajar td.sp-col-tgl{display:none}
+ table.sp-guru-sejajar .sp-btn-aksi{min-width:36px!important;min-height:36px!important;padding:0!important}
+ table.sp-guru-sejajar .sp-btn-aksi span{display:none}
+ table.sp-guru-sejajar td.sp-aksi>div{flex-wrap:nowrap!important;gap:.3rem;justify-content:flex-start!important}
+ table.sp-audit-sejajar td:nth-child(5){display:none}
+}
