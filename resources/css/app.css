@@ -967,3 +967,9 @@ body:has(.sp-tabel-kartu) .sp-geser-hint{display:none!important}
  table.sp-siswa-sejajar .sp-btn-aksi span{display:none}
  table.sp-siswa-sejajar td.sp-aksi>div{flex-wrap:nowrap!important;gap:.3rem}
 }
+@media(max-width:767px){
+ table.sp-kelas-ringkas tbody tr{grid-template-columns:54px minmax(0,1fr) 40px}
+ table.sp-kelas-ringkas td:nth-child(4) button span{display:none}
+ table.sp-kelas-ringkas td:nth-child(4) button{min-width:40px;padding:0}
+ table.sp-kelas-ringkas td:nth-child(3) select{font-size:12px}
+}
