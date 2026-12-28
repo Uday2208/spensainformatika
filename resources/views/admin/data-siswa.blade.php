@@ -219,26 +219,25 @@
          ============================================================ --}}
     @else
     <div class="space-y-4 mb-8">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center">
-            <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs text-2xl font-bold">
-                
-            </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
             <h3 class="text-base font-bold text-slate-800 mb-1">
                 Silakan Pilih Kelas Terlebih Dahulu
             </h3>
-            <p class="text-xs text-slate-500 mb-6 max-w-md mx-auto">Pilih salah satu kelas di bawah untuk melihat daftar siswa lengkap dalam 1 halaman penuh.</p>
+            <p class="text-xs text-slate-500 mb-5">Pilih salah satu kelas di bawah untuk melihat daftar siswa lengkap dalam 1 halaman penuh.</p>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 max-w-4xl mx-auto">
-                @foreach($kelas as $k)
-                <a href="{{ url('/app/admin/data-siswa') }}?kelas_id={{ $k->id }}" 
-                   class="p-4 bg-slate-50 hover:bg-blue-600 hover:text-white rounded-2xl border border-slate-200 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col items-center justify-center gap-1 group active:scale-95">
-                    <span class="text-xs font-bold text-slate-400 group-hover:text-blue-200">Kelas</span>
-                    <span class="text-lg font-black text-slate-800 group-hover:text-white">{{ $k->nama_kelas }}</span>
-                    <span class="text-[12px] px-2 py-0.5 rounded-full bg-white group-hover:bg-blue-500 text-blue-700 group-hover:text-white font-extrabold border border-slate-200 group-hover:border-blue-400 mt-1">
-                        {{ $k->siswas_count }} Siswa
-                    </span>
-                    <span class="text-[12px] text-blue-600 group-hover:text-blue-100 font-bold mt-1.5">Buka Data Siswa →</span>
-                </a>
+            @php $perTingkat = $kelas->groupBy(fn($k) => strtok(trim($k->nama_kelas), ' ')); @endphp
+            <div class="max-w-3xl mx-auto text-left space-y-4">
+                @foreach($perTingkat as $tingkat => $daftar)
+                <div>
+                    <p class="text-sm font-bold text-slate-700 mb-2">Kelas {{ $tingkat }} <span class="font-medium text-slate-400">· {{ $daftar->count() }} rombel · {{ $daftar->sum('siswas_count') }} siswa</span></p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($daftar as $k)
+                        <a href="{{ url('/app/admin/data-siswa') }}?kelas_id={{ $k->id }}" class="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-full border border-slate-300 bg-white font-bold text-slate-800 hover:border-[#17663B] hover:text-[#06472F]">
+                            {{ $k->nama_kelas }} <span class="text-xs font-semibold text-slate-400">{{ $k->siswas_count }}</span>
+                        </a>
+                        @endforeach
+                    </div>
+                </div>
                 @endforeach
             </div>
         </div>
