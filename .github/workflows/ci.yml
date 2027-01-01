@@ -35,6 +35,10 @@ jobs:
           cache: npm
       - name: Pasang dependensi PHP
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Gerbang keamanan paket
+        run: composer audit --no-interaction
+      - name: Gerbang format kode
+        run: vendor/bin/pint --test
       - name: Siapkan environment uji
         run: |
           cp .env.example .env
