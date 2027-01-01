@@ -22,10 +22,10 @@ jobs:
     steps:
       - name: Ambil kode
         uses: actions/checkout@v4
-      - name: Siapkan PHP 8.3
+      - name: Siapkan PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, sqlite3, tokenizer, xml, zip
           coverage: none
       - name: Siapkan Node.js 22
