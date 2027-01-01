@@ -37,7 +37,7 @@ class ChecklistAjengTest extends TestCase
     {
         $profil = file_get_contents(resource_path('views/siswa/profil.blade.php'));
         $this->assertStringContainsString('/app/kesan-masukan', $profil);
-        $this->assertStringContainsString('Tulis Kesan', $profil);
+        $this->assertStringContainsString('Buka Kesan', $profil);
     }
 
     public function test_p2_alamat_materi_satu(): void

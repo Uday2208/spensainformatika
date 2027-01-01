@@ -261,6 +261,18 @@ window.tutupDetailPresensi = tutupDetailPresensi;
 
 // Komponen koreksi AI (aiKoreksiItem/aiKoreksiDetailItem) kini di alpine-components.js.
 
+
+function spInitBukaFormLipat() {
+    document.querySelectorAll('[data-buka-form-lipat]').forEach(function (a) {
+        if (a.dataset.bukaFormLipatSiap) return;
+        a.dataset.bukaFormLipatSiap = '1';
+        a.addEventListener('click', function () {
+            var form = document.querySelector('.sp-guru-form-lipat');
+            if (form) form.open = true;
+        });
+    });
+}
+
 function spInitCetakOtomatis() {
     if (document.querySelector('[data-auto-print]')) {
         setTimeout(() => window.print(), 300);
@@ -270,7 +282,7 @@ function spInitCetakOtomatis() {
 function spInitHalaman() {
     spInitHalamanUmum(); spInitVoices(); spInitPembaruanDatabase();
     spInitLogoIdentitas(); spInitAbsensiWarna(); spInitChartGuru();
-    spInitWaliKelas(); spInitDetailPresensi(); spInitCetakOtomatis();
+    spInitWaliKelas(); spInitDetailPresensi(); spInitCetakOtomatis(); spInitBukaFormLipat();
 }
 document.addEventListener('DOMContentLoaded', spInitHalaman);
 document.addEventListener('spensa:halaman', spInitHalaman);
