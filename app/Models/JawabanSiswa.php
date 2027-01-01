@@ -10,7 +10,7 @@ class JawabanSiswa extends Model
     use HasFactory;
 
     protected $fillable = [
-        'siswa_id', 'ujian_id', 'soal_id', 'jawaban', 'is_correct'
+        'siswa_id', 'ujian_id', 'soal_id', 'jawaban', 'is_correct',
     ];
 
     public function siswa()

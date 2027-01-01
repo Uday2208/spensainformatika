@@ -21,13 +21,14 @@ trait ArsipAman
     public static function kolomArsipAda(): bool
     {
         $tabel = (new static)->getTable();
-        if (!array_key_exists($tabel, static::$arsipKolomAda)) {
+        if (! array_key_exists($tabel, static::$arsipKolomAda)) {
             try {
                 static::$arsipKolomAda[$tabel] = Schema::hasColumn($tabel, 'deleted_at');
             } catch (\Throwable $e) {
                 static::$arsipKolomAda[$tabel] = false;
             }
         }
+
         return static::$arsipKolomAda[$tabel];
     }
 
@@ -35,18 +36,19 @@ trait ArsipAman
     {
         static::addGlobalScope('arsip', function (Builder $query) {
             if (static::kolomArsipAda()) {
-                $query->whereNull($query->getModel()->getTable() . '.deleted_at');
+                $query->whereNull($query->getModel()->getTable().'.deleted_at');
             }
         });
 
         static::deleting(function ($model) {
-            if (!static::kolomArsipAda() || $model->forceDeleting ?? false) {
+            if (! static::kolomArsipAda() || $model->forceDeleting ?? false) {
                 return true;
             }
             if (is_null($model->deleted_at)) {
                 $model->deleted_at = now();
                 $model->saveQuietly();
             }
+
             return false; // batalkan hapus permanen; data menjadi arsip
         });
     }
@@ -60,24 +62,26 @@ trait ArsipAman
     {
         $query->withoutGlobalScope('arsip');
         if (static::kolomArsipAda()) {
-            $query->whereNotNull($query->getModel()->getTable() . '.deleted_at');
+            $query->whereNotNull($query->getModel()->getTable().'.deleted_at');
         } else {
             $query->whereRaw('1 = 0');
         }
+
         return $query;
     }
 
     public function trashed(): bool
     {
-        return static::kolomArsipAda() && !is_null($this->deleted_at ?? null);
+        return static::kolomArsipAda() && ! is_null($this->deleted_at ?? null);
     }
 
     public function restore(): bool
     {
-        if (!static::kolomArsipAda()) {
+        if (! static::kolomArsipAda()) {
             return false;
         }
         $this->deleted_at = null;
+
         return $this->save();
     }
 

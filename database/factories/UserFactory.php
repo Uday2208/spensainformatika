@@ -25,6 +25,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         $username = fake()->unique()->numerify('##########');
+
         return [
             'name' => fake()->name(),
             'username' => $username,

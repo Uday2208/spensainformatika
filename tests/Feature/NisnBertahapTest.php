@@ -27,7 +27,7 @@ class NisnBertahapTest extends TestCase
         ];
         foreach ($data as $i => $d) {
             $user = User::create([
-                'name' => 'Siswa ' . $i,
+                'name' => 'Siswa '.$i,
                 'username' => $d['username'],
                 'password' => Hash::make('password-lama'),
                 'role' => 'siswa',

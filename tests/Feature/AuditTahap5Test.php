@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\AiKoreksiEssay;
 use App\Models\Artikel;
-use App\Models\AuditLog;
+use App\Models\Bab;
 use App\Models\HasilUjian;
 use App\Models\JawabanSiswa;
 use App\Models\JurnalMengajar;
@@ -33,9 +33,13 @@ class AuditTahap5Test extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $guru;
+
     private User $guruLain;
+
     private Siswa $siswa;
+
     private int $nomor = 0;
 
     protected function setUp(): void
@@ -59,14 +63,15 @@ class AuditTahap5Test extends TestCase
     {
         $this->nomor++;
         $user = User::create([
-            'name' => 'Siswa Tahap5 ' . $this->nomor,
-            'username' => 'siswa-t5-' . $this->nomor,
+            'name' => 'Siswa Tahap5 '.$this->nomor,
+            'username' => 'siswa-t5-'.$this->nomor,
             'password' => bcrypt('rahasia-uji'), 'role' => 'siswa',
         ]);
+
         return Siswa::create([
             'user_id' => $user->id,
             'kelas_id' => $kelasId ?? $this->siswa->kelas_id,
-            'nisn' => '00991000' . $this->nomor,
+            'nisn' => '00991000'.$this->nomor,
         ]);
     }
 
@@ -86,6 +91,7 @@ class AuditTahap5Test extends TestCase
             'pilihan_a' => 'A', 'pilihan_b' => 'B', 'pilihan_c' => 'C', 'pilihan_d' => 'D',
             'jawaban_benar' => 'A', 'bobot' => 1, 'urutan' => 1,
         ]);
+
         return $ujian;
     }
 
@@ -193,7 +199,7 @@ class AuditTahap5Test extends TestCase
             'guru_id' => $this->guru->id, 'periode_id' => $periodeLama->id,
         ]);
         $respons = $this->actingAs($this->guru)
-            ->get('/app/wali-kelas/laporan?periode_id=' . $periodeLama->id)->assertOk();
+            ->get('/app/wali-kelas/laporan?periode_id='.$periodeLama->id)->assertOk();
         $ids = collect($respons->viewData('siswas'))->pluck('id')->all();
         $this->assertContains($pindah->id, $ids);
     }
@@ -238,7 +244,7 @@ class AuditTahap5Test extends TestCase
         $ujian->update(['status' => 'selesai']);
         $soalEssay = Soal::create([
             'ujian_id' => $ujian->id, 'tipe' => 'essay', 'pertanyaan' => 'Jelaskan',
-            'jawaban_benar' => "poin wajib", 'bobot' => 1, 'urutan' => 2,
+            'jawaban_benar' => 'poin wajib', 'bobot' => 1, 'urutan' => 2,
         ]);
         HasilUjian::create([
             'siswa_id' => $this->siswa->id, 'ujian_id' => $ujian->id,
@@ -314,7 +320,7 @@ class AuditTahap5Test extends TestCase
         // Edit siswa tanpa centang reset: username+password tidak berubah.
         $user = $this->siswa->user;
         $passwordLama = $user->password;
-        $this->actingAs($this->admin)->put('/app/admin/data-siswa/' . $this->siswa->id, [
+        $this->actingAs($this->admin)->put('/app/admin/data-siswa/'.$this->siswa->id, [
             'nisn' => '0199999999', 'name' => 'Nama Baru',
             'kelas_id' => $this->siswa->kelas_id,
         ])->assertSessionHas('success');
@@ -323,7 +329,7 @@ class AuditTahap5Test extends TestCase
         $this->assertSame($passwordLama, $user->password);
 
         // Dengan centang eksplisit baru direset ke NISN.
-        $this->actingAs($this->admin)->put('/app/admin/data-siswa/' . $this->siswa->id, [
+        $this->actingAs($this->admin)->put('/app/admin/data-siswa/'.$this->siswa->id, [
             'nisn' => '0199999999', 'name' => 'Nama Baru',
             'kelas_id' => $this->siswa->kelas_id, 'reset_kredensial' => 1,
         ])->assertSessionHas('success');
@@ -345,11 +351,9 @@ class AuditTahap5Test extends TestCase
         $this->assertSame('username-baru', $user->fresh()->username);
     }
 
-
-
     public function test_tp_guru_lain_diperingatkan_di_daftar_nilai(): void
     {
-        $bab = \App\Models\Bab::firstOrCreate(['nama' => 'Bab Uji T5'], ['tingkat' => 'VII']);
+        $bab = Bab::firstOrCreate(['nama' => 'Bab Uji T5'], ['tingkat' => 'VII']);
         $tp = TujuanPembelajaran::create([
             'bab_id' => $bab->id, 'periode_id' => PeriodeAkademik::aktifId(),
             'guru_id' => $this->guruLain->id, 'nama' => 'TP guru lain', 'urutan' => 99,

@@ -48,6 +48,7 @@ class CspAntiSlopTest extends TestCase
                     if (! preg_match('/^\w+ in [\w.]+$/', $expr)) {
                         $pelanggaran[] = $file->getFilename().": x-for \"$expr\"";
                     }
+
                     continue;
                 }
                 if (! preg_match('/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/', $expr)) {

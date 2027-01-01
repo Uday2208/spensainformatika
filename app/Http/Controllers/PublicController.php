@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Artikel;
+use App\Models\Kelas;
 use App\Models\Komentar;
+use App\Models\Materi;
 use App\Models\Setting;
+use App\Models\Siswa;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -25,11 +29,11 @@ class PublicController extends Controller
                     ->when(Schema::hasColumn('komentars', 'status'), fn ($q) => $q->where('status', 'disetujui'))
                     ->latest()->take($limit)->get(),
                 'stats' => [
-                    'siswa' => \App\Models\Siswa::count(),
-                    'kelas' => \App\Models\Kelas::count(),
-                    'materi' => \App\Models\Materi::count(),
+                    'siswa' => Siswa::count(),
+                    'kelas' => Kelas::count(),
+                    'materi' => Materi::count(),
                 ],
-                'artikels' => \App\Models\Artikel::latest()->take(7)->get(),
+                'artikels' => Artikel::latest()->take(7)->get(),
             ];
         });
 

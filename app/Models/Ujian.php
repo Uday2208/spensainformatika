@@ -4,13 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class Ujian extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'judul', 'bab', 'bab_id', 'guru_id', 'periode_id', 'tanggal', 'durasi', 'status', 'token', 'token_expired_at', 'archived_at'
+        'judul', 'bab', 'bab_id', 'guru_id', 'periode_id', 'tanggal', 'durasi', 'status', 'token', 'token_expired_at', 'archived_at',
     ];
 
     protected function casts(): array
@@ -74,7 +76,7 @@ class Ujian extends Model
 
     public function isArchived(): bool
     {
-        return !empty($this->archived_at);
+        return ! empty($this->archived_at);
     }
 
     /** Token acak 6 karakter dari alfabet tanpa huruf/angka mirip (O/0, I/1). */
@@ -90,13 +92,14 @@ class Ujian extends Model
      * minimal 12 jam dari sekarang agar ujian yang diaktifkan terlambat
      * atau tanpa tanggal tetap bisa dimasuki hari itu juga.
      */
-    public function tokenKedaluwarsaBaru(): \Illuminate\Support\Carbon
+    public function tokenKedaluwarsaBaru(): Carbon
     {
         $minimal = now()->addHours(12);
-        if (!$this->tanggal) {
+        if (! $this->tanggal) {
             return $minimal;
         }
-        $akhirTanggal = \Illuminate\Support\Carbon::parse($this->tanggal)->endOfDay();
+        $akhirTanggal = Carbon::parse($this->tanggal)->endOfDay();
+
         return $akhirTanggal->gt($minimal) ? $akhirTanggal : $minimal;
     }
 
@@ -107,10 +110,10 @@ class Ujian extends Model
     public static function tokenCustomKuat(string $token): bool
     {
         $token = strtoupper(trim($token));
-        if (!preg_match('/^[A-Z0-9]{6}$/', $token)) {
+        if (! preg_match('/^[A-Z0-9]{6}$/', $token)) {
             return false;
         }
-        if (!preg_match('/[A-Z]/', $token) || !preg_match('/[0-9]/', $token)) {
+        if (! preg_match('/[A-Z]/', $token) || ! preg_match('/[0-9]/', $token)) {
             return false;
         }
         if (count(array_unique(str_split($token))) < 4) {
@@ -123,10 +126,15 @@ class Ujian extends Model
         // Urutan naik/turun penuh (mis. BCDEFG, 234567) mudah ditebak.
         $naik = $turun = true;
         for ($i = 1; $i < 6; $i++) {
-            if (ord($token[$i]) !== ord($token[$i - 1]) + 1) $naik = false;
-            if (ord($token[$i]) !== ord($token[$i - 1]) - 1) $turun = false;
+            if (ord($token[$i]) !== ord($token[$i - 1]) + 1) {
+                $naik = false;
+            }
+            if (ord($token[$i]) !== ord($token[$i - 1]) - 1) {
+                $turun = false;
+            }
         }
-        return !$naik && !$turun;
+
+        return ! $naik && ! $turun;
     }
 
     public function generateToken()
@@ -134,6 +142,7 @@ class Ujian extends Model
         $this->token = static::tokenAcak();
         $this->token_expired_at = $this->tokenKedaluwarsaBaru();
         $this->save();
+
         return $this->token;
     }
 
@@ -156,11 +165,12 @@ class Ujian extends Model
     public function soalEssayOtomatis()
     {
         $query = $this->soalEssay();
-        if (\Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay')) {
+        if (Schema::hasColumn('soals', 'mode_essay')) {
             $query->where(function ($q) {
                 $q->where('mode_essay', 'otomatis')->orWhereNull('mode_essay');
             });
         }
+
         return $query;
     }
 
@@ -168,9 +178,10 @@ class Ujian extends Model
     public function soalEssayManual()
     {
         $query = $this->soalEssay();
-        if (\Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay')) {
+        if (Schema::hasColumn('soals', 'mode_essay')) {
             return $query->where('mode_essay', 'manual');
         }
+
         return $query->whereRaw('1 = 0');
     }
 

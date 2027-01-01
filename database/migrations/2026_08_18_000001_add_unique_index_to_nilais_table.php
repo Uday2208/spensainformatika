@@ -15,7 +15,7 @@ return new class extends Migration
             Schema::table('nilais', function (Blueprint $table) {
                 $table->unique(['siswa_id', 'bab'], 'nilais_siswa_id_bab_unique');
             });
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Index already exists on live database
         }
     }

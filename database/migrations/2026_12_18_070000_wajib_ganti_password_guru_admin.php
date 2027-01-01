@@ -14,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('users') && !Schema::hasColumn('users', 'must_change_password')) {
+        if (Schema::hasTable('users') && ! Schema::hasColumn('users', 'must_change_password')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->boolean('must_change_password')->default(false);
             });

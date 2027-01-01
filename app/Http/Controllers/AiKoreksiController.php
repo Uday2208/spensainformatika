@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiKoreksiEssay;
+use App\Models\HasilUjian;
+use App\Models\JawabanSiswa;
+use App\Models\Ujian;
+use App\Services\Ai\AiGradingService;
+use App\Support\Audit;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Models\JawabanSiswa;
-use App\Models\AiKoreksiEssay;
-use App\Models\HasilUjian;
-use App\Models\Ujian;
-use App\Services\Ai\AiGradingService;
-use Exception;
+use Illuminate\Support\Facades\Log;
 
 class AiKoreksiController extends Controller
 {
@@ -23,14 +25,19 @@ class AiKoreksiController extends Controller
 
     protected function assertPemilikUjian(?Ujian $ujian): void
     {
-        if (!$ujian) abort(404);
+        if (! $ujian) {
+            abort(404);
+        }
         if ($ujian->guru_id) {
-            if ((int) $ujian->guru_id !== (int) Auth::id()) abort(403, 'Ujian ini milik guru lain.');
+            if ((int) $ujian->guru_id !== (int) Auth::id()) {
+                abort(403, 'Ujian ini milik guru lain.');
+            }
+
             return;
         }
         $kelasIds = Auth::user()->kelasMengajar()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
         $target = $ujian->kelasList()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
-        if (!empty($target) && empty(array_intersect($target, $kelasIds))) {
+        if (! empty($target) && empty(array_intersect($target, $kelasIds))) {
             abort(403, 'Ujian ini bukan untuk kelas ampuan Anda.');
         }
     }
@@ -60,7 +67,7 @@ class AiKoreksiController extends Controller
             }
 
             // Validasi otorisasi: hanya ujian yang sudah selesai yang bisa dikoreksi
-            if ($jawabanSiswa->ujian && !$jawabanSiswa->ujian->isSelesai()) {
+            if ($jawabanSiswa->ujian && ! $jawabanSiswa->ujian->isSelesai()) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Ujian belum selesai. Harap akhiri ujian sebelum melakukan koreksi.',
@@ -89,9 +96,9 @@ class AiKoreksiController extends Controller
             }
 
             $aiKoreksi = $this->aiService->gradeJawaban($jawabanSiswa, Auth::id());
-            \App\Support\Audit::catat('koreksi_ai', 'ai_koreksi_essays', $aiKoreksi->id,
-                'Koreksi AI jawaban ' . $jawabanSiswa->id . ' ujian ' . $jawabanSiswa->ujian_id
-                . ' (tanpa nama/NISN siswa)');
+            Audit::catat('koreksi_ai', 'ai_koreksi_essays', $aiKoreksi->id,
+                'Koreksi AI jawaban '.$jawabanSiswa->id.' ujian '.$jawabanSiswa->ujian_id
+                .' (tanpa nama/NISN siswa)');
 
             return response()->json([
                 'status' => 'success',
@@ -107,9 +114,10 @@ class AiKoreksiController extends Controller
                 'OpenAI', 'Autentikasi OpenAI', 'Respons ', 'Permintaan ke'];
             $untukGuru = collect($pesanDomain)->contains(
                 fn ($awalan) => str_starts_with($e->getMessage(), $awalan));
-            if (!$untukGuru) {
-                \Illuminate\Support\Facades\Log::error('Koreksi AI gagal', ['error' => $e->getMessage()]);
+            if (! $untukGuru) {
+                Log::error('Koreksi AI gagal', ['error' => $e->getMessage()]);
             }
+
             return response()->json([
                 'status' => 'error',
                 'message' => $untukGuru ? $e->getMessage()
@@ -147,7 +155,7 @@ class AiKoreksiController extends Controller
         $aiKoreksi = AiKoreksiEssay::with(['jawabanSiswa.ujian', 'jawabanSiswa.soal'])->findOrFail($id);
         $jawabanSiswa = $aiKoreksi->jawabanSiswa;
 
-        if (!$jawabanSiswa) {
+        if (! $jawabanSiswa) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Data jawaban siswa tidak ditemukan.',
@@ -176,13 +184,14 @@ class AiKoreksiController extends Controller
             // bersamaan tidak menerapkan skor dua kali, dan hasil yang
             // gagal/ditolak tidak bisa diterima.
             $aiKoreksi = AiKoreksiEssay::whereKey($aiKoreksi->id)->lockForUpdate()->firstOrFail();
-            if (!in_array($aiKoreksi->status, ['review', 'pending'], true)) {
+            if (! in_array($aiKoreksi->status, ['review', 'pending'], true)) {
                 DB::rollBack();
+
                 return response()->json([
                     'status' => 'error',
                     'message' => $aiKoreksi->status === 'approved'
                         ? 'Skor AI ini sudah diterima sebelumnya.'
-                        : 'Hasil koreksi AI ini tidak bisa diterima (status: ' . $aiKoreksi->status . '). Jalankan koreksi AI lagi.',
+                        : 'Hasil koreksi AI ini tidak bisa diterima (status: '.$aiKoreksi->status.'). Jalankan koreksi AI lagi.',
                 ], 422);
             }
             // Tandai AI Koreksi sebagai approved oleh guru
@@ -229,8 +238,9 @@ class AiKoreksiController extends Controller
                 foreach ($soalEssay as $soal) {
                     $jawabanId = $jawabanEssayIds->get($soal->id);
                     $koreksi = $jawabanId ? $skorDisetujui->get($jawabanId) : null;
-                    if (!$koreksi) {
+                    if (! $koreksi) {
                         $semuaEssayDinilai = false;
+
                         continue;
                     }
                     $totalSkorEssay += (float) $koreksi->score_percentage * (float) $soal->bobot;
@@ -252,8 +262,8 @@ class AiKoreksiController extends Controller
             }
 
             DB::commit();
-            \App\Support\Audit::catat('terima_skor_ai', 'ai_koreksi_essays', $aiKoreksi->id,
-                'Menerima skor AI ' . $acceptedScore . ' untuk jawaban ' . $jawabanSiswa->id);
+            Audit::catat('terima_skor_ai', 'ai_koreksi_essays', $aiKoreksi->id,
+                'Menerima skor AI '.$acceptedScore.' untuk jawaban '.$jawabanSiswa->id);
 
             return response()->json([
                 'status' => 'success',
@@ -271,7 +281,8 @@ class AiKoreksiController extends Controller
 
         } catch (Exception $e) {
             DB::rollBack();
-            \Illuminate\Support\Facades\Log::error('Gagal menerima skor AI', ['error' => $e->getMessage()]);
+            Log::error('Gagal menerima skor AI', ['error' => $e->getMessage()]);
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Skor AI gagal diterapkan. Coba lagi; bila tetap gagal hubungi admin.',

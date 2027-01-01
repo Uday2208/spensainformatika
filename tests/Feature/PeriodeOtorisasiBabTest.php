@@ -17,7 +17,9 @@ class PeriodeOtorisasiBabTest extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private User $guruLain;
+
     private Siswa $siswa;
 
     protected function setUp(): void
@@ -81,8 +83,8 @@ class PeriodeOtorisasiBabTest extends TestCase
             'bab_id' => Bab::resolve('Bab Uji')->id, 'guru_id' => $this->guru->id,
             'periode_id' => PeriodeAkademik::aktifId(), 'status' => 'draft', 'durasi' => 60,
         ]);
-        $this->actingAs($this->guruLain)->get('/app/ujian/' . $ujian->id)->assertForbidden();
-        $this->actingAs($this->guru)->get('/app/ujian/' . $ujian->id)->assertOk();
+        $this->actingAs($this->guruLain)->get('/app/ujian/'.$ujian->id)->assertForbidden();
+        $this->actingAs($this->guru)->get('/app/ujian/'.$ujian->id)->assertOk();
     }
 
     public function test_rata_ujian_bab_persis_dan_peringatan(): void

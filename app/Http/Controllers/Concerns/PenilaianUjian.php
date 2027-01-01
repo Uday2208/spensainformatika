@@ -23,7 +23,7 @@ trait PenilaianUjian
         $bobotBenar = 0;
         foreach ($soalPg as $soal) {
             if ($jawabanMap !== null) {
-                $jawaban = $jawabanMap[$hasil->siswa_id . '_' . $soal->id] ?? null;
+                $jawaban = $jawabanMap[$hasil->siswa_id.'_'.$soal->id] ?? null;
             } else {
                 $jawaban = JawabanSiswa::where('siswa_id', $hasil->siswa_id)
                     ->where('soal_id', $soal->id)
@@ -37,7 +37,7 @@ trait PenilaianUjian
                     $jawaban->update(['is_correct' => true]);
                 }
                 $bobotBenar += $soal->bobot;
-            } else if ($jawaban) {
+            } elseif ($jawaban) {
                 if ($incorrectIds !== null) {
                     $incorrectIds[] = $jawaban->id;
                 } else {
@@ -47,12 +47,12 @@ trait PenilaianUjian
         }
 
         $nilaiPg = ($bobotBenar / $totalBobotPg) * 100;
-        
+
         // Jika tidak ada essay, nilai_akhir = nilai_pg
         $hasEssay = $hasEssay ?? ($ujian->soalEssayOtomatis()->count() > 0);
         $updateData = ['nilai_pg' => round($nilaiPg, 2)];
-        
-        if (!$hasEssay) {
+
+        if (! $hasEssay) {
             $updateData['nilai_akhir'] = round($nilaiPg, 2);
         }
 

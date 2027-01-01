@@ -29,7 +29,7 @@ return new class extends Migration
     {
         if (Schema::hasTable('siswas')
             && Schema::hasColumn('siswas', 'nisn')
-            && !Schema::hasColumn('siswas', 'nis')) {
+            && ! Schema::hasColumn('siswas', 'nis')) {
             Schema::table('siswas', function (Blueprint $table) {
                 $table->renameColumn('nisn', 'nis');
             });

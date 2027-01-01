@@ -20,6 +20,7 @@ class AnakBermasalahMenuTest extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private Siswa $siswa;
 
     protected function setUp(): void
@@ -64,7 +65,7 @@ class AnakBermasalahMenuTest extends TestCase
         $this->actingAs($this->guru)->get('/app/anak-bermasalah')
             ->assertOk()->assertSee('Sering terlambat')->assertSee($this->siswa->user->name);
 
-        $this->actingAs($this->guru)->put('/app/anak-bermasalah/' . $catatan->id, [
+        $this->actingAs($this->guru)->put('/app/anak-bermasalah/'.$catatan->id, [
             'tanggal' => now()->format('Y-m-d'),
             'masalah' => 'Sudah membaik',
             'tindak_lanjut' => 'Pantau seminggu',
@@ -72,7 +73,7 @@ class AnakBermasalahMenuTest extends TestCase
         ])->assertRedirect('/app/anak-bermasalah');
         $this->assertSame('selesai', $catatan->fresh()->status);
 
-        $this->actingAs($this->guru)->delete('/app/anak-bermasalah/' . $catatan->id)
+        $this->actingAs($this->guru)->delete('/app/anak-bermasalah/'.$catatan->id)
             ->assertRedirect('/app/anak-bermasalah');
         $this->assertDatabaseCount('anak_bermasalahs', 0);
     }
@@ -107,10 +108,10 @@ class AnakBermasalahMenuTest extends TestCase
         $this->actingAs($guruLain)->get('/app/absensi')
             ->assertOk()->assertDontSee('Catatan Pendampingan Siswa');
         $catatan = AnakBermasalah::firstOrFail();
-        $this->actingAs($guruLain)->put('/app/anak-bermasalah/' . $catatan->id, [
+        $this->actingAs($guruLain)->put('/app/anak-bermasalah/'.$catatan->id, [
             'tanggal' => now()->format('Y-m-d'), 'masalah' => 'Diubah guru lain', 'status' => 'selesai',
         ])->assertForbidden();
-        $this->actingAs($guruLain)->delete('/app/anak-bermasalah/' . $catatan->id)
+        $this->actingAs($guruLain)->delete('/app/anak-bermasalah/'.$catatan->id)
             ->assertForbidden();
     }
 }

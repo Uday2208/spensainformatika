@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileStorageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -60,9 +61,10 @@ class Tugas extends Model
 
     public function getFileUrlAttribute()
     {
-        if (!$this->file_tugas) {
+        if (! $this->file_tugas) {
             return null;
         }
-        return \App\Services\FileStorageService::url($this->file_tugas, 'tugas');
+
+        return FileStorageService::url($this->file_tugas, 'tugas');
     }
 }

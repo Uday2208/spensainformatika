@@ -15,7 +15,9 @@ class AuditTahap3Test extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private User $userSiswa;
+
     private Siswa $siswa;
 
     protected function setUp(): void
@@ -41,5 +43,4 @@ class AuditTahap3Test extends TestCase
             $this->assertStringContainsString('detail-presensi-config', $isi, $view);
         }
     }
-
 }

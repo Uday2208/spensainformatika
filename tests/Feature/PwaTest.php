@@ -36,7 +36,7 @@ class PwaTest extends TestCase
         imagefill($img, 0, 0, imagecolorallocate($img, 200, 0, 0));
         ob_start();
         imagepng($img);
-        $logo = 'data:image/png;base64,' . base64_encode((string) ob_get_clean());
+        $logo = 'data:image/png;base64,'.base64_encode((string) ob_get_clean());
         imagedestroy($img);
         Setting::create(['key' => 'app_logo', 'value' => $logo]);
         Setting::lupakanCachePublik();

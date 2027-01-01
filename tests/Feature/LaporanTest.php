@@ -19,8 +19,11 @@ class LaporanTest extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private User $admin;
+
     private Siswa $siswa;
+
     private PeriodeAkademik $periode;
 
     protected function setUp(): void

@@ -31,8 +31,11 @@ class AuditTahap4Test extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private Siswa $siswa;
+
     private ?int $periodeId;
+
     private int $nomorSiswa = 0;
 
     protected function setUp(): void
@@ -50,16 +53,17 @@ class AuditTahap4Test extends TestCase
     {
         $this->nomorSiswa++;
         $user = User::create([
-            'name' => 'Siswa Uji ' . $this->nomorSiswa,
-            'username' => 'siswa-uji-' . $this->nomorSiswa,
-            'email' => 'siswa-uji-' . $this->nomorSiswa . '@example.test',
+            'name' => 'Siswa Uji '.$this->nomorSiswa,
+            'username' => 'siswa-uji-'.$this->nomorSiswa,
+            'email' => 'siswa-uji-'.$this->nomorSiswa.'@example.test',
             'password' => bcrypt('rahasia-uji'),
             'role' => 'siswa',
         ]);
+
         return Siswa::create([
             'user_id' => $user->id,
             'kelas_id' => $kelasId ?? $this->siswa->kelas_id,
-            'nisn' => '00990000' . $this->nomorSiswa,
+            'nisn' => '00990000'.$this->nomorSiswa,
         ]);
     }
 
@@ -82,6 +86,7 @@ class AuditTahap4Test extends TestCase
             'opsi_a' => 'A', 'opsi_b' => 'B', 'opsi_c' => 'C', 'opsi_d' => 'D',
             'jawaban_benar' => 'a', 'bobot' => 10, 'urutan' => 1,
         ]);
+
         return $ujian;
     }
 
@@ -385,7 +390,7 @@ class AuditTahap4Test extends TestCase
     {
         // Periode tidak ada ditolak di semua jalur.
         $this->actingAs($this->guru)
-            ->get('/app/daftar-nilai?kelas_id=' . $this->siswa->kelas_id . '&periode_id=999999')
+            ->get('/app/daftar-nilai?kelas_id='.$this->siswa->kelas_id.'&periode_id=999999')
             ->assertRedirect()->assertSessionHasErrors();
         $bab = Bab::create(['nama' => 'Bab Daftar Nilai Uji']);
         $this->actingAs($this->guru)->post('/app/daftar-nilai/tp', [

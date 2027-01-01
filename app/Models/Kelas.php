@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ArsipAman;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Concerns\ArsipAman;
 use Illuminate\Support\Facades\Cache;
 
 class Kelas extends Model
 {
-    use HasFactory, ArsipAman;
+    use ArsipAman, HasFactory;
 
     protected $casts = ['deleted_at' => 'datetime'];
 

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Absensi;
 use App\Models\AuditLog;
 use App\Models\Kelas;
+use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Models\WaliKelas;
@@ -16,7 +17,9 @@ class AuditTahap2Test extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $guru;
+
     private Siswa $siswa;
 
     protected function setUp(): void
@@ -33,7 +36,7 @@ class AuditTahap2Test extends TestCase
     public function test_presensi_wali_dan_mapel_tidak_saling_menimpa(): void
     {
         WaliKelas::updateOrCreate(
-            ['kelas_id' => $this->siswa->kelas_id, 'periode_id' => \App\Models\PeriodeAkademik::aktifId()],
+            ['kelas_id' => $this->siswa->kelas_id, 'periode_id' => PeriodeAkademik::aktifId()],
             ['guru_id' => $this->guru->id, 'is_aktif' => true]
         );
         $tanggal = now()->format('Y-m-d');

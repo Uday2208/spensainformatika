@@ -19,10 +19,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('tugas')) {
+        if (! Schema::hasTable('tugas')) {
             return;
         }
-        if (!Schema::hasColumn('tugas', 'periode_id')) {
+        if (! Schema::hasColumn('tugas', 'periode_id')) {
             Schema::table('tugas', function (Blueprint $table) {
                 $table->unsignedBigInteger('periode_id')->nullable()->index();
             });
@@ -31,11 +31,11 @@ return new class extends Migration
             Schema::table('tugas', function (Blueprint $table) {
                 $table->foreign('periode_id')->references('id')->on('periode_akademiks')->nullOnDelete();
             });
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // FK sudah ada / tidak didukung TiDB: kolom tetap terpakai.
         }
 
-        if (!Schema::hasTable('periode_akademiks')) {
+        if (! Schema::hasTable('periode_akademiks')) {
             return;
         }
         $periodeIdByKey = [];
@@ -46,15 +46,15 @@ return new class extends Migration
                     $bulan = (int) date('n', $dibuat);
                     $tahun = (int) date('Y', $dibuat);
                     [$tahunAjaran, $semester] = $bulan >= 7
-                        ? [$tahun . '/' . ($tahun + 1), 'ganjil']
-                        : [($tahun - 1) . '/' . $tahun, 'genap'];
-                    $key = $tahunAjaran . '|' . $semester;
-                    if (!isset($periodeIdByKey[$key])) {
+                        ? [$tahun.'/'.($tahun + 1), 'ganjil']
+                        : [($tahun - 1).'/'.$tahun, 'genap'];
+                    $key = $tahunAjaran.'|'.$semester;
+                    if (! isset($periodeIdByKey[$key])) {
                         $id = DB::table('periode_akademiks')
                             ->where('tahun_ajaran', $tahunAjaran)
                             ->where('semester', $semester)
                             ->value('id');
-                        if (!$id) {
+                        if (! $id) {
                             $id = DB::table('periode_akademiks')->insertGetId([
                                 'tahun_ajaran' => $tahunAjaran,
                                 'semester' => $semester,
@@ -76,7 +76,7 @@ return new class extends Migration
         if (Schema::hasTable('tugas') && Schema::hasColumn('tugas', 'periode_id')) {
             try {
                 Schema::table('tugas', fn (Blueprint $table) => $table->dropForeign(['periode_id']));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
             }
             Schema::table('tugas', fn (Blueprint $table) => $table->dropColumn('periode_id'));
         }

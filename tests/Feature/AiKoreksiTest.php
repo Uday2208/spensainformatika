@@ -2,33 +2,41 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use App\Models\User;
+use App\Models\AiKoreksiEssay;
+use App\Models\HasilUjian;
+use App\Models\JawabanSiswa;
 use App\Models\Kelas;
 use App\Models\Siswa;
-use App\Models\Ujian;
 use App\Models\Soal;
-use App\Models\JawabanSiswa;
-use App\Models\HasilUjian;
-use App\Models\AiKoreksiEssay;
+use App\Models\Ujian;
+use App\Models\User;
 use App\Services\Ai\AiGradingService;
 use App\Services\Ai\Contracts\AiProviderInterface;
-use Illuminate\Support\Facades\Config;
 use Exception;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
+use Tests\TestCase;
 
 class AiKoreksiTest extends TestCase
 {
     use RefreshDatabase;
 
     protected User $guru;
+
     protected User $siswaUser;
+
     protected Siswa $siswa;
+
     protected Kelas $kelas;
+
     protected Ujian $ujian;
+
     protected Soal $soalEssay;
+
     protected Soal $soalPg;
+
     protected JawabanSiswa $jawabanEssay;
+
     protected HasilUjian $hasilUjian;
 
     protected function setUp(): void
@@ -43,14 +51,14 @@ class AiKoreksiTest extends TestCase
 
         $this->guru = User::create([
             'name' => 'Guru Penguji',
-            'username' => 'guru_test_' . uniqid(),
+            'username' => 'guru_test_'.uniqid(),
             'password' => bcrypt('password'),
             'role' => 'guru',
         ]);
 
         $this->siswaUser = User::create([
             'name' => 'Siswa Test',
-            'username' => 'siswa_test_' . uniqid(),
+            'username' => 'siswa_test_'.uniqid(),
             'password' => bcrypt('password'),
             'role' => 'siswa',
         ]);
@@ -58,7 +66,7 @@ class AiKoreksiTest extends TestCase
         $this->siswa = Siswa::create([
             'user_id' => $this->siswaUser->id,
             'kelas_id' => $this->kelas->id,
-            'nisn' => '12345' . rand(100, 999),
+            'nisn' => '12345'.rand(100, 999),
         ]);
 
         $this->ujian = Ujian::create([

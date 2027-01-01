@@ -8,6 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class Materi extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = ['judul', 'deskripsi', 'link', 'foto', 'file_materi'];
 }

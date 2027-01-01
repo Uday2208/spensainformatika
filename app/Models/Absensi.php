@@ -11,6 +11,7 @@ class Absensi extends Model
     use HasFactory;
 
     public const SUMBER_WALI = 'wali';
+
     public const SUMBER_MAPEL = 'mapel';
 
     protected $fillable = [
@@ -35,6 +36,7 @@ class Absensi extends Model
                 self::$kolomSumberAda = false;
             }
         }
+
         return self::$kolomSumberAda;
     }
 
@@ -44,6 +46,7 @@ class Absensi extends Model
         if (self::kolomSumberAda()) {
             $query->where('absensis.sumber', $sumber);
         }
+
         return $query;
     }
 
@@ -65,6 +68,7 @@ class Absensi extends Model
                     });
             });
         }
+
         return $query;
     }
 

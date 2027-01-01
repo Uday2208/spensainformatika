@@ -2,11 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\User;
-use App\Models\Siswa;
-use App\Models\Kelas;
 
 class WebFeatureTest extends TestCase
 {
@@ -28,7 +27,7 @@ class WebFeatureTest extends TestCase
     public function test_guru_pages()
     {
         $guru = User::where('username', 'guru')->first();
-        
+
         $response = $this->actingAs($guru)->get('/app/dashboard-guru');
         $response->assertStatus(200);
 
@@ -42,7 +41,7 @@ class WebFeatureTest extends TestCase
     public function test_siswa_pages()
     {
         $siswa = User::where('username', '0100120231')->first();
-        
+
         $response = $this->actingAs($siswa)->get('/app/dashboard-siswa');
         $response->assertStatus(200);
     }
@@ -51,18 +50,18 @@ class WebFeatureTest extends TestCase
     {
         $guru = User::where('username', 'guru')->first();
         $siswaModel = Siswa::first();
-        
+
         $response = $this->actingAs($guru)->post('/app/absensi', [
             'tanggal' => date('Y-m-d'),
             'absensi' => [
-                $siswaModel->id => 'hadir'
-            ]
+                $siswaModel->id => 'hadir',
+            ],
         ]);
-        
+
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('absensis', [
             'siswa_id' => $siswaModel->id,
-            'status' => 'hadir'
+            'status' => 'hadir',
         ]);
     }
 
@@ -70,7 +69,7 @@ class WebFeatureTest extends TestCase
     {
         $guru = User::where('username', 'guru')->first();
         $siswaModel = Siswa::first();
-        
+
         $response = $this->actingAs($guru)->post('/app/nilai', [
             'bab' => 'BAB 1',
             'p_harian' => 0,
@@ -81,16 +80,16 @@ class WebFeatureTest extends TestCase
                 $siswaModel->id => [
                     'tugas' => 80,
                     'quiz' => 85,
-                    'proyek' => 90
-                ]
-            ]
+                    'proyek' => 90,
+                ],
+            ],
         ]);
-        
+
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('nilais', [
             'siswa_id' => $siswaModel->id,
             'bab' => 'BAB 1',
-            'nilai_akhir' => (80*0.3) + (85*0.3) + (90*0.4) // 85.5
+            'nilai_akhir' => (80 * 0.3) + (85 * 0.3) + (90 * 0.4), // 85.5
         ]);
     }
 }

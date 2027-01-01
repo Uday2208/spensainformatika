@@ -34,6 +34,7 @@ class MigrasiGambarCloudinary
                 }
             }
         }
+
         return $total;
     }
 
@@ -41,11 +42,11 @@ class MigrasiGambarCloudinary
     public static function jalankan(int $batas = 20, bool $dryRun = false): array
     {
         $hasil = ['diproses' => 0, 'berhasil' => 0, 'gagal' => 0, 'sisa' => self::sisa()];
-        if ($dryRun || !CloudinaryStorage::terkonfigurasi()) {
+        if ($dryRun || ! CloudinaryStorage::terkonfigurasi()) {
             return $hasil;
         }
         foreach (self::SUMBER as [$tabel, $kolom, $dir, $json]) {
-            if ($hasil['diproses'] >= $batas || !Schema::hasTable($tabel) || !Schema::hasColumn($tabel, $kolom)) {
+            if ($hasil['diproses'] >= $batas || ! Schema::hasTable($tabel) || ! Schema::hasColumn($tabel, $kolom)) {
                 continue;
             }
             $rows = DB::table($tabel)->select('id', $kolom)
@@ -55,7 +56,7 @@ class MigrasiGambarCloudinary
                 $lama = (string) $row->{$kolom};
                 if ($json) {
                     $daftar = json_decode($lama, true);
-                    if (!is_array($daftar)) {
+                    if (! is_array($daftar)) {
                         continue;
                     }
                     $baru = [];
@@ -63,7 +64,10 @@ class MigrasiGambarCloudinary
                     foreach ($daftar as $item) {
                         if (is_string($item) && str_starts_with($item, 'data:image')) {
                             $url = self::uploadDataUri($item, $dir);
-                            if ($url === null) { $okSemua = false; break; }
+                            if ($url === null) {
+                                $okSemua = false;
+                                break;
+                            }
                             $baru[] = $url;
                         } else {
                             $baru[] = $item;
@@ -89,15 +93,17 @@ class MigrasiGambarCloudinary
             }
         }
         $hasil['sisa'] = self::sisa();
+
         return $hasil;
     }
 
     public static function uploadDataUri(string $dataUri, string $directory): ?string
     {
-        if (!preg_match('#^data:(image/[a-z0-9.+-]+);base64,(.+)$#s', $dataUri, $m)) {
+        if (! preg_match('#^data:(image/[a-z0-9.+-]+);base64,(.+)$#s', $dataUri, $m)) {
             return null;
         }
         $bytes = base64_decode($m[2], true);
+
         return $bytes === false ? null : CloudinaryStorage::uploadBytes($bytes, $m[1], $directory);
     }
 }

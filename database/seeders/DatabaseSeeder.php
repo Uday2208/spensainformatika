@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Kelas;
+use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -16,8 +19,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (!app()->environment(['local', 'testing'])) {
-            throw new \RuntimeException('DatabaseSeeder hanya boleh jalan di lokal/testing, bukan di ' . app()->environment() . '.');
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('DatabaseSeeder hanya boleh jalan di lokal/testing, bukan di '.app()->environment().'.');
         }
 
         $passwordGuru = (string) env('SEED_GURU_PASSWORD', '');
@@ -25,16 +28,16 @@ class DatabaseSeeder extends Seeder
         if ($acakGuru) {
             $passwordGuru = Str::password(16, letters: true, numbers: true, symbols: false);
         }
-        $guru = \App\Models\User::create([
+        $guru = User::create([
             'name' => 'Pak Guru Informatika',
             'username' => (string) env('SEED_GURU_USERNAME', 'guru'),
             'role' => 'guru',
             'password' => Hash::make($passwordGuru),
         ]);
 
-        $kelas = \App\Models\Kelas::create([
+        $kelas = Kelas::create([
             'nama_kelas' => 'X RPL 1',
-            'tingkat' => '10'
+            'tingkat' => '10',
         ]);
 
         $guru->kelasMengajar()->attach($kelas->id);
@@ -44,14 +47,14 @@ class DatabaseSeeder extends Seeder
         if ($acakSiswa) {
             $passwordSiswa = Str::password(16, letters: true, numbers: true, symbols: false);
         }
-        $userSiswa = \App\Models\User::create([
+        $userSiswa = User::create([
             'name' => 'Budi Siswa',
             'username' => '0100120231',
             'role' => 'siswa',
             'password' => Hash::make($passwordSiswa),
         ]);
 
-        \App\Models\Siswa::create([
+        Siswa::create([
             'user_id' => $userSiswa->id,
             'kelas_id' => $kelas->id,
             'nisn' => '0100120231',

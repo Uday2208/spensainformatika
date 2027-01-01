@@ -33,7 +33,7 @@ class MenuGuruKelasSayaTest extends TestCase
 
         $this->assertStringContainsString('Kelas Saya', $html);
         $this->assertStringNotContainsString('Kehadiran Kelas Saya', $html);
-        $this->assertStringNotContainsString('Wali Kelas ' . $siswa->kelas->nama_kelas, $html);
+        $this->assertStringNotContainsString('Wali Kelas '.$siswa->kelas->nama_kelas, $html);
         $posisi = strpos($html, 'Kelas Saya');
         foreach (['/app/wali-kelas', '/app/wali-kelas/laporan', '/app/anak-bermasalah'] as $url) {
             $this->assertGreaterThan($posisi, strpos($html, $url));

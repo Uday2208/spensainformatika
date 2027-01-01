@@ -25,14 +25,14 @@ class LoginRobotKapurContoh1Test extends TestCase
 
         $js = file_get_contents(resource_path('js/login.js'));
         foreach (['rk-point-user', 'rk-point-pass', 'rk-yes', 'rk-no',
-                  'Halo, ', 'Berhasil! Selamat masuk kelas'] as $teks) {
+            'Halo, ', 'Berhasil! Selamat masuk kelas'] as $teks) {
             $this->assertStringContainsString($teks, $js);
         }
 
         $css = file_get_contents(resource_path('css/app.css'));
         foreach (['rk-walkin', 'rk-muncul', 'rk-geleng', 'rk-lompat',
-                  // Kursor tulisan Selamat Datang berkedip terus (infinite).
-                  'rk-caret 1.1s ease-in-out 2s infinite'] as $teks) {
+            // Kursor tulisan Selamat Datang berkedip terus (infinite).
+            'rk-caret 1.1s ease-in-out 2s infinite'] as $teks) {
             $this->assertStringContainsString($teks, $css);
         }
     }

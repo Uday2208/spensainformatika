@@ -16,9 +16,11 @@ use App\Models\Setting;
 use App\Models\Siswa;
 use App\Models\Ujian;
 use App\Support\Audit;
+use App\Support\CsvAman;
 use App\Support\Laporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -27,7 +29,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class HasilUjianController extends Controller
 {
-    use UjianKepemilikan, PenilaianUjian;
+    use PenilaianUjian, UjianKepemilikan;
 
     /**
      * Dampak finalisasi (audit butir 12): nilai lama yang akan ditimpa
@@ -43,7 +45,7 @@ class HasilUjianController extends Controller
         $calon = $hasilUjians->whereIn('status', ['dinilai', 'selesai'])
             ->mapWithKeys(fn ($h) => [(int) $h->siswa_id => (float) ($h->nilai_akhir ?? $h->nilai_pg ?? 0)]);
         $namaSiswa = Siswa::with('user')->whereIn('id', $calon->keys())->get()
-            ->mapWithKeys(fn ($s) => [(int) $s->id => $s->user->name ?? ('Siswa #' . $s->id)]);
+            ->mapWithKeys(fn ($s) => [(int) $s->id => $s->user->name ?? ('Siswa #'.$s->id)]);
 
         $timpa = [];
         if ($calon->isNotEmpty()) {
@@ -51,14 +53,14 @@ class HasilUjianController extends Controller
                 ->where('bab', $ujian->bab)->where('periode_id', $periodeId)
                 ->whereNotNull('ulangan')->get() as $lama) {
                 if (abs((float) $lama->ulangan - $calon[(int) $lama->siswa_id]) > 0.001) {
-                    $timpa[(int) $lama->siswa_id] = $namaSiswa[(int) $lama->siswa_id] ?? ('Siswa #' . $lama->siswa_id);
+                    $timpa[(int) $lama->siswa_id] = $namaSiswa[(int) $lama->siswa_id] ?? ('Siswa #'.$lama->siswa_id);
                 }
             }
             if ($babId && Schema::hasTable('nilai_sumatif_lingkups')) {
                 foreach (NilaiSumatifLingkup::whereIn('siswa_id', $calon->keys())
                     ->where('bab_id', $babId)->where('periode_id', $periodeId)->get() as $lama) {
                     if (abs((float) $lama->nilai - $calon[(int) $lama->siswa_id]) > 0.001) {
-                        $timpa[(int) $lama->siswa_id] = $namaSiswa[(int) $lama->siswa_id] ?? ('Siswa #' . $lama->siswa_id);
+                        $timpa[(int) $lama->siswa_id] = $namaSiswa[(int) $lama->siswa_id] ?? ('Siswa #'.$lama->siswa_id);
                     }
                 }
             }
@@ -66,12 +68,12 @@ class HasilUjianController extends Controller
 
         $belum = [];
         $kelasTarget = $ujian->kelasList()->pluck('kelas.id')->all();
-        if (!empty($kelasTarget)) {
+        if (! empty($kelasTarget)) {
             $sudah = $hasilUjians->whereIn('status', ['selesai', 'dinilai'])
                 ->pluck('siswa_id')->map(fn ($i) => (int) $i)->all();
             $belum = Siswa::with('user')->whereIn('kelas_id', $kelasTarget)
                 ->whereNotIn('id', $sudah ?: [0])->get()
-                ->map(fn ($s) => $s->user->name ?? ('Siswa #' . $s->id))->values()->all();
+                ->map(fn ($s) => $s->user->name ?? ('Siswa #'.$s->id))->values()->all();
         }
 
         return [
@@ -88,7 +90,7 @@ class HasilUjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isSelesai()) {
+        if (! $ujian->isSelesai()) {
             return back()->withErrors(['Ujian belum selesai.']);
         }
         if ($ujian->isArchived()) {
@@ -110,18 +112,18 @@ class HasilUjianController extends Controller
         // lewati siswa belum mengerjakan diam-diam. Finalisasi pertama
         // yang berdampak menampilkan peringatan berisi jumlah + nama;
         // guru menekan tombol konfirmasi untuk melanjutkan.
-        if (!$request->boolean('konfirmasi_finalisasi')) {
+        if (! $request->boolean('konfirmasi_finalisasi')) {
             $peringatan = $this->peringatanFinalisasi($ujian, $hasilUjians);
             if ($peringatan['jumlah_timpa'] > 0 || $peringatan['jumlah_belum'] > 0) {
                 return back()->with('peringatan_finalisasi', $peringatan);
             }
         }
 
-        if (!$hasEssay) {
+        if (! $hasEssay) {
             // Jika hanya PG, set status ke dinilai dan nilai_akhir = nilai_pg
             foreach ($hasilUjians->where('status', 'selesai') as $h) {
                 $h->update([
-                    'status'      => 'dinilai',
+                    'status' => 'dinilai',
                     'nilai_akhir' => $h->nilai_pg,
                 ]);
             }
@@ -139,17 +141,17 @@ class HasilUjianController extends Controller
 
             foreach ($hasilList as $hasil) {
                 $upsertData[] = [
-                    'siswa_id'   => $hasil->siswa_id,
-                    'bab'        => $ujian->bab,
-                    'bab_id'     => $ujian->bab_id ?? Bab::resolve($ujian->bab)?->id,
+                    'siswa_id' => $hasil->siswa_id,
+                    'bab' => $ujian->bab,
+                    'bab_id' => $ujian->bab_id ?? Bab::resolve($ujian->bab)?->id,
                     'periode_id' => $ujian->periode_id ?? PeriodeAkademik::aktifId(),
-                    'ulangan'    => $hasil->nilai_akhir,
+                    'ulangan' => $hasil->nilai_akhir,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
             }
 
-            if (!empty($upsertData)) {
+            if (! empty($upsertData)) {
                 Nilai::upsert(
                     $upsertData,
                     ['siswa_id', 'bab', 'periode_id'],
@@ -174,7 +176,7 @@ class HasilUjianController extends Controller
                         'updated_at' => $now,
                     ];
                 }
-                if (!empty($sumatifData)) {
+                if (! empty($sumatifData)) {
                     NilaiSumatifLingkup::upsert(
                         $sumatifData,
                         ['siswa_id', 'bab_id', 'periode_id'],
@@ -188,14 +190,15 @@ class HasilUjianController extends Controller
             DB::commit();
             Audit::catat('finalisasi_ujian', 'ujian', $ujian->id,
                 "Finalisasi ujian {$ujian->id}: $savedCount nilai ke sumatif lingkup materi");
+
             return back()->with('success', "Nilai ujian telah difinalisasi! $savedCount nilai berhasil disimpan ke Sumatif Lingkup Materi di Daftar Nilai.");
         } catch (\Exception $e) {
             DB::rollBack();
-            \Illuminate\Support\Facades\Log::error('Gagal finalisasi ujian', ['error' => $e->getMessage()]);
+            Log::error('Gagal finalisasi ujian', ['error' => $e->getMessage()]);
+
             return back()->withErrors(['Finalisasi gagal dan tidak ada nilai yang diubah. Coba lagi; bila tetap gagal hubungi admin.']);
         }
     }
-
 
     // ==================== HELPER ====================
 
@@ -203,7 +206,7 @@ class HasilUjianController extends Controller
     {
         $query = $this->scopeMilik(Ujian::with('kelasList'))
             ->withCount([
-                'soals', 
+                'soals',
                 'hasilUjians',
                 'hasilUjians as selesai_count' => function ($q) {
                     $q->whereIn('status', ['selesai', 'dinilai']);
@@ -213,12 +216,12 @@ class HasilUjianController extends Controller
                 },
                 'soals as soal_essay_count' => function ($q) {
                     $q->where('tipe', 'essay');
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay')) {
+                    if (Schema::hasColumn('soals', 'mode_essay')) {
                         $q->where(function ($w) {
                             $w->where('mode_essay', 'otomatis')->orWhereNull('mode_essay');
                         });
                     }
-                }
+                },
             ])
             ->where('status', 'selesai')
             ->orderBy('created_at', 'desc');
@@ -260,7 +263,7 @@ class HasilUjianController extends Controller
         $stats = null;
 
         $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
-        $kkm = $kkmSetting ? (float)$kkmSetting->value : 75;
+        $kkm = $kkmSetting ? (float) $kkmSetting->value : 75;
         $hasEssay = $ujian->soalEssayOtomatis()->count() > 0;
 
         // Hanya load data detail siswa dan KPI jika kelas_id dipilih
@@ -299,13 +302,14 @@ class HasilUjianController extends Controller
         $cetak = $request->boolean('cetak');
         $periodeLabel = $ujian->periode_id ? Laporan::labelPeriode((int) $ujian->periode_id) : Laporan::labelPeriode(PeriodeAkademik::aktifId());
         $hasEssayManual = $ujian->soalEssayManual()->count() > 0;
+
         return view('guru.ujian.hasil-show', compact('ujian', 'hasilUjians', 'kelasList', 'selectedKelas', 'selectedKelasObj', 'kkm', 'hasEssay', 'hasEssayManual', 'stats', 'statsPerKelas', 'cetak', 'periodeLabel'));
     }
 
     /** Export CSV hasil ujian, termasuk siswa target yang belum mengerjakan. */
     public function exportHasil(Request $request, $id)
     {
-        \App\Support\Audit::catat('export_hasil_ujian', 'ujians', $id, 'Export hasil ujian');
+        Audit::catat('export_hasil_ujian', 'ujians', $id, 'Export hasil ujian');
         $ujian = Ujian::with('kelasList')->findOrFail($id);
         $this->assertPemilik($ujian);
         $selectedKelas = $request->input('kelas_id');
@@ -321,7 +325,7 @@ class HasilUjianController extends Controller
 
         $siswas = Siswa::whereIn('kelas_id', $kelasTargetIds)
             ->with(['user', 'kelas'])
-            ->orderBy('kelas_id')->orderBy(\App\Models\Siswa::kolomNisn())->get();
+            ->orderBy('kelas_id')->orderBy(Siswa::kolomNisn())->get();
         $hasilMap = HasilUjian::where('ujian_id', $id)
             ->whereIn('siswa_id', $siswas->pluck('id'))
             ->get()->keyBy('siswa_id');
@@ -334,18 +338,18 @@ class HasilUjianController extends Controller
         $kelasLabel = $selectedKelas
             ? (Kelas::find($selectedKelas)?->nama_kelas ?? 'kelas')
             : 'semua_kelas';
-        $filename = 'hasil_ujian_' . preg_replace('/[^A-Za-z0-9]+/', '_', $ujian->judul)
-            . '_' . str_replace(' ', '_', $kelasLabel) . '.csv';
+        $filename = 'hasil_ujian_'.preg_replace('/[^A-Za-z0-9]+/', '_', $ujian->judul)
+            .'_'.str_replace(' ', '_', $kelasLabel).'.csv';
         $columns = ['No', 'NISN', 'Nama Lengkap', 'Kelas', 'Ujian', 'Bab', 'Periode', 'KKM',
             'Nilai PG', 'Nilai Essay', 'Nilai Akhir', 'Ketuntasan', 'Status', 'Mulai', 'Selesai'];
 
         $callback = function () use ($siswas, $hasilMap, $ujian, $kkm, $periodeLabel, $columns) {
             $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($file, CsvAman::baris($columns), ';');
             foreach ($siswas as $index => $siswa) {
                 $h = $hasilMap->get($siswa->id);
-                fputcsv($file, \App\Support\CsvAman::baris([
+                fputcsv($file, CsvAman::baris([
                     $index + 1,
                     $siswa->nisn,
                     $siswa->user->name ?? '-',
@@ -374,12 +378,12 @@ class HasilUjianController extends Controller
         $ujian = Ujian::with('soals')->findOrFail($id);
         $this->assertPemilik($ujian);
         $siswa = Siswa::with(['user', 'kelas'])->findOrFail($siswaId);
-        
+
         $hasil = HasilUjian::where('ujian_id', $id)
             ->where('siswa_id', $siswaId)
             ->first();
 
-        if (!$hasil) {
+        if (! $hasil) {
             return back()->withErrors(['Siswa belum mengerjakan ujian ini.']);
         }
 
@@ -395,7 +399,7 @@ class HasilUjianController extends Controller
             ->get();
 
         $kkmSetting = Setting::where('key', 'kkm_nilai')->first();
-        $kkm = $kkmSetting ? (float)$kkmSetting->value : 75;
+        $kkm = $kkmSetting ? (float) $kkmSetting->value : 75;
 
         return view('guru.ujian.hasil-detail-siswa', compact('ujian', 'siswa', 'hasil', 'jawaban', 'logs', 'kkm'));
     }
@@ -453,8 +457,9 @@ class HasilUjianController extends Controller
             ]);
             Audit::catat('ubah_nilai_individu', 'hasil_ujians', $hasil->id,
                 "Ujian $id siswa $siswaId: PG {$lama['pg']}->{$hasil->nilai_pg}, "
-                . "essay {$lama['essay']}->{$hasil->nilai_essay}, "
-                . "akhir {$lama['akhir']}->{$hasil->nilai_akhir} (status {$lama['status']}->dinilai)");
+                ."essay {$lama['essay']}->{$hasil->nilai_essay}, "
+                ."akhir {$lama['akhir']}->{$hasil->nilai_akhir} (status {$lama['status']}->dinilai)");
+
             return $hasil;
         });
 

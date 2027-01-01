@@ -14,14 +14,20 @@ class LaporanPresensiSemuaKelasTest extends TestCase
             $bulan = [];
             foreach ([['Desember 2026', '2026-12', 20], ['Januari 2027', '2027-01', 22]] as [$label, $ym, $n]) {
                 $tanggal = [];
-                for ($d = 1; $d <= $n; $d++) $tanggal[] = sprintf('%s-%02d', $ym, $d);
+                for ($d = 1; $d <= $n; $d++) {
+                    $tanggal[] = sprintf('%s-%02d', $ym, $d);
+                }
                 $bulan[] = ['label' => $label, 'tanggal' => $tanggal];
             }
             $rows = [];
             for ($i = 1; $i <= 32; $i++) {
                 $status = [];
-                foreach ($bulan as $b) foreach ($b['tanggal'] as $t) $status[$t] = 'H';
-                $rows[] = ['no' => $i, 'nisn' => '01351987' . $i, 'nama' => "Siswa $i",
+                foreach ($bulan as $b) {
+                    foreach ($b['tanggal'] as $t) {
+                        $status[$t] = 'H';
+                    }
+                }
+                $rows[] = ['no' => $i, 'nisn' => '01351987'.$i, 'nama' => "Siswa $i",
                     'status' => $status, 'total' => ['H' => 42, 'S' => 0, 'I' => 0, 'D' => 0, 'A' => 0]];
             }
             $kelasList[] = ['nama_kelas' => $namaKelas, 'rows' => $rows, 'bulan' => $bulan];
@@ -31,7 +37,9 @@ class LaporanPresensiSemuaKelasTest extends TestCase
         // Stream halaman terkompresi FlateDecode; buka untuk memeriksa isi.
         preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $m);
         $isi = '';
-        foreach ($m[1] as $z) $isi .= @gzuncompress($z) ?: '';
+        foreach ($m[1] as $z) {
+            $isi .= @gzuncompress($z) ?: '';
+        }
 
         $this->assertStringStartsWith('%PDF', $pdf);
         // Tiga kelas = tiga lembar, masing-masing satu kelas penuh.

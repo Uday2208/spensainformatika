@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AuditLog;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -15,7 +16,7 @@ class Audit
     public static function catat(string $aksi, ?string $objekType = null, $objekId = null, ?string $keterangan = null): void
     {
         try {
-            if (!Schema::hasTable('audit_logs')) {
+            if (! Schema::hasTable('audit_logs')) {
                 return;
             }
             $user = auth()->user();
@@ -31,7 +32,7 @@ class Audit
         } catch (\Throwable $e) {
             // Audit tidak boleh menggagalkan aksi utama, tetapi
             // kegagalannya tidak boleh diam-diam (audit butir 23).
-            \Illuminate\Support\Facades\Log::warning('Audit log gagal dicatat', [
+            Log::warning('Audit log gagal dicatat', [
                 'aksi' => $aksi, 'error' => $e->getMessage(),
             ]);
         }

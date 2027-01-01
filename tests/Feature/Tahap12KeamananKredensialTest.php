@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Setting;
 use App\Models\User;
+use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -17,6 +18,7 @@ class Tahap12KeamananKredensialTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $guru;
 
     protected function setUp(): void
@@ -133,7 +135,7 @@ class Tahap12KeamananKredensialTest extends TestCase
         $this->app->detectEnvironment(fn () => 'production');
         try {
             $this->expectException(\RuntimeException::class);
-            (new \Database\Seeders\AdminSeeder())->run();
+            (new AdminSeeder)->run();
         } finally {
             $this->app->detectEnvironment(fn () => 'testing');
         }
@@ -176,11 +178,12 @@ class Tahap12KeamananKredensialTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['aksi' => 'unduh_backup_database']);
 
         // Perintah buka backup menghasilkan gzip yang sama isinya.
-        $enc = tempnam(sys_get_temp_dir(), 'backup-uji-') . '.json.gz.enc';
+        $enc = tempnam(sys_get_temp_dir(), 'backup-uji-').'.json.gz.enc';
         file_put_contents($enc, $mentah);
         $this->artisan('backup:buka', ['file' => $enc])->assertSuccessful();
         $gz = preg_replace('/\.enc$/', '', $enc);
         $this->assertStringContainsString('"tabel"', gzdecode(file_get_contents($gz)));
-        @unlink($enc); @unlink($gz);
+        @unlink($enc);
+        @unlink($gz);
     }
 }

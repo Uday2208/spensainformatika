@@ -30,16 +30,17 @@ class BackupTerenkripsi
                 ? collect(DB::select("SELECT name FROM sqlite_master WHERE type='table'"))->pluck('name')
                 : collect(DB::select('SHOW TABLES'))->map(fn ($r) => array_values((array) $r)[0]);
             $tabel = $tabel->reject(fn ($t) => in_array($t, self::TABEL_DIKECUALIKAN, true))->values();
-            gzwrite($gz, json_encode(['dibuat_pada' => now()->toIso8601String(), 'tabel' => $tabel->all()], JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
+            gzwrite($gz, json_encode(['dibuat_pada' => now()->toIso8601String(), 'tabel' => $tabel->all()], JSON_INVALID_UTF8_SUBSTITUTE)."\n");
             $total = 0;
             foreach ($tabel as $t) {
                 DB::table($t)->orderBy(DB::raw('1'))->chunk(500, function ($rows) use ($gz, $t, &$total) {
                     foreach ($rows as $row) {
-                        gzwrite($gz, json_encode(['tabel' => $t, 'baris' => $row], JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
+                        gzwrite($gz, json_encode(['tabel' => $t, 'baris' => $row], JSON_INVALID_UTF8_SUBSTITUTE)."\n");
                         $total++;
                     }
                 });
             }
+
             return $total;
         } finally {
             gzclose($gz);
@@ -53,10 +54,11 @@ class BackupTerenkripsi
         if ($isi === false) {
             throw new \RuntimeException('File backup sementara tidak terbaca.');
         }
-        $pathEnc = $pathGzip . '.enc';
+        $pathEnc = $pathGzip.'.enc';
         if (file_put_contents($pathEnc, Crypt::encryptString(base64_encode($isi))) === false) {
             throw new \RuntimeException('Tidak bisa menulis file backup terenkripsi.');
         }
+
         return $pathEnc;
     }
 

@@ -6,7 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreNilaiRequest extends FormRequest
 {
-    public function authorize(): bool { return true; }
+    public function authorize(): bool
+    {
+        return true;
+    }
 
     // Aturan persis validasi lama di GuruController::storeNilai
     // (audit butir 22: komponen nilai per siswa 0-100 di server).

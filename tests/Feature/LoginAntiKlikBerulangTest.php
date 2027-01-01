@@ -23,7 +23,7 @@ class LoginAntiKlikBerulangTest extends TestCase
         // Skrip anti klik berulang kini di JS terpisah (anti-slop tahap 19).
         $js = file_get_contents(resource_path('js/login.js'));
         foreach (['Memproses...', 'Memproses login, mohon tunggu.', 'if (submitting)',
-                  "event.key === 'Enter'", 'pageshow', 'event.persisted'] as $teks) {
+            "event.key === 'Enter'", 'pageshow', 'event.persisted'] as $teks) {
             $this->assertStringContainsString($teks, $js);
         }
     }

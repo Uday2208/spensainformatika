@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,20 +12,21 @@ use Illuminate\Support\Facades\Schema;
  * tampil di periode ganjil dan tidak tampil di semester genap.
  * Data lama tidak dihapus. Idempoten.
  */
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        if (!Schema::hasTable('babs')) {
+        if (! Schema::hasTable('babs')) {
             return;
         }
         Schema::table('babs', function (Blueprint $t) {
-            if (!Schema::hasColumn('babs', 'periode_id')) {
+            if (! Schema::hasColumn('babs', 'periode_id')) {
                 $t->unsignedBigInteger('periode_id')->nullable()->index();
             }
-            if (!Schema::hasColumn('babs', 'guru_id')) {
+            if (! Schema::hasColumn('babs', 'guru_id')) {
                 $t->unsignedBigInteger('guru_id')->nullable()->index();
             }
-            if (!Schema::hasColumn('babs', 'urutan')) {
+            if (! Schema::hasColumn('babs', 'urutan')) {
                 $t->unsignedInteger('urutan')->default(0);
             }
         });

@@ -10,7 +10,7 @@ class Soal extends Model
     use HasFactory;
 
     protected $fillable = [
-        'ujian_id', 'tipe', 'mode_essay', 'poin_wajib', 'poin_pendukung', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'jawaban_benar', 'bobot', 'urutan'
+        'ujian_id', 'tipe', 'mode_essay', 'poin_wajib', 'poin_pendukung', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'jawaban_benar', 'bobot', 'urutan',
     ];
 
     public function ujian()
@@ -41,7 +41,7 @@ class Soal extends Model
 
     public function isEssayOtomatis(): bool
     {
-        return $this->isEssay() && !$this->isEssayManual();
+        return $this->isEssay() && ! $this->isEssayManual();
     }
 
     /** Daftar poin wajib rubrik kunci essay (satu poin per baris). */
@@ -58,7 +58,7 @@ class Soal extends Model
 
     public static function pecahPoin(?string $teks): array
     {
-        if (!$teks) {
+        if (! $teks) {
             return [];
         }
         $baris = preg_split('/\r\n|\r|\n/', $teks) ?: [];
@@ -69,6 +69,7 @@ class Soal extends Model
                 $poin[] = $b;
             }
         }
+
         return $poin;
     }
 }

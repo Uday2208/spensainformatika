@@ -24,8 +24,11 @@ class DaftarNilaiFormatifTest extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private Siswa $siswa;
+
     private Bab $bab;
+
     private ?int $periodeId;
 
     protected function setUp(): void
@@ -64,12 +67,12 @@ class DaftarNilaiFormatifTest extends TestCase
         $this->assertSame(92.0, (float) NilaiSumatifAkhir::firstOrFail()->nilai);
 
         $this->actingAs($this->guru)
-            ->get('/app/daftar-nilai?kelas_id=' . $this->siswa->kelas_id . '&periode_id=' . $this->periodeId)
+            ->get('/app/daftar-nilai?kelas_id='.$this->siswa->kelas_id.'&periode_id='.$this->periodeId)
             ->assertOk()->assertSee('FORMATIF')->assertSee('SUMATIF LINGKUP MATERI')
             ->assertSee('SUMATIF AKHIR SEMESTER')->assertSee('TP1');
 
         $export = $this->actingAs($this->guru)
-            ->get('/app/daftar-nilai/export?kelas_id=' . $this->siswa->kelas_id . '&periode_id=' . $this->periodeId);
+            ->get('/app/daftar-nilai/export?kelas_id='.$this->siswa->kelas_id.'&periode_id='.$this->periodeId);
         $export->assertOk();
         $this->assertStringStartsWith('%PDF', $export->getContent());
     }
@@ -95,7 +98,7 @@ class DaftarNilaiFormatifTest extends TestCase
             'role' => 'guru',
         ]);
         $this->actingAs($guruLain)
-            ->get('/app/daftar-nilai?kelas_id=' . $this->siswa->kelas_id)
+            ->get('/app/daftar-nilai?kelas_id='.$this->siswa->kelas_id)
             ->assertForbidden();
         $this->actingAs($guruLain)->post('/app/daftar-nilai', [
             'kelas_id' => $this->siswa->kelas_id,
@@ -127,7 +130,7 @@ class DaftarNilaiFormatifTest extends TestCase
         ]);
 
         $this->actingAs($this->guru)
-            ->post('/app/ujian/' . $ujian->id . '/finalisasi')
+            ->post('/app/ujian/'.$ujian->id.'/finalisasi')
             ->assertRedirect()->assertSessionHas('success');
 
         $sumatif = NilaiSumatifLingkup::firstOrFail();
@@ -142,7 +145,7 @@ class DaftarNilaiFormatifTest extends TestCase
         $lama = Bab::create(['nama' => 'Lingkup Ganjil Lama', 'periode_id' => $ganjil->id]);
 
         $this->actingAs($this->guru)
-            ->get('/app/daftar-nilai?kelas_id=' . $this->siswa->kelas_id . '&periode_id=' . $this->periodeId)
+            ->get('/app/daftar-nilai?kelas_id='.$this->siswa->kelas_id.'&periode_id='.$this->periodeId)
             ->assertOk()->assertDontSee('Lingkup Ganjil Lama');
         $this->assertDatabaseHas('babs', ['id' => $lama->id]);
 
@@ -152,7 +155,7 @@ class DaftarNilaiFormatifTest extends TestCase
         ])->assertRedirect()->assertSessionHas('success');
         $baru = Bab::where('nama', 'Lingkup Genap Baru')->firstOrFail();
 
-        $this->actingAs($this->guru)->put('/app/daftar-nilai/lingkup/' . $baru->id, [
+        $this->actingAs($this->guru)->put('/app/daftar-nilai/lingkup/'.$baru->id, [
             'nama' => 'Lingkup Genap Diedit', 'kelas_id' => $this->siswa->kelas_id,
         ])->assertRedirect()->assertSessionHas('success');
         $this->assertDatabaseHas('babs', ['id' => $baru->id, 'nama' => 'Lingkup Genap Diedit']);
@@ -163,7 +166,7 @@ class DaftarNilaiFormatifTest extends TestCase
             'periode_id' => $this->periodeId, 'kelas_id' => $this->siswa->kelas_id,
         ])->assertForbidden();
 
-        $this->actingAs($this->guru)->delete('/app/daftar-nilai/lingkup/' . $baru->id, [
+        $this->actingAs($this->guru)->delete('/app/daftar-nilai/lingkup/'.$baru->id, [
             'kelas_id' => $this->siswa->kelas_id,
         ])->assertRedirect()->assertSessionHas('success');
         $this->assertDatabaseMissing('babs', ['id' => $baru->id]);

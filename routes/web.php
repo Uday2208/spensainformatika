@@ -1,25 +1,27 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PublicController;
-use App\Http\Controllers\LatihanSheetController;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AdminPengaturanController;
 use App\Http\Controllers\AdminKontenController;
-use App\Http\Controllers\GuruController;
-use App\Http\Controllers\WaliKelasController;
-use App\Http\Controllers\TugasGuruController;
-use App\Http\Controllers\JurnalController;
-use App\Http\Controllers\SiswaController;
-use App\Http\Controllers\UjianController;
-use App\Http\Controllers\HasilUjianController;
-use App\Http\Controllers\UjianSiswaController;
-use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\AdminPengaturanController;
 use App\Http\Controllers\AiKoreksiController;
+use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DaftarNilaiController;
+use App\Http\Controllers\GuruController;
+use App\Http\Controllers\HasilUjianController;
+use App\Http\Controllers\JurnalController;
+use App\Http\Controllers\LatihanSheetController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\PwaController;
+use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\TugasFileController;
+use App\Http\Controllers\TugasGuruController;
+use App\Http\Controllers\UjianController;
+use App\Http\Controllers\UjianSiswaController;
+use App\Http\Controllers\WaliKelasController;
+use App\Models\Artikel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 // PWA Spensa Informatika (ikon logo SMP 1 Sumedang, layar penuh)
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
@@ -34,13 +36,17 @@ Route::redirect('/blog', '/artikel', 301);
 Route::get('/sitemap.xml', function () {
     $urls = [url('/'), url('/artikel')];
     try {
-        foreach (\App\Models\Artikel::latest()->take(200)->get(['slug', 'updated_at']) as $a) {
-            $urls[] = url('/artikel/' . $a->slug);
+        foreach (Artikel::latest()->take(200)->get(['slug', 'updated_at']) as $a) {
+            $urls[] = url('/artikel/'.$a->slug);
         }
-    } catch (\Throwable) {}
+    } catch (Throwable) {
+    }
     $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-    foreach ($urls as $u) { $xml .= '<url><loc>' . e($u) . '</loc></url>'; }
-    return response($xml . '</urlset>', 200, ['Content-Type' => 'application/xml', 'Cache-Control' => 'public, max-age=3600']);
+    foreach ($urls as $u) {
+        $xml .= '<url><loc>'.e($u).'</loc></url>';
+    }
+
+    return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml', 'Cache-Control' => 'public, max-age=3600']);
 })->name('sitemap');
 Route::redirect('/favicon.ico', '/favicon.svg', 301);
 
@@ -51,7 +57,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // App Routes (Must be logged in)
 Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(function () {
-    
+
     // Universal App Routes
     Route::get('/tugas/{id}/file', TugasFileController::class)->name('tugas.file');
     Route::post('/avatar', [AuthController::class, 'updateAvatar']);
@@ -120,7 +126,9 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
         Route::get('/dashboard-guru', [GuruController::class, 'dashboard']);
 
         // ============ TUGAS SISWA (GURU) ============
-        Route::get('/tugas', function() { return redirect('/app/tugas/kelas'); });
+        Route::get('/tugas', function () {
+            return redirect('/app/tugas/kelas');
+        });
         Route::get('/tugas/kelas', [TugasGuruController::class, 'tugasKelas'])->name('guru.tugas.kelas');
         Route::post('/tugas/kelas', [TugasGuruController::class, 'storeTugasKelas'])->name('guru.tugas.kelas.store');
         Route::get('/tugas/individu', [TugasGuruController::class, 'tugasIndividu'])->name('guru.tugas.individu');
@@ -227,9 +235,10 @@ Route::prefix('app')->middleware(['auth', 'wajib-ganti-password'])->group(functi
             'jurnal' => '/app/rekap-jurnal',
             'jurnal-mengajar' => '/app/rekap-jurnal',
         ] as $alias => $tujuan) {
-            Route::get('/' . $alias, function (\Illuminate\Http\Request $request) use ($tujuan) {
+            Route::get('/'.$alias, function (Request $request) use ($tujuan) {
                 $qs = $request->getQueryString();
-                return redirect($tujuan . ($qs ? '?' . $qs : ''));
+
+                return redirect($tujuan.($qs ? '?'.$qs : ''));
             });
         }
     });

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Models\Absensi;
 use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
+use Carbon\Carbon;
 
 /**
  * Presensi bersama guru mapel dan wali kelas. Diekstrak dari
@@ -54,12 +55,16 @@ trait PresensiBersama
                 $guruPemilik = $pemilik[$baris['siswa_id']] ?? null;
                 if ($guruPemilik !== null && (int) $guruPemilik !== (int) auth()->id()) {
                     $dilewati++;
+
                     return false;
                 }
+
                 return true;
             }));
         }
-        if (!$upsertData) return ['tersimpan' => 0, 'dilewati' => $dilewati];
+        if (! $upsertData) {
+            return ['tersimpan' => 0, 'dilewati' => $dilewati];
+        }
         Absensi::upsert(
             $upsertData,
             $adaSumber ? ['siswa_id', 'tanggal', 'sumber'] : ['siswa_id', 'tanggal'],
@@ -67,9 +72,9 @@ trait PresensiBersama
                 ? ['status', 'periode_id', 'kelas_id', 'guru_id', 'updated_at']
                 : ['status', 'periode_id', 'updated_at']
         );
+
         return ['tersimpan' => count($upsertData), 'dilewati' => $dilewati];
     }
-
 
     protected function hitungPresensi($siswas, $periode_id): array
     {
@@ -78,9 +83,13 @@ trait PresensiBersama
             $perStatus = ['hadir' => [], 'sakit' => [], 'izin' => [], 'dispen' => [], 'alpha' => []];
             $perTanggal = [];
             foreach ($siswa->absensis as $a) {
-                if ($periode_id && (int) $a->periode_id !== (int) $periode_id) continue;
-                $tgl = \Carbon\Carbon::parse($a->tanggal)->format('Y-m-d');
-                if (isset($perStatus[$a->status])) $perStatus[$a->status][$tgl] = true;
+                if ($periode_id && (int) $a->periode_id !== (int) $periode_id) {
+                    continue;
+                }
+                $tgl = Carbon::parse($a->tanggal)->format('Y-m-d');
+                if (isset($perStatus[$a->status])) {
+                    $perStatus[$a->status][$tgl] = true;
+                }
                 $perTanggal[$tgl] = $a->status;
             }
             $siswa->hadir_count = count($perStatus['hadir']);
@@ -89,7 +98,7 @@ trait PresensiBersama
             $siswa->dispen_count = count($perStatus['dispen']);
             $siswa->alpha_count = count($perStatus['alpha']);
             $fmt = fn ($set) => collect(array_keys($set))->sort()
-                ->map(fn ($t) => \Carbon\Carbon::parse($t)->locale('id')->translatedFormat('l, d F Y'))->values()->all();
+                ->map(fn ($t) => Carbon::parse($t)->locale('id')->translatedFormat('l, d F Y'))->values()->all();
             $detail[$siswa->id] = [
                 'nama' => $siswa->user->name ?? '-',
                 'sakit' => $fmt($perStatus['sakit']),
@@ -99,8 +108,7 @@ trait PresensiBersama
                 'per_tanggal' => $perTanggal,
             ];
         }
+
         return $detail;
     }
-
-
 }

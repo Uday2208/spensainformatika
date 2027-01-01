@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         // Tambah kolom ulangan ke nilais (AMAN – hanya Schema::table)
-        if (!Schema::hasColumn('nilais', 'ulangan')) {
+        if (! Schema::hasColumn('nilais', 'ulangan')) {
             Schema::table('nilais', function (Blueprint $table) {
                 $table->decimal('ulangan', 5, 2)->default(0)->after('proyek');
             });

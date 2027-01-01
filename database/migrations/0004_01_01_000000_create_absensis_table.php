@@ -14,7 +14,7 @@ return new class extends Migration
             $table->date('tanggal');
             $table->string('status', 20)->default('hadir');
             $table->timestamps();
-            
+
             $table->unique(['siswa_id', 'tanggal']);
         });
     }

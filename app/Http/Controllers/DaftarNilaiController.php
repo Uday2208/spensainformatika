@@ -32,7 +32,7 @@ class DaftarNilaiController extends Controller
 
     protected function assertKelasAmpuan($kelasId): void
     {
-        if (!$this->kelasGuru()->contains('id', (int) $kelasId)) {
+        if (! $this->kelasGuru()->contains('id', (int) $kelasId)) {
             abort(403, 'Kelas ini bukan kelas ampuan Anda.');
         }
     }
@@ -48,7 +48,7 @@ class DaftarNilaiController extends Controller
     protected function periodeDisebutTidakValid(Request $request): bool
     {
         return $request->filled('periode_id')
-            && !PeriodeAkademik::whereKey((int) $request->input('periode_id'))->exists();
+            && ! PeriodeAkademik::whereKey((int) $request->input('periode_id'))->exists();
     }
 
     protected function perluPembaruan()
@@ -100,7 +100,7 @@ class DaftarNilaiController extends Controller
             $this->assertKelasAmpuan($kelasId);
         }
 
-        if (!TujuanPembelajaran::tabelAda() || !Bab::kolomPeriodeAda()) {
+        if (! TujuanPembelajaran::tabelAda() || ! Bab::kolomPeriodeAda()) {
             return view('guru.daftar-nilai', [
                 'perluPembaruan' => true,
                 'kelasGuru' => $kelasGuru,
@@ -113,7 +113,7 @@ class DaftarNilaiController extends Controller
         $data = $kelasId
             ? $this->dataTabel($kelasId, $periodeId)
             : ['kelas' => null, 'periode' => null, 'babs' => collect(),
-               'tps' => collect(), 'siswas' => collect(), 'formatif' => [], 'sumatif' => [], 'sas' => []];
+                'tps' => collect(), 'siswas' => collect(), 'formatif' => [], 'sumatif' => [], 'sas' => []];
 
         return view('guru.daftar-nilai', array_merge($data, [
             'perluPembaruan' => false,
@@ -126,7 +126,9 @@ class DaftarNilaiController extends Controller
 
     public function storeLingkup(Request $request)
     {
-        if (!Bab::kolomPeriodeAda()) return $this->perluPembaruan();
+        if (! Bab::kolomPeriodeAda()) {
+            return $this->perluPembaruan();
+        }
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'urutan' => ['nullable', 'integer', 'min:1', 'max:99'],
@@ -140,7 +142,8 @@ class DaftarNilaiController extends Controller
             'guru_id' => auth()->id(),
             'urutan' => $validated['urutan'] ?? ((int) Bab::where('periode_id', $periodeId)->max('urutan') + 1),
         ]);
-        Audit::catat('tambah_lingkup_materi', 'bab', $bab->id, 'Lingkup materi ' . $bab->nama);
+        Audit::catat('tambah_lingkup_materi', 'bab', $bab->id, 'Lingkup materi '.$bab->nama);
+
         return redirect()->route('guru.daftar-nilai', array_filter([
             'kelas_id' => $validated['kelas_id'] ?? null,
             'periode_id' => $periodeId,
@@ -149,7 +152,9 @@ class DaftarNilaiController extends Controller
 
     public function updateLingkup(Request $request, $id)
     {
-        if (!Bab::kolomPeriodeAda()) return $this->perluPembaruan();
+        if (! Bab::kolomPeriodeAda()) {
+            return $this->perluPembaruan();
+        }
         $bab = Bab::findOrFail($id);
         if ((int) $bab->guru_id !== (int) auth()->id()) {
             abort(403, 'Lingkup materi ini dibuat guru lain.');
@@ -163,7 +168,8 @@ class DaftarNilaiController extends Controller
             'nama' => trim($validated['nama']),
             'urutan' => $validated['urutan'] ?? $bab->urutan,
         ]);
-        Audit::catat('ubah_lingkup_materi', 'bab', $bab->id, 'Lingkup materi ' . $bab->nama);
+        Audit::catat('ubah_lingkup_materi', 'bab', $bab->id, 'Lingkup materi '.$bab->nama);
+
         return redirect()->route('guru.daftar-nilai', array_filter([
             'kelas_id' => $validated['kelas_id'] ?? null,
             'periode_id' => $bab->periode_id,
@@ -172,7 +178,9 @@ class DaftarNilaiController extends Controller
 
     public function destroyLingkup(Request $request, $id)
     {
-        if (!Bab::kolomPeriodeAda()) return $this->perluPembaruan();
+        if (! Bab::kolomPeriodeAda()) {
+            return $this->perluPembaruan();
+        }
         $bab = Bab::findOrFail($id);
         if ((int) $bab->guru_id !== (int) auth()->id()) {
             abort(403, 'Lingkup materi ini dibuat guru lain.');
@@ -180,14 +188,15 @@ class DaftarNilaiController extends Controller
         $periodeId = $bab->periode_id;
         $jumlahTp = TujuanPembelajaran::where('bab_id', $bab->id)->count();
         $jumlahSumatif = NilaiSumatifLingkup::where('bab_id', $bab->id)->count();
-        if (($jumlahTp > 0 || $jumlahSumatif > 0) && !$request->boolean('konfirmasi_hapus_lingkup')) {
+        if (($jumlahTp > 0 || $jumlahSumatif > 0) && ! $request->boolean('konfirmasi_hapus_lingkup')) {
             return redirect()->route('guru.daftar-nilai', array_filter([
                 'kelas_id' => $request->input('kelas_id'),
                 'periode_id' => $periodeId,
-            ]))->withErrors(['Lingkup materi "' . $bab->nama . '" masih memiliki ' . $jumlahTp . ' TP dan ' . $jumlahSumatif . ' nilai sumatif. Hapus TP-nya terlebih dahulu.']);
+            ]))->withErrors(['Lingkup materi "'.$bab->nama.'" masih memiliki '.$jumlahTp.' TP dan '.$jumlahSumatif.' nilai sumatif. Hapus TP-nya terlebih dahulu.']);
         }
-        Audit::catat('hapus_lingkup_materi', 'bab', $bab->id, 'Lingkup materi ' . $bab->nama);
+        Audit::catat('hapus_lingkup_materi', 'bab', $bab->id, 'Lingkup materi '.$bab->nama);
         $bab->delete();
+
         return redirect()->route('guru.daftar-nilai', array_filter([
             'kelas_id' => $request->input('kelas_id'),
             'periode_id' => $periodeId,
@@ -196,7 +205,9 @@ class DaftarNilaiController extends Controller
 
     public function storeTp(Request $request)
     {
-        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        if (! TujuanPembelajaran::tabelAda()) {
+            return $this->perluPembaruan();
+        }
         $validated = $request->validate([
             'bab_id' => ['required', 'integer', 'exists:babs,id'],
             'nama' => ['required', 'string', 'max:255'],
@@ -205,7 +216,7 @@ class DaftarNilaiController extends Controller
             'kelas_id' => ['nullable', 'integer'],
         ]);
         $periodeId = $validated['periode_id'] ?? PeriodeAkademik::aktifId();
-        if (!Bab::whereKey($validated['bab_id'])->where('periode_id', $periodeId)->exists()) {
+        if (! Bab::whereKey($validated['bab_id'])->where('periode_id', $periodeId)->exists()) {
             abort(403, 'Lingkup materi ini bukan untuk periode tersebut.');
         }
         $urutan = $validated['urutan'] ?? ((int) TujuanPembelajaran::where('bab_id', $validated['bab_id'])
@@ -218,7 +229,7 @@ class DaftarNilaiController extends Controller
             'nama' => trim($validated['nama']),
             'urutan' => $urutan,
         ]);
-        Audit::catat('tambah_tp', 'tujuan_pembelajaran', $tp->id, 'TP ' . $tp->nama);
+        Audit::catat('tambah_tp', 'tujuan_pembelajaran', $tp->id, 'TP '.$tp->nama);
 
         return redirect()->route('guru.daftar-nilai', array_filter([
             'kelas_id' => $validated['kelas_id'] ?? null,
@@ -228,7 +239,9 @@ class DaftarNilaiController extends Controller
 
     public function updateTp(Request $request, $id)
     {
-        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        if (! TujuanPembelajaran::tabelAda()) {
+            return $this->perluPembaruan();
+        }
         $tp = TujuanPembelajaran::findOrFail($id);
         if ((int) $tp->guru_id !== (int) auth()->id()) {
             abort(403, 'TP ini dibuat guru lain.');
@@ -242,7 +255,7 @@ class DaftarNilaiController extends Controller
             'nama' => trim($validated['nama']),
             'urutan' => $validated['urutan'] ?? $tp->urutan,
         ]);
-        Audit::catat('ubah_tp', 'tujuan_pembelajaran', $tp->id, 'TP ' . $tp->nama);
+        Audit::catat('ubah_tp', 'tujuan_pembelajaran', $tp->id, 'TP '.$tp->nama);
 
         return redirect()->route('guru.daftar-nilai', array_filter([
             'kelas_id' => $validated['kelas_id'] ?? null,
@@ -252,7 +265,9 @@ class DaftarNilaiController extends Controller
 
     public function destroyTp(Request $request, $id)
     {
-        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        if (! TujuanPembelajaran::tabelAda()) {
+            return $this->perluPembaruan();
+        }
         $tp = TujuanPembelajaran::findOrFail($id);
         if ((int) $tp->guru_id !== (int) auth()->id()) {
             abort(403, 'TP ini dibuat guru lain.');
@@ -267,7 +282,7 @@ class DaftarNilaiController extends Controller
             ->join('siswas', 'nilai_formatifs.siswa_id', '=', 'siswas.id')
             ->selectRaw('count(*) as jumlah_nilai, count(distinct nilai_formatifs.siswa_id) as jumlah_siswa, count(distinct siswas.kelas_id) as jumlah_kelas')
             ->first();
-        if ((int) $dampak->jumlah_nilai > 0 && !$request->boolean('konfirmasi_hapus_tp')) {
+        if ((int) $dampak->jumlah_nilai > 0 && ! $request->boolean('konfirmasi_hapus_tp')) {
             return redirect()->route('guru.daftar-nilai', array_filter([
                 'kelas_id' => $request->input('kelas_id'),
                 'periode_id' => $periodeId,
@@ -282,8 +297,8 @@ class DaftarNilaiController extends Controller
         }
 
         Audit::catat('hapus_tp', 'tujuan_pembelajaran', $tp->id,
-            'TP ' . $tp->nama . ': ' . (int) $dampak->jumlah_nilai . ' nilai formatif '
-            . (int) $dampak->jumlah_siswa . ' siswa di ' . (int) $dampak->jumlah_kelas . ' kelas ikut terhapus');
+            'TP '.$tp->nama.': '.(int) $dampak->jumlah_nilai.' nilai formatif '
+            .(int) $dampak->jumlah_siswa.' siswa di '.(int) $dampak->jumlah_kelas.' kelas ikut terhapus');
         $tp->delete(); // nilai formatif TP ini ikut terhapus (cascade)
 
         return redirect()->route('guru.daftar-nilai', array_filter([
@@ -295,7 +310,9 @@ class DaftarNilaiController extends Controller
     /** Simpan massal nilai formatif + sumatif LM + SAS satu kelas. */
     public function storeNilai(Request $request)
     {
-        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        if (! TujuanPembelajaran::tabelAda()) {
+            return $this->perluPembaruan();
+        }
 
         // Konfirmasi peringatan timpa/hapus (audit butir 32): data yang
         // tadi diperingatkan disimpan di session agar guru tidak perlu
@@ -334,12 +351,15 @@ class DaftarNilaiController extends Controller
 
         // Validasi semua nilai 0-100 di server sebelum menyimpan apa pun.
         $cek = function ($nilai, string $label) {
-            if ($nilai === null || $nilai === '') return null;
-            if (!is_numeric($nilai) || (float) $nilai < 0 || (float) $nilai > 100) {
+            if ($nilai === null || $nilai === '') {
+                return null;
+            }
+            if (! is_numeric($nilai) || (float) $nilai < 0 || (float) $nilai > 100) {
                 throw ValidationException::withMessages([
                     'nilai' => "Nilai $label harus angka 0 sampai 100.",
                 ]);
             }
+
             return (float) $nilai;
         };
 
@@ -359,7 +379,7 @@ class DaftarNilaiController extends Controller
         $bersihFormatif = [];
         foreach ((array) $formatifInput as $siswaId => $perTp) {
             foreach ((array) $perTp as $tpId => $nilai) {
-                if (!in_array((int) $tpId, $tpPeriode, true)) {
+                if (! in_array((int) $tpId, $tpPeriode, true)) {
                     abort(403, 'Ada TP di luar periode ini.');
                 }
                 $bersihFormatif[(int) $siswaId][(int) $tpId] = $cek($nilai, 'formatif');
@@ -368,7 +388,7 @@ class DaftarNilaiController extends Controller
         $bersihSumatif = [];
         foreach ((array) $sumatifInput as $siswaId => $perBab) {
             foreach ((array) $perBab as $babId => $nilai) {
-                if (!in_array((int) $babId, $babIds, true)) {
+                if (! in_array((int) $babId, $babIds, true)) {
                     abort(403, 'Ada lingkup materi tidak dikenal.');
                 }
                 $bersihSumatif[(int) $siswaId][(int) $babId] = $cek($nilai, 'sumatif lingkup materi');
@@ -381,7 +401,7 @@ class DaftarNilaiController extends Controller
 
         // Peringatan timpa/hapus + periode historis (audit butir 32):
         // hitung sel yang berubah/terhapus dibanding nilai tersimpan.
-        if (!$request->boolean('konfirmasi_timpa_nilai')) {
+        if (! $request->boolean('konfirmasi_timpa_nilai')) {
             $lamaFormatif = [];
             foreach (NilaiFormatif::whereIn('siswa_id', $siswaDisebut)->where('periode_id', $periodeId)->get() as $n) {
                 $lamaFormatif[$n->siswa_id][$n->tujuan_pembelajaran_id] = (float) $n->nilai;
@@ -395,17 +415,27 @@ class DaftarNilaiController extends Controller
                 ->map(fn ($v) => (float) $v)->all();
             $ubah = $hapus = $baru = 0;
             $hitung = function ($lama, $baruNilai) use (&$ubah, &$hapus, &$baru) {
-                if ($lama === null && $baruNilai !== null) $baru++;
-                elseif ($lama !== null && $baruNilai === null) $hapus++;
-                elseif ($lama !== null && $baruNilai !== null && abs($lama - $baruNilai) > 0.001) $ubah++;
+                if ($lama === null && $baruNilai !== null) {
+                    $baru++;
+                } elseif ($lama !== null && $baruNilai === null) {
+                    $hapus++;
+                } elseif ($lama !== null && $baruNilai !== null && abs($lama - $baruNilai) > 0.001) {
+                    $ubah++;
+                }
             };
             foreach ($bersihFormatif as $siswaId => $perTp) {
-                foreach ($perTp as $tpId => $nilai) $hitung($lamaFormatif[$siswaId][$tpId] ?? null, $nilai);
+                foreach ($perTp as $tpId => $nilai) {
+                    $hitung($lamaFormatif[$siswaId][$tpId] ?? null, $nilai);
+                }
             }
             foreach ($bersihSumatif as $siswaId => $perBab) {
-                foreach ($perBab as $babId => $nilai) $hitung($lamaSumatif[$siswaId][$babId] ?? null, $nilai);
+                foreach ($perBab as $babId => $nilai) {
+                    $hitung($lamaSumatif[$siswaId][$babId] ?? null, $nilai);
+                }
             }
-            foreach ($bersihSas as $siswaId => $nilai) $hitung($lamaSas[$siswaId] ?? null, $nilai);
+            foreach ($bersihSas as $siswaId => $nilai) {
+                $hitung($lamaSas[$siswaId] ?? null, $nilai);
+            }
 
             // Objek bersama antar-guru (audit butir 21): sel formatif
             // pada TP buatan guru lain yang diisi/diubah/dihapus harus
@@ -416,11 +446,17 @@ class DaftarNilaiController extends Controller
             $milikGuruLain = 0;
             foreach ($bersihFormatif as $siswaId => $perTp) {
                 foreach ($perTp as $tpId => $nilai) {
-                    if (!in_array($tpId, $tpGuruLain, true)) continue;
+                    if (! in_array($tpId, $tpGuruLain, true)) {
+                        continue;
+                    }
                     $lama = $lamaFormatif[$siswaId][$tpId] ?? null;
-                    if ($lama === null && $nilai !== null) $milikGuruLain++;
-                    elseif ($lama !== null && $nilai === null) $milikGuruLain++;
-                    elseif ($lama !== null && $nilai !== null && abs($lama - $nilai) > 0.001) $milikGuruLain++;
+                    if ($lama === null && $nilai !== null) {
+                        $milikGuruLain++;
+                    } elseif ($lama !== null && $nilai === null) {
+                        $milikGuruLain++;
+                    } elseif ($lama !== null && $nilai !== null && abs($lama - $nilai) > 0.001) {
+                        $milikGuruLain++;
+                    }
                 }
             }
 
@@ -434,6 +470,7 @@ class DaftarNilaiController extends Controller
                     'sas' => $sasInput,
                     'kedaluwarsa' => now()->addMinutes(30)->timestamp,
                 ]);
+
                 return redirect()->route('guru.daftar-nilai', [
                     'kelas_id' => $kelasId,
                     'periode_id' => $periodeId,
@@ -508,7 +545,7 @@ class DaftarNilaiController extends Controller
 
         session()->forget('daftar_nilai_pending');
         Audit::catat('simpan_daftar_nilai', 'kelas', $kelasId,
-            'Daftar nilai kelas ' . $kelasId . ' periode ' . ($periodeId ?? '-'));
+            'Daftar nilai kelas '.$kelasId.' periode '.($periodeId ?? '-'));
 
         return redirect()->route('guru.daftar-nilai', [
             'kelas_id' => $kelasId,
@@ -518,7 +555,9 @@ class DaftarNilaiController extends Controller
 
     public function exportPdf(Request $request)
     {
-        if (!TujuanPembelajaran::tabelAda()) return $this->perluPembaruan();
+        if (! TujuanPembelajaran::tabelAda()) {
+            return $this->perluPembaruan();
+        }
         if ($this->periodeDisebutTidakValid($request)) {
             return back()->withErrors(['Periode yang dipilih tidak ditemukan.']);
         }
@@ -531,7 +570,7 @@ class DaftarNilaiController extends Controller
         foreach ($data['babs'] as $bab) {
             $tps = [];
             foreach (($data['tps'][$bab->id] ?? collect()) as $tp) {
-                $tps[] = ['id' => $tp->id, 'label' => 'TP' . $tp->urutan];
+                $tps[] = ['id' => $tp->id, 'label' => 'TP'.$tp->urutan];
             }
             $lingkups[] = ['id' => $bab->id, 'nama' => $bab->nama, 'tps' => $tps];
         }
@@ -548,7 +587,7 @@ class DaftarNilaiController extends Controller
         }
 
         Audit::catat('export_daftar_nilai', 'kelas', $kelasId,
-            'Export PDF daftar nilai kelas ' . $kelasId . ' periode ' . ($periodeId ?? '-'));
+            'Export PDF daftar nilai kelas '.$kelasId.' periode '.($periodeId ?? '-'));
 
         $pdf = ExportPdfDaftarNilai::buatDaftarNilai(
             $data['kelas']->nama_kelas,
@@ -560,7 +599,7 @@ class DaftarNilaiController extends Controller
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="daftar-nilai-' . $data['kelas']->nama_kelas . '.pdf"',
+            'Content-Disposition' => 'attachment; filename="daftar-nilai-'.$data['kelas']->nama_kelas.'.pdf"',
         ]);
     }
 }

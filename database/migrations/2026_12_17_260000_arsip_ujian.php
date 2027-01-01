@@ -15,7 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('ujians') || Schema::hasColumn('ujians', 'archived_at')) {
+        if (! Schema::hasTable('ujians') || Schema::hasColumn('ujians', 'archived_at')) {
             return;
         }
 

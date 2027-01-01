@@ -20,11 +20,12 @@ class WajibGantiPassword
         $user = $request->user();
         if ($user
             && in_array($user->role, ['guru', 'admin'], true)
-            && !empty($user->must_change_password)
-            && !$request->routeIs('ganti-password', 'ganti-password.update', 'logout')) {
+            && ! empty($user->must_change_password)
+            && ! $request->routeIs('ganti-password', 'ganti-password.update', 'logout')) {
             return redirect()->route('ganti-password')
                 ->with('warning', 'Password Anda baru direset admin. Ganti password sekarang sebelum melanjutkan.');
         }
+
         return $next($request);
     }
 }

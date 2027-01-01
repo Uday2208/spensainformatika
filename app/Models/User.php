@@ -3,16 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\ArsipAman;
+use App\Services\FileStorageService;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Models\Concerns\ArsipAman;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, ArsipAman;
+    use ArsipAman, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -75,7 +76,7 @@ class User extends Authenticatable
             return '';
         }
 
-        return \App\Services\FileStorageService::url($this->avatar, 'avatars');
+        return FileStorageService::url($this->avatar, 'avatars');
     }
 
     public function isSiswa(): bool

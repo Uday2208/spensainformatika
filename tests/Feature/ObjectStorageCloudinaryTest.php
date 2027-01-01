@@ -28,7 +28,7 @@ class ObjectStorageCloudinaryTest extends TestCase
             'services.cloudinary.api_secret' => 'secret-uji',
             'services.cloudinary.folder' => 'spensainformatika',
         ]);
-        $this->pngDataUri = 'data:image/png;base64,' . base64_encode(base64_decode(
+        $this->pngDataUri = 'data:image/png;base64,'.base64_encode(base64_decode(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII='
         ));
     }

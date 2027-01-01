@@ -3,15 +3,19 @@
 namespace App\Services\Ai\Providers;
 
 use App\Services\Ai\Contracts\AiProviderInterface;
+use Exception;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class OpenAiProvider implements AiProviderInterface
 {
     protected string $apiKey;
+
     protected string $model;
+
     protected int $timeout;
+
     protected int $maxRetries;
 
     public function __construct(?string $apiKey = null, ?string $model = null, ?int $timeout = null, ?int $maxRetries = null)
@@ -35,7 +39,7 @@ class OpenAiProvider implements AiProviderInterface
             throw new Exception('Model AI belum dikonfigurasi di server.');
         }
 
-        $systemPrompt = <<<PROMPT
+        $systemPrompt = <<<'PROMPT'
 Anda adalah asisten penilai essay pendidikan yang objektif, konsisten, dan berorientasi pada pencapaian kompetensi siswa.
 
 TUGAS ANDA:
@@ -70,35 +74,35 @@ Anda WAJIB merespons HANYA dalam format JSON valid dengan struktur:
 }
 PROMPT;
 
-        $userPrompt = "PERTANYAAN SOAL:\n" . trim($pertanyaan) . "\n\n";
-        if (!empty($indikator)) {
-            $userPrompt .= "KUNCI JAWABAN GURU (RUBRIK POIN):\n" . trim($indikator) . "\n\n";
+        $userPrompt = "PERTANYAAN SOAL:\n".trim($pertanyaan)."\n\n";
+        if (! empty($indikator)) {
+            $userPrompt .= "KUNCI JAWABAN GURU (RUBRIK POIN):\n".trim($indikator)."\n\n";
         }
-        $userPrompt .= "RUBRIK PENILAIAN:\n" . trim($rubrik) . "\n\n";
-        $userPrompt .= "JAWABAN SISWA UNTUK DINILAI:\n\"\"\"\n" . trim($jawaban) . "\n\"\"\"";
+        $userPrompt .= "RUBRIK PENILAIAN:\n".trim($rubrik)."\n\n";
+        $userPrompt .= "JAWABAN SISWA UNTUK DINILAI:\n\"\"\"\n".trim($jawaban)."\n\"\"\"";
 
         $startTime = microtime(true);
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Authorization' => 'Bearer '.$this->apiKey,
                 'Content-Type' => 'application/json',
             ])
-            ->timeout($this->timeout)
-            ->retry($this->maxRetries, 1000, function ($exception, $request) {
-                // Retry only on connection exceptions or 429/5xx status
-                return $exception instanceof \Illuminate\Http\Client\ConnectionException ||
-                    (method_exists($exception, 'response') && in_array($exception->response?->status(), [429, 500, 502, 503, 504]));
-            }, throw: false)
-            ->post('https://api.openai.com/v1/chat/completions', [
-                'model' => $this->model,
-                'messages' => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user', 'content' => $userPrompt],
-                ],
-                'response_format' => ['type' => 'json_object'],
-                'temperature' => 0.1,
-            ]);
+                ->timeout($this->timeout)
+                ->retry($this->maxRetries, 1000, function ($exception, $request) {
+                    // Retry only on connection exceptions or 429/5xx status
+                    return $exception instanceof ConnectionException ||
+                        (method_exists($exception, 'response') && in_array($exception->response?->status(), [429, 500, 502, 503, 504]));
+                }, throw: false)
+                ->post('https://api.openai.com/v1/chat/completions', [
+                    'model' => $this->model,
+                    'messages' => [
+                        ['role' => 'system', 'content' => $systemPrompt],
+                        ['role' => 'user', 'content' => $userPrompt],
+                    ],
+                    'response_format' => ['type' => 'json_object'],
+                    'temperature' => 0.1,
+                ]);
 
             $duration = round(microtime(true) - $startTime, 2);
 
@@ -119,7 +123,7 @@ PROMPT;
                 } elseif ($status === 429) {
                     throw new Exception('OpenAI API rate limit / quota terlampaui. Silakan coba beberapa saat lagi.');
                 } elseif ($status >= 500) {
-                    throw new Exception('Server OpenAI sedang mengalami gangguan sementara (HTTP ' . $status . ').');
+                    throw new Exception('Server OpenAI sedang mengalami gangguan sementara (HTTP '.$status.').');
                 } else {
                     Log::error('OpenAI API request gagal', ['detail' => $apiMessage]);
                     throw new Exception('Permintaan ke OpenAI gagal. Coba lagi beberapa saat lagi.');
@@ -134,7 +138,7 @@ PROMPT;
             }
 
             $parsed = json_decode($content, true);
-            if (!is_array($parsed)) {
+            if (! is_array($parsed)) {
                 throw new Exception('Respons OpenAI bukan JSON yang valid.');
             }
 
@@ -148,7 +152,7 @@ PROMPT;
 
         } catch (Exception $e) {
             // Rethrow sanitized exception
-            Log::error('OpenAiProvider Exception: ' . $e->getMessage(), [
+            Log::error('OpenAiProvider Exception: '.$e->getMessage(), [
                 'model' => $this->model,
             ]);
             throw $e;

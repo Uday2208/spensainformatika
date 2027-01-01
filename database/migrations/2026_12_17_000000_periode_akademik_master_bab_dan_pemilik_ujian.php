@@ -14,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('periode_akademiks')) {
+        if (! Schema::hasTable('periode_akademiks')) {
             Schema::create('periode_akademiks', function (Blueprint $table) {
                 $table->id();
                 $table->string('tahun_ajaran', 20);
@@ -25,7 +25,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('babs')) {
+        if (! Schema::hasTable('babs')) {
             Schema::create('babs', function (Blueprint $table) {
                 $table->id();
                 $table->string('nama');
@@ -39,8 +39,10 @@ return new class extends Migration
         // menolak sebagian ALTER gabungan, dan aplikasi tidak bergantung
         // pada penegakan FK. FK dicoba, gagal pun kolom tetap terpakai.
         $addRef = function (string $t, string $col, string $ref) {
-            if (!Schema::hasTable($t)) return;
-            if (!Schema::hasColumn($t, $col)) {
+            if (! Schema::hasTable($t)) {
+                return;
+            }
+            if (! Schema::hasColumn($t, $col)) {
                 Schema::table($t, function (Blueprint $table) use ($col) {
                     $table->unsignedBigInteger($col)->nullable()->index();
                 });
@@ -49,7 +51,7 @@ return new class extends Migration
                 Schema::table($t, function (Blueprint $table) use ($col, $ref) {
                     $table->foreign($col)->references('id')->on($ref)->nullOnDelete();
                 });
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // FK sudah ada / tidak didukung TiDB: abaikan.
             }
         };
@@ -65,14 +67,14 @@ return new class extends Migration
         // Periode berjalan sebagai periode aktif awal.
         $now = now();
         [$tahun, $semester] = $now->month >= 7
-            ? [$now->year . '/' . ($now->year + 1), 'ganjil']
-            : [($now->year - 1) . '/' . $now->year, 'genap'];
+            ? [$now->year.'/'.($now->year + 1), 'ganjil']
+            : [($now->year - 1).'/'.$now->year, 'genap'];
         $periodeId = DB::table('periode_akademiks')
             ->where('tahun_ajaran', $tahun)->where('semester', $semester)->value('id');
-        if (!$periodeId) {
+        if (! $periodeId) {
             $periodeId = DB::table('periode_akademiks')->insertGetId([
                 'tahun_ajaran' => $tahun, 'semester' => $semester,
-                'is_aktif' => !DB::table('periode_akademiks')->where('is_aktif', true)->exists(),
+                'is_aktif' => ! DB::table('periode_akademiks')->where('is_aktif', true)->exists(),
                 'created_at' => $now, 'updated_at' => $now,
             ]);
         }
@@ -94,9 +96,11 @@ return new class extends Migration
         $babIdByKey = [];
         foreach ($namaBab as $nama) {
             $nama = trim((string) $nama);
-            if ($nama === '') continue;
+            if ($nama === '') {
+                continue;
+            }
             $key = mb_strtolower($nama);
-            if (!isset($babIdByKey[$key])) {
+            if (! isset($babIdByKey[$key])) {
                 $existing = DB::table('babs')->whereRaw('LOWER(TRIM(nama)) = ?', [$key])->value('id');
                 $babIdByKey[$key] = $existing ?: DB::table('babs')->insertGetId([
                     'nama' => $nama, 'created_at' => $now, 'updated_at' => $now,
@@ -127,12 +131,12 @@ return new class extends Migration
         if (Schema::hasTable('nilais')) {
             try {
                 Schema::table('nilais', fn (Blueprint $table) => $table->dropUnique('nilais_siswa_id_bab_unique'));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // index lama tidak ada, abaikan
             }
             try {
                 Schema::table('nilais', fn (Blueprint $table) => $table->unique(['siswa_id', 'bab', 'periode_id'], 'nilais_siswa_bab_periode_unique'));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // sudah ada / data duplikat, abaikan agar migrasi tidak gagal
             }
         }
@@ -143,7 +147,7 @@ return new class extends Migration
         if (Schema::hasTable('nilais')) {
             try {
                 Schema::table('nilais', fn (Blueprint $table) => $table->dropUnique('nilais_siswa_bab_periode_unique'));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
             }
         }
         foreach (['absensis', 'nilais', 'jurnal_mengajars', 'ujians', 'penilaian_harians'] as $t) {

@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -9,10 +10,11 @@ use Illuminate\Support\Facades\Schema;
  * Sumatif Lingkup Materi, Sumatif Akhir Semester. Tabel lama nilais
  * tidak dihapus/diubah. Idempoten.
  */
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        if (!Schema::hasTable('tujuan_pembelajarans')) {
+        if (! Schema::hasTable('tujuan_pembelajarans')) {
             Schema::create('tujuan_pembelajarans', function (Blueprint $t) {
                 $t->id();
                 $t->foreignId('bab_id')->constrained('babs')->cascadeOnDelete();
@@ -24,7 +26,7 @@ return new class extends Migration {
                 $t->index(['bab_id', 'periode_id', 'urutan'], 'tp_bab_periode_urutan_idx');
             });
         }
-        if (!Schema::hasTable('nilai_formatifs')) {
+        if (! Schema::hasTable('nilai_formatifs')) {
             Schema::create('nilai_formatifs', function (Blueprint $t) {
                 $t->id();
                 $t->foreignId('siswa_id')->constrained('siswas')->cascadeOnDelete();
@@ -36,7 +38,7 @@ return new class extends Migration {
                 $t->unique(['siswa_id', 'tujuan_pembelajaran_id', 'periode_id'], 'nilai_formatif_unik');
             });
         }
-        if (!Schema::hasTable('nilai_sumatif_lingkups')) {
+        if (! Schema::hasTable('nilai_sumatif_lingkups')) {
             Schema::create('nilai_sumatif_lingkups', function (Blueprint $t) {
                 $t->id();
                 $t->foreignId('siswa_id')->constrained('siswas')->cascadeOnDelete();
@@ -49,7 +51,7 @@ return new class extends Migration {
                 $t->unique(['siswa_id', 'bab_id', 'periode_id'], 'nilai_sumatif_lm_unik');
             });
         }
-        if (!Schema::hasTable('nilai_sumatif_akhirs')) {
+        if (! Schema::hasTable('nilai_sumatif_akhirs')) {
             Schema::create('nilai_sumatif_akhirs', function (Blueprint $t) {
                 $t->id();
                 $t->foreignId('siswa_id')->constrained('siswas')->cascadeOnDelete();

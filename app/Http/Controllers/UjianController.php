@@ -2,27 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use App\Models\Ujian;
-use App\Models\Soal;
-use App\Models\Kelas;
-use App\Models\Siswa;
+use App\Http\Controllers\Concerns\PenilaianUjian;
+use App\Http\Controllers\Concerns\UjianKepemilikan;
+use App\Http\Controllers\Concerns\UjianSoal;
+use App\Models\Bab;
 use App\Models\HasilUjian;
 use App\Models\JawabanSiswa;
+use App\Models\Kelas;
 use App\Models\LogUjian;
-use App\Models\Setting;
 use App\Models\Nilai;
-use App\Models\Bab;
 use App\Models\PeriodeAkademik;
-use App\Models\NilaiSumatifLingkup;
+use App\Models\Setting;
+use App\Models\Siswa;
+use App\Models\Soal;
+use App\Models\Ujian;
 use App\Support\Audit;
-use App\Support\Laporan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class UjianController extends Controller
 {
-    use \App\Http\Controllers\Concerns\UjianKepemilikan, \App\Http\Controllers\Concerns\PenilaianUjian, \App\Http\Controllers\Concerns\UjianSoal;
+    use PenilaianUjian, UjianKepemilikan, UjianSoal;
 
     public function index(Request $request)
     {
@@ -35,12 +38,14 @@ class UjianController extends Controller
         }
 
         $ujians = $query->paginate(20)->withQueryString();
+
         return view('guru.ujian.index', compact('ujians'));
     }
 
     public function create()
     {
         $daftar_bab = Bab::orderBy('nama')->pluck('nama');
+
         return view('guru.ujian.create', compact('daftar_bab'));
     }
 
@@ -62,16 +67,18 @@ class UjianController extends Controller
             'durasi' => 60,
         ]);
 
-        Audit::catat('tambah_ujian', 'ujians', $ujian->id, 'Membuat ujian ' . $ujian->judul);
-        return redirect('/app/ujian/' . $ujian->id)->with('success', 'Ujian berhasil dibuat! Silakan tambahkan soal terlebih dahulu, lalu atur Tanggal, Durasi, Token, dan Kelas di Setting Ujian.');
+        Audit::catat('tambah_ujian', 'ujians', $ujian->id, 'Membuat ujian '.$ujian->judul);
+
+        return redirect('/app/ujian/'.$ujian->id)->with('success', 'Ujian berhasil dibuat! Silakan tambahkan soal terlebih dahulu, lalu atur Tanggal, Durasi, Token, dan Kelas di Setting Ujian.');
     }
 
     public function show($id)
     {
         $ujian = Ujian::with(['kelasList', 'soals'])->findOrFail($id);
         $this->assertPemilik($ujian);
-        $user = \Illuminate\Support\Facades\Auth::user();
+        $user = Auth::user();
         $allKelas = ($user && $user->isAdmin()) ? Kelas::all() : ($user ? $user->kelasMengajar()->orderBy('nama_kelas')->get() : Kelas::all());
+
         return view('guru.ujian.show', compact('ujian', 'allKelas'));
     }
 
@@ -80,7 +87,7 @@ class UjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             return back()->withErrors(['Ujian yang sudah aktif/selesai tidak bisa diedit.']);
         }
 
@@ -105,7 +112,7 @@ class UjianController extends Controller
         ]);
 
         $ujian->kelasList()->sync($request->kelas_ids);
-        Audit::catat('ubah_ujian', 'ujians', $ujian->id, 'Mengubah ujian ' . $ujian->judul);
+        Audit::catat('ubah_ujian', 'ujians', $ujian->id, 'Mengubah ujian '.$ujian->judul);
 
         return back()->with('success', 'Ujian berhasil diperbarui!');
     }
@@ -115,13 +122,14 @@ class UjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             return back()->withErrors(['Hanya ujian draft yang bisa dihapus. Ujian selesai gunakan Arsipkan agar soal, jawaban, dan nilai tetap tersimpan.']);
         }
 
         $judulUjian = $ujian->judul;
         $ujian->delete();
-        Audit::catat('hapus_ujian', 'ujians', $id, 'Menghapus ujian draft ' . $judulUjian);
+        Audit::catat('hapus_ujian', 'ujians', $id, 'Menghapus ujian draft '.$judulUjian);
+
         return redirect('/app/ujian')->with('success', 'Ujian berhasil dihapus!');
     }
 
@@ -131,10 +139,10 @@ class UjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$this->kolomArsipAda()) {
+        if (! $this->kolomArsipAda()) {
             return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
         }
-        if (!$ujian->isSelesai()) {
+        if (! $ujian->isSelesai()) {
             return back()->withErrors(['Hanya ujian selesai yang bisa diarsipkan.']);
         }
         if ($ujian->isArchived()) {
@@ -143,7 +151,7 @@ class UjianController extends Controller
 
         $this->klaimBilaTanpaPemilik($ujian);
         $ujian->update(['archived_at' => now()]);
-        Audit::catat('arsip_ujian', 'ujians', $ujian->id, 'Mengarsipkan ujian ' . $ujian->judul);
+        Audit::catat('arsip_ujian', 'ujians', $ujian->id, 'Mengarsipkan ujian '.$ujian->judul);
 
         return redirect('/app/ujian')->with('success', 'Ujian selesai berhasil diarsipkan. Soal, jawaban, hasil, dan nilai tetap tersimpan.');
     }
@@ -153,16 +161,16 @@ class UjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$this->kolomArsipAda()) {
+        if (! $this->kolomArsipAda()) {
             return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
         }
-        if (!$ujian->isArchived()) {
+        if (! $ujian->isArchived()) {
             return back()->with('success', 'Ujian ini tidak berada di arsip.');
         }
 
         $this->klaimBilaTanpaPemilik($ujian);
         $ujian->update(['archived_at' => null]);
-        Audit::catat('pulihkan_arsip_ujian', 'ujians', $ujian->id, 'Memulihkan ujian ' . $ujian->judul . ' dari arsip');
+        Audit::catat('pulihkan_arsip_ujian', 'ujians', $ujian->id, 'Memulihkan ujian '.$ujian->judul.' dari arsip');
 
         return redirect('/app/ujian?status=selesai')->with('success', 'Ujian berhasil dipulihkan dari arsip.');
     }
@@ -175,7 +183,7 @@ class UjianController extends Controller
         $this->assertPemilik($ujian);
         $this->klaimBilaTanpaPemilik($ujian);
 
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             return back()->withErrors(['Ujian sudah aktif atau selesai.']);
         }
 
@@ -187,18 +195,18 @@ class UjianController extends Controller
             return back()->withErrors(['Pilih minimal 1 kelas target di Setting Ujian sebelum mengaktifkan ujian.']);
         }
 
-        if (!$ujian->token) {
+        if (! $ujian->token) {
             $ujian->generateToken();
-        } elseif (!$ujian->token_expired_at || now()->gt($ujian->token_expired_at)) {
+        } elseif (! $ujian->token_expired_at || now()->gt($ujian->token_expired_at)) {
             // Token lama yang belum/kedaluwarsa diberi masa berlaku baru
             // saat ujian diaktifkan (audit butir 15).
             $ujian->update(['token_expired_at' => $ujian->tokenKedaluwarsaBaru()]);
         }
 
         $ujian->update(['status' => 'aktif']);
-        Audit::catat('aktifkan_ujian', 'ujians', $ujian->id, 'Mengaktifkan ujian ' . $ujian->judul);
+        Audit::catat('aktifkan_ujian', 'ujians', $ujian->id, 'Mengaktifkan ujian '.$ujian->judul);
 
-        return back()->with('success', 'Ujian berhasil diaktifkan! Token: ' . $ujian->token);
+        return back()->with('success', 'Ujian berhasil diaktifkan! Token: '.$ujian->token);
     }
 
     public function saveSetting(Request $request, $id)
@@ -230,10 +238,11 @@ class UjianController extends Controller
             'aktif' => ['aktif'],
             'selesai' => ['selesai'],
         ];
-        if (!in_array($request->status, $transisiDiizinkan[$ujian->status] ?? [$ujian->status], true)) {
+        if (! in_array($request->status, $transisiDiizinkan[$ujian->status] ?? [$ujian->status], true)) {
             $pesan = $ujian->isAktif() && $request->status === 'selesai'
                 ? 'Gunakan tombol Akhiri Ujian agar siswa yang masih mengerjakan otomatis dikumpulkan.'
                 : 'Status ujian tidak bisa dimundurkan. Ujian selesai gunakan Arsipkan, bukan dikembalikan ke draft.';
+
             return back()->withErrors([$pesan])->withInput();
         }
 
@@ -243,22 +252,23 @@ class UjianController extends Controller
         // Audit butir 25: pengaturan ujian yang sudah aktif/selesai
         // terkunci. Tanggal, durasi, kelas, dan token tidak boleh diubah
         // retroaktif; menyimpan nilai yang sama persis tetap boleh.
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             $kelasSekarang = $ujian->kelasList()->pluck('kelas.id')
                 ->map(fn ($i) => (int) $i)->sort()->values()->all();
             $kelasBaru = collect($kelasIds)->sort()->values()->all();
             $tanggalSekarang = $ujian->tanggal
-                ? \Illuminate\Support\Carbon::parse($ujian->tanggal)->format('Y-m-d') : null;
+                ? Carbon::parse($ujian->tanggal)->format('Y-m-d') : null;
             $berubah = (int) $request->durasi !== (int) $ujian->durasi
                 || ($request->tanggal ?: null) !== $tanggalSekarang
                 || $kelasBaru !== $kelasSekarang
                 || $request->token_option !== 'keep';
             if ($berubah) {
                 return back()->withErrors([
-                    'Pengaturan ujian yang sudah ' . $ujian->status . ' terkunci: tanggal, durasi, kelas, dan token tidak bisa diubah agar siswa yang sudah/sedang mengerjakan tidak terpengaruh.',
+                    'Pengaturan ujian yang sudah '.$ujian->status.' terkunci: tanggal, durasi, kelas, dan token tidak bisa diubah agar siswa yang sudah/sedang mengerjakan tidak terpengaruh.',
                 ])->withInput();
             }
-            return back()->with('success', 'Setting ujian tidak berubah (terkunci karena ujian sudah ' . $ujian->status . ').');
+
+            return back()->with('success', 'Setting ujian tidak berubah (terkunci karena ujian sudah '.$ujian->status.').');
         }
 
         if ($request->status === 'aktif') {
@@ -281,28 +291,28 @@ class UjianController extends Controller
         if ($request->token_option === 'random') {
             $updateData['token'] = Ujian::tokenAcak();
         } elseif ($request->token_option === 'custom') {
-            if (!$request->filled('custom_token')) {
+            if (! $request->filled('custom_token')) {
                 return back()->withErrors(['Isi token custom 6 karakter, atau pilih token acak.'])->withInput();
             }
             $custom = strtoupper(trim($request->custom_token));
-            if (!Ujian::tokenCustomKuat($custom)) {
+            if (! Ujian::tokenCustomKuat($custom)) {
                 return back()->withErrors([
                     'Token custom terlalu lemah. Gunakan 6 karakter campuran huruf dan angka yang tidak berurutan dan tidak mudah ditebak, contoh: K7M2PX. Atau pilih token acak.',
                 ])->withInput();
             }
             $updateData['token'] = $custom;
-        } elseif (!$ujian->token) {
+        } elseif (! $ujian->token) {
             $updateData['token'] = Ujian::tokenAcak();
         }
         $tokenBaru = isset($updateData['token']) && $updateData['token'] !== $ujian->token;
         if ($tokenBaru || $request->status === 'aktif'
-            || !$ujian->token_expired_at || now()->gt($ujian->token_expired_at)) {
+            || ! $ujian->token_expired_at || now()->gt($ujian->token_expired_at)) {
             $salinan = clone $ujian;
             $salinan->tanggal = $request->tanggal;
             $updateData['token_expired_at'] = $salinan->tokenKedaluwarsaBaru();
         }
 
-        if (!$ujian->guru_id) {
+        if (! $ujian->guru_id) {
             $updateData['guru_id'] = auth()->id();
         }
         $ujian->update($updateData);
@@ -317,7 +327,7 @@ class UjianController extends Controller
         $this->assertPemilik($ujianAwal);
         $this->klaimBilaTanpaPemilik($ujianAwal);
 
-        if (!$ujianAwal->isAktif()) {
+        if (! $ujianAwal->isAktif()) {
             return back()->withErrors(['Hanya ujian aktif yang bisa diakhiri.']);
         }
 
@@ -329,7 +339,7 @@ class UjianController extends Controller
         try {
             $jumlahAutoSubmit = DB::transaction(function () use ($id) {
                 $ujian = Ujian::whereKey($id)->lockForUpdate()->firstOrFail();
-                if (!$ujian->isAktif()) {
+                if (! $ujian->isAktif()) {
                     return -1;
                 }
 
@@ -347,7 +357,7 @@ class UjianController extends Controller
                     foreach (JawabanSiswa::where('ujian_id', $id)
                         ->whereIn('siswa_id', $hasilMengerjakan->pluck('siswa_id'))
                         ->get() as $j) {
-                        $jawabanMap[$j->siswa_id . '_' . $j->soal_id] = $j;
+                        $jawabanMap[$j->siswa_id.'_'.$j->soal_id] = $j;
                     }
 
                     $correctIds = [];
@@ -366,19 +376,21 @@ class UjianController extends Controller
                                 'updated_at' => $now,
                             ]);
                     }
-                    if (!empty($correctIds)) {
+                    if (! empty($correctIds)) {
                         JawabanSiswa::whereIn('id', $correctIds)->update(['is_correct' => true]);
                     }
-                    if (!empty($incorrectIds)) {
+                    if (! empty($incorrectIds)) {
                         JawabanSiswa::whereIn('id', $incorrectIds)->update(['is_correct' => false]);
                     }
                 }
 
                 $ujian->update(['status' => 'selesai']);
+
                 return $hasilMengerjakan->count();
             });
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Gagal mengakhiri ujian: ' . $e->getMessage());
+            Log::error('Gagal mengakhiri ujian: '.$e->getMessage());
+
             return back()->withErrors(['Ujian belum berhasil diakhiri. Silakan coba lagi.']);
         }
 
@@ -387,7 +399,8 @@ class UjianController extends Controller
         }
 
         Audit::catat('akhiri_ujian', 'ujians', $id, "Mengakhiri ujian, $jumlahAutoSubmit siswa auto-submit");
-            return back()->with('success', 'Ujian berhasil diakhiri! ' . $jumlahAutoSubmit . ' siswa di-auto-submit.');
+
+        return back()->with('success', 'Ujian berhasil diakhiri! '.$jumlahAutoSubmit.' siswa di-auto-submit.');
     }
 
     // ==================== MONITORING ====================
@@ -440,7 +453,7 @@ class UjianController extends Controller
                 ->withErrors(['Ujian ini sudah diarsipkan. Pulihkan dari arsip untuk melanjutkan koreksi essay.']);
         }
 
-        if (!$ujian->isSelesai()) {
+        if (! $ujian->isSelesai()) {
             return back()->withErrors(['Akhiri ujian terlebih dahulu sebelum koreksi.']);
         }
 
@@ -466,7 +479,7 @@ class UjianController extends Controller
             $selectedKelas = Kelas::find($kelas_id);
 
             $hasilUjians = HasilUjian::where('ujian_id', $id)
-                ->whereHas('siswa', function($q) use ($kelas_id) {
+                ->whereHas('siswa', function ($q) use ($kelas_id) {
                     $q->where('kelas_id', $kelas_id);
                 })
                 ->with(['siswa.user', 'siswa.kelas'])
@@ -496,7 +509,7 @@ class UjianController extends Controller
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isSelesai()) {
+        if (! $ujian->isSelesai()) {
             return back()->withErrors(['Ujian belum selesai.']);
         }
         if ($ujian->isArchived()) {
@@ -544,17 +557,18 @@ class UjianController extends Controller
 
             DB::commit();
             Audit::catat('koreksi_essay_manual', 'ujians', $ujian->id,
-                'Koreksi essay manual ' . count($request->nilai_essay) . ' siswa');
+                'Koreksi essay manual '.count($request->nilai_essay).' siswa');
             $redirectUrl = route('guru.ujian.koreksi', $ujian->id);
             if ($request->filled('kelas_id')) {
-                $redirectUrl .= '?kelas_id=' . $request->kelas_id;
+                $redirectUrl .= '?kelas_id='.$request->kelas_id;
             }
+
             return redirect($redirectUrl)->with('success', 'Nilai essay untuk kelas ini berhasil disimpan!');
         } catch (\Exception $e) {
             DB::rollBack();
-            \Illuminate\Support\Facades\Log::error('Gagal koreksi essay manual', ['error' => $e->getMessage()]);
+            Log::error('Gagal koreksi essay manual', ['error' => $e->getMessage()]);
+
             return back()->withErrors(['Nilai essay gagal disimpan. Coba lagi; bila tetap gagal hubungi admin.']);
         }
     }
-
 }

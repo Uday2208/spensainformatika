@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ArsipAman;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
-use App\Models\Concerns\ArsipAman;
 
 class Siswa extends Model
 {
-    use HasFactory, ArsipAman;
+    use ArsipAman, HasFactory;
 
     protected $fillable = [
         'user_id',
@@ -26,8 +27,9 @@ class Siswa extends Model
     /** TTL tampil: "Kota, 28 Oktober 2013" (kosong bila belum diisi). */
     public function getTtlAttribute(): string
     {
-        $tgl = $this->tanggal_lahir ? \Carbon\Carbon::parse($this->tanggal_lahir)->translatedFormat('d F Y') : null;
-        return trim(($this->tempat_lahir ?? '') . ($tgl ? ', ' . $tgl : ''), ', ');
+        $tgl = $this->tanggal_lahir ? Carbon::parse($this->tanggal_lahir)->translatedFormat('d F Y') : null;
+
+        return trim(($this->tempat_lahir ?? '').($tgl ? ', '.$tgl : ''), ', ');
     }
 
     /** Nama kolom NISN di database; 'nis' hanya sebelum migrasi NIS->NISN dijalankan admin. */
@@ -41,6 +43,7 @@ class Siswa extends Model
                 $kolom = 'nisn';
             }
         }
+
         return $kolom;
     }
 

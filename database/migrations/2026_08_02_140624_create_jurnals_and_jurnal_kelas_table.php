@@ -32,7 +32,7 @@ return new class extends Migration
             $table->foreignId('jurnal_id')->constrained('jurnals')->onDelete('cascade');
             $table->foreignId('kelas_id')->constrained('kelas')->onDelete('cascade');
             $table->timestamps();
-            
+
             $table->unique(['jurnal_id', 'kelas_id']);
         });
     }

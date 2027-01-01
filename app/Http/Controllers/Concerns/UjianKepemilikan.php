@@ -24,10 +24,11 @@ trait UjianKepemilikan
             if ((int) $ujian->guru_id !== (int) auth()->id()) {
                 abort(403, 'Ujian ini milik guru lain.');
             }
+
             return;
         }
         $kelasTarget = $ujian->kelasList()->pluck('kelas.id')->map(fn ($i) => (int) $i)->all();
-        if (!empty($kelasTarget) && empty(array_intersect($kelasTarget, $this->kelasIdsGuru()))) {
+        if (! empty($kelasTarget) && empty(array_intersect($kelasTarget, $this->kelasIdsGuru()))) {
             abort(403, 'Ujian ini bukan untuk kelas ampuan Anda.');
         }
     }
@@ -39,7 +40,7 @@ trait UjianKepemilikan
      */
     protected function klaimBilaTanpaPemilik(Ujian $ujian): void
     {
-        if (!$ujian->guru_id) {
+        if (! $ujian->guru_id) {
             $ujian->update(['guru_id' => auth()->id()]);
             Audit::catat('klaim_ujian_tanpa_pemilik', 'ujians', $ujian->id,
                 'Ujian lama tanpa pemilik kini milik guru ini');
@@ -49,14 +50,15 @@ trait UjianKepemilikan
     protected function scopeMilik($query)
     {
         $kelasIds = $this->kelasIdsGuru();
+
         return $query->where(function ($q) use ($kelasIds) {
             $q->where('guru_id', auth()->id())
-              ->orWhere(function ($q2) use ($kelasIds) {
-                  $q2->whereNull('guru_id')->where(function ($q3) use ($kelasIds) {
-                      $q3->whereDoesntHave('kelasList')
-                         ->orWhereHas('kelasList', fn ($qk) => $qk->whereIn('kelas.id', $kelasIds));
-                  });
-              });
+                ->orWhere(function ($q2) use ($kelasIds) {
+                    $q2->whereNull('guru_id')->where(function ($q3) use ($kelasIds) {
+                        $q3->whereDoesntHave('kelasList')
+                            ->orWhereHas('kelasList', fn ($qk) => $qk->whereIn('kelas.id', $kelasIds));
+                    });
+                });
         });
     }
 
@@ -68,7 +70,7 @@ trait UjianKepemilikan
     /** Sembunyikan arsip secara bawaan; filter arsip hanya menampilkan arsip. */
     protected function filterArsip($query, bool $arsip)
     {
-        if (!$this->kolomArsipAda()) {
+        if (! $this->kolomArsipAda()) {
             return $arsip ? $query->whereRaw('1 = 0') : $query;
         }
 
@@ -80,10 +82,9 @@ trait UjianKepemilikan
     protected function assertKelasAmpuanList(array $kelasIds): void
     {
         foreach ($kelasIds as $kid) {
-            if (!in_array((int) $kid, $this->kelasIdsGuru(), true)) {
+            if (! in_array((int) $kid, $this->kelasIdsGuru(), true)) {
                 abort(403, 'Ada kelas di luar kelas ampuan Anda.');
             }
         }
     }
-
 }

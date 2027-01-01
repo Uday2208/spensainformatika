@@ -40,7 +40,7 @@ class Audit21DesPerbaikanTest extends TestCase
         $isi = $this->isi('app/Http/Controllers/LatihanSheetController.php');
         $this->assertStringContainsString('soalMilikGuru', $isi);
         $this->assertStringContainsString("preg_match('/^[=+\\-@\\t\\r]/'", $isi);
-        $this->assertStringContainsString("whereHas('siswa',fn(\$q)=>\$q->whereIn('kelas_id',\$kelasIds))", $isi);
+        $this->assertStringContainsString("whereHas('siswa', fn (\$q) => \$q->whereIn('kelas_id', \$kelasIds))", $isi);
     }
 
     public function test_session_siswa_ditendang_saat_reset_dan_ganti_password(): void

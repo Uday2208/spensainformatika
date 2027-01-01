@@ -41,7 +41,7 @@ class PwaController extends Controller
         abort_unless(in_array($size, [192, 512], true), 404);
 
         $logo = (string) (Setting::publik()['app_logo'] ?? '');
-        $etag = '"' . hash('sha256', $size . '|' . $logo) . '"';
+        $etag = '"'.hash('sha256', $size.'|'.$logo).'"';
         if ($request->header('If-None-Match') === $etag) {
             return response('', 304, ['ETag' => $etag]);
         }
@@ -68,7 +68,7 @@ class PwaController extends Controller
         $kanvas = imagecreatetruecolor($size, $size);
         // Latar kertas hangat identitas sekolah; logo di tengah dengan
         // ruang aman maskable agar tidak terpotong bentuk ikon HP.
-        $latar = imagecolorallocate($kanvas, 0xfa, 0xf8, 0xf3);
+        $latar = imagecolorallocate($kanvas, 0xFA, 0xF8, 0xF3);
         imagefill($kanvas, 0, 0, $latar);
 
         $sumber = $this->bacaLogo($logo);
@@ -94,8 +94,8 @@ class PwaController extends Controller
             imagedestroy($sumber);
         } else {
             // Cadangan bila logo belum diatur: bidang biru sekolah + huruf S.
-            $biru = imagecolorallocate($kanvas, 0x17, 0x3a, 0x63);
-            $putih = imagecolorallocate($kanvas, 0xff, 0xff, 0xff);
+            $biru = imagecolorallocate($kanvas, 0x17, 0x3A, 0x63);
+            $putih = imagecolorallocate($kanvas, 0xFF, 0xFF, 0xFF);
             $margin = (int) round($size * 0.12);
             imagefilledrectangle($kanvas, $margin, $margin, $size - $margin, $size - $margin, $biru);
             $font = 5;
@@ -120,7 +120,7 @@ class PwaController extends Controller
 
     private function bacaLogo(string $logo): mixed
     {
-        if ($logo === '' || !function_exists('imagecreatefromstring')) {
+        if ($logo === '' || ! function_exists('imagecreatefromstring')) {
             return null;
         }
 
@@ -131,7 +131,7 @@ class PwaController extends Controller
                 $data = base64_decode(substr($logo, $koma + 1), true) ?: null;
             }
         } else {
-            $path = public_path('uploads/logo/' . basename($logo));
+            $path = public_path('uploads/logo/'.basename($logo));
             if (is_file($path)) {
                 $data = file_get_contents($path) ?: null;
             }

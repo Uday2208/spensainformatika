@@ -10,9 +10,11 @@ use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
 use App\Models\WaliKelas;
 use App\Support\Audit;
+use App\Support\CsvAman;
 use App\Support\ExportExcelPresensi;
 use App\Support\ExportPdfPresensi;
 use App\Support\Laporan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
@@ -29,7 +31,10 @@ class WaliKelasController extends Controller
     protected function waliAktifSaya(): WaliKelas
     {
         $wali = WaliKelas::aktifUntuk((int) auth()->id());
-        if (!$wali) abort(403, 'Anda belum diaktifkan admin sebagai wali kelas.');
+        if (! $wali) {
+            abort(403, 'Anda belum diaktifkan admin sebagai wali kelas.');
+        }
+
         return $wali;
     }
 
@@ -47,15 +52,17 @@ class WaliKelasController extends Controller
             && (int) $periode_id !== (int) PeriodeAkademik::aktifId()
             && Absensi::kolomSumberAda();
         $query = Siswa::with(['user', 'kelas', 'absensis' => function ($q) use ($periode_id, $historis, $wali) {
-                $q->sumber(Absensi::SUMBER_WALI);
-                if ($periode_id) $q->where('periode_id', $periode_id);
-                if ($historis) {
-                    $q->where(function ($w) use ($wali) {
-                        $w->where('kelas_id', $wali->kelas_id)->orWhereNull('kelas_id');
-                    });
-                }
-                $q->orderBy('tanggal');
-            }])
+            $q->sumber(Absensi::SUMBER_WALI);
+            if ($periode_id) {
+                $q->where('periode_id', $periode_id);
+            }
+            if ($historis) {
+                $q->where(function ($w) use ($wali) {
+                    $w->where('kelas_id', $wali->kelas_id)->orWhereNull('kelas_id');
+                });
+            }
+            $q->orderBy('tanggal');
+        }])
             ->join('users', 'users.id', '=', 'siswas.user_id')
             ->select('siswas.*')->orderByRaw('LOWER(users.name) ASC');
         if ($historis) {
@@ -70,6 +77,7 @@ class WaliKelasController extends Controller
         } else {
             $query->where('siswas.kelas_id', $wali->kelas_id);
         }
+
         return $query->get();
     }
 
@@ -84,7 +92,7 @@ class WaliKelasController extends Controller
         $wali = $this->waliAktifSaya();
         $periode_id = PeriodeAkademik::aktifId();
         $bulan = preg_match('/^\d{4}-\d{2}$/', (string) $request->bulan) ? $request->bulan : now()->format('Y-m');
-        $awal = \Carbon\Carbon::createFromFormat('Y-m-d', $bulan . '-01');
+        $awal = Carbon::createFromFormat('Y-m-d', $bulan.'-01');
         $siswas = $this->siswaKelasWali($wali, $periode_id);
         $detailPresensi = $this->hitungPresensi($siswas, $periode_id);
 
@@ -95,14 +103,16 @@ class WaliKelasController extends Controller
             ->unique()->sort()->values();
         $perHari = [];
         foreach ($tanggalAktif as $tgl) {
-            $d = \Carbon\Carbon::createFromFormat('Y-m-d', $tgl);
+            $d = Carbon::createFromFormat('Y-m-d', $tgl);
             $hitung = ['hadir' => 0, 'sakit' => 0, 'izin' => 0, 'dispen' => 0, 'alpha' => 0];
             $tidakHadir = [];
             foreach ($siswas as $s) {
                 $st = $detailPresensi[$s->id]['per_tanggal'][$tgl] ?? null;
                 if ($st && isset($hitung[$st])) {
                     $hitung[$st]++;
-                    if ($st !== 'hadir') $tidakHadir[] = ['nama' => $s->user->name ?? '-', 'status' => $st];
+                    if ($st !== 'hadir') {
+                        $tidakHadir[] = ['nama' => $s->user->name ?? '-', 'status' => $st];
+                    }
                 }
             }
             $perHari[] = ['tanggal' => $tgl, 'label' => $d->locale('id')->translatedFormat('l, d F Y'),
@@ -118,13 +128,16 @@ class WaliKelasController extends Controller
         // status tersimpan per siswa pada tanggal terpilih.
         $tanggalPresensi = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->tanggal)
             ? $request->tanggal : now()->format('Y-m-d');
-        $tglObj = \Carbon\Carbon::createFromFormat('Y-m-d', $tanggalPresensi);
+        $tglObj = Carbon::createFromFormat('Y-m-d', $tanggalPresensi);
         $statusTersimpan = [];
         foreach ($siswas as $s) {
             $st = $detailPresensi[$s->id]['per_tanggal'][$tanggalPresensi] ?? null;
-            if ($st) $statusTersimpan[$s->id] = $st;
+            if ($st) {
+                $statusTersimpan[$s->id] = $st;
+            }
         }
         $tanggalLabel = $tglObj->locale('id')->translatedFormat('l, d F Y');
+
         return view('guru.wali-kelas', compact('wali', 'siswas', 'detailPresensi', 'perHari', 'hariIni', 'bulan', 'bulanLabel', 'bulanPrev', 'bulanNext', 'tanggalPresensi', 'tanggalLabel', 'statusTersimpan'));
     }
 
@@ -151,17 +164,18 @@ class WaliKelasController extends Controller
         // seluruh siswa kelas wali harus terisi statusnya.
         if (array_diff($siswaIdsKelas, $diminta)) {
             return back()->withInput()->withErrors([
-                'Presensi belum lengkap: ' . count(array_diff($siswaIdsKelas, $diminta))
-                . ' siswa belum terisi statusnya. Lengkapi semua siswa lalu simpan lagi.',
+                'Presensi belum lengkap: '.count(array_diff($siswaIdsKelas, $diminta))
+                .' siswa belum terisi statusnya. Lengkapi semua siswa lalu simpan lagi.',
             ]);
         }
         $upsertData = $request->absensi;
         $this->simpanPresensi(Absensi::SUMBER_WALI, $request->tanggal, $request->absensi, (int) $wali->kelas_id);
         Audit::catat('simpan_presensi_wali', 'absensis', null,
-            "Presensi wali kelas {$wali->kelas_id} tanggal {$request->tanggal} (" . count($upsertData) . ' siswa)');
-        $label = \Carbon\Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
-        return redirect('/app/wali-kelas?tanggal=' . $request->tanggal . '&bulan=' . substr($request->tanggal, 0, 7))
-            ->with('success', 'Presensi kelas ' . ($wali->kelas->nama_kelas ?? '') . ' tanggal ' . $label . ' berhasil disimpan (' . count($upsertData) . ' siswa).');
+            "Presensi wali kelas {$wali->kelas_id} tanggal {$request->tanggal} (".count($upsertData).' siswa)');
+        $label = Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
+
+        return redirect('/app/wali-kelas?tanggal='.$request->tanggal.'&bulan='.substr($request->tanggal, 0, 7))
+            ->with('success', 'Presensi kelas '.($wali->kelas->nama_kelas ?? '').' tanggal '.$label.' berhasil disimpan ('.count($upsertData).' siswa).');
     }
 
     /** Hapus presensi wali satu tanggal milik kelas wali sendiri (butir 31). */
@@ -181,8 +195,9 @@ class WaliKelasController extends Controller
         $query->delete();
         Audit::catat('hapus_presensi_wali', 'absensis', null,
             "Menghapus $count presensi wali kelas {$wali->kelas_id} tanggal {$request->tanggal}");
-        $label = \Carbon\Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
-        return redirect('/app/wali-kelas?tanggal=' . $request->tanggal . '&bulan=' . substr($request->tanggal, 0, 7))
+        $label = Carbon::parse($request->tanggal)->locale('id')->translatedFormat('l, d F Y');
+
+        return redirect('/app/wali-kelas?tanggal='.$request->tanggal.'&bulan='.substr($request->tanggal, 0, 7))
             ->with('success', "Presensi wali tanggal $label dihapus ($count siswa). Tanggal itu tidak lagi dihitung hari aktif.");
     }
 
@@ -196,20 +211,24 @@ class WaliKelasController extends Controller
         $detail = $this->hitungPresensi($siswas, $periode_id);
         // Hari aktif belajar = tanggal unik yang ada input presensi wali.
         $hariAktif = [];
-        foreach ($detail as $d) foreach (array_keys($d['per_tanggal']) as $tgl) {
-            $hariAktif[$tgl] = true;
+        foreach ($detail as $d) {
+            foreach (array_keys($d['per_tanggal']) as $tgl) {
+                $hariAktif[$tgl] = true;
+            }
         }
         $bulan = [];
         foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
             $k = substr($tgl, 0, 7);
-            $bulan[$k]['label'] = \Carbon\Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
+            $bulan[$k]['label'] = Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
             $bulan[$k]['tanggal'][] = $tgl;
         }
         $huruf = ['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'];
         $rows = [];
         foreach ($siswas as $i => $siswa) {
             $status = [];
-            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) $status[$tgl] = $huruf[$st] ?? '-';
+            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) {
+                $status[$tgl] = $huruf[$st] ?? '-';
+            }
             $rows[] = ['no' => $i + 1, 'nisn' => (string) $siswa->nisn, 'nama' => $siswa->user->name ?? '-',
                 'status' => $status,
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
@@ -217,20 +236,18 @@ class WaliKelasController extends Controller
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
         // Unduh Excel (format=excel) formatnya sama dengan Unduh PDF wali.
         if ($request->input('format') === 'excel') {
-            $excel = ExportExcelPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+            $excel = ExportExcelPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas '.$namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
 
             return response($excel, 200, [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.xlsx"',
+                'Content-Disposition' => 'attachment; filename="wali_kelas_'.str_replace(' ', '_', $namaKelas).'.xlsx"',
             ]);
         }
-        $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+        $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas '.$namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
 
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="wali_kelas_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+            'Content-Disposition' => 'attachment; filename="wali_kelas_'.str_replace(' ', '_', $namaKelas).'.pdf"']);
     }
-
-
 
     /**
      * Laporan Presensi khusus wali kelas (keputusan Wahyu 18 Des 2026):
@@ -261,6 +278,7 @@ class WaliKelasController extends Controller
             'total_dispen' => $siswas->sum('dispen_count'),
             'total_alpha' => $siswas->sum('alpha_count'),
         ];
+
         return view('guru.laporan-presensi-wali', compact('wali', 'siswas', 'detailPresensi', 'stats', 'daftar_periode', 'periode_id', 'periodeLabel', 'nama_siswa'));
     }
 
@@ -274,20 +292,24 @@ class WaliKelasController extends Controller
         $detail = $this->hitungPresensi($siswas, $periode_id);
         // Hari aktif belajar = tanggal unik yang ada input presensi wali.
         $hariAktif = [];
-        foreach ($detail as $d) foreach (array_keys($d['per_tanggal']) as $tgl) {
-            $hariAktif[$tgl] = true;
+        foreach ($detail as $d) {
+            foreach (array_keys($d['per_tanggal']) as $tgl) {
+                $hariAktif[$tgl] = true;
+            }
         }
         $bulan = [];
         foreach (collect(array_keys($hariAktif))->sort() as $tgl) {
             $k = substr($tgl, 0, 7);
-            $bulan[$k]['label'] = \Carbon\Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
+            $bulan[$k]['label'] = Carbon::parse($tgl)->locale('id')->translatedFormat('F Y');
             $bulan[$k]['tanggal'][] = $tgl;
         }
         $huruf = ['hadir' => 'H', 'sakit' => 'S', 'izin' => 'I', 'dispen' => 'D', 'alpha' => 'A'];
         $rows = [];
         foreach ($siswas as $i => $siswa) {
             $status = [];
-            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) $status[$tgl] = $huruf[$st] ?? '-';
+            foreach ($detail[$siswa->id]['per_tanggal'] as $tgl => $st) {
+                $status[$tgl] = $huruf[$st] ?? '-';
+            }
             $rows[] = ['no' => $i + 1, 'nisn' => (string) $siswa->nisn, 'nama' => $siswa->user->name ?? '-',
                 'status' => $status,
                 'total' => ['H' => $siswa->hadir_count, 'S' => $siswa->sakit_count, 'I' => $siswa->izin_count, 'D' => $siswa->dispen_count, 'A' => $siswa->alpha_count]];
@@ -295,17 +317,17 @@ class WaliKelasController extends Controller
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
         // Unduh Excel (format=excel) formatnya sama dengan Unduh PDF wali.
         if ($request->input('format') === 'excel') {
-            $excel = ExportExcelPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+            $excel = ExportExcelPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas '.$namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
 
             return response($excel, 200, [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.xlsx"',
+                'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_'.str_replace(' ', '_', $namaKelas).'.xlsx"',
             ]);
         }
-        $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas ' . $namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
+        $pdf = ExportPdfPresensi::buatPresensiWaliBulanan('Rekap Presensi Kelas '.$namaKelas, $rows, array_values($bulan), auth()->user()->name ?? '-');
 
         return response($pdf, 200, ['Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.pdf"']);
+            'Content-Disposition' => 'attachment; filename="laporan_presensi_wali_'.str_replace(' ', '_', $namaKelas).'.pdf"']);
     }
 
     /** Export CSV rekap Laporan Presensi wali per siswa. */
@@ -320,14 +342,14 @@ class WaliKelasController extends Controller
         $totalHariAktif = collect($detail)
             ->flatMap(fn ($d) => array_keys($d['per_tanggal']))->unique()->count();
         $namaKelas = $wali->kelas->nama_kelas ?? '-';
-        $filename = 'laporan_presensi_wali_' . str_replace(' ', '_', $namaKelas) . '.csv';
+        $filename = 'laporan_presensi_wali_'.str_replace(' ', '_', $namaKelas).'.csv';
         $columns = ['No', 'NISN', 'Nama Siswa', 'Kelas', 'Periode', 'Hadir (H)', 'Sakit (S)', 'Izin (I)', 'Dispen (D)', 'Alpa (A)', 'Total Hari Aktif'];
         $callback = function () use ($siswas, $columns, $periodeLabel, $namaKelas, $totalHariAktif) {
             $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, \App\Support\CsvAman::baris($columns), ';');
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($file, CsvAman::baris($columns), ';');
             foreach ($siswas as $i => $siswa) {
-                fputcsv($file, \App\Support\CsvAman::baris([
+                fputcsv($file, CsvAman::baris([
                     $i + 1, $siswa->nisn, $siswa->user->name ?? '-', $namaKelas, $periodeLabel,
                     $siswa->hadir_count, $siswa->sakit_count, $siswa->izin_count,
                     $siswa->dispen_count, $siswa->alpha_count, $totalHariAktif,
@@ -335,6 +357,7 @@ class WaliKelasController extends Controller
             }
             fclose($file);
         };
+
         return response()->stream($callback, 200, Laporan::csvHeaders($filename));
     }
 
@@ -382,12 +405,13 @@ class WaliKelasController extends Controller
         if ((int) $wali->kelas_id !== (int) $siswa->kelas_id) {
             abort(403, 'Anak Bermasalah khusus wali kelas untuk siswa kelas walinya.');
         }
+
         return $wali;
     }
 
     public function storeAnakBermasalah(Request $request)
     {
-        if (!Schema::hasTable('anak_bermasalahs')) {
+        if (! Schema::hasTable('anak_bermasalahs')) {
             return back()->withErrors(['anak' => 'Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
         }
         $data = $request->validate([
@@ -407,6 +431,7 @@ class WaliKelasController extends Controller
             'periode_id' => PeriodeAkademik::aktifId(),
         ]);
         Audit::catat('tambah_anak_bermasalah', 'anak_bermasalahs', $catatanBaru->id, 'Menambah catatan anak bermasalah');
+
         return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil ditambahkan.');
     }
 
@@ -414,7 +439,9 @@ class WaliKelasController extends Controller
     protected function assertBolehUbahCatatan(AnakBermasalah $catatan): void
     {
         $wali = $this->waliAktifSaya();
-        if ((int) $wali->kelas_id === (int) $catatan->kelas_id) return;
+        if ((int) $wali->kelas_id === (int) $catatan->kelas_id) {
+            return;
+        }
         abort(403, 'Anak Bermasalah khusus wali kelas siswa tersebut.');
     }
 
@@ -430,6 +457,7 @@ class WaliKelasController extends Controller
         ]);
         $catatan->update($data);
         Audit::catat('ubah_anak_bermasalah', 'anak_bermasalahs', $catatan->id, 'Mengubah catatan anak bermasalah');
+
         return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil diubah.');
     }
 
@@ -439,7 +467,7 @@ class WaliKelasController extends Controller
         $this->assertBolehUbahCatatan($catatan);
         $catatan->delete();
         Audit::catat('hapus_anak_bermasalah', 'anak_bermasalahs', $catatan->id, 'Menghapus catatan anak bermasalah');
+
         return redirect('/app/anak-bermasalah')->with('success', 'Catatan anak bermasalah berhasil dihapus.');
     }
-
 }

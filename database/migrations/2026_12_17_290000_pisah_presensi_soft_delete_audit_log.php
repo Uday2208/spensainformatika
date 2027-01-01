@@ -22,17 +22,17 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasTable('absensis')) {
-            if (!Schema::hasColumn('absensis', 'sumber')) {
+            if (! Schema::hasColumn('absensis', 'sumber')) {
                 Schema::table('absensis', function (Blueprint $table) {
                     $table->string('sumber', 10)->default('mapel')->index();
                 });
             }
-            if (!Schema::hasColumn('absensis', 'kelas_id')) {
+            if (! Schema::hasColumn('absensis', 'kelas_id')) {
                 Schema::table('absensis', function (Blueprint $table) {
                     $table->foreignId('kelas_id')->nullable()->constrained('kelas')->nullOnDelete();
                 });
             }
-            if (!Schema::hasColumn('absensis', 'guru_id')) {
+            if (! Schema::hasColumn('absensis', 'guru_id')) {
                 Schema::table('absensis', function (Blueprint $table) {
                     $table->foreignId('guru_id')->nullable()->constrained('users')->nullOnDelete();
                 });
@@ -40,7 +40,7 @@ return new class extends Migration
             // Snapshot kelas untuk baris lama (kelas siswa saat ini).
             try {
                 DB::statement('UPDATE absensis SET kelas_id = (SELECT kelas_id FROM siswas WHERE siswas.id = absensis.siswa_id) WHERE kelas_id IS NULL');
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // Snapshot bersifat pelengkap; kegagalan tidak menggagalkan migrasi.
             }
             // Unique lama siswa+tanggal diganti siswa+tanggal+sumber.
@@ -48,27 +48,27 @@ return new class extends Migration
                 Schema::table('absensis', function (Blueprint $table) {
                     $table->dropUnique(['siswa_id', 'tanggal']);
                 });
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // Sudah terhapus pada jalan sebelumnya.
             }
             try {
                 Schema::table('absensis', function (Blueprint $table) {
                     $table->unique(['siswa_id', 'tanggal', 'sumber']);
                 });
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // Sudah terbentuk pada jalan sebelumnya.
             }
         }
 
         foreach (['siswas', 'users', 'kelas'] as $tabel) {
-            if (Schema::hasTable($tabel) && !Schema::hasColumn($tabel, 'deleted_at')) {
+            if (Schema::hasTable($tabel) && ! Schema::hasColumn($tabel, 'deleted_at')) {
                 Schema::table($tabel, function (Blueprint $table) {
                     $table->softDeletes();
                 });
             }
         }
 
-        if (!Schema::hasTable('audit_logs')) {
+        if (! Schema::hasTable('audit_logs')) {
             Schema::create('audit_logs', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -95,7 +95,7 @@ return new class extends Migration
         if (Schema::hasTable('absensis')) {
             try {
                 Schema::table('absensis', fn (Blueprint $table) => $table->dropUnique(['siswa_id', 'tanggal', 'sumber']));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
             }
             foreach (['guru_id', 'kelas_id', 'sumber'] as $kolom) {
                 if (Schema::hasColumn('absensis', $kolom)) {

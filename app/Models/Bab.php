@@ -20,10 +20,11 @@ class Bab extends Model
     public static function resolve(?string $nama): ?self
     {
         $nama = trim((string) $nama);
-        if ($nama === '' || !Schema::hasTable('babs')) {
+        if ($nama === '' || ! Schema::hasTable('babs')) {
             return null;
         }
         $existing = static::whereRaw('LOWER(TRIM(nama)) = ?', [mb_strtolower($nama)])->first();
+
         return $existing ?: static::create(['nama' => $nama]);
     }
 
@@ -31,9 +32,10 @@ class Bab extends Model
     public static function cari(?string $nama): ?self
     {
         $nama = trim((string) $nama);
-        if ($nama === '' || !Schema::hasTable('babs')) {
+        if ($nama === '' || ! Schema::hasTable('babs')) {
             return null;
         }
+
         return static::whereRaw('LOWER(TRIM(nama)) = ?', [mb_strtolower($nama)])->first();
     }
 }

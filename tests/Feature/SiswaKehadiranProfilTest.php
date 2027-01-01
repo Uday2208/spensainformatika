@@ -25,7 +25,7 @@ class SiswaKehadiranProfilTest extends TestCase
 
         $this->actingAs($siswa->user)->get('/app/kehadiran-saya')
             ->assertOk()
-            ->assertSee('Periode aktif: ' . $aktif->label())
+            ->assertSee('Periode aktif: '.$aktif->label())
             ->assertViewHas('rekap', fn ($rekap) => $rekap['hadir'] === 1 && $rekap['alpa'] === 0 && $rekap['total'] === 1);
     }
 

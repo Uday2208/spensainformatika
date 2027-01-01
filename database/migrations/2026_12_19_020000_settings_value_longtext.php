@@ -13,11 +13,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (DB::connection()->getDriverName() !== 'mysql') return;
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            return;
+        }
         if (Schema::hasTable('settings') && Schema::hasColumn('settings', 'value')) {
             try {
                 DB::statement('ALTER TABLE settings MODIFY value LONGTEXT NULL');
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // Abaikan bila sudah LONGTEXT / tidak bisa diubah.
             }
         }
@@ -25,11 +27,13 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::connection()->getDriverName() !== 'mysql') return;
+        if (DB::connection()->getDriverName() !== 'mysql') {
+            return;
+        }
         if (Schema::hasTable('settings') && Schema::hasColumn('settings', 'value')) {
             try {
                 DB::statement('ALTER TABLE settings MODIFY value TEXT NULL');
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // Abaikan.
             }
         }

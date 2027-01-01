@@ -25,14 +25,14 @@ class NisnService
     /** Pastikan kolom siswas.nisn ada (rename dari nis bila perlu). */
     public static function pastikanKolomNisn(): void
     {
-        if (!Schema::hasTable('siswas')) {
+        if (! Schema::hasTable('siswas')) {
             return;
         }
-        if (Schema::hasColumn('siswas', 'nis') && !Schema::hasColumn('siswas', 'nisn')) {
+        if (Schema::hasColumn('siswas', 'nis') && ! Schema::hasColumn('siswas', 'nisn')) {
             Schema::table('siswas', function (Blueprint $table) {
                 $table->renameColumn('nis', 'nisn');
             });
-        } elseif (!Schema::hasColumn('siswas', 'nisn')) {
+        } elseif (! Schema::hasColumn('siswas', 'nisn')) {
             Schema::table('siswas', function (Blueprint $table) {
                 $table->string('nisn')->nullable();
             });
@@ -42,7 +42,7 @@ class NisnService
     /** Pastikan kolom penanda progres password NISN ada. */
     public static function pastikanKolomPenandaPassword(): void
     {
-        if (Schema::hasTable('users') && !Schema::hasColumn('users', 'password_nisn_at')) {
+        if (Schema::hasTable('users') && ! Schema::hasColumn('users', 'password_nisn_at')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->timestamp('password_nisn_at')->nullable();
             });
@@ -58,7 +58,7 @@ class NisnService
      */
     public static function selaraskanIsiNisn(): int
     {
-        if (!Schema::hasTable('siswas') || !Schema::hasColumn('siswas', 'nisn')) {
+        if (! Schema::hasTable('siswas') || ! Schema::hasColumn('siswas', 'nisn')) {
             return 0;
         }
 
@@ -84,13 +84,13 @@ class NisnService
                         $case[] = 'WHEN ? THEN ?';
                         $bindings[] = $row->siswa_id;
                         $bindings[] = $faseSementara
-                            ? 'tmp-nisn-' . $row->siswa_id
+                            ? 'tmp-nisn-'.$row->siswa_id
                             : (string) $row->username;
                     }
                     $ids = $chunk->pluck('siswa_id')->all();
                     DB::update(
-                        'UPDATE siswas SET nisn = CASE id ' . implode(' ', $case) . ' END, updated_at = ? WHERE id IN ('
-                            . implode(',', array_fill(0, count($ids), '?')) . ')',
+                        'UPDATE siswas SET nisn = CASE id '.implode(' ', $case).' END, updated_at = ? WHERE id IN ('
+                            .implode(',', array_fill(0, count($ids), '?')).')',
                         [...$bindings, now(), ...$ids]
                     );
                 }
@@ -114,9 +114,10 @@ class NisnService
     /** Jumlah siswa yang passwordnya belum disamakan dengan NISN. */
     public static function sisaPasswordNisn(): int
     {
-        if (!Schema::hasTable('users') || !Schema::hasColumn('users', 'password_nisn_at')) {
+        if (! Schema::hasTable('users') || ! Schema::hasColumn('users', 'password_nisn_at')) {
             return 0;
         }
+
         return self::querySisaPassword()->count();
     }
 
@@ -131,7 +132,7 @@ class NisnService
      */
     public static function prosesPasswordNisnBertahap(float $anggaranDetik = 15.0): array
     {
-        if (!Schema::hasTable('users') || !Schema::hasColumn('users', 'password_nisn_at')) {
+        if (! Schema::hasTable('users') || ! Schema::hasColumn('users', 'password_nisn_at')) {
             return ['diproses' => 0, 'sisa' => 0];
         }
 

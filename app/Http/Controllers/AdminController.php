@@ -2,43 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\Siswa;
-use App\Models\Kelas;
+use App\Http\Controllers\Concerns\AdminSiswa;
 use App\Models\Absensi;
-use App\Models\Nilai;
-use App\Models\Ujian;
-use App\Models\HasilUjian;
-use App\Models\Setting;
-use App\Models\Komentar;
+use App\Models\AuditLog;
+use App\Models\Kelas;
 use App\Models\PeriodeAkademik;
-use App\Models\Artikel;
+use App\Models\Siswa;
+use App\Models\Ujian;
+use App\Models\User;
 use App\Models\WaliKelas;
-use App\Services\FileStorageService;
-use App\Services\NisnService;
 use App\Support\Audit;
+use App\Support\BackupTerenkripsi;
 use App\Support\SesiPengguna;
-use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
-    use \App\Http\Controllers\Concerns\AdminSiswa;
+    use AdminSiswa;
 
     // ==========================================
     // DASHBOARD ADMIN
     // ==========================================
     public function dashboard()
     {
-        $totalGuru   = User::where('role', 'guru')->count();
-        $totalSiswa  = Siswa::count();
-        $totalKelas  = Kelas::count();
+        $totalGuru = User::where('role', 'guru')->count();
+        $totalSiswa = Siswa::count();
+        $totalKelas = Kelas::count();
 
         // Statistik presensi hari ini
         $today = now()->toDateString();
@@ -51,7 +44,7 @@ class AdminController extends Controller
             ->first();
         $hadirHariIni = (int) ($agregasiHariIni->hadir ?? 0);
         $sakitHariIni = (int) ($agregasiHariIni->sakit ?? 0);
-        $izinHariIni  = (int) ($agregasiHariIni->izin ?? 0);
+        $izinHariIni = (int) ($agregasiHariIni->izin ?? 0);
         $alphaHariIni = (int) ($agregasiHariIni->alpha ?? 0);
         $sudahDiabsen = (int) ($agregasiHariIni->total ?? 0) > 0;
 
@@ -70,7 +63,7 @@ class AdminController extends Controller
             ->keyBy('tanggal');
 
         $chartLabels = [];
-        $chartData   = [];
+        $chartData = [];
         for ($i = 6; $i >= 0; $i--) {
             $dateObj = now()->subDays($i);
             $dateStr = $dateObj->toDateString();
@@ -101,13 +94,13 @@ class AdminController extends Controller
     public function dataGuru(Request $request)
     {
         $search = $request->search;
-        $query  = User::where('role', 'guru')->with('kelasMengajar');
+        $query = User::where('role', 'guru')->with('kelasMengajar');
 
         if ($search) {
             $aman = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
             $query->where(function ($q) use ($aman) {
                 $q->where('name', 'like', "%{$aman}%")
-                  ->orWhere('username', 'like', "%{$aman}%");
+                    ->orWhere('username', 'like', "%{$aman}%");
             });
         }
 
@@ -115,24 +108,25 @@ class AdminController extends Controller
         $allKelas = Kelas::daftarTersimpan();
 
         $guruArsip = User::onlyTrashed()->where('role', 'guru')->orderBy('name')->get();
+
         return view('admin.data-guru', compact('gurus', 'search', 'allKelas', 'guruArsip'));
     }
 
     public function storeGuru(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'username' => 'required|string|max:50|unique:users,username',
             'password' => 'required|string|min:6',
-            'kelas_ids'=> 'nullable|array',
+            'kelas_ids' => 'nullable|array',
             'kelas_ids.*' => 'exists:kelas,id',
         ]);
 
         $guru = User::create([
-            'name'     => $request->name,
+            'name' => $request->name,
             'username' => $request->username,
             'password' => Hash::make($request->password),
-            'role'     => 'guru',
+            'role' => 'guru',
             // Password awal diketahui admin: guru wajib menggantinya
             // saat login pertama (bila kolomnya sudah termigrasi).
             'must_change_password' => Schema::hasColumn('users', 'must_change_password'),
@@ -143,6 +137,7 @@ class AdminController extends Controller
         }
 
         Audit::catat('tambah_guru', 'users', $guru->id, "Menambah guru {$guru->name}");
+
         return back()->with('success', 'Akun guru berhasil ditambahkan!');
     }
 
@@ -151,14 +146,14 @@ class AdminController extends Controller
         $guru = User::where('role', 'guru')->findOrFail($id);
 
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'username' => 'required|string|max:50|unique:users,username,' . $guru->id,
-            'kelas_ids'=> 'nullable|array',
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:50|unique:users,username,'.$guru->id,
+            'kelas_ids' => 'nullable|array',
             'kelas_ids.*' => 'exists:kelas,id',
         ]);
 
         $guru->update([
-            'name'     => $request->name,
+            'name' => $request->name,
             'username' => $request->username,
         ]);
 
@@ -167,6 +162,7 @@ class AdminController extends Controller
         }
 
         Audit::catat('ubah_guru', 'users', $guru->id, "Mengubah data guru {$guru->name}");
+
         return back()->with('success', 'Data guru berhasil diperbarui!');
     }
 
@@ -175,13 +171,13 @@ class AdminController extends Controller
         $guru = User::where('role', 'guru')->findOrFail($id);
 
         $request->validate([
-            'kelas_ids'   => 'nullable|array',
+            'kelas_ids' => 'nullable|array',
             'kelas_ids.*' => 'exists:kelas,id',
         ]);
 
         $guru->kelasMengajar()->sync($request->input('kelas_ids', []));
         Audit::catat('ubah_pengampu_guru', 'users', $guru->id,
-            "Penugasan kelas {$guru->name}: " . count($request->input('kelas_ids', [])) . ' kelas');
+            "Penugasan kelas {$guru->name}: ".count($request->input('kelas_ids', [])).' kelas');
 
         return back()->with('success', "Penugasan kelas untuk {$guru->name} berhasil diperbarui!");
     }
@@ -200,6 +196,7 @@ class AdminController extends Controller
         $guru = User::onlyTrashed()->where('role', 'guru')->findOrFail($id);
         $guru->restore();
         Audit::catat('pulihkan_guru', 'users', $guru->id, "Memulihkan guru {$guru->name}");
+
         return back()->with('success', "Akun guru {$guru->name} dipulihkan.");
     }
 
@@ -218,6 +215,7 @@ class AdminController extends Controller
         SesiPengguna::tendangSemua($guru);
 
         Audit::catat('reset_password_guru', 'users', $guru->id, "Reset password guru {$guru->name} (acak sekali pakai, wajib ganti)");
+
         return back()->with('success', "Password guru {$guru->name} direset. Password sekali pakai: {$passwordSekaliPakai} — sampaikan langsung ke guru yang bersangkutan; guru wajib menggantinya saat login dan perangkat lain sudah dikeluarkan.");
     }
 
@@ -233,30 +231,35 @@ class AdminController extends Controller
             ? WaliKelas::with('guru')->where('is_aktif', true)->get()->keyBy('kelas_id')
             : collect();
         $kelasArsip = Kelas::onlyTrashed()->orderBy('nama_kelas')->get();
+
         return view('admin.data-kelas', compact('kelas', 'gurus', 'waliAktif', 'waliTabelAda', 'kelasArsip'));
     }
 
     /** Admin menetapkan/menonaktifkan wali kelas (satu kelas satu wali per periode). */
     public function updateWaliKelas(Request $request, $id)
     {
-        if (!Schema::hasTable('wali_kelas')) {
+        if (! Schema::hasTable('wali_kelas')) {
             return back()->withErrors(['wali' => 'Database belum diperbarui. Jalankan Pembaruan Database di Pengaturan terlebih dahulu.']);
         }
         $kelas = Kelas::findOrFail($id);
         $request->validate(['guru_id' => 'nullable|integer|exists:users,id']);
         $pid = PeriodeAkademik::aktifId();
-        if (!$request->filled('guru_id')) {
+        if (! $request->filled('guru_id')) {
             WaliKelas::where('kelas_id', $kelas->id)->update(['is_aktif' => false]);
             Audit::catat('nonaktif_wali_kelas', 'kelas', $kelas->id, "Wali kelas {$kelas->nama_kelas} dinonaktifkan");
+
             return back()->with('success', "Menu Wali Kelas {$kelas->nama_kelas} dinonaktifkan.");
         }
         $guru = User::where('id', $request->guru_id)->where('role', 'guru')->first();
-        if (!$guru) return back()->withErrors(['wali' => 'Pilihan bukan akun guru.']);
+        if (! $guru) {
+            return back()->withErrors(['wali' => 'Pilihan bukan akun guru.']);
+        }
         WaliKelas::updateOrCreate(
             ['kelas_id' => $kelas->id, 'periode_id' => $pid],
             ['guru_id' => $guru->id, 'is_aktif' => true]
         );
         Audit::catat('aktif_wali_kelas', 'kelas', $kelas->id, "{$guru->name} wali kelas {$kelas->nama_kelas}");
+
         return back()->with('success', "{$guru->name} diaktifkan sebagai Wali Kelas {$kelas->nama_kelas}. Menu Wali Kelas kini muncul di akun guru tersebut.");
     }
 
@@ -268,7 +271,7 @@ class AdminController extends Controller
 
         $kelasBaru = Kelas::create([
             'nama_kelas' => $request->nama_kelas,
-            'tingkat'    => 'VII',
+            'tingkat' => 'VII',
         ]);
         Audit::catat('tambah_kelas', 'kelas', $kelasBaru->id, "Menambah kelas {$kelasBaru->nama_kelas}");
 
@@ -294,6 +297,7 @@ class AdminController extends Controller
         $kelas = Kelas::onlyTrashed()->findOrFail($id);
         $kelas->restore();
         Audit::catat('pulihkan_kelas', 'kelas', $kelas->id, "Memulihkan kelas {$kelas->nama_kelas}");
+
         return back()->with('success', "Kelas {$kelas->nama_kelas} dipulihkan.");
     }
 
@@ -305,18 +309,20 @@ class AdminController extends Controller
             'password.current_password' => 'Password admin salah. Backup tidak dibuat.',
         ]);
 
-        $nama = 'backup-spensainformatika-' . now()->format('Ymd-His') . '.json.gz.enc';
+        $nama = 'backup-spensainformatika-'.now()->format('Ymd-His').'.json.gz.enc';
         $tmp = tempnam(sys_get_temp_dir(), 'backup-spensa-');
         try {
-            \App\Support\BackupTerenkripsi::tulisGzip($tmp);
-            $tmpEnc = \App\Support\BackupTerenkripsi::enkripsiFile($tmp);
+            BackupTerenkripsi::tulisGzip($tmp);
+            $tmpEnc = BackupTerenkripsi::enkripsiFile($tmp);
             @unlink($tmp);
         } catch (\Throwable $e) {
             @unlink($tmp);
             report($e);
+
             return back()->withErrors(['backup' => 'Backup gagal dibuat. Coba lagi; bila tetap gagal hubungi pengelola teknis.']);
         }
         Audit::catat('unduh_backup_database', null, null, 'Admin mengunduh backup database terenkripsi (konfirmasi password)');
+
         return response()->download($tmpEnc, $nama, ['Content-Type' => 'application/octet-stream'])
             ->deleteFileAfterSend(true);
     }
@@ -330,7 +336,7 @@ class AdminController extends Controller
         $logs = collect();
         $daftarAksi = collect();
         if ($tabelAda) {
-            $query = \App\Models\AuditLog::query()->latest('id');
+            $query = AuditLog::query()->latest('id');
             if ($request->filled('aksi')) {
                 $query->where('aksi', $request->input('aksi'));
             }
@@ -343,8 +349,9 @@ class AdminController extends Controller
                 });
             }
             $logs = $query->paginate(50)->withQueryString();
-            $daftarAksi = \App\Models\AuditLog::query()->distinct()->orderBy('aksi')->pluck('aksi');
+            $daftarAksi = AuditLog::query()->distinct()->orderBy('aksi')->pluck('aksi');
         }
+
         return view('admin.audit-log', [
             'logs' => $logs, 'tabelAda' => $tabelAda,
             'daftarAksi' => $daftarAksi,
@@ -352,5 +359,4 @@ class AdminController extends Controller
             'cari' => $request->input('cari'),
         ]);
     }
-
 }

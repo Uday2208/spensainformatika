@@ -2,22 +2,23 @@
 
 namespace App\Services\Ai;
 
-use App\Models\JawabanSiswa;
 use App\Models\AiKoreksiEssay;
+use App\Models\JawabanSiswa;
 use App\Services\Ai\Contracts\AiProviderInterface;
-use App\Services\Ai\Providers\OpenAiProvider;
 use App\Services\Ai\Providers\GeminiProvider;
-use Illuminate\Support\Facades\Log;
+use App\Services\Ai\Providers\OpenAiProvider;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class AiGradingService
 {
     protected AiProviderInterface $provider;
 
     public const ALLOWED_SCORES = [0, 5, 10, 15, 20];
+
     public const MAX_RUBRIC_SCORE = 20;
 
-    public const DEFAULT_RUBRIC = <<<RUBRIC
+    public const DEFAULT_RUBRIC = <<<'RUBRIC'
 Skor 20: Jawaban sangat tepat, lengkap, relevan, analitis, dan memenuhi hampir seluruh indikator.
 Skor 15: Jawaban benar dan relevan tetapi masih terdapat kekurangan.
 Skor 10: Sebagian konsep benar tetapi masih terbatas atau terdapat beberapa kesalahan.
@@ -25,7 +26,7 @@ Skor 5: Jawaban sangat terbatas, kurang tepat, atau hanya menunjukkan sedikit pe
 Skor 0: Tidak menjawab, tidak relevan, atau sepenuhnya salah.
 RUBRIC;
 
-    public const RUBRIK_POIN = <<<RUBRIC
+    public const RUBRIK_POIN = <<<'RUBRIC'
 Nilai tiap poin kunci berdasarkan MAKNA, bukan kata yang persis sama:
 - "terpenuhi": makna poin ada di jawaban siswa, walau redaksi, sinonim, urutan, atau ejaannya berbeda dari kunci.
 - "sebagian": makna poin disebut tetapi tidak lengkap, kabur, atau sebagian keliru.
@@ -46,9 +47,9 @@ RUBRIC;
         $providerName = config('services.ai.provider', 'gemini');
 
         return match ($providerName) {
-            'gemini' => new GeminiProvider(),
-            'openai' => new OpenAiProvider(),
-            default => new OpenAiProvider(),
+            'gemini' => new GeminiProvider,
+            'openai' => new OpenAiProvider,
+            default => new OpenAiProvider,
         };
     }
 
@@ -63,8 +64,8 @@ RUBRIC;
     /**
      * Menghitung persentase skala 100 secara deterministik dari skor rubrik skala 20.
      *
-     * @param int $score Skor rubrik (0, 5, 10, 15, 20)
-     * @param int $maxScore Skor maksimal rubrik (20)
+     * @param  int  $score  Skor rubrik (0, 5, 10, 15, 20)
+     * @param  int  $maxScore  Skor maksimal rubrik (20)
      * @return float Nilai skala 100 (0, 25, 50, 75, 100)
      */
     public static function calculateScorePercentage(int $score, int $maxScore = self::MAX_RUBRIC_SCORE): float
@@ -79,20 +80,19 @@ RUBRIC;
     /**
      * Memproses koreksi 1 jawaban essay siswa dengan AI.
      *
-     * @param JawabanSiswa $jawabanSiswa
-     * @param int|null $authUserId ID user guru yang memicu koreksi
-     * @return AiKoreksiEssay
+     * @param  int|null  $authUserId  ID user guru yang memicu koreksi
+     *
      * @throws Exception
      */
     public function gradeJawaban(JawabanSiswa $jawabanSiswa, ?int $authUserId = null): AiKoreksiEssay
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             throw new Exception('Fitur AI Koreksi Essay dinonaktifkan (AI_GRADING_ENABLED=false).');
         }
 
         // Validasi soal bertipe essay
         $soal = $jawabanSiswa->soal;
-        if (!$soal || !$soal->isEssay()) {
+        if (! $soal || ! $soal->isEssay()) {
             throw new Exception('Jawaban ini bukan merupakan soal bertipe essay/uraian.');
         }
 
@@ -115,10 +115,10 @@ RUBRIC;
             throw new Exception('Kunci jawaban essay belum diisi guru. Buka soal ini (saat ujian masih draft) dan isi poin wajib kunci jawaban, satu poin per baris, agar AI bisa mengoreksi berdasarkan kunci.');
         }
         $indikator = "POIN WAJIB (harus ada maknanya di jawaban siswa):\n"
-            . implode("\n", array_map(fn ($p, $i) => ($i + 1) . '. ' . $p, $poinWajib, array_keys($poinWajib)));
+            .implode("\n", array_map(fn ($p, $i) => ($i + 1).'. '.$p, $poinWajib, array_keys($poinWajib)));
         if ($poinPendukung !== []) {
             $indikator .= "\n\nPOIN PENDUKUNG (pelengkap, nilai tambah terbatas):\n"
-                . implode("\n", array_map(fn ($p, $i) => ($i + 1) . '. ' . $p, $poinPendukung, array_keys($poinPendukung)));
+                .implode("\n", array_map(fn ($p, $i) => ($i + 1).'. '.$p, $poinPendukung, array_keys($poinPendukung)));
         }
         $rubrik = self::RUBRIK_POIN;
 
@@ -187,7 +187,7 @@ RUBRIC;
                 'score' => 0,
                 'max_score' => self::MAX_RUBRIC_SCORE,
                 'score_percentage' => 0,
-                'reason' => 'Koreksi AI gagal: ' . $e->getMessage(),
+                'reason' => 'Koreksi AI gagal: '.$e->getMessage(),
                 'strengths' => [],
                 'weaknesses' => [],
                 'feedback' => 'Silakan lakukan koreksi manual atau ulangi koreksi AI beberapa saat lagi.',
@@ -203,8 +203,9 @@ RUBRIC;
     /**
      * Memvalidasi struktur dan rentang nilai dari output AI.
      *
-     * @param array $output
+     * @param  array  $output
      * @return array
+     *
      * @throws Exception
      */
     /**
@@ -228,6 +229,7 @@ RUBRIC;
                     default => 0.0,
                 };
             }
+
             return $total / count($daftar);
         };
         $wajib = $nilai($poinWajib);
@@ -237,6 +239,7 @@ RUBRIC;
         $pendukung = $nilai($poinPendukung);
         $proporsi = $pendukung === null ? $wajib : (0.85 * $wajib + 0.15 * $pendukung);
         $skor = (int) round($proporsi * self::MAX_RUBRIC_SCORE / 5) * 5;
+
         return max(0, min(self::MAX_RUBRIC_SCORE, $skor));
     }
 
@@ -249,11 +252,14 @@ RUBRIC;
         // Tanpa ini AI yang mengembalikan 1 poin "terpenuhi" dari 5 poin
         // wajib akan menghasilkan skor penuh.
         $samakan = function (array $daftar, int $jumlah): array {
-            if ($jumlah <= 0) return $daftar;
+            if ($jumlah <= 0) {
+                return $daftar;
+            }
             $daftar = array_slice(array_values($daftar), 0, $jumlah);
             while (count($daftar) < $jumlah) {
                 $daftar[] = ['poin' => '', 'status' => 'tidak'];
             }
+
             return $daftar;
         };
         $poinWajibAi = $samakan($poinWajibAi, $jumlahWajib);
@@ -262,9 +268,9 @@ RUBRIC;
         if ($skorDariPoin !== null) {
             $output['score'] = $skorDariPoin;
         }
-        if (!isset($output['score']) || !in_array((int) $output['score'], self::ALLOWED_SCORES, true)) {
+        if (! isset($output['score']) || ! in_array((int) $output['score'], self::ALLOWED_SCORES, true)) {
             $scoreVal = $output['score'] ?? 'null';
-            throw new Exception("Output AI menghasilkan skor tidak valid ($scoreVal). Skor harus salah satu dari: " . implode(', ', self::ALLOWED_SCORES));
+            throw new Exception("Output AI menghasilkan skor tidak valid ($scoreVal). Skor harus salah satu dari: ".implode(', ', self::ALLOWED_SCORES));
         }
 
         $score = (int) $output['score'];
@@ -286,16 +292,16 @@ RUBRIC;
         $strengths = isset($output['strengths']) && is_array($output['strengths']) ? array_values(array_filter($output['strengths'])) : [];
         $weaknesses = isset($output['weaknesses']) && is_array($output['weaknesses']) ? array_values(array_filter($output['weaknesses'])) : [];
         foreach (array_merge($poinWajibAi, $poinPendukungAi) as $item) {
-            if (!is_array($item) || empty($item['poin'])) {
+            if (! is_array($item) || empty($item['poin'])) {
                 continue;
             }
             $status = strtolower(trim((string) ($item['status'] ?? '')));
             if ($status === 'terpenuhi') {
-                $strengths[] = 'Poin terpenuhi: ' . $item['poin'];
+                $strengths[] = 'Poin terpenuhi: '.$item['poin'];
             } elseif ($status === 'sebagian') {
-                $weaknesses[] = 'Poin sebagian: ' . $item['poin'];
+                $weaknesses[] = 'Poin sebagian: '.$item['poin'];
             } else {
-                $weaknesses[] = 'Poin belum ada: ' . $item['poin'];
+                $weaknesses[] = 'Poin belum ada: '.$item['poin'];
             }
         }
         $strengths = array_values(array_unique($strengths));

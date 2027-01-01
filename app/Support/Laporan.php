@@ -28,20 +28,22 @@ class Laporan
                 [$m, $s] = [$s, $m];
             }
             $label = trim(
-                ($m ? Carbon::parse($m)->translatedFormat('d F Y') : 'awal') .
-                ' s.d. ' .
+                ($m ? Carbon::parse($m)->translatedFormat('d F Y') : 'awal').
+                ' s.d. '.
                 ($s ? Carbon::parse($s)->translatedFormat('d F Y') : 'sekarang')
             );
+
             return [$m, $s, $label];
         }
 
         $bulan = $request->input('bulan');
         if ($bulan && preg_match('/^\d{4}-\d{2}$/', $bulan)) {
             try {
-                $awal = Carbon::createFromFormat('Y-m-d', $bulan . '-01');
+                $awal = Carbon::createFromFormat('Y-m-d', $bulan.'-01');
             } catch (\Throwable $e) {
                 return [null, null, null];
             }
+
             return [
                 $awal->toDateString(),
                 $awal->copy()->endOfMonth()->toDateString(),
@@ -61,33 +63,36 @@ class Laporan
         if ($selesai) {
             $query->whereDate($kolom, '<=', $selesai);
         }
+
         return $query;
     }
 
     public static function labelPeriode(?int $periodeId): string
     {
-        if (!$periodeId) {
+        if (! $periodeId) {
             return 'Semua Periode';
         }
         $periode = PeriodeAkademik::find($periodeId);
+
         return $periode ? $periode->label() : 'Semua Periode';
     }
 
     /** Potongan nama file dari periode/rentang, mis. 2026-2027-ganjil_2026-12. */
     public static function slugPeriodeRentang(Request $request, ?int $periodeId): string
     {
-        if (!$periodeId) {
+        if (! $periodeId) {
             $slug = 'semua-periode';
         } else {
             $periode = PeriodeAkademik::find($periodeId);
             $slug = $periode
-                ? str_replace('/', '-', $periode->tahun_ajaran) . '-' . $periode->semester
+                ? str_replace('/', '-', $periode->tahun_ajaran).'-'.$periode->semester
                 : 'semua-periode';
         }
         [$mulai, $selesai] = self::rentang($request);
         if ($mulai || $selesai) {
-            $slug .= '_' . ($mulai ?? 'awal') . '_sd_' . ($selesai ?? 'sekarang');
+            $slug .= '_'.($mulai ?? 'awal').'_sd_'.($selesai ?? 'sekarang');
         }
+
         return $slug;
     }
 
@@ -97,6 +102,7 @@ class Laporan
         if ($nilai === null || $nilai === '') {
             return '-';
         }
+
         return number_format((float) $nilai, $digit, ',', '.');
     }
 
@@ -104,7 +110,7 @@ class Laporan
     {
         return [
             'Content-type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename=' . $filename,
+            'Content-Disposition' => 'attachment; filename='.$filename,
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',

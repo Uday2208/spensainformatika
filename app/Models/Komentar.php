@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\PublicController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Komentar extends Model
 {
@@ -18,7 +20,7 @@ class Komentar extends Model
 
     protected static function booted(): void
     {
-        $lupakan = fn () => \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
+        $lupakan = fn () => Cache::forget(PublicController::KUNCI_CACHE_BERANDA);
         static::saved($lupakan);
         static::deleted($lupakan);
     }

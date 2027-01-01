@@ -14,15 +14,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('siswas')) return;
+        if (! Schema::hasTable('siswas')) {
+            return;
+        }
         Schema::table('siswas', function (Blueprint $table) {
-            if (!Schema::hasColumn('siswas', 'jenis_kelamin')) {
+            if (! Schema::hasColumn('siswas', 'jenis_kelamin')) {
                 $table->enum('jenis_kelamin', ['L', 'P'])->nullable()->after('kelas_id');
             }
-            if (!Schema::hasColumn('siswas', 'tempat_lahir')) {
+            if (! Schema::hasColumn('siswas', 'tempat_lahir')) {
                 $table->string('tempat_lahir', 100)->nullable();
             }
-            if (!Schema::hasColumn('siswas', 'tanggal_lahir')) {
+            if (! Schema::hasColumn('siswas', 'tanggal_lahir')) {
                 $table->date('tanggal_lahir')->nullable();
             }
         });
@@ -30,7 +32,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('siswas')) return;
+        if (! Schema::hasTable('siswas')) {
+            return;
+        }
         foreach (['jenis_kelamin', 'tempat_lahir', 'tanggal_lahir'] as $kolom) {
             if (Schema::hasColumn('siswas', $kolom)) {
                 Schema::table('siswas', fn (Blueprint $t) => $t->dropColumn($kolom));

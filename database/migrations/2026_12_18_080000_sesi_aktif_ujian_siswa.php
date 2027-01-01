@@ -15,7 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('hasil_ujians') && !Schema::hasColumn('hasil_ujians', 'sesi_aktif')) {
+        if (Schema::hasTable('hasil_ujians') && ! Schema::hasColumn('hasil_ujians', 'sesi_aktif')) {
             Schema::table('hasil_ujians', function (Blueprint $table) {
                 $table->string('sesi_aktif', 64)->nullable();
             });

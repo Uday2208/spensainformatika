@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class FileStorageService
@@ -48,7 +48,8 @@ class FileStorageService
                 if ($img) {
                     $terbaik = null;
                     foreach ([640, 512, 384, 256, 192, 128] as $maksSisi) {
-                        $w = imagesx($img); $h = imagesy($img);
+                        $w = imagesx($img);
+                        $h = imagesy($img);
                         $scale = min(1, $maksSisi / max($w, $h));
                         $nw = max(1, (int) round($w * $scale));
                         $nh = max(1, (int) round($h * $scale));
@@ -58,53 +59,69 @@ class FileStorageService
                         $transparan = imagecolorallocatealpha($salinan, 0, 0, 0, 127);
                         imagefill($salinan, 0, 0, $transparan);
                         imagecopyresampled($salinan, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
-                        ob_start(); imagepng($salinan, null, 9); $png = ob_get_clean();
+                        ob_start();
+                        imagepng($salinan, null, 9);
+                        $png = ob_get_clean();
                         imagedestroy($salinan);
                         if ($png) {
                             $terbaik = $png;
-                            if (strlen($png) <= 48 * 1024) break;
+                            if (strlen($png) <= 48 * 1024) {
+                                break;
+                            }
                         }
                     }
-                    if ($terbaik) { $data = $terbaik; $mime = 'image/png'; }
+                    if ($terbaik) {
+                        $data = $terbaik;
+                        $mime = 'image/png';
+                    }
                 }
             } elseif (str_starts_with($mime, 'image/') && $mime !== 'image/gif' && function_exists('imagecreatefromstring')) {
                 $img = @imagecreatefromstring($data);
                 if ($img) {
                     foreach ([[1200, 75], [1000, 65], [800, 55], [640, 45]] as [$maksSisi, $kualitas]) {
-                        $w = imagesx($img); $h = imagesy($img);
+                        $w = imagesx($img);
+                        $h = imagesy($img);
                         $salinan = $img;
                         if ($w > $maksSisi || $h > $maksSisi) {
                             $scale = $maksSisi / max($w, $h);
-                            $salinan = imagescale($img, max(1, (int)($w*$scale)), max(1, (int)($h*$scale)));
+                            $salinan = imagescale($img, max(1, (int) ($w * $scale)), max(1, (int) ($h * $scale)));
                         }
-                        ob_start(); imagejpeg($salinan, null, $kualitas); $compressed = ob_get_clean();
-                        if ($compressed && strlen($compressed) < strlen($data)) { $data = $compressed; $mime = 'image/jpeg'; }
-                        if (strlen($data) <= 600 * 1024) break;
+                        ob_start();
+                        imagejpeg($salinan, null, $kualitas);
+                        $compressed = ob_get_clean();
+                        if ($compressed && strlen($compressed) < strlen($data)) {
+                            $data = $compressed;
+                            $mime = 'image/jpeg';
+                        }
+                        if (strlen($data) <= 600 * 1024) {
+                            break;
+                        }
                     }
                 }
             }
-            return 'data:' . $mime . ';base64,' . base64_encode($data);
+
+            return 'data:'.$mime.';base64,'.base64_encode($data);
         }
 
         $ekstensi = $file->guessExtension() ?: $file->getClientOriginalExtension();
-        $filename = time() . '_' . Str::random(10) . '.' . $ekstensi;
-        
+        $filename = time().'_'.Str::random(10).'.'.$ekstensi;
+
         $disk = config('filesystems.default') ?: 'public';
 
-        if (empty($disk) || $disk === 'public' || $disk === 'local' || !config()->has("filesystems.disks.{$disk}")) {
+        if (empty($disk) || $disk === 'public' || $disk === 'local' || ! config()->has("filesystems.disks.{$disk}")) {
             // Environment Local (XAMPP): Simpan ke public_path
             $publicDir = public_path("uploads/{$directory}");
-            if (!File::exists($publicDir)) {
+            if (! File::exists($publicDir)) {
                 @File::makeDirectory($publicDir, 0755, true, true);
             }
             $file->move($publicDir, $filename);
-            
+
             // Mirroring ke storage/app/public jika ada
             $storagePublicDir = storage_path("app/public/uploads/{$directory}");
-            if (!File::exists($storagePublicDir)) {
+            if (! File::exists($storagePublicDir)) {
                 @File::makeDirectory($storagePublicDir, 0755, true, true);
             }
-            @File::copy($publicDir . '/' . $filename, $storagePublicDir . '/' . $filename);
+            @File::copy($publicDir.'/'.$filename, $storagePublicDir.'/'.$filename);
         } else {
             // Cloud disk (S3, R2, dll.)
             Storage::disk($disk)->putFileAs("uploads/{$directory}", $file, $filename, 'public');
@@ -132,19 +149,20 @@ class FileStorageService
 
         $disk = config('filesystems.default') ?: 'public';
 
-        if (empty($disk) || $disk === 'public' || $disk === 'local' || !config()->has("filesystems.disks.{$disk}")) {
-            $publicPath = public_path("uploads/{$directory}/" . $filename);
+        if (empty($disk) || $disk === 'public' || $disk === 'local' || ! config()->has("filesystems.disks.{$disk}")) {
+            $publicPath = public_path("uploads/{$directory}/".$filename);
             if (File::exists($publicPath)) {
                 @File::delete($publicPath);
             }
 
-            $storagePath = storage_path("app/public/uploads/{$directory}/" . $filename);
+            $storagePath = storage_path("app/public/uploads/{$directory}/".$filename);
             if (File::exists($storagePath)) {
                 @File::delete($storagePath);
             }
+
             return true;
         } else {
-            return Storage::disk($disk)->delete("uploads/{$directory}/" . $filename);
+            return Storage::disk($disk)->delete("uploads/{$directory}/".$filename);
         }
     }
 
@@ -169,11 +187,11 @@ class FileStorageService
 
         $disk = config('filesystems.default') ?: 'public';
 
-        if (empty($disk) || $disk === 'public' || $disk === 'local' || !config()->has("filesystems.disks.{$disk}")) {
-            return asset("uploads/{$directory}/" . $filename);
+        if (empty($disk) || $disk === 'public' || $disk === 'local' || ! config()->has("filesystems.disks.{$disk}")) {
+            return asset("uploads/{$directory}/".$filename);
         }
 
-        return Storage::disk($disk)->url("uploads/{$directory}/" . $filename);
+        return Storage::disk($disk)->url("uploads/{$directory}/".$filename);
     }
 
     /** Thumbnail kecil WebP untuk daftar (audit Ajeng 5). */
@@ -183,6 +201,7 @@ class FileStorageService
         if (str_contains($url, 'res.cloudinary.com') && str_contains($url, '/upload/')) {
             return str_replace('/upload/', "/upload/w_{$lebar},c_limit,f_webp,q_auto/", $url);
         }
+
         return $url;
     }
 }

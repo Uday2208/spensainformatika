@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');
             $table->text('isi_komentar');
             $table->timestamps();
-            
+
             $table->index('siswa_id');
             $table->index('created_at');
         });

@@ -18,7 +18,7 @@ class TugasFileController extends Controller
         $user = $request->user();
         $boleh = $user->role === 'admin'
             || ($user->role === 'guru' && (int) $tugas->guru_id === (int) $user->id);
-        if (!$boleh && $user->role === 'siswa') {
+        if (! $boleh && $user->role === 'siswa') {
             $siswa = $user->siswa;
             $boleh = $siswa && (
                 (int) $tugas->siswa_id === (int) $siswa->id
@@ -43,12 +43,14 @@ class TugasFileController extends Controller
                 'image/jpeg' => 'jpg',
                 default => 'bin',
             };
+
             return response($isi, 200, [
                 'Content-Type' => $mime,
-                'Content-Disposition' => 'attachment; filename="file-tugas-' . $tugas->id . '.' . $ekstensi . '"',
+                'Content-Disposition' => 'attachment; filename="file-tugas-'.$tugas->id.'.'.$ekstensi.'"',
                 'X-Content-Type-Options' => 'nosniff',
             ]);
         }
+
         return redirect()->away(FileStorageService::url($nilai, 'tugas'));
     }
 }

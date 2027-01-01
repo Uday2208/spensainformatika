@@ -16,6 +16,7 @@ class EssayManualOtomatisTest extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private Siswa $siswa;
 
     protected function setUp(): void

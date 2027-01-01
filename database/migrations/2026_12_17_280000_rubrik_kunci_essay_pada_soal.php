@@ -18,14 +18,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('soals')) {
+        if (! Schema::hasTable('soals')) {
             return;
         }
         Schema::table('soals', function (Blueprint $table) {
-            if (!Schema::hasColumn('soals', 'poin_wajib')) {
+            if (! Schema::hasColumn('soals', 'poin_wajib')) {
                 $table->text('poin_wajib')->nullable();
             }
-            if (!Schema::hasColumn('soals', 'poin_pendukung')) {
+            if (! Schema::hasColumn('soals', 'poin_pendukung')) {
                 $table->text('poin_pendukung')->nullable();
             }
         });
@@ -33,7 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (!Schema::hasTable('soals')) {
+        if (! Schema::hasTable('soals')) {
             return;
         }
         Schema::table('soals', function (Blueprint $table) {

@@ -12,10 +12,10 @@ class PwaIkon
 {
     public static function png(int $size): ?string
     {
-        if (!in_array($size, [192, 512], true)) {
+        if (! in_array($size, [192, 512], true)) {
             return null;
         }
-        $data = @file_get_contents(__DIR__ . "/data/pwa-ikon-$size.b64.txt");
+        $data = @file_get_contents(__DIR__."/data/pwa-ikon-$size.b64.txt");
 
         return $data === false ? null : base64_decode(trim($data));
     }

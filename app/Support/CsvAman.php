@@ -12,14 +12,15 @@ class CsvAman
 {
     public static function sel($nilai)
     {
-        if (!is_string($nilai) || $nilai === '') {
+        if (! is_string($nilai) || $nilai === '') {
             return $nilai;
         }
         $cek = ltrim($nilai, " \t\r\n");
         // Placeholder '-' dan angka negatif murni bukan rumus.
-        if (preg_match('/^[=+\-@]\S/', $cek) && !is_numeric($cek)) {
-            return "'" . $nilai;
+        if (preg_match('/^[=+\-@]\S/', $cek) && ! is_numeric($cek)) {
+            return "'".$nilai;
         }
+
         return $nilai;
     }
 

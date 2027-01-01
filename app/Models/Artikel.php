@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Http\Controllers\PublicController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Artikel extends Model
 {
@@ -23,13 +25,13 @@ class Artikel extends Model
     protected static function booted(): void
     {
         $lupakan = function ($artikel) {
-            $cache = \Illuminate\Support\Facades\Cache::class;
-            $cache::forget(\App\Http\Controllers\PublicController::KUNCI_CACHE_BERANDA);
+            $cache = Cache::class;
+            $cache::forget(PublicController::KUNCI_CACHE_BERANDA);
             for ($i = 1; $i <= 20; $i++) {
-                $cache::forget('artikel_index_p' . $i);
+                $cache::forget('artikel_index_p'.$i);
             }
-            $cache::forget('artikel_show_' . $artikel->slug);
-            $cache::forget('artikel_show_' . $artikel->id);
+            $cache::forget('artikel_show_'.$artikel->slug);
+            $cache::forget('artikel_show_'.$artikel->id);
         };
         static::saved($lupakan);
         static::deleted($lupakan);
@@ -46,9 +48,9 @@ class Artikel extends Model
                     $originalSlug = $slug;
                     $count = 1;
                     while (static::where('slug', $slug)->where('id', '!=', $artikel->id ?? 0)->exists()) {
-                        $slug = "{$originalSlug}-" . $count++;
+                        $slug = "{$originalSlug}-".$count++;
                     }
-                    $artikel->slug = $slug ?: 'artikel-' . time();
+                    $artikel->slug = $slug ?: 'artikel-'.time();
                 }
             }
         });
@@ -61,6 +63,7 @@ class Artikel extends Model
     public function getJudulTampilAttribute(): string
     {
         $judul = trim((string) $this->judul);
+
         return $judul !== '' && $judul === mb_strtoupper($judul)
             ? mb_convert_case(mb_strtolower($judul), MB_CASE_TITLE, 'UTF-8')
             : $judul;
@@ -73,14 +76,16 @@ class Artikel extends Model
         $teks = preg_replace('/^[A-Z]\.\s*/', '', $teks);
         $teks = preg_replace('/^(Pengertian|Definisi|Pendahuluan)\b[^.]*\.\s*/i', '', $teks);
         $teks = preg_replace('/(?:^|\s)\d{1,2}\.\s+(?=[A-Z])/', ' ', $teks);
-        return \Illuminate\Support\Str::limit(trim($teks), $panjang);
+
+        return Str::limit(trim($teks), $panjang);
     }
 
     public function getSlugAttribute($value)
     {
-        if (!empty($value)) {
+        if (! empty($value)) {
             return $value;
         }
-        return Str::slug($this->judul) ?: 'artikel-' . $this->id;
+
+        return Str::slug($this->judul) ?: 'artikel-'.$this->id;
     }
 }

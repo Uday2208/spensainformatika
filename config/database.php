@@ -4,7 +4,7 @@ use Illuminate\Support\Str;
 use Pdo\Mysql;
 
 $sslCa = env('MYSQL_ATTR_SSL_CA');
-if ($sslCa && !file_exists($sslCa)) {
+if ($sslCa && ! file_exists($sslCa)) {
     $bundledCa = __DIR__.'/certs/isrgrootx1.pem';
     $sslCa = file_exists($bundledCa) ? $bundledCa : null;
 }

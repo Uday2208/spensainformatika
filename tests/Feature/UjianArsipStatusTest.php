@@ -15,7 +15,9 @@ class UjianArsipStatusTest extends TestCase
     use RefreshDatabase;
 
     private User $guru;
+
     private Siswa $siswa;
+
     private PeriodeAkademik $periode;
 
     protected function setUp(): void

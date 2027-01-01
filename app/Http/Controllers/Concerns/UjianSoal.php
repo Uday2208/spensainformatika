@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Concerns;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use App\Models\Soal;
 use App\Models\Ujian;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 trait UjianSoal
 {
@@ -16,7 +16,7 @@ trait UjianSoal
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             return back()->withErrors(['Tidak bisa menambah soal saat ujian aktif/selesai.']);
         }
 
@@ -40,16 +40,16 @@ trait UjianSoal
         $request->validate($rules);
 
         $modeEssay = $request->tipe === 'essay' ? ($request->mode_essay ?? 'otomatis') : 'otomatis';
-        $kolomModeAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay');
-        if ($modeEssay === 'manual' && !$kolomModeAda) {
+        $kolomModeAda = Schema::hasColumn('soals', 'mode_essay');
+        if ($modeEssay === 'manual' && ! $kolomModeAda) {
             return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar essay manual di buku bisa dipakai.']);
         }
-        $kolomRubrikAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'poin_wajib');
+        $kolomRubrikAda = Schema::hasColumn('soals', 'poin_wajib');
         if ($request->tipe === 'essay' && $modeEssay === 'otomatis') {
-            if (!$kolomRubrikAda) {
+            if (! $kolomRubrikAda) {
                 return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar rubrik kunci essay bisa dipakai.']);
             }
-            if (\App\Models\Soal::pecahPoin($request->poin_wajib) === []) {
+            if (Soal::pecahPoin($request->poin_wajib) === []) {
                 return back()->withErrors(['Essay otomatis wajib diisi kunci jawaban: tulis poin wajib, satu poin per baris. AI menilai makna poin, bukan kata yang persis sama.'])->withInput();
             }
         }
@@ -86,7 +86,7 @@ trait UjianSoal
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             return back()->withErrors(['Tidak bisa mengedit soal saat ujian aktif/selesai.']);
         }
 
@@ -111,16 +111,16 @@ trait UjianSoal
         $request->validate($rules);
 
         $modeEssay = $soal->tipe === 'essay' ? ($request->mode_essay ?? ($soal->mode_essay ?? 'otomatis')) : 'otomatis';
-        $kolomModeAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'mode_essay');
-        if ($modeEssay === 'manual' && !$kolomModeAda) {
+        $kolomModeAda = Schema::hasColumn('soals', 'mode_essay');
+        if ($modeEssay === 'manual' && ! $kolomModeAda) {
             return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar essay manual di buku bisa dipakai.']);
         }
-        $kolomRubrikAda = \Illuminate\Support\Facades\Schema::hasColumn('soals', 'poin_wajib');
+        $kolomRubrikAda = Schema::hasColumn('soals', 'poin_wajib');
         if ($soal->tipe === 'essay' && $modeEssay === 'otomatis') {
-            if (!$kolomRubrikAda) {
+            if (! $kolomRubrikAda) {
                 return back()->withErrors(['Database belum diperbarui. Admin perlu menekan Jalankan Pembaruan Database di Pengaturan agar rubrik kunci essay bisa dipakai.']);
             }
-            if (\App\Models\Soal::pecahPoin($request->poin_wajib) === []) {
+            if (Soal::pecahPoin($request->poin_wajib) === []) {
                 return back()->withErrors(['Essay otomatis wajib diisi kunci jawaban: tulis poin wajib, satu poin per baris. AI menilai makna poin, bukan kata yang persis sama.'])->withInput();
             }
         }
@@ -156,11 +156,12 @@ trait UjianSoal
         $ujian = Ujian::findOrFail($id);
         $this->assertPemilik($ujian);
 
-        if (!$ujian->isDraft()) {
+        if (! $ujian->isDraft()) {
             return back()->withErrors(['Tidak bisa menghapus soal saat ujian aktif/selesai.']);
         }
 
         Soal::where('ujian_id', $id)->findOrFail($soalId)->delete();
+
         return back()->with('success', 'Soal berhasil dihapus!');
     }
 }

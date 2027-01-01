@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -17,11 +18,12 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        if (!app()->environment(['local', 'testing'])) {
-            throw new \RuntimeException('AdminSeeder hanya boleh jalan di lokal/testing, bukan di ' . app()->environment() . '.');
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('AdminSeeder hanya boleh jalan di lokal/testing, bukan di '.app()->environment().'.');
         }
         if (User::where('role', 'admin')->exists()) {
             $this->command?->info('Akun Admin sudah ada, tidak perlu membuat ulang.');
+
             return;
         }
         $username = (string) env('SEED_ADMIN_USERNAME', 'admin');
@@ -31,12 +33,12 @@ class AdminSeeder extends Seeder
             $password = Str::password(16, letters: true, numbers: true, symbols: false);
         }
         User::create([
-            'name'     => 'Administrator',
+            'name' => 'Administrator',
             'username' => $username,
             'password' => Hash::make($password),
-            'role'     => 'admin',
-            'must_change_password' => \Illuminate\Support\Facades\Schema::hasColumn('users', 'must_change_password'),
+            'role' => 'admin',
+            'must_change_password' => Schema::hasColumn('users', 'must_change_password'),
         ]);
-        $this->command?->info("Akun Admin lokal dibuat. Username: {$username}" . ($acak ? " | Password acak sekali tampil: {$password}" : ' | Password dari SEED_ADMIN_PASSWORD'));
+        $this->command?->info("Akun Admin lokal dibuat. Username: {$username}".($acak ? " | Password acak sekali tampil: {$password}" : ' | Password dari SEED_ADMIN_PASSWORD'));
     }
 }

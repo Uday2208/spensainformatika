@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('tugas_kelas')) {
+        if (! Schema::hasTable('tugas_kelas')) {
             Schema::create('tugas_kelas', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('tugas_id')->constrained('tugas')->onDelete('cascade');
@@ -20,7 +20,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('tugas_siswa')) {
+        if (! Schema::hasTable('tugas_siswa')) {
             Schema::create('tugas_siswa', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('tugas_id')->constrained('tugas')->onDelete('cascade');

@@ -26,21 +26,21 @@ class CloudinaryStorage
     /** Upload bytes gambar; kembalikan secure_url atau null bila gagal. */
     public static function uploadBytes(string $bytes, string $mime, string $directory): ?string
     {
-        if (!self::terkonfigurasi() || !str_starts_with($mime, 'image/') || $bytes === '' || strlen($bytes) > 10 * 1024 * 1024) {
+        if (! self::terkonfigurasi() || ! str_starts_with($mime, 'image/') || $bytes === '' || strlen($bytes) > 10 * 1024 * 1024) {
             return null;
         }
-        $folder = trim((string) config('services.cloudinary.folder', 'spensainformatika'), '/') . '/' . trim($directory, '/');
+        $folder = trim((string) config('services.cloudinary.folder', 'spensainformatika'), '/').'/'.trim($directory, '/');
         $params = [
             'folder' => $folder,
             'overwrite' => 'false',
-            'public_id' => now()->format('YmdHis') . '_' . Str::lower(Str::random(12)),
+            'public_id' => now()->format('YmdHis').'_'.Str::lower(Str::random(12)),
             'timestamp' => (string) time(),
         ];
         $ext = match ($mime) {
             'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', default => 'jpg',
         };
         try {
-            $response = Http::timeout(20)->attach('file', $bytes, 'gambar.' . $ext)
+            $response = Http::timeout(20)->attach('file', $bytes, 'gambar.'.$ext)
                 ->post(self::endpoint('image/upload'), $params + [
                     'api_key' => (string) config('services.cloudinary.api_key'),
                     'signature' => self::tandaTangan($params),
@@ -53,6 +53,7 @@ class CloudinaryStorage
         } catch (\Throwable $e) {
             Log::warning('Cloudinary upload error, fallback storage lama', ['error' => $e->getMessage()]);
         }
+
         return null;
     }
 
@@ -60,7 +61,7 @@ class CloudinaryStorage
     public static function deleteUrl(?string $url): bool
     {
         $publicId = self::publicIdDariUrl($url);
-        if ($publicId === null || !self::terkonfigurasi()) {
+        if ($publicId === null || ! self::terkonfigurasi()) {
             return false;
         }
         $params = ['public_id' => $publicId, 'timestamp' => (string) time()];
@@ -69,28 +70,31 @@ class CloudinaryStorage
                 'api_key' => (string) config('services.cloudinary.api_key'),
                 'signature' => self::tandaTangan($params),
             ]);
+
             return $response->successful() && in_array($response->json('result'), ['ok', 'not found'], true);
         } catch (\Throwable $e) {
             Log::warning('Cloudinary destroy error', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
 
     public static function publicIdDariUrl(?string $url): ?string
     {
-        if (!$url || !preg_match('#^https://res\.cloudinary\.com/([^/]+)/image/upload/(?:v\d+/)?(.+)$#', $url, $m)) {
+        if (! $url || ! preg_match('#^https://res\.cloudinary\.com/([^/]+)/image/upload/(?:v\d+/)?(.+)$#', $url, $m)) {
             return null;
         }
         if ($m[1] !== (string) config('services.cloudinary.cloud_name')) {
             return null;
         }
         $path = urldecode($m[2]);
+
         return preg_replace('/\.[a-z0-9]+$/i', '', $path) ?: null;
     }
 
     private static function endpoint(string $aksi): string
     {
-        return 'https://api.cloudinary.com/v1_1/' . config('services.cloudinary.cloud_name') . '/' . $aksi;
+        return 'https://api.cloudinary.com/v1_1/'.config('services.cloudinary.cloud_name').'/'.$aksi;
     }
 
     private static function tandaTangan(array $params): string
@@ -98,8 +102,9 @@ class CloudinaryStorage
         ksort($params);
         $bagian = [];
         foreach ($params as $k => $v) {
-            $bagian[] = $k . '=' . $v;
+            $bagian[] = $k.'='.$v;
         }
-        return sha1(implode('&', $bagian) . config('services.cloudinary.api_secret'));
+
+        return sha1(implode('&', $bagian).config('services.cloudinary.api_secret'));
     }
 }

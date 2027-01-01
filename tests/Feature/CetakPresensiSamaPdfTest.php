@@ -26,7 +26,7 @@ class CetakPresensiSamaPdfTest extends TestCase
         $this->assertStringStartsWith('PK', $binary);
         $tmp = tempnam(sys_get_temp_dir(), 'xlsx-test-');
         file_put_contents($tmp, $binary);
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         $this->assertTrue($zip->open($tmp));
         $isi = '';
         for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -68,7 +68,7 @@ class CetakPresensiSamaPdfTest extends TestCase
             $this->assertStringContainsString('attachment', $pdf->headers->get('Content-Disposition'));
             $this->assertStringStartsWith('%PDF', $pdf->getContent());
 
-            $excel = $this->actingAs($guru)->get($url . (str_contains($url, '?') ? '&' : '?') . 'format=excel')->assertOk();
+            $excel = $this->actingAs($guru)->get($url.(str_contains($url, '?') ? '&' : '?').'format=excel')->assertOk();
             $this->assertStringContainsString('spreadsheetml.sheet', $excel->headers->get('Content-Type'));
             $this->assertStringContainsString('.xlsx', $excel->headers->get('Content-Disposition'));
             $isi = $this->isiXlsx($excel->getContent());

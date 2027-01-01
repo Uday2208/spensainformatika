@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         // 1. Tabel ujians
-        if (!Schema::hasTable('ujians')) {
+        if (! Schema::hasTable('ujians')) {
             Schema::create('ujians', function (Blueprint $table) {
                 $table->id();
                 $table->string('judul');
@@ -27,7 +27,7 @@ return new class extends Migration
         }
 
         // 2. Tabel pivot ujian_kelas
-        if (!Schema::hasTable('ujian_kelas')) {
+        if (! Schema::hasTable('ujian_kelas')) {
             Schema::create('ujian_kelas', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('ujian_id')->constrained('ujians')->onDelete('cascade');
@@ -38,7 +38,7 @@ return new class extends Migration
         }
 
         // 3. Tabel soals
-        if (!Schema::hasTable('soals')) {
+        if (! Schema::hasTable('soals')) {
             Schema::create('soals', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('ujian_id')->constrained('ujians')->onDelete('cascade');
@@ -58,7 +58,7 @@ return new class extends Migration
         }
 
         // 4. Tabel jawaban_siswas
-        if (!Schema::hasTable('jawaban_siswas')) {
+        if (! Schema::hasTable('jawaban_siswas')) {
             Schema::create('jawaban_siswas', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');
@@ -76,7 +76,7 @@ return new class extends Migration
         }
 
         // 5. Tabel hasil_ujians
-        if (!Schema::hasTable('hasil_ujians')) {
+        if (! Schema::hasTable('hasil_ujians')) {
             Schema::create('hasil_ujians', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');
@@ -97,7 +97,7 @@ return new class extends Migration
         }
 
         // 6. Tabel log_ujians
-        if (!Schema::hasTable('log_ujians')) {
+        if (! Schema::hasTable('log_ujians')) {
             Schema::create('log_ujians', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');

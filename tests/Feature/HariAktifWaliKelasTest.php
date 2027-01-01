@@ -21,7 +21,9 @@ class HariAktifWaliKelasTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $guru;
+
     private Siswa $siswa;
 
     protected function setUp(): void
@@ -50,7 +52,7 @@ class HariAktifWaliKelasTest extends TestCase
         ]);
 
         $respons = $this->actingAs($this->guru)
-            ->get('/app/wali-kelas?bulan=' . now()->format('Y-m'))
+            ->get('/app/wali-kelas?bulan='.now()->format('Y-m'))
             ->assertOk();
         $perHari = $respons->viewData('perHari');
         $this->assertCount(1, $perHari);
@@ -87,7 +89,9 @@ class HariAktifWaliKelasTest extends TestCase
         if (preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $m)) {
             foreach ($m[1] as $stream) {
                 $bongkar = @gzuncompress($stream);
-                if ($bongkar !== false) $isi .= $bongkar;
+                if ($bongkar !== false) {
+                    $isi .= $bongkar;
+                }
             }
         }
         foreach (['(H)', '(S)', '(I)', '(D)', '(A)', '(REKAP BULAN INI)', '(JUMLAH KELAS)', '(Wali Kelas,)'] as $teks) {
@@ -128,7 +132,9 @@ class HariAktifWaliKelasTest extends TestCase
         if (preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $m)) {
             foreach ($m[1] as $stream) {
                 $bongkar = @gzuncompress($stream);
-                if ($bongkar !== false) $isi .= $bongkar;
+                if ($bongkar !== false) {
+                    $isi .= $bongkar;
+                }
             }
         }
         foreach (['(H)', '(S)', '(I)', '(D)', '(A)', '(Wali Kelas,)'] as $teks) {

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Artikel;
 use App\Models\Nilai;
+use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
 use App\Models\Tugas;
 use App\Models\Ujian;
@@ -30,12 +31,12 @@ class SiswaBerandaTest extends TestCase
         $ujian = Ujian::create([
             'judul' => 'Ulangan Beranda Uji', 'bab' => 'Bab Uji',
             'tanggal' => now()->toDateString(), 'durasi' => 45, 'status' => 'aktif',
-            'periode_id' => \App\Models\PeriodeAkademik::aktifId(),
+            'periode_id' => PeriodeAkademik::aktifId(),
         ]);
         $ujian->kelasList()->attach($siswa->kelas_id);
         Tugas::create([
             'guru_id' => User::where('username', 'guru')->firstOrFail()->id,
-            'periode_id' => \App\Models\PeriodeAkademik::aktifId(),
+            'periode_id' => PeriodeAkademik::aktifId(),
             'judul' => 'Materi Beranda Uji', 'deskripsi' => 'Isi materi uji',
             'tipe_target' => 'kelas', 'kelas_id' => $siswa->kelas_id,
         ]);

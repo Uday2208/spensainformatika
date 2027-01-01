@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rules\Password;
+use App\Services\FileStorageService;
 use App\Support\Audit;
 use App\Support\SesiPengguna;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -18,6 +20,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
+
         return view('auth.login');
     }
 
@@ -25,14 +28,14 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'username' => 'required',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
         if (Auth::attempt($credentials)) {
             $user = Auth::user();
 
             // Jika user adalah siswa namun profil siswanya sudah tidak ada (kelas terhapus), tolak login
-            if ($user->role === 'siswa' && !$user->siswa) {
+            if ($user->role === 'siswa' && ! $user->siswa) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -42,6 +45,7 @@ class AuthController extends Controller
                         'message' => 'Akun siswa ini sudah tidak aktif / kelas telah dihapus.',
                     ], 403);
                 }
+
                 return back()->withErrors([
                     'username' => 'Akun siswa ini sudah tidak aktif / kelas telah dihapus.',
                 ])->onlyInput('username');
@@ -58,17 +62,19 @@ class AuthController extends Controller
                     'redirect' => $this->redirectBasedOnRole($user)->getTargetUrl(),
                 ]);
             }
+
             return $this->redirectBasedOnRole($user);
         }
 
         Audit::catat('login_gagal', null, null,
-            'Login gagal untuk username ' . mb_substr((string) $request->input('username'), 0, 60));
+            'Login gagal untuk username '.mb_substr((string) $request->input('username'), 0, 60));
         if ($request->wantsJson()) {
             return response()->json([
                 'ok' => false,
                 'message' => 'Username atau password salah.',
             ], 422);
         }
+
         return back()->withErrors([
             'username' => 'Username atau password salah.',
         ])->onlyInput('username');
@@ -77,11 +83,12 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         if (Auth::check()) {
-            Audit::catat('logout', 'users', Auth::id(), 'Logout ' . Auth::user()->name);
+            Audit::catat('logout', 'users', Auth::id(), 'Logout '.Auth::user()->name);
         }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 
@@ -89,8 +96,9 @@ class AuthController extends Controller
     public function showGantiPassword()
     {
         abort_unless(in_array(Auth::user()->role, ['guru', 'admin'], true), 403);
+
         return view('auth.ganti-password', [
-            'wajib' => !empty(Auth::user()->must_change_password),
+            'wajib' => ! empty(Auth::user()->must_change_password),
         ]);
     }
 
@@ -124,7 +132,7 @@ class AuthController extends Controller
 
     private function redirectBasedOnRole($user)
     {
-        if (in_array($user->role, ['guru', 'admin'], true) && !empty($user->must_change_password)) {
+        if (in_array($user->role, ['guru', 'admin'], true) && ! empty($user->must_change_password)) {
             return redirect()->route('ganti-password');
         }
         if ($user->role === 'admin') {
@@ -134,13 +142,14 @@ class AuthController extends Controller
         } elseif ($user->role === 'siswa') {
             return redirect('/app/dashboard-siswa');
         }
+
         return redirect('/');
     }
 
     public function updateAvatar(Request $request)
     {
         $request->validate([
-            'avatar' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048'
+            'avatar' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $user = Auth::user();
@@ -148,7 +157,7 @@ class AuthController extends Controller
         if ($request->hasFile('avatar')) {
             try {
                 // Upload baru DULU sebelum menghapus yang lama
-                $newAvatarPath = \App\Services\FileStorageService::upload($request->file('avatar'), 'avatars');
+                $newAvatarPath = FileStorageService::upload($request->file('avatar'), 'avatars');
 
                 // Simpan referensi avatar lama
                 $oldAvatar = $user->avatar;
@@ -158,27 +167,28 @@ class AuthController extends Controller
                 $user->save();
 
                 // Hapus avatar lama SETELAH avatar baru berhasil tersimpan
-                if ($oldAvatar && !str_starts_with($oldAvatar, 'data:image')) {
-                    \App\Services\FileStorageService::delete($oldAvatar, 'avatars');
+                if ($oldAvatar && ! str_starts_with($oldAvatar, 'data:image')) {
+                    FileStorageService::delete($oldAvatar, 'avatars');
                 }
 
                 if ($request->ajax() || $request->wantsJson()) {
                     return response()->json([
                         'status' => 'success',
                         'message' => 'Foto profil berhasil diperbarui.',
-                        'avatar_url' => $user->avatar_url
+                        'avatar_url' => $user->avatar_url,
                     ]);
                 }
 
                 return back()->with('success', 'Foto profil berhasil diperbarui.');
             } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('Gagal unggah avatar', ['error' => $e->getMessage()]);
+                Log::error('Gagal unggah avatar', ['error' => $e->getMessage()]);
                 if ($request->ajax() || $request->wantsJson()) {
                     return response()->json([
                         'status' => 'error',
-                        'message' => 'Foto gagal diunggah. Coba foto lain atau ulangi beberapa saat lagi.'
+                        'message' => 'Foto gagal diunggah. Coba foto lain atau ulangi beberapa saat lagi.',
                     ], 500);
                 }
+
                 return back()->with('error', 'Gagal mengunggah foto. Silakan coba lagi.');
             }
         }
@@ -186,7 +196,7 @@ class AuthController extends Controller
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'File foto tidak ditemukan.'
+                'message' => 'File foto tidak ditemukan.',
             ], 400);
         }
 

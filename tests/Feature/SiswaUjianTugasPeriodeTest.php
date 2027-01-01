@@ -27,7 +27,7 @@ class SiswaUjianTugasPeriodeTest extends TestCase
 
         foreach ([[$aktif, 'Periode Aktif'], [$lama, 'Periode Lama']] as [$periode, $label]) {
             $ujian = Ujian::create([
-                'judul' => 'Ujian ' . $label, 'bab' => 'Bab 1', 'guru_id' => $guru->id,
+                'judul' => 'Ujian '.$label, 'bab' => 'Bab 1', 'guru_id' => $guru->id,
                 'periode_id' => $periode->id, 'status' => 'aktif', 'durasi' => 60,
             ]);
             $ujian->kelasList()->attach($siswa->kelas_id);
@@ -36,7 +36,7 @@ class SiswaUjianTugasPeriodeTest extends TestCase
             ]);
             $tugas = Tugas::create([
                 'guru_id' => $guru->id, 'periode_id' => $periode->id,
-                'judul' => 'Tugas ' . $label, 'tipe_target' => 'kelas',
+                'judul' => 'Tugas '.$label, 'tipe_target' => 'kelas',
                 'kelas_id' => $siswa->kelas_id,
             ]);
             $tugas->kelases()->attach($siswa->kelas_id);

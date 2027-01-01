@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Kepemilikan kelas ampuan guru login + filter periode.
@@ -17,7 +18,7 @@ trait KelasAmpuan
      */
     protected function getKelasGuru()
     {
-        return \Illuminate\Support\Facades\Auth::user()->kelasMengajar()->orderBy('nama_kelas', 'asc')->get();
+        return Auth::user()->kelasMengajar()->orderBy('nama_kelas', 'asc')->get();
     }
 
     protected function kelasIdsGuru(): array
@@ -27,7 +28,7 @@ trait KelasAmpuan
 
     protected function assertKelasAmpuan($kelasId): void
     {
-        if (!in_array((int) $kelasId, $this->kelasIdsGuru(), true)) {
+        if (! in_array((int) $kelasId, $this->kelasIdsGuru(), true)) {
             abort(403, 'Kelas ini bukan kelas ampuan Anda.');
         }
     }
@@ -36,7 +37,9 @@ trait KelasAmpuan
     protected function assertSiswaAmpuan(array $siswaIds): void
     {
         $siswaIds = array_values(array_unique(array_map('intval', $siswaIds)));
-        if (empty($siswaIds)) return;
+        if (empty($siswaIds)) {
+            return;
+        }
         $valid = Siswa::whereIn('id', $siswaIds)
             ->whereIn('kelas_id', $this->kelasIdsGuru())->count();
         if ($valid !== count($siswaIds)) {
@@ -47,9 +50,13 @@ trait KelasAmpuan
     protected function periodeFilter(Request $request): ?int
     {
         $v = $request->input('periode_id');
-        if ($v === 'semua') return null;
-        if ($v) return (int) $v;
+        if ($v === 'semua') {
+            return null;
+        }
+        if ($v) {
+            return (int) $v;
+        }
+
         return PeriodeAkademik::aktifId();
     }
-
 }

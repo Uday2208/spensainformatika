@@ -21,7 +21,7 @@ class JurnalMengajar extends Model
         'kegiatan',
         'catatan',
         'tindak_lanjut',
-        'periode_id'
+        'periode_id',
     ];
 
     public function kelas()

@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\KelasAmpuan;
 use App\Models\PeriodeAkademik;
 use App\Models\Siswa;
 use App\Models\Tugas;
+use App\Services\FileStorageService;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -25,14 +26,14 @@ class TugasGuruController extends Controller
     {
         $kelas = $this->getKelasGuru();
 
-        $query = Tugas::where('guru_id', auth()->id())->select(['tugas.id','tugas.guru_id','tugas.periode_id','tugas.judul','tugas.deskripsi','tugas.tipe_target','tugas.kelas_id','tugas.siswa_id','tugas.deadline','tugas.link','tugas.created_at','tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
+        $query = Tugas::where('guru_id', auth()->id())->select(['tugas.id', 'tugas.guru_id', 'tugas.periode_id', 'tugas.judul', 'tugas.deskripsi', 'tugas.tipe_target', 'tugas.kelas_id', 'tugas.siswa_id', 'tugas.deadline', 'tugas.link', 'tugas.created_at', 'tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
             ->where('tipe_target', 'kelas')
             ->with(['kelases', 'kelas']);
 
         if ($request->filled('kelas_id')) {
             $selectedKelas = $request->kelas_id;
-            $query->where(function($q) use ($selectedKelas) {
-                $q->whereHas('kelases', function($qk) use ($selectedKelas) {
+            $query->where(function ($q) use ($selectedKelas) {
+                $q->whereHas('kelases', function ($qk) use ($selectedKelas) {
                     $qk->where('kelas.id', $selectedKelas);
                 })->orWhere('kelas_id', $selectedKelas);
             });
@@ -58,7 +59,9 @@ class TugasGuruController extends Controller
             'file_tugas.mimes' => 'Format berkas harus berupa PDF, Word, Excel, PPT, Zip, RAR, atau Gambar.',
         ]);
 
-        foreach ($request->kelas_ids as $kid) $this->assertKelasAmpuan($kid);
+        foreach ($request->kelas_ids as $kid) {
+            $this->assertKelasAmpuan($kid);
+        }
 
         $data = [
             'guru_id' => auth()->id(),
@@ -74,13 +77,14 @@ class TugasGuruController extends Controller
             $data['periode_id'] = PeriodeAkademik::aktifId();
         }
         if ($request->hasFile('file_tugas')) {
-            $data['file_tugas'] = \App\Services\FileStorageService::upload($request->file('file_tugas'), 'tugas');
+            $data['file_tugas'] = FileStorageService::upload($request->file('file_tugas'), 'tugas');
         }
 
         $tugas = Tugas::create($data);
         $tugas->kelases()->sync($request->kelas_ids);
 
         Audit::catat('tambah_tugas_kelas', 'tugas', $tugas->id, 'Menerbitkan tugas kelas');
+
         return back()->with('success', 'Tugas kelas berhasil diterbitkan untuk rombel yang dipilih!');
     }
 
@@ -98,14 +102,14 @@ class TugasGuruController extends Controller
             ->sortBy(['kelas.nama_kelas', 'user.name'])
             ->values();
 
-        $query = Tugas::where('guru_id', auth()->id())->select(['tugas.id','tugas.guru_id','tugas.periode_id','tugas.judul','tugas.deskripsi','tugas.tipe_target','tugas.kelas_id','tugas.siswa_id','tugas.deadline','tugas.link','tugas.created_at','tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
+        $query = Tugas::where('guru_id', auth()->id())->select(['tugas.id', 'tugas.guru_id', 'tugas.periode_id', 'tugas.judul', 'tugas.deskripsi', 'tugas.tipe_target', 'tugas.kelas_id', 'tugas.siswa_id', 'tugas.deadline', 'tugas.link', 'tugas.created_at', 'tugas.updated_at'])->selectRaw('CASE WHEN tugas.file_tugas IS NULL OR tugas.file_tugas = ? THEN 0 ELSE 1 END as ada_file', [''])
             ->where('tipe_target', 'individu')
             ->with(['siswas.user', 'siswas.kelas', 'siswa.user', 'siswa.kelas']);
 
         if ($request->filled('kelas_id')) {
             $selectedKelas = $request->kelas_id;
-            $query->where(function($q) use ($selectedKelas) {
-                $q->whereHas('siswas', function($qs) use ($selectedKelas) {
+            $query->where(function ($q) use ($selectedKelas) {
+                $q->whereHas('siswas', function ($qs) use ($selectedKelas) {
                     $qs->where('kelas_id', $selectedKelas);
                 })->orWhere('kelas_id', $selectedKelas);
             });
@@ -149,13 +153,14 @@ class TugasGuruController extends Controller
             $data['periode_id'] = PeriodeAkademik::aktifId();
         }
         if ($request->hasFile('file_tugas')) {
-            $data['file_tugas'] = \App\Services\FileStorageService::upload($request->file('file_tugas'), 'tugas');
+            $data['file_tugas'] = FileStorageService::upload($request->file('file_tugas'), 'tugas');
         }
 
         $tugas = Tugas::create($data);
         $tugas->siswas()->sync($request->siswa_ids);
 
         Audit::catat('tambah_tugas_individu', 'tugas', $tugas->id, 'Menerbitkan tugas individu');
+
         return back()->with('success', 'Tugas individu berhasil dibagikan ke siswa terpilih!');
     }
 
@@ -164,7 +169,7 @@ class TugasGuruController extends Controller
         $tugas = Tugas::where('id', $id)->where('guru_id', auth()->id())->firstOrFail();
 
         if ($tugas->file_tugas) {
-            \App\Services\FileStorageService::delete($tugas->file_tugas, 'tugas');
+            FileStorageService::delete($tugas->file_tugas, 'tugas');
         }
 
         $tugas->delete();

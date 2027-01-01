@@ -2,11 +2,15 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Http\Request;
+use App\Models\Setting;
+use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // XAMPP serves from project root (not public/), so override public_path on local only
-        if (!isset($_SERVER['VERCEL']) && !isset($_ENV['VERCEL']) && !getenv('VERCEL')) {
+        if (! isset($_SERVER['VERCEL']) && ! isset($_ENV['VERCEL']) && ! getenv('VERCEL')) {
             $this->app->usePublicPath($this->app->basePath());
         }
     }
@@ -27,23 +31,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Bahasa antarmuka selalu Indonesia, apa pun APP_LOCALE di server.
-        \Illuminate\Support\Facades\App::setLocale('id');
-        \Carbon\Carbon::setLocale('id');
+        App::setLocale('id');
+        Carbon::setLocale('id');
         \Illuminate\Support\Carbon::setLocale('id');
         if (isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL']) || getenv('VERCEL') || config('app.env') === 'production') {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by($request->input('username').'|'.$request->ip());
         });
 
-        if (!app()->runningInConsole()) {
-            \Illuminate\Support\Facades\View::composer('*', function ($view) {
+        if (! app()->runningInConsole()) {
+            View::composer('*', function ($view) {
                 try {
                     // Hanya setting publik (whitelist); setting rahasia
                     // seperti API key tidak dimuat ke halaman mana pun.
-                    $settings = \App\Models\Setting::publik();
+                    $settings = Setting::publik();
                     $view->with('app_settings', $settings);
                 } catch (\Exception $e) {
                     $view->with('app_settings', []);

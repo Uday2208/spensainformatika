@@ -2,18 +2,22 @@
 
 namespace App\Services\Ai\Providers;
 
-use App\Services\Ai\Contracts\AiProviderInterface;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Log;
 use App\Models\Setting;
+use App\Services\Ai\Contracts\AiProviderInterface;
 use Exception;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class GeminiProvider implements AiProviderInterface
 {
     protected string $apiKey;
+
     protected string $model;
+
     protected int $timeout;
+
     protected int $maxRetries;
 
     public function __construct(?string $apiKey = null, ?string $model = null, ?int $timeout = null, ?int $maxRetries = null)
@@ -25,8 +29,12 @@ class GeminiProvider implements AiProviderInterface
         if ($this->apiKey === '') {
             try {
                 $tersimpan = Setting::where('key', 'gemini_api_key')->value('value');
-                if ($tersimpan) $this->apiKey = Crypt::decryptString($tersimpan);
-            } catch (\Throwable $e) { $this->apiKey = ''; }
+                if ($tersimpan) {
+                    $this->apiKey = Crypt::decryptString($tersimpan);
+                }
+            } catch (\Throwable $e) {
+                $this->apiKey = '';
+            }
         }
         $this->model = $model ?? (string) config('services.ai.gemini.model', 'gemini-3.5-flash-lite');
         $this->timeout = $timeout ?? (int) config('services.ai.timeout', 60);
@@ -46,7 +54,7 @@ class GeminiProvider implements AiProviderInterface
             throw new Exception('Model Gemini belum dikonfigurasi di server.');
         }
 
-        $systemPrompt = <<<PROMPT
+        $systemPrompt = <<<'PROMPT'
 Anda adalah asisten penilai essay pendidikan yang objektif, konsisten, dan berorientasi pada pencapaian kompetensi siswa.
 
 TUGAS ANDA:
@@ -81,12 +89,12 @@ Anda WAJIB merespons HANYA dalam format JSON valid dengan struktur:
 }
 PROMPT;
 
-        $userPrompt = "PERTANYAAN SOAL:\n" . trim($pertanyaan) . "\n\n";
-        if (!empty($indikator)) {
-            $userPrompt .= "KUNCI JAWABAN GURU (RUBRIK POIN):\n" . trim($indikator) . "\n\n";
+        $userPrompt = "PERTANYAAN SOAL:\n".trim($pertanyaan)."\n\n";
+        if (! empty($indikator)) {
+            $userPrompt .= "KUNCI JAWABAN GURU (RUBRIK POIN):\n".trim($indikator)."\n\n";
         }
-        $userPrompt .= "RUBRIK PENILAIAN:\n" . trim($rubrik) . "\n\n";
-        $userPrompt .= "JAWABAN SISWA UNTUK DINILAI:\n\"\"\"\n" . trim($jawaban) . "\n\"\"\"";
+        $userPrompt .= "RUBRIK PENILAIAN:\n".trim($rubrik)."\n\n";
+        $userPrompt .= "JAWABAN SISWA UNTUK DINILAI:\n\"\"\"\n".trim($jawaban)."\n\"\"\"";
 
         $startTime = microtime(true);
 
@@ -96,7 +104,9 @@ PROMPT;
                 $modelName = substr($modelName, 7);
             }
             // Model lama sudah pensiun; arahkan ke model gratis yang masih hidup.
-            if (preg_match('/^gemini-(1\.5|2\.0|2\.5)/', $modelName)) $modelName = 'gemini-3.5-flash-lite';
+            if (preg_match('/^gemini-(1\.5|2\.0|2\.5)/', $modelName)) {
+                $modelName = 'gemini-3.5-flash-lite';
+            }
             $this->model = $modelName;
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelName}:generateContent";
 
@@ -104,30 +114,30 @@ PROMPT;
                 'Content-Type' => 'application/json',
                 'x-goog-api-key' => $this->apiKey,
             ])
-            ->timeout($this->timeout)
-            ->retry($this->maxRetries, 1000, function ($exception, $request) {
-                return $exception instanceof \Illuminate\Http\Client\ConnectionException ||
-                    (method_exists($exception, 'response') && in_array($exception->response?->status(), [429, 500, 502, 503, 504]));
-            }, throw: false)
-            ->post($url, [
-                'system_instruction' => [
-                    'parts' => [
-                        ['text' => $systemPrompt],
-                    ],
-                ],
-                'contents' => [
-                    [
-                        'role' => 'user',
+                ->timeout($this->timeout)
+                ->retry($this->maxRetries, 1000, function ($exception, $request) {
+                    return $exception instanceof ConnectionException ||
+                        (method_exists($exception, 'response') && in_array($exception->response?->status(), [429, 500, 502, 503, 504]));
+                }, throw: false)
+                ->post($url, [
+                    'system_instruction' => [
                         'parts' => [
-                            ['text' => $userPrompt],
+                            ['text' => $systemPrompt],
                         ],
                     ],
-                ],
-                'generationConfig' => [
-                    'response_mime_type' => 'application/json',
-                    'temperature' => 0.1,
-                ],
-            ]);
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [
+                                ['text' => $userPrompt],
+                            ],
+                        ],
+                    ],
+                    'generationConfig' => [
+                        'response_mime_type' => 'application/json',
+                        'temperature' => 0.1,
+                    ],
+                ]);
 
             $duration = round(microtime(true) - $startTime, 2);
 
@@ -148,7 +158,7 @@ PROMPT;
                 } elseif ($status === 429) {
                     throw new Exception('Google Gemini API rate limit / kuota terlampaui. Silakan coba beberapa saat lagi.');
                 } elseif ($status >= 500) {
-                    throw new Exception('Server Google Gemini sedang mengalami gangguan sementara (HTTP ' . $status . ').');
+                    throw new Exception('Server Google Gemini sedang mengalami gangguan sementara (HTTP '.$status.').');
                 } else {
                     Log::error('Gemini API request gagal', ['detail' => $apiMessage]);
                     throw new Exception('Permintaan ke Google Gemini gagal. Coba lagi beberapa saat lagi.');
@@ -163,7 +173,7 @@ PROMPT;
             }
 
             $parsed = json_decode($content, true);
-            if (!is_array($parsed)) {
+            if (! is_array($parsed)) {
                 throw new Exception('Respons Google Gemini bukan JSON yang valid.');
             }
 
@@ -176,7 +186,7 @@ PROMPT;
             return $parsed;
 
         } catch (Exception $e) {
-            Log::error('GeminiProvider Exception: ' . $e->getMessage(), [
+            Log::error('GeminiProvider Exception: '.$e->getMessage(), [
                 'model' => $this->model,
             ]);
             throw $e;
