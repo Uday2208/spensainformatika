@@ -14,8 +14,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>{{ ($mode ?? 'excel') === 'learn' ? 'Pelajari — SPENSA Mini Excel' : 'Excel Mini — Latihan Bebas' }}</title>
-<link rel="stylesheet" href="{{ asset('css/spensa-mini-excel.css') }}">
+<title>{{ ($mode ?? 'excel') === 'learn' ? 'Pelajari — SPENSA Mini Excel' : 'SPENSA Mini Excel — Latihan Bebas' }}</title>
+<link rel="stylesheet" href="{{ asset('css/spensa-mini-excel.css').'?v='.(@filemtime(public_path('css/spensa-mini-excel.css')) ?: '1') }}">
 </head>
 <body data-mode="{{ $mode ?? 'excel' }}">
 @isset($studentName)
@@ -205,6 +205,6 @@
  <p id="confirmText"></p>
  <div class="confirmBtns"><button id="confirmCancel">Batal</button><button class="danger" id="confirmOk">Hapus</button></div>
 </div></div>
-<script src="{{ asset('js/spensa-mini-excel.js') }}" defer></script>
+<script src="{{ asset('js/spensa-mini-excel.js').'?v='.(@filemtime(public_path('js/spensa-mini-excel.js')) ?: '1') }}" defer></script>
 </body>
 </html>

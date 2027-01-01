@@ -133,7 +133,7 @@ function evalAst(a,seen){seen=seen||new Set();
      if(name==="NOT"){if(vs.length!==1)throw new Error("NOT butuh satu syarat");return !vs[0]}
      return name==="AND"?vs.every(v=>!!v):vs.some(v=>!!v)}
    if(name==="SUMIF"||name==="COUNTIF"||name==="AVERAGEIF"){
-     if(a.args.length<2)throw new Error(name+" butuh range dan kriteria");
+     if(a.args.length<2)throw new Error(name+" butuh rentang dan kriteria");
      const critRows=rangeVals(evalAst(a.args[0],seen),seen);
      const crit=evalAst(a.args[1],seen);
      const sumRows=a.args[2]?rangeVals(evalAst(a.args[2],seen),seen):critRows;
@@ -152,7 +152,7 @@ function evalAst(a,seen){seen=seen||new Set();
      const mid=Math.floor(vs.length/2);
      return vs.length%2?vs[mid]:(vs[mid-1]+vs[mid])/2}
    if(name==="LARGE"||name==="SMALL"){
-     if(a.args.length!==2)throw new Error(name+" butuh range dan urutan k");
+     if(a.args.length!==2)throw new Error(name+" butuh rentang dan urutan k");
      const vs=flat(evalAst(a.args[0],seen),seen).filter(v=>typeof v==="number")
        .sort((x,y)=>name==="LARGE"?y-x:x-y);
      const k=Math.floor(num(evalAst(a.args[1],seen)));
@@ -173,14 +173,14 @@ function evalAst(a,seen){seen=seen||new Set();
      if(!best)throw new Error("N/A — "+look+" tidak ditemukan di kolom pertama tabel");
      return best[colIdx-1]}
    if(name==="INDEX"){
-     if(a.args.length<2)throw new Error("INDEX butuh range dan nomor baris");
+     if(a.args.length<2)throw new Error("INDEX butuh rentang dan nomor baris");
      const rows=rangeVals(evalAst(a.args[0],seen),seen);
      const ri=Math.floor(num(evalAst(a.args[1],seen)));
      const ci=a.args[2]?Math.floor(num(evalAst(a.args[2],seen))):1;
-     if(ri<1||ri>rows.length||ci<1||ci>(rows[0]?rows[0].length:0))throw new Error("INDEX: posisi di luar range");
+     if(ri<1||ri>rows.length||ci<1||ci>(rows[0]?rows[0].length:0))throw new Error("INDEX: posisi di luar rentang");
      return rows[ri-1][ci-1]}
    if(name==="MATCH"){
-     if(a.args.length<2)throw new Error("MATCH butuh nilai dicari dan range");
+     if(a.args.length<2)throw new Error("MATCH butuh nilai dicari dan rentang");
      const look=evalAst(a.args[0],seen);
      const vs=flat(evalAst(a.args[1],seen),seen);
      const exact=a.args[2]===undefined?1:evalAst(a.args[2],seen);
