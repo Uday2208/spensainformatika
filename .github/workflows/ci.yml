@@ -33,6 +33,8 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Gerbang pindai secret bocor
+        run: python3 scripts/pindai-secret.py .
       - name: Pasang dependensi PHP
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Gerbang keamanan paket
