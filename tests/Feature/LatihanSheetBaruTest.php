@@ -278,8 +278,8 @@ class LatihanSheetBaruTest extends TestCase
         $js = file_get_contents(resource_path('js/latihan-sheet.js'));
         $this->assertStringContainsString('masih kosong. Ketuk sel kuning', $js);
         $bebas = $this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
-        $this->assertStringContainsString('+ Rows', $bebas);
-        $this->assertStringContainsString('+ Columns', $bebas);
+        $this->assertStringContainsString('+ Baris', $bebas);
+        $this->assertStringContainsString('+ Kolom', $bebas);
         // Sel target kosong: keterangan jelas, bukan diam.
         $this->actingAs($siswa->user)->from($url)->followingRedirects()
             ->post($url.'/cek', ['rumus' => '', 'petunjuk_dipakai' => 0])
@@ -315,7 +315,7 @@ class LatihanSheetBaruTest extends TestCase
         $this->assertStringContainsString("pilihFungsi(\$('ls-chip').dataset.f)", $jsChip);
         $bebas = $this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
         // Bebas kini workbook SPENSA Mini Excel v7: ribbon hijau + Example/New.
-        foreach (['Home', 'Insert', 'Formulas', 'Data', 'View', 'Merge &amp; Center', 'Insert Chart', 'Filter', 'spensa-mini-excel.js'] as $penanda) {
+        foreach (['Beranda', 'Sisipkan', 'Rumus', 'Data', 'Tampilan', 'Gabung &amp; Tengah', 'Sisipkan Grafik', 'Saring', 'spensa-mini-excel.js'] as $penanda) {
             $this->assertStringContainsString($penanda, $bebas);
         }
         // Cek lewat JSON (tanpa tukar halaman): kosong/salah/benar ada pesan.
@@ -347,15 +347,15 @@ class LatihanSheetBaruTest extends TestCase
         $html = $this->actingAs($siswa->user)->get('/app/latihan-sheet/soal/'.$soal->id)->assertOk()->getContent();
         // Halaman soal guru TANPA ribbon sama sekali (Wahyu 27 Des 2026):
         // hanya grid, bar rumus fx, petunjuk singkat, Cek Jawaban lengket.
-        foreach (['ls-ribbon', 'Merge &amp; Center', 'AutoSum', 'Insert Chart', 'id="ls-undo"', 'id="ls-bold"'] as $penanda) {
+        foreach (['ls-ribbon', 'Gabung &amp; Tengah', 'Jumlah Otomatis', 'Sisipkan Grafik', 'id="ls-undo"', 'id="ls-bold"'] as $penanda) {
             $this->assertStringNotContainsString($penanda, $html);
         }
         foreach (['id="fxbtn"', 'id="formula"', 'id="grid"', 'Cek Jawaban'] as $penanda) {
             $this->assertStringContainsString($penanda, $html);
         }
-        // Latihan Bebas + Learn tetap ribbon lengkap.
+        // Latihan Bebas + Pelajari tetap pita menu lengkap.
         $bebas = $this->actingAs($siswa->user)->get('/app/latihan-sheet/bebas')->assertOk()->getContent();
-        $this->assertStringContainsString('Merge &amp; Center', $bebas);
+        $this->assertStringContainsString('Gabung &amp; Tengah', $bebas);
         // Evaluator server fungsi Kelas 8 untuk soal Kelas 8 berikutnya.
         $tabel = [['Nama', 'Kelas', 'Nilai'], ['Andi', '8A', 80], ['Budi', '8A', 65], ['Citra', '8B', 92]];
         $cek = function ($rumus, $harap) use ($tabel) {

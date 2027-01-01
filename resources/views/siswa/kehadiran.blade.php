@@ -101,7 +101,7 @@
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                 Detail Riwayat Kehadiran
             </h3>
-            <span class="text-xs text-slate-500 font-medium">Read-Only</span>
+            <span class="text-xs text-slate-500 font-medium">Hanya Lihat</span>
         </div>
 
         <div class="overflow-x-auto">

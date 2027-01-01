@@ -36,16 +36,16 @@
    <div class="rk-error" id="rk-error" role="alert" @unless($errors->any()) hidden @endunless>{{ $errors->first() }}</div>
 
    <div class="rk-field rk-reveal rk-d3" id="rk-field-username">
-    <label class="rk-label" for="username">Username / NISN</label>
+    <label class="rk-label" for="username">Nama Pengguna / NISN</label>
     <input class="rk-input" id="username" name="username" type="text" required value="{{ old('username') }}" placeholder="Contoh: NISN kamu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
     <span class="rk-line" aria-hidden="true"></span>
    </div>
 
    <div class="rk-field rk-reveal rk-d4" id="rk-field-password">
-    <label class="rk-label" for="password">Password</label>
+    <label class="rk-label" for="password">Kata Sandi</label>
     <div class="rk-pw">
-     <input class="rk-input" id="password" name="password" type="password" required placeholder="Password Anda" autocomplete="current-password">
-     <button type="button" id="rk-toggle-pw" aria-label="Lihat password" aria-pressed="false">Lihat</button>
+     <input class="rk-input" id="password" name="password" type="password" required placeholder="Kata sandi Anda" autocomplete="current-password">
+     <button type="button" id="rk-toggle-pw" aria-label="Lihat kata sandi" aria-pressed="false">Lihat</button>
     </div>
     <span class="rk-line" aria-hidden="true"></span>
    </div>

@@ -60,7 +60,7 @@ class PwaTest extends TestCase
         $this->assertStringNotContainsString("'/login'", $sw);
         $this->assertStringNotContainsString("'/app/", $sw);
 
-        $this->get('/pwa/offline')->assertOk()->assertSee('Sedang Offline');
+        $this->get('/pwa/offline')->assertOk()->assertSee('Sedang Luring');
         $this->get('/login')->assertOk()
             ->assertSee('/manifest.webmanifest', false)
             ->assertSee('Spensa Informatika', false);

@@ -60,7 +60,7 @@ class Tahap12KeamananKredensialTest extends TestCase
         $this->post('/login', ['username' => $this->guru->username, 'password' => $sekaliPakai])
             ->assertRedirect(route('ganti-password'));
         $this->get('/app/dashboard-guru')->assertRedirect(route('ganti-password'));
-        $this->get('/app/ganti-password')->assertOk()->assertSee('Ganti Password');
+        $this->get('/app/ganti-password')->assertOk()->assertSee('Ganti Kata Sandi');
 
         DB::table('sessions')->insert([
             'id' => 'sesi-perangkat-lain', 'user_id' => $this->guru->id,

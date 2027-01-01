@@ -28,7 +28,7 @@ class SiswaProfilPasswordTest extends TestCase
             ->assertSee('Kata Sandi Lama')
             ->assertSee('Konfirmasi Kata Sandi Baru')
             ->assertSee('Minimal 8 karakter')
-            ->assertSee('login berikutnya wajib memakai username baru', false);
+            ->assertSee('masuk berikutnya wajib memakai nama pengguna baru', false);
     }
 
     public function test_ganti_sandi_ditolak_tanpa_sandi_lama_konfirmasi_dan_minimal_delapan(): void

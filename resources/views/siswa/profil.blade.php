@@ -39,7 +39,7 @@
         <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0" aria-hidden="true"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
         <div>
             <h2 class="text-base sm:text-lg font-black text-slate-800">Pengaturan Akun & Profil</h2>
-            <p class="text-xs text-slate-500">Perbarui foto profil, username login, atau ubah kata sandi akun Anda.</p>
+            <p class="text-xs text-slate-500">Perbarui foto profil, nama pengguna untuk masuk, atau ubah kata sandi akun Anda.</p>
         </div>
     </div>
 
@@ -77,12 +77,12 @@
             </div>
         </div>
         
-        <!-- Username Login -->
+        <!-- Nama Pengguna -->
         <div>
-            <label for="siswaUsernameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Login</label>
-            <input type="text" id="siswaUsernameInput" name="username" value="{{ old('username', $user->username) }}" data-username-awal="{{ $user->username }}" required placeholder="buat username tanpa spasi" autocomplete="username" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
+            <label for="siswaUsernameInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pengguna</label>
+            <input type="text" id="siswaUsernameInput" name="username" value="{{ old('username', $user->username) }}" data-username-awal="{{ $user->username }}" required placeholder="buat nama pengguna tanpa spasi" autocomplete="username" class="input-compact w-full bg-slate-50 rounded-2xl px-4 py-3 min-h-[44px] font-bold text-slate-800 text-sm border-slate-200 focus:bg-white">
             <p class="text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-1.5">
-                <strong>Peringatan:</strong> bila username diganti, login berikutnya wajib memakai username baru. Catat username baru agar tidak terkunci dari akun dan ujian. Username standar adalah NISN dan dibuat tanpa spasi.
+                <strong>Peringatan:</strong> bila nama pengguna diganti, masuk berikutnya wajib memakai nama pengguna baru. Catat nama pengguna baru agar tidak terkunci dari akun dan ujian. Nama pengguna standar adalah NISN dan dibuat tanpa spasi.
             </p>
         </div>
         
@@ -105,7 +105,7 @@
         
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
             <a href="{{ route('siswa.dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors">
-                Kembali ke Dashboard
+                Kembali ke Beranda
             </a>
             <button type="submit" id="siswaSimpanBtn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md active:scale-95 transition-colors disabled:opacity-60 disabled:cursor-wait">
                 Simpan Perubahan

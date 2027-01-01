@@ -4,7 +4,7 @@
  <meta charset="UTF-8">
  <meta name="csrf-token" content="{{ csrf_token() }}">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
- <title>@yield('title', 'Dashboard') — {{ $app_settings['app_name'] ?? 'Sistem Akademik' }}</title>
+ <title>@yield('title', 'Beranda') — {{ $app_settings['app_name'] ?? 'Sistem Akademik' }}</title>
  <!-- Favicon -->
     @if(!empty($app_settings['app_logo']))
         <link rel="icon" type="image/png" href="{{ \App\Services\FileStorageService::url($app_settings['app_logo'], 'logo') }}">
@@ -32,7 +32,7 @@
          class="fixed inset-0 bg-black/50 z-40 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-overlay-siswa' : '' }}"></div>
 
  <!-- Sidebar -->
- <div id="sidebar-utama" aria-label="Sidebar navigasi" :class="kelasSidebar" 
+ <div id="sidebar-utama" aria-label="Navigasi samping" :class="kelasSidebar" 
          class="fixed inset-y-0 left-0 z-50 w-[min(85vw,270px)] flex flex-col h-full sp-sidebar {{ auth()->user()->role === 'siswa' ? 'sp-sidebar-siswa' : '' }} text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:h-screen lg:w-[260px] lg:flex-col sp-shadow">
         
  <!-- Sidebar Header -->
@@ -264,7 +264,7 @@
  </a>
  <a href="{{ url('/app/latihan-sheet') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/latihan-sheet*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M10 3v18M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"></path></svg>
-                        Latihan Sheet
+                        Latihan Lembar Kerja
  </a>
  <a href="{{ url('/app/kesan-masukan') }}" class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('app/kesan-masukan*') ? 'bg-blue-950/50 text-white relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#FFF18A] before:rounded-r-full shadow-inner' : 'text-blue-100 hover:bg-white/10 hover:text-white' }} transition-all min-h-[44px]">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
@@ -290,7 +290,7 @@
  <button @click="bukaSidebar" aria-label="Buka menu" aria-controls="sidebar-utama" :aria-expanded="sidebarOpen" class="p-2 -ml-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden {{ auth()->user()->role === 'siswa' ? 'sp-hamburger-siswa' : '' }} focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
  </button>
- <h1 id="judul-halaman" class="text-sm sm:text-lg font-bold text-slate-800 tracking-tight leading-tight min-w-0">@yield('page_title', 'Dashboard')</h1>
+ <h1 id="judul-halaman" class="text-sm sm:text-lg font-bold text-slate-800 tracking-tight leading-tight min-w-0">@yield('page_title', 'Beranda')</h1>
  </div>
             
  <div class="flex items-center gap-3">
@@ -323,7 +323,7 @@
  <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
  <p class="text-sm font-bold text-slate-800 truncate">{{ Auth::user()->name }}</p>
  <span class="inline-block mt-1 px-2 py-0.5 text-[12px] font-semibold text-blue-700 bg-blue-50 rounded-full capitalize">
-                                {{ Auth::user()->role ?? 'User' }}
+                                {{ Auth::user()->role ?? 'Pengguna' }}
  </span>
  </div>
 
@@ -343,7 +343,7 @@
  <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
  </svg>
-                                Ganti Password
+                                Ganti Kata Sandi
  </a>
                             @endif
 
@@ -358,7 +358,7 @@
  <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
  </svg>
-                                Logout
+                                Keluar
  </a>
  </div>
  </div>
@@ -406,7 +406,7 @@
  @endif
 
  <!-- Avatar Upload Modal -->
- <div x-cloak x-show="avatarModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden p-4" role="dialog" aria-modal="true" aria-label="Dialog">
+ <div x-cloak x-show="avatarModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden p-4" role="dialog" aria-modal="true" aria-label="Kotak dialog">
  <!-- Backdrop -->
  <div x-show="avatarModalOpen" role="dialog" aria-modal="true" aria-label="Foto profil" 
              x-transition:enter="ease-out duration-300"
@@ -434,7 +434,7 @@
  </button>
 
  <h3 class="text-lg font-bold text-slate-800 mb-1">Ganti Foto Profil</h3>
- <p class="text-xs text-slate-500 mb-6">Personalisasikan akun Anda (Max 2MB)</p>
+ <p class="text-xs text-slate-500 mb-6">Personalisasikan akun Anda (Maks. 2 MB)</p>
 
  <form id="avatarUploadForm" action="{{ url('/app/avatar') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                 @csrf
@@ -451,7 +451,7 @@
  </label>
  </div>
 
- <p class="text-[12px] text-slate-400">Pilih file foto dari perangkat Anda untuk langsung mengganti foto profil.</p>
+ <p class="text-[12px] text-slate-400">Pilih berkas foto dari perangkat Anda untuk langsung mengganti foto profil.</p>
  </form>
  </div>
  </div>

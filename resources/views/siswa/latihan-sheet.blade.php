@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title','Latihan Sheet')
-@section('page_title','Latihan Sheet')
+@section('title','Latihan Lembar Kerja')
+@section('page_title','Latihan Lembar Kerja')
 @section('content')
 <div class="max-w-2xl mx-auto p-4 space-y-4">
- <h1 class="text-2xl font-bold">Latihan Sheet</h1>
+ <h1 class="text-2xl font-bold">Latihan Lembar Kerja</h1>
  <p>Mau latihan yang mana hari ini?</p>
  @foreach($tingkat as $k=>$t)
  {{-- Tingkat Sedang/Sulit yang belum ada soalnya disembunyikan, bukan diisi soal karangan. --}}
@@ -16,8 +16,8 @@
  @endif
  @endforeach
  <div class="grid grid-cols-2 gap-3">
-  <a href="{{ route('siswa.latihan-sheet.bebas') }}" class="block text-center bg-emerald-700 text-white rounded-xl p-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Excel Mini<span class="block text-sm font-normal">Latihan Bebas</span></a>
-  <a href="{{ route('siswa.latihan-sheet.learn') }}" class="block text-center bg-white border-2 border-emerald-700 text-emerald-800 rounded-xl p-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Learn<span class="block text-sm font-normal">18 Bab Bergambar</span></a>
+  <a href="{{ route('siswa.latihan-sheet.bebas') }}" class="block text-center bg-emerald-700 text-white rounded-xl p-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">SPENSA Mini Excel<span class="block text-sm font-normal">Latihan Bebas</span></a>
+  <a href="{{ route('siswa.latihan-sheet.learn') }}" class="block text-center bg-white border-2 border-emerald-700 text-emerald-800 rounded-xl p-4 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Pelajari<span class="block text-sm font-normal">18 Bab Bergambar</span></a>
  </div>
 </div>
 @endsection

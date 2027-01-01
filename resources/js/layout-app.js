@@ -5,7 +5,7 @@
         const textLabel = document.getElementById('avatarUploadText');
 
         if (!file.type.match(/^image\/(jpeg|png|jpg|webp)$/)) {
-            alert('Format file tidak didukung. Gunakan format JPG, PNG, atau WebP.');
+            alert('Format berkas tidak didukung. Gunakan format JPG, PNG, atau WebP.');
             input.value = '';
             return;
         }
@@ -92,20 +92,20 @@
                         }
                     }, 'image/jpeg', 0.85);
                 } catch (err) {
-                    alert('Gagal memproses gambar di browser.');
+                    alert('Gagal memproses gambar di peramban.');
                     if (textLabel) textLabel.innerText = 'Pilih Foto';
                     input.value = '';
                 }
             };
             img.onerror = function() {
-                alert('File yang dipilih bukan gambar yang valid.');
+                alert('Berkas yang dipilih bukan gambar yang valid.');
                 if (textLabel) textLabel.innerText = 'Pilih Foto';
                 input.value = '';
             };
             img.src = e.target.result;
         };
         reader.onerror = function() {
-            alert('Gagal membaca file dari perangkat.');
+            alert('Gagal membaca berkas dari perangkat.');
             if (textLabel) textLabel.innerText = 'Pilih Foto';
             input.value = '';
         };

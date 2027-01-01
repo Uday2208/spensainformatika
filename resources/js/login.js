@@ -230,14 +230,14 @@
                 if (mouth) mouth.setAttribute('d', 'M54 82 Q66 92 78 82');
                 if (bubble) bubble.textContent = 'Berhasil! Selamat masuk kelas' + (hasil.data.nama ? ', ' + hasil.data.nama : '') + '!';
                 if (label) label.textContent = 'Berhasil!';
-                if (status) status.textContent = 'Login berhasil, menuju dashboard.';
+                if (status) status.textContent = 'Login berhasil, menuju beranda.';
                 setTimeout(function () {
                     window.location.assign(hasil.data.redirect || '/');
                 }, reduceMotion ? 150 : 950);
                 return;
             }
             unlock();
-            var pesan = (hasil.data && hasil.data.message) || 'Username atau password salah.';
+            var pesan = (hasil.data && hasil.data.message) || 'Nama pengguna atau kata sandi salah.';
             if (password) password.value = '';
             reaksiSalah(pesan);
             if (password) password.focus();

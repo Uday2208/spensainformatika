@@ -26,11 +26,11 @@ function snapshot(){return JSON.stringify(wb)}
 function pushUndo(){undoStack.push(snapshot());if(undoStack.length>50)undoStack.shift();redoStack=[];syncUndo()}
 function syncUndo(){$("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length}
 function restore(s){wb=JSON.parse(s);sel={r:0,c:0};range=null;render();save()}
-$("undoBtn").onclick=()=>{if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());syncUndo();msg("Undo selesai.","good")};
-$("redoBtn").onclick=()=>{if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());syncUndo();msg("Redo selesai.","good")};
+$("undoBtn").onclick=()=>{if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());syncUndo();msg("Urungkan selesai.","good")};
+$("redoBtn").onclick=()=>{if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());syncUndo();msg("Ulangi selesai.","good")};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?$("redoBtn").click():$("undoBtn").click()}});
 function msg(t,cls){const m=$("msg");m.textContent=t;m.className=cls||""}
-function save(){try{localStorage.setItem(LS,JSON.stringify(wb));const d=new Date();$("saveStatus").textContent="Saved "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")}catch(e){$("saveStatus").textContent="Save failed on this device"}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(wb));const d=new Date();$("saveStatus").textContent="Tersimpan "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")}catch(e){$("saveStatus").textContent="Gagal menyimpan di perangkat ini"}}
 function load(){try{const s=localStorage.getItem(LS);if(!s)return;const w=JSON.parse(s);
  if(!w||!Array.isArray(w.sheets)||!w.sheets.length)throw new Error("rusak");
  w.sheets.forEach(sh=>{if(!sh||typeof sh.rows!=="number"||typeof sh.cols!=="number"||!sh.cells)throw new Error("rusak");
@@ -262,7 +262,7 @@ function render(){
    if(isFrz){if(r<frz.r)st+="top:"+(34+r*34)+"px;";if(c<frz.c)st+="left:"+(38+c*84)+"px;"}
    const cls=[r===sel.r&&c===sel.c?"sel":"",inRange(r,c)?"inrange":"",d.err?"err":"",isFrz?"frz":""].join(" ");
    const fbtn=(sh.filter&&r===sh.filter.r1&&c>=sh.filter.c1&&c<=sh.filter.c2)
-     ?"<button class='fbtn' data-filtercol='"+c+"' title='Filter'>⧩▾</button>":"";
+     ?"<button class='fbtn' data-filtercol='"+c+"' title='Saring'>⧩▾</button>":"";
    h+="<td data-r='"+r+"' data-c='"+c+"' class='"+cls+"' data-gaya='"+st+"'"+(m?" colspan='"+(m.c2-c+1)+"' rowspan='"+(m.r2-r+1)+"'":"")+">"+escapeHtml(d.text)+fbtn+"</td>"}
   h+="</tr>"}
  g.innerHTML=h;
@@ -326,7 +326,7 @@ function autoScrollDrag(){
  gridWrap.scrollBy(dx,dy);
  const cell=cellFromPoint(dragXY.x,Math.min(Math.max(dragXY.y,visTop+4),visBottom-4));
  if(cell){dragCur=cell;range=normRange(dragStart,dragCur);paintRange();
-  msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" — lepas jari, lalu Home > Merge & Center / Borders.");}
+  msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" — lepas jari, lalu Beranda > Gabung & Tengah / Garis Tepi.");}
 }
 gridWrap.addEventListener("pointermove",e=>{
  if(!dragStart)return;
@@ -335,7 +335,7 @@ gridWrap.addEventListener("pointermove",e=>{
  if(cell)dragCur=cell;
  if(dragCur.r!==dragStart.r||dragCur.c!==dragStart.c)dragging=true;
  if(dragging){e.preventDefault();range=normRange(dragStart,dragCur);paintRange();
-  msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" — lepas jari, lalu Home > Merge & Center / Borders.");}
+  msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" — lepas jari, lalu Beranda > Gabung & Tengah / Garis Tepi.");}
 });
 function endDrag(e){
  if(!dragStart)return;
@@ -352,10 +352,10 @@ function endDrag(e){
   onCellTap(start.r,start.c);return}
  suppressClickUntil=Date.now()+500;
  rangeMode=0;rangeStart=null;
- $("rangeBtn").textContent="Select Range";$("rangeBtn").classList.remove("on");
+ $("rangeBtn").textContent="Pilih Rentang";$("rangeBtn").classList.remove("on");
  sel={r:range.r1,c:range.c1};render();
  $("addr").textContent=addr(range.r1,range.c1)+":"+addr(range.r2,range.c2);
- msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" terpilih. Sekarang tekan Merge & Center, Borders, atau Insert Chart.","good");
+ msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" terpilih. Sekarang tekan Gabung & Tengah, Garis Tepi, atau Sisipkan Grafik.","good");
 }
 gridWrap.addEventListener("pointerup",endDrag);
 gridWrap.addEventListener("pointercancel",endDrag);
@@ -481,7 +481,7 @@ function endFill(e){
  const n=applyFill();fillSrc=null;fillCur=null;
  range=t;sel={r:src.r1,c:src.c1};render();save();
  $("addr").textContent=addr(t.r1,t.c1)+":"+addr(t.r2,t.c2);
- msg("Isi "+addr(src.r1,src.c1)+" disalin ke "+n+" sel. Referensi relatif bergeser, $ tetap. Undo untuk membatalkan.","good");
+ msg("Isi "+addr(src.r1,src.c1)+" disalin ke "+n+" sel. Referensi relatif bergeser, $ tetap. Urungkan untuk membatalkan.","good");
 }
 fillHandle.addEventListener("pointerup",endFill);
 fillHandle.addEventListener("pointercancel",endFill);
@@ -499,7 +499,7 @@ function syncBar(){const cl=cell(sel.r,sel.c);$("addr").textContent=range?addr(r
 }
 function onCellTap(r,c){
  if(rangeMode===1){rangeStart={r,c};range={r1:r,c1:c,r2:r,c2:c};rangeMode=2;$("rangeBtn").textContent="Ketuk sel akhir…";$("rangeBtn").classList.add("on");sel={r,c};render();msg("Sel awal "+addr(r,c)+". Sekarang ketuk sel akhir rentang.");return}
- if(rangeMode===2){range=normRange(rangeStart,{r,c});rangeMode=0;$("rangeBtn").textContent="Select Range";$("rangeBtn").classList.remove("on");sel={r:range.r1,c:range.c1};render();msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" terpilih. Terapkan Borders, Merge & Center, atau Insert Chart.","good");return}
+ if(rangeMode===2){range=normRange(rangeStart,{r,c});rangeMode=0;$("rangeBtn").textContent="Pilih Rentang";$("rangeBtn").classList.remove("on");sel={r:range.r1,c:range.c1};render();msg("Rentang "+addr(range.r1,range.c1)+":"+addr(range.r2,range.c2)+" terpilih. Terapkan Garis Tepi, Gabung & Tengah, atau Sisipkan Grafik.","good");return}
  if(editingFormula){insertAtCursor(addr(r,c));msg("Alamat "+addr(r,c)+" disisipkan ke rumus. Ketik : lalu ketuk sel lain untuk rentang, atau Enter untuk selesai.");return}
  sel={r,c};range=null;render();
 }
@@ -522,8 +522,8 @@ function commit(move){const v=$("fxInput").value;pushUndo();ensure(sel.r,sel.c).
  else msg("Sel "+addr(sel.r,sel.c)+" aktif. Isi tersimpan otomatis.","good");}
 $("addRowBtn").onclick=()=>{pushUndo();sheet().rows+=5;render();save();msg("Rows ditambah, sekarang "+sheet().rows+" rows.","good")};
 $("addColBtn").onclick=()=>{pushUndo();sheet().cols+=2;render();save();msg("Columns ditambah, sekarang "+sheet().cols+" columns.","good")};
-$("rangeBtn").onclick=()=>{rangeMode=rangeMode?0:1;rangeStart=null;$("rangeBtn").textContent=rangeMode?"Ketuk sel awal…":"Select Range";$("rangeBtn").classList.toggle("on",!!rangeMode);
- msg(rangeMode?"Select Range: ketuk sel awal rentang.":"Select Range mati.")};
+$("rangeBtn").onclick=()=>{rangeMode=rangeMode?0:1;rangeStart=null;$("rangeBtn").textContent=rangeMode?"Ketuk sel awal…":"Pilih Rentang";$("rangeBtn").classList.toggle("on",!!rangeMode);
+ msg(rangeMode?"Pilih Rentang: ketuk sel awal rentang.":"Pilih Rentang mati.")};
 /* Panel fx: terbuka di dalam formula bar di bawah grid (tidak menutup grid),
    daftar fungsi bisa digeser (SUM paling atas, PRODUCT paling bawah),
    klik fungsi menyisipkan lalu panel tutup. Kepala panel bisa diseret
@@ -601,16 +601,16 @@ document.querySelectorAll("[data-border]").forEach(b=>b.onclick=()=>{
   else if(style==="outside"){const bd={};
    if(r===rg.r1)bd.top=1;if(r===rg.r2)bd.bottom=1;
    if(c===rg.c1)bd.left=1;if(c===rg.c2)bd.right=1;cl.borders=bd}}
- render();save();msg("Borders diterapkan pada rentang terpilih.","good")});
-$("mergeBtn").onclick=()=>{if(!range||(range.r1===range.r2&&range.c1===range.c2)){msg("Pilih rentang lebih dari satu sel dulu: seret jari dari sel awal ke sel akhir, atau Data > Select Range.","bad");return}
+ render();save();msg("Garis Tepi diterapkan pada rentang terpilih.","good")});
+$("mergeBtn").onclick=()=>{if(!range||(range.r1===range.r2&&range.c1===range.c2)){msg("Pilih rentang lebih dari satu sel dulu: seret jari dari sel awal ke sel akhir, atau Data > Pilih Rentang.","bad");return}
  for(const k in sheet().merges){const[a,b]=k.split(",").map(Number),m=sheet().merges[k];
-  if(range.r1<=m.r2&&range.r2>=a&&range.c1<=m.c2&&range.c2>=b){msg("Rentang ini menimpa sel yang sudah digabung. Unmerge Cells dulu, baru gabung lagi.","bad");return}}
+  if(range.r1<=m.r2&&range.r2>=a&&range.c1<=m.c2&&range.c2>=b){msg("Rentang ini menimpa sel yang sudah digabung. Pisah Sel dulu, baru gabung lagi.","bad");return}}
  pushUndo();sheet().merges[key(range.r1,range.c1)]={r2:range.r2,c2:range.c2};
  ensure(range.r1,range.c1).align="center";sel={r:range.r1,c:range.c1};render();save();msg("Sel digabung, isi sel kiri atas dipertahankan di tengah.","good")};
 $("splitBtn").onclick=()=>{const k=key(sel.r,sel.c);const cov=coveredBy(sel.r,sel.c);
  const target=sheet().merges[k]?k:(cov?key(cov[0],cov[1]):null);
  if(!target){msg("Sel ini tidak sedang digabung.","bad");return}
- pushUndo();delete sheet().merges[target];render();save();msg("Unmerge Cells selesai.","good")};
+ pushUndo();delete sheet().merges[target];render();save();msg("Pisah Sel selesai.","good")};
 /* Dialog konfirmasi dalam halaman (pengganti dialog bawaan browser) */
 let confirmAction=null;
 function openConfirm(title,text,okLabel,action){
@@ -624,23 +624,23 @@ $("confirmModal").addEventListener("click",e=>{if(e.target===$("confirmModal"))c
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&$("confirmModal").classList.contains("open"))closeConfirm()});
 function deleteActiveSheet(){
- if(wb.sheets.length<=1){msg("Sheet terakhir tidak bisa dihapus.","bad");return}
+ if(wb.sheets.length<=1){msg("Lembar terakhir tidak bisa dihapus.","bad");return}
  const name=sheet().name;
- openConfirm("Hapus sheet?","Sheet '"+name+"' beserta isinya akan dihapus. Tindakan ini bisa dibatalkan dengan Undo.","Hapus Sheet",()=>{
+ openConfirm("Hapus lembar?","Lembar '"+name+"' beserta isinya akan dihapus. Tindakan ini bisa dibatalkan dengan Urungkan.","Hapus Lembar",()=>{
   pushUndo();wb.sheets.splice(wb.active,1);wb.active=0;sel={r:0,c:0};range=null;render();save();
-  msg("Sheet '"+name+"' dihapus. Undo untuk mengembalikan.","good")})}
+  msg("Lembar '"+name+"' dihapus. Urungkan untuk mengembalikan.","good")})}
 /* sheet tabs */
 function renderTabs(){const t=$("sheetTabs");t.innerHTML="";
  wb.sheets.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.name;b.className=i===wb.active?"on":"";
   b.onclick=()=>{wb.active=i;sel={r:0,c:0};range=null;render();save()};
-  b.ondblclick=()=>{const n=prompt("Sheet name:",s.name);if(n){pushUndo();s.name=n.slice(0,24);render();save()}};
+  b.ondblclick=()=>{const n=prompt("Nama lembar:",s.name);if(n){pushUndo();s.name=n.slice(0,24);render();save()}};
   t.appendChild(b)});
- const add=document.createElement("button");add.textContent="+ Insert Sheet";add.onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.sheets.length+1)));wb.active=wb.sheets.length-1;sel={r:0,c:0};render();save()};t.appendChild(add);
- if(wb.sheets.length>1){const del=document.createElement("button");del.textContent="Delete Sheet";del.onclick=deleteActiveSheet;t.appendChild(del)}
+ const add=document.createElement("button");add.textContent="+ Sisipkan Lembar";add.onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.sheets.length+1)));wb.active=wb.sheets.length-1;sel={r:0,c:0};render();save()};t.appendChild(add);
+ if(wb.sheets.length>1){const del=document.createElement("button");del.textContent="Hapus Lembar";del.onclick=deleteActiveSheet;t.appendChild(del)}
  const hint=document.createElement("small");hint.textContent="Double-click sheet name to rename.";t.appendChild(hint);
 }
-$("newBtn").onclick=()=>openConfirm("New workbook?","Pekerjaan sekarang diganti workbook kosong (bisa di-Undo).","New Workbook",()=>{
- pushUndo();wb={sheets:[newSheet()],active:0};sel={r:0,c:0};range=null;render();save();msg("New workbook kosong siap diisi.","good")});
+$("newBtn").onclick=()=>openConfirm("Buku kerja baru?","Pekerjaan sekarang diganti buku kerja kosong (bisa diurungkan).","Buku Kerja Baru",()=>{
+ pushUndo();wb={sheets:[newSheet()],active:0};sel={r:0,c:0};range=null;render();save();msg("Buku kerja kosong siap diisi.","good")});
 function loadExample(){pushUndo();const sh=newSheet("Nilai Siswa");wb={sheets:[sh],active:0};
  const data=[["Nama","Nilai","Keterangan"],["Andi",80,""],["Budi",65,""],["Citra",92,""],["Dewi",74,""],["Eko",88,""],
  ["Jumlah","=SUM(B2:B6)",""],["Rata-rata","=AVERAGE(B2:B6)",""],["Tertinggi","=MAX(B2:B6)",""],["Terendah","=MIN(B2:B6)",""]];
@@ -657,7 +657,7 @@ function chartData(){const rg=range||{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c};const
    items.push({label,value:d.num})}}
  return items}
 function drawChart(type){const items=chartData();
- if(items.length<2){msg("Pilih rentang berisi minimal dua angka dulu, lalu Insert > Insert Chart.","bad");return}
+ if(items.length<2){msg("Pilih rentang berisi minimal dua angka dulu, lalu Sisipkan > Sisipkan Grafik.","bad");return}
  $("chartTitle").textContent=type==="bar"?"Column Chart":type==="line"?"Line Chart":"Pie Chart";
  $("chartModal").classList.add("open");
  const cv=$("chartCanvas"),ctx=cv.getContext("2d");ctx.clearRect(0,0,600,400);
@@ -698,23 +698,23 @@ $("chartClose").onclick=()=>$("chartModal").classList.remove("open");
 /* ===== Mode Belajar: bab Kelas 7 dan Kelas 8 ===== */
 const CHAPTERS=[
 {t:"Mengenal Microsoft Excel dan Aplikasi Spreadsheet",goal:"Menyebutkan kegunaan spreadsheet dan contohnya.",body:"Spreadsheet adalah aplikasi untuk mengolah data berbentuk tabel: nilai siswa, uang saku, jadwal, dan stok barang. Microsoft Excel, Google Sheets, dan SPENSA Mini Excel adalah contohnya. Keunggulannya, perhitungan dilakukan otomatis dengan rumus.",ex:"Tabel nilai lima siswa dihitung jumlah dan rata-ratanya tanpa kalkulator.",setup:"example",q:"Spreadsheet paling tepat dipakai untuk…",opts:["Mengolah data tabel dan hitungan","Menggambar poster","Memutar video"],a:0},
-{t:"Mengenal Workbook dan Worksheet",goal:"Membedakan workbook dan worksheet.",body:"Workbook adalah satu berkas spreadsheet. Di dalamnya ada satu atau beberapa worksheet, yaitu lembar tabelnya. Seperti buku tulis: workbook bukunya, worksheet halaman-halamannya.",ex:"Di bawah grid ada tab Sheet1. Tombol + Insert Sheet menambah halaman baru.",setup:"blank",q:"Satu berkas spreadsheet yang berisi beberapa lembar disebut…",opts:["Worksheet","Workbook","Sel"],a:1},
-{t:"Mengenal Sel, Baris, Kolom, dan Range",goal:"Menyebutkan alamat sel dan range.",body:"Kolom berjalan tegak diberi huruf A, B, C. Baris mendatar diberi nomor 1, 2, 3. Pertemuannya disebut sel, alamatnya seperti B3. Kumpulan sel disebut range, ditulis B2:B6.",ex:"Ketuk beberapa sel dan lihat alamatnya di kotak kiri formula bar.",setup:"example",q:"Alamat sel di kolom C baris 4 adalah…",opts:["4C","C4","C-4"],a:1},
+{t:"Mengenal Buku Kerja dan Lembar Kerja",goal:"Membedakan buku kerja dan lembar kerja.",body:"Buku kerja adalah satu berkas lembar sebar. Di dalamnya ada satu atau beberapa lembar kerja, yaitu lembar tabelnya. Seperti buku tulis: buku kerja itu bukunya, lembar kerja itu halaman-halamannya.",ex:"Di bawah grid ada tab Sheet1. Tombol + Sisipkan Lembar menambah halaman baru.",setup:"blank",q:"Satu berkas spreadsheet yang berisi beberapa lembar disebut…",opts:["Lembar kerja","Buku kerja","Sel"],a:1},
+{t:"Mengenal Sel, Baris, Kolom, dan Rentang",goal:"Menyebutkan alamat sel dan rentang.",body:"Kolom berjalan tegak diberi huruf A, B, C. Baris mendatar diberi nomor 1, 2, 3. Pertemuannya disebut sel, alamatnya seperti B3. Kumpulan sel disebut rentang, ditulis B2:B6.",ex:"Ketuk beberapa sel dan lihat alamatnya di kotak rumus di kiri.",setup:"example",q:"Alamat sel di kolom C baris 4 adalah…",opts:["4C","C4","C-4"],a:1},
 {t:"Memasukkan dan Mengedit Data",goal:"Mengisi dan mengubah isi sel.",body:"Ketuk sel, ketik isinya di kotak rumus di bawah, lalu tekan Enter. Untuk mengubah, ketuk selnya lagi dan ketik isi baru. Angka yang rata kanan berarti dikenali sebagai angka.",ex:"Coba isi nama dan nilai temanmu pada lembar contoh.",setup:"example",q:"Setelah mengetik isi sel, tombol untuk menyelesaikan adalah…",opts:["Enter","Escape","Spasi"],a:0},
 {t:"Mengenal Operator Matematika",goal:"Memakai + − × ÷ dan pangkat dalam rumus.",body:"Rumus selalu diawali tanda =. Operator: + tambah, − kurang, * kali, / bagi, ^ pangkat, % persen. Kurung dikerjakan lebih dulu, seperti matematika.",ex:"=10+5*2 hasilnya 20, sedangkan =(10+5)*2 hasilnya 30.",setup:"ops",q:"Hasil rumus =8/2+3 adalah…",opts:["7","11","1,6"],a:0},
-{t:"Menggunakan Rumus SUM dan AVERAGE",goal:"Menjumlah dan merata-rata data dengan rumus.",body:"SUM menjumlahkan semua angka pada range. AVERAGE menghitung rata-ratanya. Tulis =SUM(B2:B6) lalu Enter. Saat menulis rumus, ketuk sel untuk menyisipkan alamatnya.",ex:"Pada contoh nilai, B7 berisi =SUM(B2:B6) dan B8 berisi =AVERAGE(B2:B6).",setup:"example",q:"Rumus rata-rata nilai B2 sampai B6 adalah…",opts:["=SUM(B2:B6)","=AVERAGE(B2:B6)","=MAX(B2:B6)"],a:1},
+{t:"Menggunakan Rumus SUM dan AVERAGE",goal:"Menjumlah dan merata-rata data dengan rumus.",body:"SUM menjumlahkan semua angka pada rentang. AVERAGE menghitung rata-ratanya. Tulis =SUM(B2:B6) lalu Enter. Saat menulis rumus, ketuk sel untuk menyisipkan alamatnya.",ex:"Pada contoh nilai, B7 berisi =SUM(B2:B6) dan B8 berisi =AVERAGE(B2:B6).",setup:"example",q:"Rumus rata-rata nilai B2 sampai B6 adalah…",opts:["=SUM(B2:B6)","=AVERAGE(B2:B6)","=MAX(B2:B6)"],a:1},
 {t:"Menggunakan MAX, MIN, COUNT, dan COUNTA",goal:"Mencari terbesar, terkecil, dan menghitung data.",body:"MAX mencari nilai terbesar, MIN terkecil. COUNT menghitung sel berisi angka, COUNTA menghitung semua sel yang tidak kosong termasuk teks.",ex:"=MAX(B2:B6) menunjukkan nilai tertinggi lima siswa.",setup:"example",q:"Fungsi untuk menghitung sel yang berisi angka adalah…",opts:["COUNTA","COUNT","MIN"],a:1},
 {t:"Menggunakan Rumus IF",goal:"Membuat keterangan berdasarkan syarat.",body:"IF memilih hasil berdasarkan syarat: =IF(syarat; hasil jika benar; hasil jika salah) — di aplikasi ini pemisahnya koma. Contoh =IF(B2>=75,\"Lulus\",\"Belum\"). Teks hasil ditulis di dalam tanda kutip.",ex:"Kolom Keterangan pada contoh memakai IF untuk tiap siswa.",setup:"example",q:"Pada =IF(B2>=75,\"Lulus\",\"Belum\"), jika B2 berisi 80 hasilnya…",opts:["Belum","Lulus","80"],a:1},
-{t:"Membuat Tabel dan Mengatur Format",goal:"Memformat tabel agar rapi dan mudah dibaca.",body:"Judul tabel dibuat tebal dan diberi warna latar. Seret jari dari sel awal ke sel akhir (atau Data > Select Range) untuk memilih rentang, lalu Borders untuk garis tabel dan Merge & Center untuk judul besar.",ex:"Pilih A1:C1 lalu tekan Borders > All Borders. Coba juga warna latar judul.",setup:"example",q:"Untuk memberi garis pada rentang terpilih, tombolnya adalah…",opts:["Borders","Undo","Insert Chart"],a:0},
-{t:"Membuat Grafik",goal:"Membuat grafik batang dan lingkaran dari data.",body:"Grafik membantu membaca data dengan cepat. Pilih rentang angka dengan menyeret jari (atau Data > Select Range), lalu tekan Insert > Insert Chart > Column atau Pie. Jika data berubah, grafik ikut berubah saat dibuka lagi.",ex:"Pilih B2:B6 pada contoh nilai, lalu buat grafik batang.",setup:"example",q:"Sebelum membuat grafik, langkah pertama adalah…",opts:["Menghapus data","Memilih rentang data angka","Menutup aplikasi"],a:1},
+{t:"Membuat Tabel dan Mengatur Format",goal:"Memformat tabel agar rapi dan mudah dibaca.",body:"Judul tabel dibuat tebal dan diberi warna latar. Seret jari dari sel awal ke sel akhir (atau Data > Pilih Rentang) untuk memilih rentang, lalu Garis Tepi untuk garis tabel dan Gabung & Tengah untuk judul besar.",ex:"Pilih A1:C1 lalu tekan Garis Tepi > Semua Garis Tepi. Coba juga warna latar judul.",setup:"example",q:"Untuk memberi garis pada rentang terpilih, tombolnya adalah…",opts:["Garis Tepi","Urungkan","Sisipkan Grafik"],a:0},
+{t:"Membuat Grafik",goal:"Membuat grafik batang dan lingkaran dari data.",body:"Grafik membantu membaca data dengan cepat. Pilih rentang angka dengan menyeret jari (atau Data > Pilih Rentang), lalu tekan Sisipkan > Sisipkan Grafik > Batang atau Lingkaran. Jika data berubah, grafik ikut berubah saat dibuka lagi.",ex:"Pilih B2:B6 pada contoh nilai, lalu buat grafik batang.",setup:"example",q:"Sebelum membuat grafik, langkah pertama adalah…",opts:["Menghapus data","Memilih rentang data angka","Menutup aplikasi"],a:1},
 {t:"Praktik Pengolahan Data",goal:"Mengolah data nilai lengkap dengan beberapa rumus.",body:"Gabungkan semua yang sudah dipelajari: buat tabel lima siswa, hitung jumlah, rata-rata, tertinggi, terendah, dan keterangan lulus dengan IF. Inilah tugas yang sering diberikan guru.",ex:"Lembar contoh adalah hasil akhir praktik ini. Coba ubah satu nilai dan amati semua hasil ikut berubah.",setup:"example",q:"Jika satu nilai siswa diubah, hasil rumus SUM akan…",opts:["Tetap, harus dihitung ulang manual","Ikut berubah otomatis","Hilang"],a:1},
-{t:"Evaluasi Akhir",goal:"Menguji pemahaman seluruh materi.",body:"Jawab pertanyaan evaluasi ini, lalu buat tabel data uang saku seminggu dan hitung total serta rata-ratanya sendiri di Workbook. Jika berhasil tanpa melihat contoh, kamu sudah menguasai dasar spreadsheet.",ex:"Buat tabel Senin sampai Jumat, isi uang saku, lalu pakai SUM dan AVERAGE.",setup:"blank",q:"Rumus yang benar untuk menjumlah B2 sampai B8 adalah…",opts:["SUM(B2:B8)","=SUM(B2:B8)","=JUMLAH(B2:B8)"],a:1},
+{t:"Evaluasi Akhir",goal:"Menguji pemahaman seluruh materi.",body:"Jawab pertanyaan evaluasi ini, lalu buat tabel data uang saku seminggu dan hitung total serta rata-ratanya sendiri di Lembar Kerja. Jika berhasil tanpa melihat contoh, kamu sudah menguasai dasar spreadsheet.",ex:"Buat tabel Senin sampai Jumat, isi uang saku, lalu pakai SUM dan AVERAGE.",setup:"blank",q:"Rumus yang benar untuk menjumlah B2 sampai B8 adalah…",opts:["SUM(B2:B8)","=SUM(B2:B8)","=JUMLAH(B2:B8)"],a:1},
 {t:"SUMIF, COUNTIF, dan AVERAGEIF",grade:8,goal:"Menghitung data yang memenuhi kriteria.",body:"Kelas 8 datanya lebih banyak, jadi kita menghitung yang cocok saja. COUNTIF menghitung berapa data yang memenuhi kriteria, SUMIF menjumlahkannya, AVERAGEIF merata-ratakannya. Kriteria bisa teks seperti \"Lulus\", angka, atau perbandingan seperti \">=75\".",ex:"Pada contoh data kelas 8, hitung berapa siswa nilainya 75 ke atas dan berapa rata-rata nilai mereka.",setup:"k8",q:"Rumus menghitung siswa dengan nilai 75 ke atas pada C2:C13 adalah…",opts:["=COUNTIF(C2:C13,\">=75\")","=SUM(C2:C13)","=COUNT(C2:C13)"],a:0},
 {t:"MEDIAN, LARGE, dan SMALL",grade:8,goal:"Mencari nilai tengah dan peringkat nilai.",body:"MEDIAN adalah nilai tengah setelah data diurutkan. LARGE mencari nilai terbesar ke-k, SMALL terkecil ke-k. Contoh LARGE(C2:C13,2) berarti nilai tertinggi kedua.",ex:"Cari median nilai kelas dan nilai tertinggi kedua pada contoh data kelas 8.",setup:"k8",q:"Nilai tertinggi ke-3 dari C2:C13 dicari dengan…",opts:["=MAX(C2:C13,3)","=LARGE(C2:C13,3)","=MEDIAN(C2:C13)"],a:1},
 {t:"Logika AND, OR, dan NOT",grade:8,goal:"Menggabungkan syarat di dalam IF.",body:"AND benar jika semua syarat benar. OR benar jika salah satu syarat benar. NOT membalik benar menjadi salah. Ketiganya sering dipakai di dalam IF, misalnya lulus jika nilai cukup DAN kehadiran cukup.",ex:"=IF(AND(C2>=75,D2>=80),\"Lulus\",\"Belum\") memeriksa nilai dan kehadiran sekaligus.",setup:"k8",q:"Syarat AND menghasilkan benar jika…",opts:["Salah satu syarat benar","Semua syarat benar","Tidak ada syarat benar"],a:1},
 {t:"VLOOKUP, INDEX, dan MATCH",grade:8,goal:"Mencari data dari tabel lain secara otomatis.",body:"VLOOKUP mencari nilai di kolom pertama tabel, lalu mengambil data dari kolom lain pada baris yang sama. Angka terakhir 0 atau FALSE berarti harus sama persis. Jika tidak ketemu, hasilnya #N/A. INDEX mengambil data pada posisi baris-kolom, MATCH mencari posisi suatu nilai.",ex:"Cari nama siswa dari NIS-nya pada tabel contoh, lalu coba NIS yang tidak ada dan amati #N/A.",setup:"k8lookup",q:"Pada VLOOKUP, angka 0 di akhir berarti…",opts:["Hasilnya nol","Pencarian harus sama persis","Kolom ke-0"],a:1},
-{t:"Filter dan Sort Data",grade:8,goal:"Menyaring dan mengurutkan data yang banyak.",body:"Filter menyembunyikan baris yang tidak cocok tanpa menghapus data. Pilih tabelnya, tekan Data > Filter, lalu ketuk tombol saring di header kolom dan pilih nilai yang mau ditampilkan. Clear Filter menampilkan semuanya lagi. Sort mengurutkan A ke Z atau sebaliknya.",ex:"Saring contoh data kelas 8 agar hanya kelas tertentu yang tampil, lalu Clear Filter.",setup:"k8",q:"Filter pada spreadsheet berfungsi untuk…",opts:["Menghapus data yang tidak cocok","Menampilkan baris yang cocok saja","Mengubah warna tabel"],a:1},
-{t:"Grafik Garis dan Freeze Panes",grade:8,goal:"Membaca perubahan data dari waktu ke waktu.",body:"Grafik garis cocok untuk data yang berubah menurut waktu, misalnya suhu atau penjualan tiap hari. Pilih datanya lalu Insert > Insert Chart > Line. Freeze Panes membekukan baris dan kolom judul agar tetap terlihat saat menggulir data yang panjang: ketuk sel di bawah-kanan judul, lalu View > Freeze Panes.",ex:"Buat grafik garis suhu seminggu pada contoh, lalu bekukan baris judulnya.",setup:"k8chart",q:"Grafik yang paling cocok untuk suhu tiap hari selama seminggu adalah…",opts:["Grafik garis","Grafik lingkaran","Tidak perlu grafik"],a:0}
+{t:"Saring dan Urut Data",grade:8,goal:"Menyaring dan mengurutkan data yang banyak.",body:"Penyaringan menyembunyikan baris yang tidak cocok tanpa menghapus data. Pilih tabelnya, tekan Data > Saring, lalu ketuk tombol saring di kepala kolom dan pilih nilai yang mau ditampilkan. Hapus Saringan menampilkan semuanya lagi. Urut mengurutkan A ke Z atau sebaliknya.",ex:"Saring contoh data kelas 8 agar hanya kelas tertentu yang tampil, lalu Hapus Saringan.",setup:"k8",q:"Penyaringan pada lembar sebar berfungsi untuk…",opts:["Menghapus data yang tidak cocok","Menampilkan baris yang cocok saja","Mengubah warna tabel"],a:1},
+{t:"Grafik Garis dan Bekukan Panel",grade:8,goal:"Membaca perubahan data dari waktu ke waktu.",body:"Grafik garis cocok untuk data yang berubah menurut waktu, misalnya suhu atau penjualan tiap hari. Pilih datanya lalu Sisipkan > Sisipkan Grafik > Line. Bekukan Panel membekukan baris dan kolom judul agar tetap terlihat saat menggulir data yang panjang: ketuk sel di bawah-kanan judul, lalu Tampilan > Bekukan Panel.",ex:"Buat grafik garis suhu seminggu pada contoh, lalu bekukan baris judulnya.",setup:"k8chart",q:"Grafik yang paling cocok untuk suhu tiap hari selama seminggu adalah…",opts:["Grafik garis","Grafik lingkaran","Tidak perlu grafik"],a:0}
 ];
 
 /* ===== Gambar pembahasan Learn (SVG inline, offline) ===== */
@@ -741,13 +741,13 @@ function chapFigure(i){
  case 1:return figWrap(190,rc(45,25,190,140,"#f4faf5",FC.g,8)+rc(60,40,160,110,FC.gl,FC.line,6)+
    tbl(72,52,[70,66],24,[["Nama","Nilai"],["Andi","80"],["Budi","65"]],null,12)+
    rc(60,150,52,20,FC.g,FC.g,4)+tx(86,164,"Sheet1",12,"#fff",1)+rc(116,150,52,20,FC.sky,FC.line,4)+tx(142,164,"Sheet2",12,FC.ink)+
-   arw(245,60,278,60)+tx(312,52,"Workbook",13,FC.gd,1)+tx(312,70,"= 1 berkas",12)+arw(245,130,278,130)+tx(312,122,"Worksheet",13,FC.gd,1)+tx(312,140,"= 1 lembar",12),
-   "<b>Gambar:</b> workbook itu bukunya, worksheet itu halamannya. Tab Sheet1 dan Sheet2 ada di bawah tabel.");
+   arw(245,60,278,60)+tx(312,52,"Buku kerja",13,FC.gd,1)+tx(312,70,"= 1 berkas",12)+arw(245,130,278,130)+tx(312,122,"Lembar kerja",13,FC.gd,1)+tx(312,140,"= 1 lembar",12),
+   "<b>Gambar:</b> buku kerja itu bukunya, lembar kerja itu halamannya. Tab Sheet1 dan Sheet2 ada di bawah tabel.");
  case 2:{const rows=[["Sel","A","B","C"],["1","Nama","Nilai","Ket."],["2","Andi","80","Lulus"],["3","Budi","65","Belum"],["4","Citra","92","90"]];
   return figWrap(200,tbl(35,16,[34,72,72,72],30,rows,{"4,3":FC.goldl,"2,2":FC.gl,"3,2":FC.gl,"4,2":FC.gl})+
    rc(35+34+144,16+120,72,30,"none",FC.gold,0)+
-   tx(35+34+180,172,"C4",14,FC.gd,1)+tx(35+34+72,172,"range B2:B4",12.5,FC.gd,1),
-   "<b>Gambar:</b> sel kuning di kolom C baris 4 alamatnya <b>C4</b>. Sel hijau B2 sampai B4 disebut range, ditulis <b>B2:B4</b>.")}
+   tx(35+34+180,172,"C4",14,FC.gd,1)+tx(35+34+72,172,"rentang B2:B4",12.5,FC.gd,1),
+   "<b>Gambar:</b> sel kuning di kolom C baris 4 alamatnya <b>C4</b>. Sel hijau B2 sampai B4 disebut rentang, ditulis <b>B2:B4</b>.")}
  case 3:return figWrap(196,tbl(35,16,[110,80],26,[["Nama","Nilai"],["Andi","80"],["Budi","65"]],{"2,1":FC.goldl})+
    rc(35+110,16+52,80,26,"none",FC.g,0)+
    arw(150,112,150,132)+rc(35,138,215,34,"#f4faf5",FC.line,8)+tx(52,160,"fx",13,FC.gd,1)+tx(140,160,"65",14)+
@@ -763,7 +763,7 @@ function chapFigure(i){
   return figWrap(232,tbl(35,14,[110,80],25,rows,hl)+
    "<path d='M232,45 h12 v112 h-12' fill='none' stroke='"+FC.gold+"' stroke-width='3'/>"+
    tx(288,72,"B2:B6",14,FC.gd,1)+arw(246,120,246,164)+tx(300,150,"=SUM(B2:B6)",12,FC.gd,1)+tx(300,196,"=AVERAGE(B2:B6)",11,FC.gd,1),
-   "<b>Gambar:</b> range kuning <b>B2:B6</b> dijumlah SUM menjadi <b>399</b> dan dirata-rata AVERAGE menjadi <b>79,8</b>.")}
+   "<b>Gambar:</b> rentang kuning <b>B2:B6</b> dijumlah SUM menjadi <b>399</b> dan dirata-rata AVERAGE menjadi <b>79,8</b>.")}
  case 6:return figWrap(214,tbl(30,14,[100,70],25,NILAI,{"3,1":FC.gl,"2,1":FC.redl})+
    rc(222,22,118,38,FC.gl,FC.g,9)+tx(281,46,"MAX = 92",14,FC.gd,1)+
    rc(222,68,118,38,FC.redl,FC.red,9)+tx(281,92,"MIN = 65",14,FC.red,1)+
@@ -781,8 +781,8 @@ function chapFigure(i){
  case 8:{const rows=[["Nilai Siswa","",""],["Nama","Nilai","Keterangan"],["Andi","80","Lulus"],["Budi","65","Belum"],["Citra","92","Lulus"]];
   let o=rc(35,14,255,28,FC.g,FC.g,0)+tx(162,33,"Nilai Siswa",14,"#fff",1);
   o+=tbl(35,42,[95,70,90],27,rows.slice(1),{"0,0":FC.sky,"0,1":FC.sky,"0,2":FC.sky,"2,2":FC.redl,"1,2":FC.gl,"3,2":FC.gl});
-  return figWrap(196,o+tx(180,182,"judul menyatu (Merge & Center) + Borders + warna",12,FC.gd,1),
-   "<b>Gambar:</b> tabel rapi: judul menyatu di tengah, kepala tabel berwarna, garis Borders jelas, keterangan Lulus/Belum mudah dibaca.")}
+  return figWrap(196,o+tx(180,182,"judul menyatu (Gabung & Tengah) + garis tepi + warna",12,FC.gd,1),
+   "<b>Gambar:</b> tabel rapi: judul menyatu di tengah, kepala tabel berwarna, garis tepi jelas, keterangan Lulus/Belum mudah dibaca.")}
  case 9:{let o="";const vals=[80,65,92,74,88],names=["Andi","Budi","Citra","Dewi","Eko"],cols=[FC.g,"#7fb069",FC.gold,"#4d96ff",FC.gd];
   vals.forEach((v,i)=>{const h=v*1.15,x=30+i*42;o+=rc(x,160-h,30,h,cols[i],cols[i],3)+tx(x+15,152-h,v,12,FC.ink,1)+tx(x+15,176,names[i],11.5)});
   o+="<line x1='22' y1='160' x2='245' y2='160' stroke='"+FC.mut+"' stroke-width='2'/>";
@@ -857,7 +857,7 @@ function renderLearn(){const v=$("learnView");const doneCount=Object.keys(progre
   if(grade!==lastGrade){lastGrade=grade;h+="<div class='gradeHead'>Kelas "+grade+"</div>"}
   h+="<div class='card'><button class='chap "+(done?"done":"")+"' data-chap='"+i+"'><span class='num'>"+(done?"✓":i+1)+"</span><span><b>Bab "+(i+1)+". "+ch.t+"</b> <small>(Kelas "+grade+")</small><br><small>"+ch.goal+"</small></span></button>";
   if(openChap===i){h+="<div data-gaya='margin-top:10px'>"+chapFigure(i)+"<p><b>Tujuan:</b> "+ch.goal+"</p><p>"+ch.body+"</p><p><b>Contoh:</b> "+ch.ex+"</p><p><small>Lihat gambarnya, baca keterangannya, lalu praktik langsung dengan data yang sama:</small></p>"+
-   "<button class='primary' data-try='"+i+"' data-gaya='width:100%'>▶ Try in Workbook</button>"+
+   "<button class='primary' data-try='"+i+"' data-gaya='width:100%'>▶ Coba di Lembar Kerja</button>"+
    "<div class='quiz'><p><b>Latihan singkat:</b> "+ch.q+"</p>"+
    ch.opts.map((o,j)=>"<button data-quiz='"+i+":"+j+"'>"+o+"</button>").join("")+
    "<p id='quizMsg"+i+"'><small>"+(done?"Bab ini sudah selesai. Kamu boleh mengulang latihannya.":"Jawab dengan benar untuk menyelesaikan bab ini dan mendapat 10 poin.")+"</small></p></div></div>"}
@@ -882,7 +882,7 @@ function tryChapter(i){showMode("excel");const kind=CHAPTERS[i].setup;
    [["Hari","Suhu"],["Senin",29],["Selasa",31],["Rabu",30],["Kamis",33],["Jumat",32],["Sabtu",34],["Minggu",31]]
    .forEach((row,r)=>row.forEach((v,c)=>{sh.cells[key(r,c)]={v:String(v),bold:r===0,bg:r===0?"#d9edfb":undefined}}));
    sel={r:1,c:1};range={r1:1,c1:1,r2:7,c2:1};render();save();
-   msg("Contoh suhu seminggu dimuat, rentang B2:B8 sudah terpilih. Tekan Insert > Insert Chart > Line.","good")}
+   msg("Contoh suhu seminggu dimuat, rentang B2:B8 sudah terpilih. Tekan Sisipkan > Sisipkan Grafik > Line.","good")}
   else{const sh=newSheet("Data Kelas 8");wb={sheets:[sh],active:0};
    const head=["Nama","Kelas","Nilai","Kehadiran"];
    const rows=[["Andi","8A",80,90],["Budi","8A",65,75],["Citra","8B",92,98],["Dewi","8B",74,85],
@@ -898,7 +898,7 @@ function tryChapter(i){showMode("excel");const kind=CHAPTERS[i].setup;
     sel={r:14,c:2};range=null;render();save();
     msg("Contoh VLOOKUP dimuat: sel C15 mencari NIS di B15 pada tabel F2:G13. Ubah B15 jadi 9999 untuk melihat #N/A.","good")}
    else{sel={r:0,c:0};range={r1:0,c1:0,r2:12,c2:3};render();save();
-    msg("Contoh data kelas 8 dimuat (12 siswa), tabel A1:D13 terpilih. Coba COUNTIF/SUMIF/AVERAGEIF, MEDIAN, LARGE, atau Data > Filter.","good")}}}
+    msg("Contoh data kelas 8 dimuat (12 siswa), tabel A1:D13 terpilih. Coba COUNTIF/SUMIF/AVERAGEIF, MEDIAN, LARGE, atau Data > Saring.","good")}}}
  else{pushUndo();wb={sheets:[newSheet()],active:0};sel={r:0,c:0};range=null;render();save();msg("Lembar kosong untuk bab "+(i+1)+". Ikuti contoh pada materi.","good")}}
 function showMode(m){$("excelView").classList.toggle("hidden",m!=="excel");$("learnView").classList.toggle("hidden",m!=="learn");
  $("modeExcelBtn").classList.toggle("on",m==="excel");$("modeLearnBtn").classList.toggle("on",m==="learn");
@@ -945,15 +945,15 @@ let clipboard=null;
 $("copyBtn").onclick=()=>{const rg=range||{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c};clipboard={rg,cells:{}};
  for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){const cl=cell(r,c);
   if(cl)clipboard.cells[key(r-rg.r1,c-rg.c1)]=JSON.parse(JSON.stringify(cl))}
- msg("Copy "+addr(rg.r1,rg.c1)+":"+addr(rg.r2,rg.c2)+". Ketuk sel tujuan lalu Paste.","good")};
-$("pasteBtn").onclick=()=>{if(!clipboard){msg("Belum ada yang di-Copy. Pilih sel/rentang lalu Copy.","bad");return}
+ msg("Salin "+addr(rg.r1,rg.c1)+":"+addr(rg.r2,rg.c2)+". Ketuk sel tujuan lalu Tempel.","good")};
+$("pasteBtn").onclick=()=>{if(!clipboard){msg("Belum ada yang disalin. Pilih sel/rentang lalu Salin.","bad");return}
  pushUndo();const dr=sel.r-clipboard.rg.r1,dc=sel.c-clipboard.rg.c1;let n=0;
  for(const k in clipboard.cells){const[a,b]=k.split(",").map(Number),r=sel.r+a,c=sel.c+b;
   if(coveredBy(r,c)||sheet().merges[key(r,c)])continue;
   if(r>=sheet().rows)sheet().rows=r+1;if(c>=sheet().cols)sheet().cols=c+1;
   const copy=JSON.parse(JSON.stringify(clipboard.cells[k]));
   copy.v=shiftFormula(copy.v,dr,dc);sheet().cells[key(r,c)]=copy;n++}
- render();save();msg("Paste selesai, "+n+" sel. Referensi relatif bergeser, $ tetap.","good")};
+ render();save();msg("Tempel selesai, "+n+" sel. Referensi relatif bergeser, $ tetap.","good")};
 /* Insert / Delete Rows & Columns (referensi rumus ikut bergeser) */
 function shiftRefs(v,axis,at,delta){if(!String(v).startsWith("="))return v;
  const adj=(r,c,isEnd,isRange)=>{ /* delete di dalam rentang: rentang menyusut, bukan #REF! */
@@ -1015,16 +1015,16 @@ document.querySelectorAll("[data-inscell]").forEach(b=>b.onclick=()=>{
 document.querySelectorAll("[data-delcell]").forEach(b=>b.onclick=()=>{
  if(b.dataset.delcell==="sheet")deleteActiveSheet()
  else insertDelete(b.dataset.delcell==="rows"?"r":"c",-1)});
-$("insertSheetBtn").onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.sheets.length+1)));wb.active=wb.sheets.length-1;sel={r:0,c:0};range=null;render();save();msg("Insert Sheet selesai.","good")};
+$("insertSheetBtn").onclick=()=>{pushUndo();wb.sheets.push(newSheet("Sheet"+(wb.sheets.length+1)));wb.active=wb.sheets.length-1;sel={r:0,c:0};range=null;render();save();msg("Sisipkan Lembar selesai.","good")};
 /* Sort A to Z / Z to A: baris diurutkan UTUH semua kolom sheet,
    kunci urutan kolom pertama rentang terpilih (atau kolom sel aktif di
    dalam rentang). Memilih satu kolom saja tidak lagi memisahkan nama
    dari nilainya. Sel kosong selalu di bawah. */
 function sortRange(dir){const rg=range;
- if(!rg||rg.r2<=rg.r1){msg("Pilih rentang minimal dua rows dulu (seret jari), lalu Sort.","bad");return}
+ if(!rg||rg.r2<=rg.r1){msg("Pilih rentang minimal dua baris dulu (seret jari), lalu Sort.","bad");return}
  const sh=sheet();
  for(const k in sh.merges){const[a,b]=k.split(",").map(Number),m=sh.merges[k];
-  if(rg.r1<=m.r2&&rg.r2>=a){msg("Sort tidak bisa pada rows yang ada sel gabungannya. Unmerge Cells dulu.","bad");return}}
+  if(rg.r1<=m.r2&&rg.r2>=a){msg("Sort tidak bisa pada rows yang ada sel gabungannya. Pisah Sel dulu.","bad");return}}
  const keyCol=(sel.c>=rg.c1&&sel.c<=rg.c2)?sel.c:rg.c1;
  pushUndo();const rows=[];
  for(let r=rg.r1;r<=rg.r2;r++){const row=[];
@@ -1044,19 +1044,19 @@ function sortRange(dir){const rg=range;
   for(let c=0;c<sh.cols;c++){const cl=row[c];
    if(cl)sh.cells[key(r,c)]=cl;else delete sh.cells[key(r,c)]}});
  sel={r:rg.r1,c:keyCol};render();save();
- msg("Sort "+(dir>0?"A to Z":"Z to A")+" selesai: rows "+(rg.r1+1)+"-"+(rg.r2+1)+" diurutkan utuh semua kolom berdasarkan kolom "+colName(keyCol)+".","good")}
+ msg("Urut "+(dir>0?"A ke Z":"Z ke A")+" selesai: baris "+(rg.r1+1)+"-"+(rg.r2+1)+" diurutkan utuh semua kolom berdasarkan kolom "+colName(keyCol)+".","good")}
 $("sortAscBtn").onclick=()=>sortRange(1);
 $("sortDescBtn").onclick=()=>sortRange(-1);
 /* 9 Insert Table: rentang terpilih menjadi tabel berjudul —
    baris pertama judul (tebal, putih di atas hijau, tengah), baris isi
-   belang-belang, Borders semua, tombol Filter di judul. Judul kosong
+   belang-belang, Garis Tepi semua, tombol saring di judul. Judul kosong
    diisi nama kolomnya. Tanpa rentang, tabel data yang ada dipakai. */
 $("insertTableBtn").onclick=()=>{
  const sh=sheet();
  let rg=(range&&(range.r2>range.r1||range.c2>range.c1))?{...range}:usedRange();
- if(!rg||rg.r2<=rg.r1){msg("Pilih rentang tabel minimal dua rows dulu (seret jari dari judul sampai data terakhir), lalu Insert > Insert Table.","bad");return}
+ if(!rg||rg.r2<=rg.r1){msg("Pilih rentang tabel minimal dua baris dulu (seret jari dari judul sampai data terakhir), lalu Sisipkan > Sisipkan Tabel.","bad");return}
  for(const k in sh.merges){const[a,b]=k.split(",").map(Number),m=sh.merges[k];
-  if(rg.r1<=m.r2&&rg.r2>=a&&rg.c1<=m.c2&&rg.c2>=b){msg("Insert Table tidak bisa pada rentang yang ada sel gabungannya. Unmerge Cells dulu.","bad");return}}
+  if(rg.r1<=m.r2&&rg.r2>=a&&rg.c1<=m.c2&&rg.c2>=b){msg("Sisipkan Tabel tidak bisa pada rentang yang ada sel gabungannya. Pisah Sel dulu.","bad");return}}
  pushUndo();
  for(let c=rg.c1;c<=rg.c2;c++){const cl=ensure(rg.r1,c);
   if(!cl.v)cl.v="Kolom "+colName(c);
@@ -1070,7 +1070,7 @@ $("insertTableBtn").onclick=()=>{
  sh.table={...rg};
  sh.filter={...rg,cols:{}};
  range={...rg};sel={r:rg.r1,c:rg.c1};render();save();
- msg("Insert Table selesai: "+addr(rg.r1,rg.c1)+":"+addr(rg.r2,rg.c2)+" menjadi tabel berjudul. Ketuk tombol \u29e9\u25be di judul untuk menyaring, Data > Clear Filter untuk menampilkan semua.","good")};
+ msg("Sisipkan Tabel selesai: "+addr(rg.r1,rg.c1)+":"+addr(rg.r2,rg.c2)+" menjadi tabel berjudul. Ketuk tombol \u29e9\u25be di judul untuk menyaring, Data > Hapus Saringan untuk menampilkan semua.","good")};
 /* Data: Filter */
 function usedRange(){const sh=sheet();let r2=0,c2=0,found=false;
  for(const k in sh.cells){const[r,c]=k.split(",").map(Number);
@@ -1084,7 +1084,7 @@ $("filterBtn").onclick=()=>{const sh=sheet();
  msg("Filter aktif pada "+addr(rg.r1,rg.c1)+":"+addr(rg.r2,rg.c2)+". Ketuk tombol ⧩▾ di header kolom untuk memilih nilai yang ditampilkan.","good")};
 $("clearFilterBtn").onclick=()=>{const sh=sheet();
  if(!sh.filter){msg("Filter belum aktif.","bad");return}
- pushUndo();sh.filter.cols={};render();save();msg("Clear Filter: semua rows tampil lagi.","good")};
+ pushUndo();sh.filter.cols={};render();save();msg("Hapus Saringan: semua baris tampil lagi.","good")};
 let filterCol=null;
 function openFilterMenu(c,btn){const sh=sheet(),f=sh.filter;if(!f)return;
  filterCol=c;
@@ -1095,7 +1095,7 @@ function openFilterMenu(c,btn){const sh=sheet(),f=sh.filter;if(!f)return;
  menu.innerHTML="<b>Filter "+escapeHtml(displayVal(f.r1,c).text||colName(c))+"</b>"+
   vals.map(v=>"<label><input type='checkbox' data-fval='"+escapeHtml(v)+"'"+(!allowed||allowed.includes(v)?" checked":"")+">"+escapeHtml(v===""?"(kosong)":v)+"</label>").join("")+
   "<div data-gaya='display:flex;gap:6px;margin-top:8px'><button class='primary' id='filterOk' data-gaya='flex:1'>OK</button>"+
-  "<button id='filterClearCol' data-gaya='flex:1'>Clear Filter</button></div>";
+  "<button id='filterClearCol' data-gaya='flex:1'>Hapus Saringan</button></div>";
  applyGaya(menu);menu.classList.add("open");
  const r=btn.getBoundingClientRect();
  menu.style.top=Math.min(r.bottom+4,window.innerHeight-menu.offsetHeight-6)+"px";
@@ -1106,7 +1106,7 @@ function openFilterMenu(c,btn){const sh=sheet(),f=sh.filter;if(!f)return;
   menu.classList.remove("open");render();save();
   msg("Filter kolom "+colName(c)+" diterapkan. Rows yang tidak cocok disembunyikan.","good")};
  $("filterClearCol").onclick=()=>{pushUndo();delete f.cols[c];
-  menu.classList.remove("open");render();save();msg("Clear Filter kolom "+colName(c)+".","good")}}
+  menu.classList.remove("open");render();save();msg("Hapus Saringan kolom "+colName(c)+".","good")}}
 document.addEventListener("click",e=>{const m=$("filterMenu");
  if(m.classList.contains("open")&&!m.contains(e.target)&&!e.target.closest("[data-filtercol]"))m.classList.remove("open")});
 /* View: Freeze Panes, Hide & Unhide, Gridlines */
@@ -1115,23 +1115,23 @@ document.querySelectorAll("[data-freeze]").forEach(b=>b.onclick=()=>{const sh=sh
  if(mode==="off")sh.freeze=null;
  else if(mode==="top")sh.freeze={r:1,c:0};
  else if(mode==="first")sh.freeze={r:0,c:1};
- else if(sel.r===0&&sel.c===0){msg("Freeze Panes: ketuk sel di bawah-kanan judul dulu, misalnya B2, lalu Freeze Panes.","bad");return}
+ else if(sel.r===0&&sel.c===0){msg("Bekukan Panel: ketuk sel di bawah-kanan judul dulu, misalnya B2, lalu Bekukan Panel.","bad");return}
  else sh.freeze={r:sel.r,c:sel.c};
  $("freezeBtn").classList.toggle("on",!!sh.freeze);
  render();save();
- msg(sh.freeze?("Freeze Panes aktif di "+addr(sh.freeze.r,sh.freeze.c)+": rows di atas dan columns di kiri sel itu tetap terlihat saat scroll.")
+ msg(sh.freeze?("Bekukan Panel aktif di "+addr(sh.freeze.r,sh.freeze.c)+": baris di atas dan kolom di kiri sel itu tetap terlihat saat menggulir.")
               :"Unfreeze Panes: bekukan dimatikan.","good")});
 document.querySelectorAll("[data-hide]").forEach(b=>b.onclick=()=>{const sh=sheet(),mode=b.dataset.hide;
  sh.hiddenRows=sh.hiddenRows||[];sh.hiddenCols=sh.hiddenCols||[];
  pushUndo();
  if(mode==="rows"){const rg=range||{r1:sel.r,r2:sel.r};
   for(let r=rg.r1;r<=rg.r2;r++)if(!sh.hiddenRows.includes(r))sh.hiddenRows.push(r);
-  msg("Hide Rows selesai. View > Hide & Unhide > Unhide Rows untuk menampilkan lagi.","good")}
+  msg("Sembunyikan Baris selesai. Tampilan > Sembunyi & Tampilkan > Tampilkan Baris untuk menampilkan lagi.","good")}
  else if(mode==="cols"){const rg=range||{c1:sel.c,c2:sel.c};
   for(let c=rg.c1;c<=rg.c2;c++)if(!sh.hiddenCols.includes(c))sh.hiddenCols.push(c);
-  msg("Hide Columns selesai. View > Hide & Unhide > Unhide Columns untuk menampilkan lagi.","good")}
- else if(mode==="unrows"){sh.hiddenRows=[];msg("Unhide Rows: semua rows tampil lagi.","good")}
- else{sh.hiddenCols=[];msg("Unhide Columns: semua columns tampil lagi.","good")}
+  msg("Sembunyikan Kolom selesai. Tampilan > Sembunyi & Tampilkan > Tampilkan Kolom untuk menampilkan lagi.","good")}
+ else if(mode==="unrows"){sh.hiddenRows=[];msg("Tampilkan Baris: semua baris tampil lagi.","good")}
+ else{sh.hiddenCols=[];msg("Tampilkan Kolom: semua kolom tampil lagi.","good")}
  render();save()});
 $("gridlinesBtn").onclick=()=>{const off=gridWrap.classList.toggle("nogrid");
  $("gridlinesBtn").classList.toggle("on",off);

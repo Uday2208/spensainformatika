@@ -58,7 +58,7 @@ function spInitProfilSiswa() {
                 return;
             }
             if (usernameInput && usernameInput.value.trim() !== usernameInput.dataset.usernameAwal) {
-                const yakin = confirm('Username akan diganti menjadi "' + usernameInput.value.trim() + '". Login berikutnya wajib memakai username baru ini. Catat username baru agar tidak terkunci dari akun dan ujian. Lanjutkan?');
+                const yakin = confirm('Nama pengguna akan diganti menjadi "' + usernameInput.value.trim() + '". Masuk berikutnya wajib memakai nama pengguna baru ini. Catat nama pengguna baru agar tidak terkunci dari akun dan ujian. Lanjutkan?');
                 if (!yakin) {
                     e.preventDefault();
                     return;

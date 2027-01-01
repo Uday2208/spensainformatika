@@ -26,7 +26,7 @@
                        class="w-full bg-white border-2 border-[#FFF18A] rounded-2xl px-4 py-2.5 pl-10 text-sm font-semibold text-[#1C2E24] placeholder:text-[#3F5548] focus:bg-white focus:text-slate-800 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-colors">
                 <svg class="w-4 h-4 text-[#17663B] absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 @if(request('search'))
-                <a href="{{ route('siswa.materi') }}" class="absolute right-3 top-2 text-base text-[#A84B0B] hover:text-[#06472F] font-black" title="Reset pencarian" aria-label="Reset pencarian">&times;</a>
+                <a href="{{ route('siswa.materi') }}" class="absolute right-3 top-2 text-base text-[#A84B0B] hover:text-[#06472F] font-black" title="Atur ulang pencarian" aria-label="Atur ulang pencarian">&times;</a>
                 @endif
             </div>
         </form>
@@ -106,7 +106,7 @@
             @if($tugas->link)
             <a href="{{ $tugas->link }}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors border border-slate-200">
                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                <span>Buka Link Referensi</span>
+                <span>Buka Tautan Referensi</span>
             </a>
             @endif
 

@@ -32,7 +32,7 @@ class HapusLatihanSheetTest extends TestCase
 
         $siswa = Siswa::firstOrFail()->user;
         $htmlSiswa = $this->actingAs($siswa)->get('/app/latihan-sheet')->assertOk()->getContent();
-        $this->assertStringContainsString('Latihan Sheet', $htmlSiswa);
+        $this->assertStringContainsString('Latihan Lembar Kerja', $htmlSiswa);
         $this->assertStringContainsString('Mudah', $htmlSiswa);
         // Menu bawah siswa tetap memuat Latihan.
         $this->assertStringContainsString('/app/latihan-sheet', $htmlSiswa);
